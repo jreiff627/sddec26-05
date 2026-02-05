@@ -1,0 +1,16 @@
+{
+  "name": "oscar-app",
+  "version": "1.0.0",
+  "description": "Desktop Application for Oscar",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "electron": "^40.1.0"
+  }
+}
