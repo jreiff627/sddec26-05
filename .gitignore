@@ -1,0 +1,142 @@
+#Cube IDE
+# STM32CubeIDE / Eclipse specific files
+.metadata/
+.settings/
+.cproject.orig
+.project.orig
+.mxproject.orig
+.dbglaunch
+.touchfgfx
+*.launch
+*.d
+.cache/
+
+# Build output directories
+Debug/
+Release/
+build/
+Build/
+Obj/
+obj/
+Bin/
+bin/
+
+# Intermediate files
+*.o
+*.o.??????
+*.su
+*.dwo
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.cyclone_register_dump
+*.ldr
+*.pgo
+*.hmap
+*.idb
+*.pdb
+*.pgd
+
+# Libraries
+*.lib
+*.a
+*.la
+*.lo
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Optional: Ignore Drivers and Middlewares if you manage them via separate repos or submodules
+# /Drivers/
+# /Middlewares/
+
+# KiCad Version 9 .gitignore
+# Temporary files and backups
+*.000
+*.bak
+*.bck
+*-bak
+*~
+~*
+*.tmp
+
+# Local project settings
+*.kicad_prl
+
+#MATLAB
+# Autosave files
+*.asv
+*.m~
+*.autosave
+*.slx.r*
+*.mdl.r*
+
+# Derived content-obscured files
+*.p
+
+# Compiled MEX files
+*.mex*
+
+# Packaged app and toolbox files
+*.mlappinstall
+*.mltbx
+
+# Deployable archives
+*.ctf
+
+# Generated helpsearch folders
+helpsearch*/
+
+# Code generation folders
+slprj/
+sccprj/
+codegen/
+
+# Cache files
+*.slxc
+
+# Cloud based storage dotfile
+.MATLABDriveTag
+
+#Electron 
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Electron/Build Output
+dist/
+out/
+build/
+*.app
+*.exe
+*.deb
+*.rpm
+*.snap
+*.AppImage
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# IDE/Editor Files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
