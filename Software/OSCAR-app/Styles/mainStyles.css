@@ -1,0 +1,75 @@
+/* Main colors for the project */
+:root {
+    --background: #242424;
+    --accent: #8fb996;
+}
+
+
+
+body {
+    background-color: var(--background);
+    margin: 0;
+    font-family: sans-serif;
+    color: white;
+}
+p {
+    background-color: var(--background);
+}
+
+#nav-bar {
+    background-color: #1a1a1a;
+    border-bottom: 1px solid #3a3a3a;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: -1px;
+}
+
+nav a {
+    padding: 10px 18px;
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+
+    background-color: #2e2e2e;
+    border: 1px solid #3a3a3a;
+    border-bottom: none;
+
+    border-radius: 6px 6px 0 0;
+    transition: background-color 0.2s ease;
+}
+
+nav a:hover {
+    background-color: var(--accent);
+    color: #000;
+}
+
+nav a:not(.active):hover {
+    background-color: var(--accent);
+    color: #000;
+}
+
+nav a.active {
+    background-color: var(--background);
+    color: white;
+
+    border-color: #3a3a3a;
+    border-bottom: 1px solid var(--background);
+
+    position: relative;
+    z-index: 2;
+}
+
+
+/* Header */
+#header h1{
+    text-align: center;
+    margin: 0;
+    padding-bottom: 20px;
+    padding-top: 20px;
+    color: white;
+
+}
