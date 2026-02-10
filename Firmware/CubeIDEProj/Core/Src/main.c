@@ -62,6 +62,13 @@ osThreadId_t LEDTask1Handle;
 const osThreadAttr_t LEDTask1_attributes = {
   .name = "LEDTask1",
   .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
+/* Definitions for BMI_Task */
+osThreadId_t BMI_TaskHandle;
+const osThreadAttr_t BMI_Task_attributes = {
+  .name = "BMI_Task",
+  .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* USER CODE BEGIN PV */
@@ -81,6 +88,7 @@ static void MX_TIM12_Init(void);
 static void MX_USB_OTG_FS_USB_Init(void);
 static void MX_UART8_Init(void);
 void StartLEDTask(void *argument);
+void Start_BMI_Task(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -155,15 +163,15 @@ int main(void)
   */
   	 //INA219_init();
 
-     if (ENS220_init() != 0 ) { printf("ENS220 init failed!\n");}
-
-  	  HAL_Delay(10);
-
-      printf("Initializing BMI323...\n");
-      if (BMI323_fullConfig() != 0) {
-          printf("BMI323 init failed!\n");
-          Error_Handler();
-      }
+//     if (ENS220_init() != 0 ) { printf("ENS220 init failed!\n");}
+//
+//  	  HAL_Delay(10);
+//
+//      printf("Initializing BMI323...\n");
+//      if (BMI323_fullConfig() != 0) {
+//          printf("BMI323 init failed!\n");
+//          Error_Handler();
+//      }
 
 
 
@@ -193,6 +201,9 @@ int main(void)
   /* creation of LEDTask1 */
   LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
 
+  /* creation of BMI_Task */
+  BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -210,12 +221,6 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-
-
-      BMI323_readAll();
-
-	  HAL_Delay(100);
-
 	  //ENS220_readAll();
 
     /* USER CODE END WHILE */
@@ -634,6 +639,9 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOA, GPS_NRST_Pin|GPS_LNEn_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0|GPIO_PIN_14, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : GPS_NRST_Pin GPS_LNEn_Pin */
@@ -650,6 +658,13 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : PB0 PB14 */
+  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_14;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB2 */
   GPIO_InitStruct.Pin = GPIO_PIN_2;
@@ -718,9 +733,38 @@ void StartLEDTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
+    osDelay(1000);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);
+    osDelay(1000);
   }
   /* USER CODE END 5 */
+}
+
+/* USER CODE BEGIN Header_Start_BMI_Task */
+/**
+* @brief Function implementing the BMI_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_BMI_Task */
+void Start_BMI_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_BMI_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+
+	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
+	osDelay(1000);
+	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
+	osDelay(1000);
+
+	//BMI323_readAll();
+	//HAL_Delay(100);
+    //osDelay(100);
+  }
+  /* USER CODE END Start_BMI_Task */
 }
 
  /* MPU Configuration */
