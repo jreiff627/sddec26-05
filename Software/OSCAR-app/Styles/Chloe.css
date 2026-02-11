@@ -1,0 +1,17 @@
+:root {
+    /* Background Colors */
+    --backgroundMain: #2e2e2e;
+    --backgroundNavBar: #1a1a1a;
+    --pageOutline: #3a3a3a;
+    --unselectedTab: #3D3D3D;
+
+    /* Accent Colors */
+    --accentGreen: #3DDC97;
+    --accentBlue: #3B82F6;
+    --accentCoral: #FF9F68;
+
+    /* Font Colors */
+    --fontWhite: #F5F5F5;
+    --fontGrey: #A1A1AA;
+    --fontBlack: #111111;
+}
