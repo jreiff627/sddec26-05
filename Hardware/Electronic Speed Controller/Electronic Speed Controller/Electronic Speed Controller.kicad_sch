@@ -1,0 +1,22 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "2eccf064-b267-49ef-ba18-ed65aaab31f4")
+	(paper "A3")
+	(title_block
+		(title "Electronic Speed Controller")
+		(date "2026-02-10")
+		(rev "1.0")
+		(company "sddec26-05")
+		(comment 1 "Collin Van Weelden")
+		(comment 2 "Matthew Smith")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
