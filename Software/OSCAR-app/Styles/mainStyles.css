@@ -1,0 +1,88 @@
+/* Main colors for the project */
+:root {
+    /* Background Colors */
+    --backgroundMain: #2e2e2e;
+    --backgroundNavBar: #1a1a1a;
+    --pageOutline: #3a3a3a;
+    --unselectedTab: #3D3D3D;
+
+    /* Accent Colors */
+    --accentGreen: #3DDC97;
+    --accentBlue: #3B82F6;
+    --accentCoral: #FF9F68;
+
+    /* Font Colors */
+    --fontWhite: #F5F5F5;
+    --fontGrey: #A1A1AA;
+    --fontBlack: #111111;
+}
+
+
+
+body {
+    background-color: var(--backgroundMain);
+    margin: 0;
+    font-family: sans-serif;
+    color: var(--fontWhite);
+}
+p {
+    background-color: var(--backgroundMain);
+}
+
+#nav-bar {
+    background-color: var(--backgroundNavBar);
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: -1px;
+}
+
+nav a {
+    padding: 10px 18px;
+    text-decoration: none;
+    color: var(--fontWhite);
+    font-weight: 500;
+
+    background-color: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-bottom: none;
+
+    border-radius: 6px 6px 0 0;
+    transition: background-color 0.2s ease;
+}
+
+nav a:hover {
+    background-color: var(--accentGreen);
+    color: var(--fontBlack);
+}
+
+nav a:not(.active):hover {
+    background-color: var(--accentGreen);
+    color: var(--fontBlack);
+}
+
+nav a.active {
+    background-color: var(--backgroundMain);
+    color: var(--fontWhite);
+
+    border-color: var(--pageOutline);
+    border-bottom: 1px solid var(--backgroundMain);
+
+    position: relative;
+    z-index: 2;
+}
+
+
+/* Header */
+#header h1{
+    text-align: center;
+    margin: 0;
+    padding-bottom: 20px;
+    padding-top: 20px;
+    color: var(--fontWhite);
+
+}
