@@ -2,14 +2,16 @@
 # STM32CubeIDE / Eclipse specific files
 .metadata/
 .settings/
-.cproject.orig
-.project.orig
+#.cproject.orig
+#.project.orig
 .mxproject.orig
 .dbglaunch
 .touchfgfx
 *.launch
 *.d
 .cache/
+.mxproject
+*.cfg
 
 # Build output directories
 Debug/
