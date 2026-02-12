@@ -7,6 +7,7 @@
 
     /* Accent Colors */
     --accentGreen: #3DDC97;
+    --accentGreenSoft: rgba(61, 220, 151, 0.6); /* accentGreen color but slightly transparent. The 0.6 determines the transparency*/
     --accentBlue: #3B82F6;
     --accentCoral: #FF9F68;
 
@@ -14,4 +15,102 @@
     --fontWhite: #F5F5F5;
     --fontGrey: #A1A1AA;
     --fontBlack: #111111;
+}
+
+
+
+/* Power & Battery Layout */
+
+.pb-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 25px;
+    padding: 30px;
+}
+
+/* Config Box */
+.config-box {
+    background-color: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    overflow: hidden;
+}
+
+/* Header Bar */
+.config-header {
+    background-color: var(--accentGreenSoft);
+    padding: 12px 16px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--pageOutline);
+    color: var(--fontBlack);
+}
+
+/* Content Area */
+.config-content {
+    padding: 18px;
+}
+
+/* Form Rows */
+.form-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 20px;
+}
+
+.form-row label {
+    flex: 1;
+    color: var(--fontGrey);
+    font-size: 0.95rem;
+}
+
+/* Inputs & Dropdowns */
+.form-row input,
+.form-row select {
+    flex: 1;
+    max-width: 170px;
+    padding: 6px 8px;
+
+    background-color: var(--backgroundMain);
+    color: var(--fontWhite);
+
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+
+    outline: none;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Focus Effect */
+.form-row input:focus,
+.form-row select:focus {
+    border-color: var(--accentBlue);
+    box-shadow: 0 0 4px var(--accentBlue);
+}
+
+/* Warning Text */
+.warning-text {
+    font-size: 0.85rem;
+    color: var(--accentCoral);
+    margin-bottom: 12px;
+}
+
+/* Status Section */
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.status-row span:first-child {
+    color: var(--fontGrey);
+}
+
+/* Connected Indicator */
+.status-indicator.connected {
+    color: var(--accentGreen);
+    font-weight: 600;
 }
