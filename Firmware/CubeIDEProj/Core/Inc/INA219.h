@@ -23,7 +23,7 @@
 #define INA219_cal 0x20C4
 #define r_shunt 0.005
 #define v_shunt 0.160
-#define P_LSB 5.12
+#define P_LSB 0.01954
 #define S_LSB 0.01	//Shunt Voltage LSB
 #define B_LSB 0.004	//Bus Voltage LSB
 
