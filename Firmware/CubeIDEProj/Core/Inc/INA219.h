@@ -24,6 +24,8 @@
 #define r_shunt 0.005
 #define v_shunt 0.160
 #define P_LSB 5.12
+#define S_LSB 0.01	//Shunt Voltage LSB
+#define B_LSB 0.004	//Bus Voltage LSB
 
 
 // Function declarations

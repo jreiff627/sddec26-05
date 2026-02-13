@@ -12,7 +12,8 @@ uint16_t INA219_readRegister(uint8_t reg)
     uint8_t buf[2] = {0};
 
     // Read 2 bytes from the module
-    if(I2C3_ReadBytes(INA219_I2C_Addr, reg, buf, 2) != 0){
+    if(I2C3_ReadBytes(INA219_I2C_Addr, reg, buf, 2) != 0)
+    {
         printf("INA219 I2C Read Error at reg 0x%02X\n", reg);
         return 0;
     }
@@ -31,13 +32,15 @@ void INA219_writeRegister16(uint8_t reg, uint16_t value)
     buf[0] = (value >> 8) & 0xFF;  // MSB
 
 
-    if(I2C3_WriteBytes(INA219_I2C_Addr, reg, buf, 2) != 0){
+    if(I2C3_WriteBytes(INA219_I2C_Addr, reg, buf, 2) != 0)
+    {
         printf("INA219 I2C Write Error at reg 0x%02X\n", reg);
     }
 }
 
 
-int INA219_init(void){
+int INA219_init(void)
+{
 
 	//soft Reset
 	INA219_writeRegister16(INA219_configReg, 0x8000);
@@ -49,8 +52,14 @@ int INA219_init(void){
 	int16_t status = 0;
 	status = INA219_readRegister(INA219_configReg);
 
+	//keep bit 14 and BADC3 (don't cares)
 	status &= 0x4200;
 
+	//set bits PG1, BADC 2, BADC1, SADC4, SADC3, SADC1, MODE 3, MODE 2, MODE 1
+	//PG: gain = /4, +-160 mV
+	//BADC: 12 bit, 532 us conversion time
+	//SADC: 8, 4.26 ms conversion time
+	//MODE: shunt and bus, continuously
 	status |= 0x11DF;
 
 	INA219_writeRegister16(INA219_configReg, status);
@@ -62,7 +71,8 @@ int INA219_init(void){
 	return 0;
 }
 
-void INA219_readAll(void){
+void INA219_readAll(void)
+{
 	float busV   = INA219_readBusVoltage();
 	float shuntV = INA219_readShuntVoltage();
 	float current = INA219_readCurrent();
@@ -72,43 +82,49 @@ void INA219_readAll(void){
 
 }
 
-float INA219_readBusVoltage(void){
+float INA219_readBusVoltage(void)
+{
     uint16_t value = INA219_readRegister(INA219_busVoltageReg);
 
 	//remove 3 LSB
     value >>= 3;
 
 	// convert 4mV to Volts
-    return value * 4.0f * 0.001f;
+    return value * B_LSB;
 }
 
-float INA219_readShuntVoltage(void){
+float INA219_readShuntVoltage(void)
+{
     int16_t value = (int16_t)INA219_readRegister(INA219_shuntVoltageReg);
 
-	//convert microV to mV
-    return value * 0.01f;
+	//convert uV to mV
+    return value * S_LSB;
 }
 
-float INA219_readCurrent(void){
+float INA219_readCurrent(void)
+{
     int16_t value = (int16_t)INA219_readRegister(INA219_currentReg);
 
     return value * I_LSB;
 }
 
-float INA219_readPower(void){
+float INA219_readPower(void)
+{
     uint16_t value = (float)INA219_readRegister(INA219_powerReg);
 
     return value * P_LSB;
 }
 
-int I2C3_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size) {
+int I2C3_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size)
+{
     if (HAL_I2C_Mem_Read(&hi2c3, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT, pData, size, HAL_MAX_DELAY) == HAL_OK)
         return 0;
     else
         return -1;
 }
 
-int I2C3_WriteBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size) {
+int I2C3_WriteBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size)
+{
     if (HAL_I2C_Mem_Write(&hi2c3, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT, pData, size, HAL_MAX_DELAY) == HAL_OK)
         return 0;
     else
