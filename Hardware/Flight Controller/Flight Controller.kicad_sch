@@ -6520,6 +6520,20 @@
 		)
 		(uuid "54bc59eb-0a58-422e-b253-c99b7f3f60c6")
 	)
+	(text "TODO List:\n- ESD Protection\n- Debugging LEDs\n- Bluetooth Module\n- GPS & Antenna\n- ExpressLRS\n- Crystal Oscillator"
+		(exclude_from_sim no)
+		(at 16.002 211.074 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+				(italic yes)
+			)
+			(justify left)
+		)
+		(uuid "5ae627b0-33c2-428c-a027-0894c0d2bd0b")
+	)
 	(text "Mounting Holes (M2)"
 		(exclude_from_sim no)
 		(at 390.652 18.288 0)
