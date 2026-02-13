@@ -114,3 +114,33 @@
     color: var(--accentGreen);
     font-weight: 600;
 }
+
+/* Number inputs: narrower width, arrows always visible */
+.form-row input[type="number"] {
+    flex: 0 0 60px;        /* exact width */
+    max-width: 60px;       /* prevent stretching */
+    height: 30px;          
+    padding: 6px 8px;
+    line-height: 1.2;
+    box-sizing: border-box;
+    appearance: auto;             /* allow default Chromium rendering */
+    -webkit-appearance: textfield; /* keep arrows visible in WebKit */
+}
+
+/* Force arrows to always show in Chromium/Electron */
+.form-row input[type="number"]::-webkit-inner-spin-button,
+.form-row input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: inner-spin-button; /* force native arrows */
+    display: block;                        /* always visible */
+    opacity: 1 !important;                 /* prevent disappearing */
+}
+
+/* slightly bigger arrows */
+.form-row input[type="number"]::-webkit-inner-spin-button {
+    transform: scale(1.05); /* Bigger arrows bu 5%*/
+    transform-origin: center;
+}
+
+
+
+
