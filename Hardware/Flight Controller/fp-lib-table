@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "sd_dec_6")(type "KiCad")(uri "C:/Users/matth/Documents/sddec26-05/Hardware/Shared_Kicad_Libs/Footprints/sd_dec_6.pretty")(options "")(descr ""))
+)
