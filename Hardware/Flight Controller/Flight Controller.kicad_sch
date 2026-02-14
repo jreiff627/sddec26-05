@@ -6237,19 +6237,6 @@
 		)
 		(uuid "09045335-17cf-41da-9ff5-9326f5047b1b")
 	)
-	(text "Assuming we are using: Axis Flying AE2207 V2 1860KV\nMax Current: 38.65A\nMax Power: 902.48W\nMax Force: 1703g\nInterphase Resistance: 64.46mΩ\nProps: HQProp Ethix S5 Light 5×4×3 tri-blade props\n\nTest Report From Axis Flying:\nThrottle(30%) = 2.35A\nThrottle(50%) = 7.96A\nThrottle(70%) = 17.06A\nThrottle(80%) = 22.04A\nThrottle(90%) = 29.28A\nThrottle(100%) = 38.65A"
-		(exclude_from_sim no)
-		(at 331.47 145.542 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-				(thickness 0.254)
-				(bold yes)
-			)
-			(justify left)
-		)
-		(uuid "0a253fed-9b45-4e08-9fbe-8e35a02aea68")
-	)
 	(text "Referenced STM32H753xl Section 6.3.8 External Clock Source Characteristics\nApplication Note: AN2867 on oscillator selection."
 		(exclude_from_sim no)
 		(at 174.752 119.634 0)
@@ -6260,20 +6247,6 @@
 			(justify left)
 		)
 		(uuid "2b1a3dea-db08-49da-85fa-388edb9e074f")
-	)
-	(text "Context:"
-		(exclude_from_sim no)
-		(at 331.216 129.286 0)
-		(effects
-			(font
-				(size 1.905 1.905)
-				(thickness 0.254)
-				(bold yes)
-				(italic yes)
-			)
-			(justify left)
-		)
-		(uuid "35c33de5-1990-4fce-b64b-51f16161dadb")
 	)
 	(text "USB 2.0 Full Speed (12MBPS)"
 		(exclude_from_sim no)
@@ -6361,19 +6334,6 @@
 		)
 		(uuid "6ee0ebc2-eb57-4104-b278-2f26f7e2376c")
 	)
-	(text "Need to set a hard Cut off for ESC Pull: arbitrarily setting 100A as MAX.\n\nTheory_max Current Draw = Capacity(mAh)/1000 * C-Rating\nnote will not actually reach this limit"
-		(exclude_from_sim no)
-		(at 331.216 174.752 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-				(thickness 0.254)
-				(bold yes)
-			)
-			(justify left)
-		)
-		(uuid "784be056-ceff-4255-971d-7ab5e25ae747")
-	)
 	(text "STM32H7\n-> Maximum 620mA through combined VDD ports\n-> Maximum of 100mA through EACH VDD pin"
 		(exclude_from_sim no)
 		(at 120.65 190.754 0)
@@ -6405,19 +6365,6 @@
 			)
 		)
 		(uuid "9b69aa3a-5a3d-497f-970f-4f953e8d19ad")
-	)
-	(text "Current Battery: OVONIC 14.8V 120C 1500mAh 4S Lipo Battery\nAssuming we are in the application of Hover/cruise\nExpected Throttle (30%-50%) -> (2.35A -7.96A) each motor\n"
-		(exclude_from_sim no)
-		(at 331.47 164.084 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-				(thickness 0.254)
-				(bold yes)
-			)
-			(justify left)
-		)
-		(uuid "a40704fd-77e7-435e-b7a9-1ba6bd75804d")
 	)
 	(text "Boot SPDT Switch"
 		(exclude_from_sim no)
