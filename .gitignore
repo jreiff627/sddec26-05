@@ -22,6 +22,7 @@ Obj/
 obj/
 Bin/
 bin/
+Firmware/**/*.html
 
 # Intermediate files
 *.o
@@ -68,6 +69,9 @@ bin/
 
 # Local project settings
 *.kicad_prl
+
+#ignore backups .zip files
+Hardware/**/*-backups/*.zip
 
 #MATLAB
 # Autosave files
