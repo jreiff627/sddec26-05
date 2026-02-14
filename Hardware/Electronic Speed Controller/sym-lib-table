@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "FD6288Q")(type "KiCad")(uri "${KIPRJMOD}/../Shared_Kicad_Libs/Symbols/FD6288Q.kicad_sym")(options "")(descr ""))
+)
