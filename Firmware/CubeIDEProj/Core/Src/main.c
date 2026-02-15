@@ -32,6 +32,7 @@
 #include "usbd_cdc_if.h"
 #include "String.h"
 
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -95,7 +96,6 @@ static void MX_I2C2_Init(void);
 static void MX_ADC3_Init(void);
 static void MX_I2C3_Init(void);
 static void MX_TIM12_Init(void);
-static void MX_USB_OTG_FS_USB_Init(void);
 static void MX_UART8_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
@@ -153,9 +153,10 @@ int main(void)
   MX_ADC3_Init();
   MX_I2C3_Init();
   MX_TIM12_Init();
-  MX_USB_OTG_FS_USB_Init();
   MX_UART8_Init();
   /* USER CODE BEGIN 2 */
+
+  MX_USB_DEVICE_Init();
   /*
   printf("Scanning I2C bus...");
   HAL_StatusTypeDef result;
@@ -620,27 +621,6 @@ static void MX_UART8_Init(void)
 }
 
 /**
-  * @brief USB_OTG_FS Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_USB_OTG_FS_USB_Init(void)
-{
-
-  /* USER CODE BEGIN USB_OTG_FS_Init 0 */
-
-  /* USER CODE END USB_OTG_FS_Init 0 */
-
-  /* USER CODE BEGIN USB_OTG_FS_Init 1 */
-
-  /* USER CODE END USB_OTG_FS_Init 1 */
-  /* USER CODE BEGIN USB_OTG_FS_Init 2 */
-
-  /* USER CODE END USB_OTG_FS_Init 2 */
-
-}
-
-/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
@@ -711,20 +691,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF5_SPI4;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : PA9 */
-  GPIO_InitStruct.Pin = GPIO_PIN_9;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PA10 PA11 PA12 */
-  GPIO_InitStruct.Pin = GPIO_PIN_10|GPIO_PIN_11|GPIO_PIN_12;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF10_OTG1_FS;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pins : PB3 PB4 */
   GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_4;
@@ -807,7 +773,7 @@ void Start_Send_Comms(void *argument)
 
   for(;;)
   {
-	CDC_Transmit_HS((uint8_t *) data, strlen(data));
+	CDC_Transmit_FS((uint8_t *) data, strlen(data));
     osDelay(1000);
   }
   /* USER CODE END Start_Send_Comms */
