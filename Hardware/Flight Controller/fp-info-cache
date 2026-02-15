@@ -1,4 +1,4 @@
-27334075236543707
+27342938394877878
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -59758,13 +59758,6 @@ ceramic
 0
 3
 3
-CyFly_Emblem_1
-CyFly_Emblem_2
-
-
-0
-0
-0
 Diode_SMD
 D_0201_0603Metric
 Diode SMD 0201 (0603 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: https://www.vishay.com/docs/20052/crcw0201e3.pdf), generated with kicad-footprint-generator
@@ -108352,10 +108345,52 @@ Varistor VF
 0
 2
 2
-testing
-JST_SH_SM12B-SRSS-TB_12X1.00MM_STRANGLED
+sd_dec_6
+25MHz_Crystal
 
 
 0
-14
-12
+4
+4
+sd_dec_6
+Button SPST
+
+
+0
+4
+4
+sd_dec_6
+LED0805-R-RD
+
+
+0
+2
+2
+sd_dec_6
+MOLEX_10P_CONN
+
+
+0
+10
+10
+sd_dec_6
+SW-SMD_MST-12D18G4-SPDT-SLIDE-SWITCH
+
+
+0
+3
+3
+sd_dec_6
+TVS_USBLC_6
+
+
+0
+6
+6
+sd_dec_6
+USB-C_SMD-TYPE-C-31-M-12
+
+
+0
+20
+20

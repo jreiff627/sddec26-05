@@ -447,8 +447,14 @@
     }
   },
   "libraries": {
-    "pinned_footprint_libs": [],
-    "pinned_symbol_libs": []
+    "pinned_footprint_libs": [
+      "sd_dec_6"
+    ],
+    "pinned_symbol_libs": [
+      "New_Library",
+      "FC-SD",
+      "sd_dec_5"
+    ]
   },
   "meta": {
     "filename": "Flight Controller.kicad_pro",
