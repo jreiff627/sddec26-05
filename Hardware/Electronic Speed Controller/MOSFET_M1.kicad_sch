@@ -1168,6 +1168,17 @@
 		)
 		(uuid "5a9b5d8b-894f-489e-b242-903f81f17e82")
 	)
+	(text "TODO:\nSpec bootstrap diodes\nSpec bootstrap caps\nSpec gate resistors"
+		(exclude_from_sim no)
+		(at 31.242 22.098 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "97197fbd-4bfc-4aa6-a9b4-834bbd45104d")
+	)
 	(text "B_Low"
 		(exclude_from_sim no)
 		(at 140.716 74.168 0)

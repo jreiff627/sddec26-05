@@ -617,6 +617,10 @@
     [
       "5a097acf-4d56-4c4c-b586-b58017a2173a",
       "MOSFETS Motor 1"
+    ],
+    [
+      "117dae76-4694-415d-afaa-acc9a0f4abef",
+      "Drive Circuit 1"
     ]
   ],
   "text_variables": {}
