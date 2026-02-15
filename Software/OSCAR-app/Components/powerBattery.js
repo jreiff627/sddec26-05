@@ -15,3 +15,18 @@ function updateTelemetry(data) {
     }
   });
 }
+
+
+async function refreshBackendStatus() {
+  // 'api.checkSerial' is defined in our preload script
+  const statusMessage = await window.api.checkSerial();
+  
+  const data = {
+    backendStatus: statusMessage
+  };
+
+  updateTelemetry(data);
+}
+
+// Call it on page load
+refreshBackendStatus();
