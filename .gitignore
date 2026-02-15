@@ -16,7 +16,6 @@
 # Build output directories
 Debug/
 Release/
-build/
 Build/
 Obj/
 obj/
