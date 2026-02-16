@@ -19,9 +19,8 @@
     --fontBlack: #111111;
 }
 
-/* Power & Battery Layout */
-
-.pb-container-gracie {
+/* Setup & Ports Layout */
+.sp-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
     gap: 25px;
@@ -37,7 +36,6 @@
 }
 
 .gyro-image-container {
-    height: 72vh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -55,7 +53,6 @@
     display: flex;
     flex-direction: column;
     gap: 18px;
-    height: 72vh;
 }
 
 .gyro-right .config-box {
@@ -71,6 +68,7 @@
     flex-direction: column;
     gap: 8px;
     align-items: stretch;
+    padding: 10px;
 }
 
 /* Config Box */
@@ -257,7 +255,7 @@ nav a.active {
     z-index: 2;
 }
 
-.config-content-gracie {
+.callibration-buttons {
     padding: 10px;
     display: flex;
     align-items: center;
