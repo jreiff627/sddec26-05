@@ -7,7 +7,6 @@
   <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Setup Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
-  <!-- <link rel="stylesheet" href="../Styles/Chloe.css"> -->
   <link rel="stylesheet" href="../Styles/Gracie.css">
 </head>
 
@@ -27,10 +26,8 @@
     <h1>Setup & Ports</h1>
   </div>
 
-  <!-- Setup & Ports Content Wrapper -->
+  <!-- Callibration Buttons -->
   <div class="pb-container-gracie">
-
-    <!-- Callibration Buttons -->
     <div class="config-box">
       <div class="config-header">Callibration</div>
       <div class="config-content-gracie">
@@ -56,13 +53,75 @@
     </div>
   </div>
 
-  <!-- Gyroscope Preview -->
-  <div class="pb-container-gracie">
+  <!-- Gyro Preview and FC Info -->
+  <div class="pb-container-gracie gyro-layout">
+    <!-- Gyro Preview -->
+    <div class="gyro-left">
+      <div class="config-box">
+        <div class="config-header">Gyro Preview</div>
+        <div class="config-content-gracie gyro-image-container">
+          <img width="600" height="400" src="../images/filler_gyro_preview.png" alt="Gyro Preview Filler Image"
+            class="gyro-image">
+        </div>
+      </div>
+    </div>
+
+    <!-- FC Info and Ports -->
+    <div class="gyro-right">
+      <!-- FC Info -->
+      <div class="config-box fc-info-box">
+        <div class="config-header">FC Info</div>
+        <div class="config-content-gracie">
+
+          <div class="status-row">
+            <span>Roll:</span>
+            <span class="status-indicator" data-telemetry="roll">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Pitch:</span>
+            <span class="status-indicator" data-telemetry="pitch">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Yaw:</span>
+            <span class="status-indicator" data-telemetry="yaw">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Battery Voltage:</span>
+            <span class="status-indicator" data-telemetry="batteryVoltage">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Current Drawn:</span>
+            <span class="status-indicator" data-telemetry="currentDrawn">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Firmware Version:</span>
+            <span class="status-indicator" data-telemetry="firmwareVersion">--</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Ports -->
+      <div class="config-box ports-box">
+        <div class="config-header">Ports</div>
+        <div class="config-content-gracie">
+          <div class="status-row">
+            <span>I2C:</span>
+            <span class="status-indicator">--</span>
+          </div>
+          <div class="status-row">
+            <span>UART:</span>
+            <span class="status-indicator">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-
-  <!-- Flight Controller Info-->
-
-  <!-- Ports -->
 
 </body>
 
