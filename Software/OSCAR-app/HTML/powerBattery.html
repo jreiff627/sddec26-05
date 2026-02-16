@@ -1,36 +1,32 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'"
-    />
-    <meta
-      http-equiv="X-Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'"
-    />
-    <title>Power & Battery Page</title>
-    <link rel="stylesheet" href="../Styles/mainStyles.css">
-    <link rel="stylesheet" href="../Styles/Chloe.css">
-    <script src="../Components/powerBattery.js"></script>
 
-  </head>
-  <body>
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
+  <title>Power & Battery Page</title>
+  <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/Chloe.css">
+  <script src="../Components/powerBattery.js"></script>
 
-    <!-- Header section and Navigation bar -->
-    <div id="header">
-      <div id="nav-bar">
-        <nav>
-          <a href="index.html">Home</a>
-          <a href="setupAndPort.html">Setup</a>
-          <a href="configuration.html">Configuration</a>
-          <a href="powerBattery.html" class="active">Power & Battery</a>
-          <a href="motors.html">Motors</a>
-        </nav>
-      </div>
-      <h1>OSCAR - Power & Battery</h1>
+</head>
+
+<body>
+
+  <!-- Header section and Navigation bar -->
+  <div id="header">
+    <div id="nav-bar">
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="setupAndPort.html">Setup & Ports</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="powerBattery.html" class="active">Power & Battery</a>
+        <a href="motors.html">Motors</a>
+      </nav>
     </div>
+    <h1>OSCAR - Power & Battery</h1>
+  </div>
 
   <!-- Power & Battery Content Wrapper -->
   <div class="pb-container">
@@ -42,9 +38,7 @@
 
         <div class="form-row">
           <label for="voltageMeterSource">Voltage Meter Source</label>
-          <select 
-            id="voltageMeterSource"
-            data-setting="voltageMeterSource">
+          <select id="voltageMeterSource" data-setting="voltageMeterSource">
             <option value="adc">Onboard ADC</option>
             <option value="esc">ESC Telemetry</option>
             <option value="external">External Sensor</option>
@@ -53,9 +47,7 @@
 
         <div class="form-row">
           <label for="currentMeterSource">Current Meter Source</label>
-          <select 
-            id="currentMeterSource"
-            data-setting="currentMeterSource">
+          <select id="currentMeterSource" data-setting="currentMeterSource">
             <option value="adc">Onboard ADC</option>
             <option value="esc">ESC Telemetry</option>
             <option value="external">External Sensor</option>
@@ -64,35 +56,17 @@
 
         <div class="form-row">
           <label for="minCellVoltage">Min Cell Voltage (V)</label>
-          <input 
-            type="number"
-            id="minCellVoltage"
-            data-setting="minCellVoltage"
-            min="2.5"
-            max="4.2"
-            step="0.1">
+          <input type="number" id="minCellVoltage" data-setting="minCellVoltage" min="2.5" max="4.2" step="0.1">
         </div>
 
         <div class="form-row">
           <label for="warningCellVoltage">Warning Cell Voltage (V)</label>
-          <input 
-            type="number"
-            id="warningCellVoltage"
-            data-setting="warningCellVoltage"
-            min="2.5"
-            max="4.2"
-            step="0.1">
+          <input type="number" id="warningCellVoltage" data-setting="warningCellVoltage" min="2.5" max="4.2" step="0.1">
         </div>
 
         <div class="form-row">
           <label for="batteryCapacity">Battery Capacity (mAh)</label>
-          <input 
-            type="number"
-            id="batteryCapacity"
-            data-setting="batteryCapacity"
-            min="100"
-            max="10000"
-            step="100">
+          <input type="number" id="batteryCapacity" data-setting="batteryCapacity" min="100" max="10000" step="100">
         </div>
 
       </div>
@@ -108,12 +82,7 @@
 
         <div class="form-row">
           <label for="voltageCalibrationOffset">Voltage Calibration Offset</label>
-          <input 
-            type="number"
-            id="voltageCalibrationOffset"
-            data-setting="voltageCalibrationOffset"
-            min="-2"
-            max="2"
+          <input type="number" id="voltageCalibrationOffset" data-setting="voltageCalibrationOffset" min="-2" max="2"
             step="0.01">
         </div>
 
@@ -130,24 +99,12 @@
 
         <div class="form-row">
           <label for="currentScale">Current Scale</label>
-          <input 
-            type="number"
-            id="currentScale"
-            data-setting="currentScale"
-            min="0"
-            max="500"
-            step="1">
+          <input type="number" id="currentScale" data-setting="currentScale" min="0" max="500" step="1">
         </div>
 
         <div class="form-row">
           <label for="currentOffset">Current Offset</label>
-          <input 
-            type="number"
-            id="currentOffset"
-            data-setting="currentOffset"
-            min="-50"
-            max="50"
-            step="1">
+          <input type="number" id="currentOffset" data-setting="currentOffset" min="-50" max="50" step="1">
         </div>
 
       </div>
@@ -161,9 +118,7 @@
 
         <div class="status-row">
           <span>Connected:</span>
-          <span 
-            class="status-indicator"
-            data-telemetry="connected">
+          <span class="status-indicator" data-telemetry="connected">
             --
           </span>
         </div>
@@ -196,5 +151,6 @@
 
 
 
-  </body>
+</body>
+
 </html>
