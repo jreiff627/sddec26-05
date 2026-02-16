@@ -199,13 +199,13 @@ body {
     color: var(--fontWhite);
 }
 
-.paragraph-home {
-    background-color: var(--backgroundMain);
-    text-align: center;
-}
-
 .paragraph-setup {
     background-color: var(--unselectedTab);
+}
+
+.paragraph-home {
+    background-color: var(--unselectedTab);
+    padding: 10px;
 }
 
 #nav-bar {
@@ -281,7 +281,7 @@ nav a.active {
 }
 
 /* Center header images */
-#header img {
+.img-home {
     display: block;
     margin: 0 auto;
     max-width: 100%;
