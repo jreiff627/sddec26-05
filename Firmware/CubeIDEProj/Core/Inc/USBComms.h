@@ -1,0 +1,85 @@
+////////////////////////////////////////
+// USB communication implementation
+// Handles message recieving and
+// and responses
+//
+//
+//
+// Initial Design by PZ 2/6/26
+////////////////////////////////////////
+#ifndef USBCOMMS_H_
+#define USBCOMMS_H_
+
+//includes//////////////
+
+#include "cJSON.h"
+#include "usbd_cdc_if.h"
+
+
+//Variables/////////////
+
+
+//Structs///////////////
+
+//enums/////////////////
+
+//Enum to define the messages that are coming from the PC
+typedef enum
+{
+	//general connection check command
+	e_GetConnection =				0x8000u,
+
+	//Power and Battery Section
+	e_SetVoltMeterSource =			0x8001u,
+	e_SetCurrentMeterSource =		0x8002u,
+	e_SetMinCellVoltage =			0x8003u,
+	e_SetWarningCellVoltage =		0x8004u,
+	e_SetBatteryCapacity =			0x8005u,
+	e_SetVoltageCalibrationOffset =	0x8006u,
+	e_SetCurrentScale =				0x8007u,
+	e_SetCurrentOffset =			0x8008u,
+
+
+
+} RecieveMessageType;
+
+
+//Enum to define the messages that are being sent in response to the PC commands
+typedef enum
+{
+	//General connection check
+	e_ResGetConnection =				0x5000u,
+
+	//Power and Battery Section
+	e_ReSetVoltMeterSource =			0x5001u,
+	e_ResSetCurrentMeterSource =		0x5002u,
+	e_ResSetMinCellVoltage =			0x5003u,
+	e_ResSetWarningCellVoltage =		0x5004u,
+	e_ResSetBatteryCapacity =			0x5005u,
+	e_ResSetVoltageCalibrationOffset =	0x5006u,
+	e_ResSetCurrentScale =				0x5007u,
+	e_ResSetCurrentOffset =				0x5008u,
+
+} ResponseMessageType;
+
+
+//Enum to define the message error detected
+typedef enum
+{
+	e_ErrorUknownCommand =				0xFFFFu,
+} MessageErrorType;
+
+
+//Enum to define a boolean type
+typedef enum
+{
+	e_TRUE,
+	e_FALSE,
+} BOOL;
+
+//prototypes///////////////
+
+BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len);
+
+#endif /* USBCOMMS_H_ */
+

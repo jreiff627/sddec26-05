@@ -769,11 +769,12 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
-  char *data = "Initial Test!! :)\n";
+  char *data = "Initial Test!! :)\r\n";
+  CDC_Transmit_FS((uint8_t *) data, strlen(data));
 
   for(;;)
   {
-	CDC_Transmit_FS((uint8_t *) data, strlen(data));
+	//CDC_Transmit_FS((uint8_t *) data, strlen(data));
     osDelay(1000);
   }
   /* USER CODE END Start_Send_Comms */
