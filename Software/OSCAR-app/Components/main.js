@@ -20,10 +20,10 @@ const createWindow = () => {
   win.loadFile(path.join(__dirname, '../HTML/index.html'));
 };
 
-// 3. Handle IPC requests from the UI to the C backend
-ipcMain.handle('get-backend-status', () => {
-  return serialBackend.getLibStatus(); // Calls your C function
-});
+// // 3. Handle IPC requests from the UI to the C backend
+// ipcMain.handle('get-backend-status', () => {
+//   return serialBackend.getLibStatus(); // Calls your C function
+// });
 
 // 4. App Lifecycle
 app.whenReady().then(() => {

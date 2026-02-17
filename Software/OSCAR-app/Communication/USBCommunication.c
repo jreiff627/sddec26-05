@@ -1,74 +1,168 @@
-#include <node_api.h>
+// #include <node_api.h>
+// #include <libserialport.h>
+// #include <fcntl.h>   // File control definitions
+// #include <errno.h>   // Error number definitions
+// #include <termios.h> // POSIX terminal control definitions
+// #include <unistd.h>  // UNIX standard function definitions
+// #include <stdio.h>
+// #include <string.h>
+
+// napi_value GetLibStatus(napi_env env, napi_callback_info info) {
+//     napi_value status;
+//     // This string comes from your C backend
+//     const char* message = "Backend Connected (libserialport active)";
+//     napi_create_string_utf8(env, message, NAPI_AUTO_LENGTH, &status);
+//     return status;
+// }
+
+// napi_value Init(napi_env env, napi_value exports) {
+//     napi_property_descriptor desc = { "getLibStatus", 0, GetLibStatus, 0, 0, 0, napi_default, 0 };
+//     napi_define_properties(env, exports, 1, &desc);
+//     return exports;
+// }
+
+// NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
+
+/*C interface for Node-API. Allows C code to create JS values/functions*/
+//#include <node_api.h>   
+
+/*Dummy library needed to make USB easier with custom implementation.
+    Provides the sp functions and configurations functions. */
 #include <libserialport.h>
-#include <fcntl.h>   // File control definitions
-#include <errno.h>   // Error number definitions
-#include <termios.h> // POSIX terminal control definitions
-#include <unistd.h>  // UNIX standard function definitions
+#include <node_api.n>
+/*Standard C librarys*/
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-napi_value GetLibStatus(napi_env env, napi_callback_info info) {
-    napi_value status;
-    // This string comes from your C backend
-    const char* message = "Backend Connected (libserialport active)";
-    napi_create_string_utf8(env, message, NAPI_AUTO_LENGTH, &status);
-    return status;
+/*Windows create thread*/
+#include <windows.h>
+
+#define READ_BUFFER_SIZE 1024
+#define COM_PORT "COM4"
+#define BAUD_RATE 115200
+#define START_BITS 1
+#define STOP_BITS 1
+#define DATA_BITS 8
+
+
+// // UART port. Windows way to identify thread
+// static HANDLE worker_thread = NULL;
+
+// //Flag to control worker thread. Tells compiler the 
+// // value can change unexpectedly and from another thread
+// static volatile int running = 0;
+
+// /*napi_threadsafe_function: node N-API type to safely call JS 
+// function from another thread*/
+// static napi_threadsafe_function tsfn = NULL;
+
+// /*napi_deferred: Node N-API type representing a JS promise that
+// hasn't resolved yet*/
+// static napi_deferred current_deferred = NULL;
+
+// typedef struct {
+//     unsigned char cmd1;
+//     unsigned char cmd2;
+//     char payload[512];  //JSON string payload
+//     int pending;        //1 is request pending
+// }
+
+// static uart_request_t request;
+
+/*DWORD: Windows 32-bit unsigned integer. For thread IDs*/
+
+/*struct sp_port*: libserialport ype representing a serial port*/
+
+/*Need a function to open the port*/
+// struct sp_port* open_com_port(const char* port_name, int baud_rate){
+
+// }
+
+/*Need a function to read from the port*/
+int read_json_from_port(const char *port_name){
+    struct sp_port *port;
+    char buffer[READ_BUFFER_SIZE];
+    char json_buffer[READ_BUFFER_SIZE * 2];
+    int json_index = 0;
+
+    //Open the port
+    if (sp_get_port_by_name(port_name, &port) != SP_OK){
+        printf("Failed to get port\n");
+        return -1;
+    }
+    
+    if(sp_open(port, SP_MODE_READ) != SP_OK){
+        printf("Failed to open port\n");
+        return -1;
+    }
+
+    //Configuring port
+    sp_set_baudrate(port, BAUD_RATE);
+    sp_set_bits(port, DATA_BITS);
+    sp_set_parity(port, SP_PARITY_NONE);
+    sp_set_stopbits(port, 1);
+
+    printf("Listening on %s... \n", port_name);
+
+    //read the data
+    while(1){
+        //1000 is the max time in ms to wait for data
+        int size = sp_blocking_read(port, buffer, sizeof(buffer) - 1, 1000);
+
+        if(size > 0){
+            for(int i = 0; i < size; i++){
+
+                //Null-termination
+                if(buffer[i] == '\0'){
+                    json_buffer[json_index] = '\0';  //terminate string
+                    printf("Full JSON received: \n%s\n", json_buffer);
+
+                    goto cleanup;
+                }
+
+                if(json_index < sizeof(json_buffer) - 1){
+                    json_buffer[json_index++] = buffer[i];
+                }
+            }
+        }else if(size < 0){
+            printf("Error Reading \n");
+            break;
+        }
+    }
+
+    cleanup:
+        //closing port
+        sp_close(port);
+        sp_free_port(port);
+        return 0;
 }
 
-napi_value Init(napi_env env, napi_value exports) {
-    napi_property_descriptor desc = { "getLibStatus", 0, GetLibStatus, 0, 0, 0, napi_default, 0 };
-    napi_define_properties(env, exports, 1, &desc);
+/*Need a functino to write to the port*/
+
+/*Need a function to close the port*/
+
+/*Need a function to test connection to the port after opening*/
+
+/*Need main function for testing. Do not think will use main function in 
+    desktop application though because I will want everything triggered
+    by the JS interactions */
+int main(){
+    int result = read_json_from_port(COM_PORT);
+
+    if(result == 0){
+        printf("Success\n");
+    }else{
+        printf("Failed\n");
+    }
+
+    return 0;
+}
+
+//Need to connect to N-API for JS
+
+napi_value Init(napi_env env, napi_value exports){
     return exports;
 }
 
 NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
-
-/*
-int main() {
-    int serial_port = open("/dev/ttyUSB0", O_RDWR);
-    struct termios tty;
-
-    if (tcgetattr(serial_port, &tty) != 0) return 1;
-
-    // Set Baud Rate to 115200
-    cfsetispeed(&tty, B115200);
-    cfsetospeed(&tty, B115200);
-
-    // 8N1 Configuration
-    tty.c_cflag &= ~PARENB; // No parity
-    tty.c_cflag &= ~CSTOPB; // 1 stop bit
-    tty.c_cflag &= ~CSIZE;
-    tty.c_cflag |= CS8;     // 8 data bits
-    tty.c_cflag |= (CLOCAL | CREAD); // Enable receiver
-
-    tcsetattr(serial_port, TCSANOW, &tty);
-
-    char buf[256];
-    int n = read(serial_port, buf, sizeof(buf));
-    if (n > 0) {
-        printf("Read %d bytes: %.*s\n", n, n, buf);
-    }
-
-    close(serial_port);
-    return 0;
-}
-*/
-
-/*
-HANDLE hSerial = CreateFile(
-    TEXT("COMX"), // Replace X with your port number (e.g., COM4)
-    GENERIC_READ | GENERIC_WRITE,
-    0,
-    NULL,
-    OPEN_EXISTING,
-    FILE_ATTRIBUTE_NORMAL,
-    NULL
-);
-
-if (hSerial == INVALID_HANDLE_VALUE) {
-    // Handle error (e.g., port doesn't exist or is in use)
-    printf("Error opening COM port\n");
-}
-
-*/
-
