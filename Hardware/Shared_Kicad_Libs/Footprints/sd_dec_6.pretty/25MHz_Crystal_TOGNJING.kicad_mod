@@ -1,9 +1,9 @@
-(footprint "25MHz_Crystal"
+(footprint "25MHz_Crystal_TOGNJING"
 	(version 20241229)
 	(generator "pcbnew")
 	(generator_version "9.0")
 	(layer "F.Cu")
-	(property "Reference" ""
+	(property "Reference" "Ref**"
 		(at -0.1143 -2.5899 0)
 		(layer "F.SilkS")
 		(uuid "c7680386-bd1b-4b0e-8778-4beae1723862")
@@ -14,8 +14,8 @@
 			)
 		)
 	)
-	(property "Value" "25MHz_Crystal"
-		(at -0.1143 2.8183 0)
+	(property "Value" "25MHz_Crystal_TOGNJING"
+		(at 0.2 3.1 0)
 		(layer "F.Fab")
 		(uuid "3ea99a55-ff16-47ae-a55a-4198cd3c6043")
 		(effects
@@ -74,8 +74,8 @@
 		)
 	)
 	(fp_line
-		(start -2.2572 0.2499)
-		(end -2.2572 1.9071)
+		(start -2.3 0.4428)
+		(end -2.3 2.1)
 		(stroke
 			(width 0.1524)
 			(type default)
@@ -84,8 +84,8 @@
 		(uuid "19851b76-4930-4d98-994a-571b84b96c88")
 	)
 	(fp_line
-		(start -2.2572 1.9071)
-		(end -0.4 1.9071)
+		(start -2.3 2.1)
+		(end -0.4428 2.1)
 		(stroke
 			(width 0.1524)
 			(type default)
@@ -104,7 +104,7 @@
 		(uuid "6a5614cd-4f34-4170-9281-e79ba8d5669a")
 	)
 	(fp_line
-		(start -2.0286 1.6785)
+		(start -2.0286 1.8)
 		(end -2.0286 -1.6787)
 		(stroke
 			(width 0.1524)
@@ -115,7 +115,7 @@
 	)
 	(fp_line
 		(start 2.0286 -1.6787)
-		(end 2.0286 1.6785)
+		(end 2.0286 1.8)
 		(stroke
 			(width 0.1524)
 			(type default)
@@ -124,8 +124,8 @@
 		(uuid "7fd8ca56-079e-40fb-8531-fc5b4d8522b7")
 	)
 	(fp_line
-		(start 2.0286 1.6785)
-		(end -2.0286 1.6785)
+		(start 2.0286 1.8)
+		(end -2.0286 1.8)
 		(stroke
 			(width 0.1524)
 			(type default)
@@ -134,8 +134,8 @@
 		(uuid "3539d007-68ab-4984-9fdf-4e8ec1ccc378")
 	)
 	(fp_circle
-		(center -1.27 0.8891)
-		(end -1.143 0.8891)
+		(center -1.27 1.0391)
+		(end -1.143 1.0391)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -146,7 +146,7 @@
 	)
 	(fp_rect
 		(start -2.0501 -1.7)
-		(end 2.0501 1.7)
+		(end 2.0501 1.8)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -156,8 +156,8 @@
 		(uuid "a4ed807e-ac49-46c1-bbd7-355aebf3db27")
 	)
 	(fp_circle
-		(center -1.5999 1.2498)
-		(end -1.5699 1.2498)
+		(center -1.5999 1.3998)
+		(end -1.5699 1.3998)
 		(stroke
 			(width 0.06)
 			(type default)
@@ -167,8 +167,8 @@
 		(uuid "d1aea71b-42f4-4c4b-a3fa-0379563798ff")
 	)
 	(pad "1" smd rect
-		(at -1.1001 0.85)
-		(size 1.4 1.2)
+		(at -1.15005 1.025)
+		(size 1.3001 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(solder_mask_margin 0.0508)
 		(solder_paste_margin 0)
@@ -176,8 +176,8 @@
 		(uuid "dddb8e3d-e5bd-46eb-982e-c042df4148bc")
 	)
 	(pad "2" smd rect
-		(at 1.1001 0.85)
-		(size 1.4 1.2)
+		(at 1.15005 1.025)
+		(size 1.3001 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(solder_mask_margin 0.0508)
 		(solder_paste_margin 0)
@@ -185,8 +185,8 @@
 		(uuid "8940e4ce-dc87-4db6-82cf-9abc33407355")
 	)
 	(pad "3" smd rect
-		(at 1.1001 -0.85)
-		(size 1.4 1.2)
+		(at 1.15005 -0.875)
+		(size 1.3001 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(solder_mask_margin 0.0508)
 		(solder_paste_margin 0)
@@ -194,8 +194,8 @@
 		(uuid "4351f768-bd72-49af-afda-ac2090302300")
 	)
 	(pad "4" smd rect
-		(at -1.1001 -0.85)
-		(size 1.4 1.2)
+		(at -1.15005 -0.875)
+		(size 1.3001 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(solder_mask_margin 0.0508)
 		(solder_paste_margin 0)
@@ -249,14 +249,14 @@
 		)
 		(polygon
 			(pts
-				(xy -1.5 0.35) (xy -0.6 0.35) (xy -0.6 1.15) (xy -1.5 1.15)
+				(xy -1.5 0.5) (xy -0.6 0.5) (xy -0.6 1.3) (xy -1.5 1.3)
 			)
 		)
 		(filled_polygon
 			(layer "User.4")
 			(island)
 			(pts
-				(xy -1.5 0.35) (xy -0.6 0.35) (xy -0.6 1.15) (xy -1.5 1.15)
+				(xy -1.5 0.5) (xy -0.6 0.5) (xy -0.6 1.3) (xy -1.5 1.3)
 			)
 		)
 	)
@@ -307,14 +307,14 @@
 		)
 		(polygon
 			(pts
-				(xy 0.6 0.35) (xy 1.5 0.35) (xy 1.5 1.15) (xy 0.6 1.15)
+				(xy 0.6 0.5) (xy 1.5 0.5) (xy 1.5 1.3) (xy 0.6 1.3)
 			)
 		)
 		(filled_polygon
 			(layer "User.4")
 			(island)
 			(pts
-				(xy 0.6 0.35) (xy 1.5 0.35) (xy 1.5 1.15) (xy 0.6 1.15)
+				(xy 0.6 0.5) (xy 1.5 0.5) (xy 1.5 1.3) (xy 0.6 1.3)
 			)
 		)
 	)

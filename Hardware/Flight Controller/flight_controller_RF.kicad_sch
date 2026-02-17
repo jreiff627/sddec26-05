@@ -2327,6 +2327,10 @@
 		(uuid "6b156506-43e5-413d-b15c-3712baec734e")
 	)
 	(no_connect
+		(at 91.44 53.34)
+		(uuid "6e9a3c01-0b85-44ac-9253-5257f2899227")
+	)
+	(no_connect
 		(at 162.56 81.28)
 		(uuid "8149aff4-5621-4280-8288-924445b6b76f")
 	)
@@ -2377,6 +2381,10 @@
 	(no_connect
 		(at 45.72 68.58)
 		(uuid "e982c57d-e649-4277-949d-070eddb90322")
+	)
+	(no_connect
+		(at 91.44 50.8)
+		(uuid "edf859fc-091e-4df5-9f12-d9111b445a98")
 	)
 	(no_connect
 		(at 91.44 58.42)
@@ -2481,16 +2489,6 @@
 			(type default)
 		)
 		(uuid "2ed45db9-b54d-4c30-ba65-0eb84448bacd")
-	)
-	(wire
-		(pts
-			(xy 96.52 50.8) (xy 91.44 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3a77dc8a-fe3d-4aab-a3eb-f929d016270e")
 	)
 	(wire
 		(pts
@@ -2661,16 +2659,6 @@
 			(type default)
 		)
 		(uuid "81228510-8072-46ea-8d21-dfcb6cd95554")
-	)
-	(wire
-		(pts
-			(xy 96.52 53.34) (xy 91.44 53.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "86e2bcda-0b87-4df0-8f9a-5ab08619c26a")
 	)
 	(wire
 		(pts
@@ -5295,28 +5283,6 @@
 		)
 		(uuid "fa0eb7d5-8da1-4adb-86e9-2e391a9926c6")
 	)
-	(global_label "SWDIO_BLE"
-		(shape input)
-		(at 96.52 53.34 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "0425d74f-27f6-4f93-a840-26350858fe3e")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 109.7861 53.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "GPS_NRST"
 		(shape input)
 		(at 228.6 43.18 0)
@@ -5445,28 +5411,6 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "SWCLK_BLE"
-		(shape input)
-		(at 96.52 50.8 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "d0cfc4ba-4250-45f1-b391-acb2ed98b9a3")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 110.1489 50.8 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
 				(hide yes)
 			)
 		)

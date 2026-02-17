@@ -627,6 +627,10 @@
     [
       "bf204dc7-188d-4566-8e6d-09cb3806a400",
       "Flight Controller RF"
+    ],
+    [
+      "0bd82988-29ee-4182-82d6-1f6484000f1c",
+      "External Oscillator Documentation"
     ]
   ],
   "text_variables": {}
