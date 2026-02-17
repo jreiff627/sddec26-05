@@ -1,4 +1,4 @@
-27342938394877878
+27348252662270445
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -108346,7 +108346,7 @@ Varistor VF
 2
 2
 sd_dec_6
-25MHz_Crystal
+25MHz_Crystal_TOGNJING
 
 
 0
@@ -108359,6 +108359,20 @@ Button SPST
 0
 4
 4
+sd_dec_6
+ENS220S-BLGT
+
+
+0
+10
+10
+sd_dec_6
+IMU_BMI323
+
+
+0
+14
+14
 sd_dec_6
 LED0805-R-RD
 
@@ -108394,3 +108408,10 @@ USB-C_SMD-TYPE-C-31-M-12
 0
 20
 20
+sd_dec_6
+XCVR_BLUENRG-M2SA
+
+
+0
+23
+23
