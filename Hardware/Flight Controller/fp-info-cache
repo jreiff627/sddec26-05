@@ -1,4 +1,4 @@
-27348252662270445
+27351795400534879
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -108353,6 +108353,13 @@ sd_dec_6
 4
 4
 sd_dec_6
+AP63203_3V3
+
+
+0
+6
+6
+sd_dec_6
 Button SPST
 
 
@@ -108401,6 +108408,13 @@ TVS_USBLC_6
 0
 6
 6
+sd_dec_6
+U-BLOX MAX
+
+
+0
+18
+18
 sd_dec_6
 USB-C_SMD-TYPE-C-31-M-12
 
