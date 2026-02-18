@@ -1,0 +1,388 @@
+/* Main colors for the project */
+:root {
+    /* Background Colors */
+    --backgroundMain: #2e2e2e;
+    --backgroundNavBar: #1a1a1a;
+    --pageOutline: #3a3a3a;
+    --unselectedTab: #3D3D3D;
+
+    /* Accent Colors */
+    --accentGreen: #3DDC97;
+    /* accentGreenSoft is accentGreen but slightly transparent. The 0.6 determines the transparency */
+    --accentGreenSoft: rgba(61, 220, 151, 0.6);
+    --accentBlue: #3B82F6;
+    --accentCoral: #FF9F68;
+
+    /* Font Colors */
+    --fontWhite: #F5F5F5;
+    --fontGrey: #A1A1AA;
+    --fontBlack: #111111;
+}
+
+/* Configuration Tab */
+.c-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 30px;
+}
+
+
+
+/* Setup & Ports */
+.sp-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 25px;
+    padding: 10px;
+}
+
+.paragraph-setup {
+    background-color: var(--unselectedTab);
+}
+
+.callibration-buttons {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Gyro Preview + Right-side stacked layout: left 2/3, right 1/3 */
+.gyro-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.gyro-image-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+}
+
+.gyro-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.gyro-right {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.gyro-right .config-box {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.gyro-right .config-content {
+    flex: 1 1 auto;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+    padding: 10px;
+}
+
+/* Power & Battery Layout */
+.pb-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 25px;
+    padding: 30px;
+}
+
+/* Config Box */
+.config-box {
+    background-color: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+
+/* Header Bar */
+.config-header {
+    background-color: var(--accentGreenSoft);
+    padding: 12px 16px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--pageOutline);
+    color: var(--fontBlack);
+}
+
+/* Content Area */
+.config-content {
+    padding: 18px;
+}
+
+/* Form Rows */
+.form-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 20px;
+}
+
+.form-row label {
+    flex: 1;
+    color: var(--fontGrey);
+    font-size: 0.95rem;
+}
+
+/* Inputs & Dropdowns */
+.form-row input,
+.form-row select {
+    flex: 1;
+    max-width: 170px;
+    padding: 6px 8px;
+
+    background-color: var(--backgroundMain);
+    color: var(--fontWhite);
+
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+
+    outline: none;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Focus Effect */
+.form-row input:focus,
+.form-row select:focus {
+    border-color: var(--accentBlue);
+    box-shadow: 0 0 4px var(--accentBlue);
+}
+
+/* Warning Text */
+.warning-text {
+    font-size: 0.85rem;
+    color: var(--accentCoral);
+    margin-bottom: 12px;
+}
+
+/* Status Section */
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.status-row span:first-child {
+    color: var(--fontGrey);
+}
+
+/* Connected Indicator */
+.status-indicator.connected {
+    color: var(--accentGreen);
+    font-weight: 600;
+}
+
+/* Number inputs: narrower width, arrows always visible */
+.form-row input[type="number"] {
+    flex: 0 0 60px;
+    /* exact width */
+    max-width: 100px;
+    /* prevent stretching */
+    height: 30px;
+    padding: 6px 8px;
+    line-height: 1.2;
+    box-sizing: border-box;
+    appearance: auto;
+    /* allow default Chromium rendering */
+    -webkit-appearance: textfield;
+    /* keep arrows visible in WebKit */
+}
+
+/* Force arrows to always show in Chromium/Electron */
+.form-row input[type="number"]::-webkit-inner-spin-button,
+.form-row input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: inner-spin-button;
+    /* force native arrows */
+    display: block;
+    /* always visible */
+    opacity: 1 !important;
+    /* prevent disappearing */
+}
+
+/* slightly bigger arrows */
+.form-row input[type="number"]::-webkit-inner-spin-button {
+    transform: scale(1.05);
+    /* Bigger arrows bu 5%*/
+    transform-origin: center;
+}
+
+/* Home Page */
+.paragraph-home {
+    background-color: var(--unselectedTab);
+    padding: 10px;
+}
+
+.img-home {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+}
+
+/* General Formatting */
+body {
+    background-color: var(--backgroundMain);
+    margin: 0;
+    font-family: sans-serif;
+    color: var(--fontWhite);
+}
+
+#nav-bar {
+    background-color: var(--backgroundNavBar);
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: -1px;
+}
+
+nav a {
+    padding: 10px 18px;
+    text-decoration: none;
+    color: var(--fontWhite);
+    font-weight: 500;
+
+    background-color: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-bottom: none;
+
+    border-radius: 6px 6px 0 0;
+    transition: background-color 0.2s ease;
+}
+
+nav a:hover {
+    background-color: var(--accentGreen);
+    color: var(--fontBlack);
+}
+
+nav a:not(.active):hover {
+    background-color: var(--accentGreen);
+    color: var(--fontBlack);
+}
+
+nav a.active {
+    background-color: var(--backgroundMain);
+    color: var(--fontWhite);
+
+    border-color: var(--pageOutline);
+    border-bottom: 1px solid var(--backgroundMain);
+
+    position: relative;
+    z-index: 2;
+}
+
+/* Headers */
+#header h1 {
+    text-align: center;
+    margin: 0;
+    padding-bottom: 20px;
+    padding-top: 20px;
+    color: var(--fontWhite);
+}
+
+#header h2 {
+    text-align: center;
+    margin: 0;
+    padding-bottom: 20px;
+    padding-top: 20px;
+    color: var(--fontWhite);
+}
+
+/* Buttons */
+button {
+    background-color: var(--accentGreen);
+    color: var(--fontBlack);
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+/* Sliders */
+.toggle {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    cursor: pointer;
+}
+
+.toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    background-color: #d0d0d0;
+    border-radius: 44px;
+    transition: background-color 0.3s ease;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* The knob */
+.slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 2px;
+    top: 2px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* ON state */
+input:checked+.slider {
+    background-color: var(--accentGreen);
+}
+
+input:checked+.slider::before {
+    transform: translateX(18px);
+}
+
+/* Label */
+.toggle-wrapper {
+    display: flex;
+    flex-direction: row;
+    color: var(--fontGrey);
+    gap: 30px;
+    padding: 10px;
+}
+
+.status {
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+}
+
+.status.on {
+    color: var(--accentGreen);
+}
