@@ -107,8 +107,16 @@ int read_json_from_port(const char *port_name){
 
     //read the data
     while(1){
-        //1000 is the max time in ms to wait for data
-        int size = sp_blocking_read(port, buffer, sizeof(buffer) - 1, 1000);
+        /* port: Pointer to a port structure. Cannot be NULL
+        *  buffer: Stores bytes read, Cannot be NULL
+        *  sizeof(buffer) - 1: Requested number of bytes to read
+        *  0: How long before time out in ms. 0 means wait indefinitely
+        *  returns number of bytes read on success or negative error code
+        */
+        int size = sp_blocking_read(port, buffer, sizeof(buffer) - 1, 0);
+
+        /*Can use sp_input_waiting() to get the nu,ber of bytes
+            waiting in the input buffer*/
 
         if(size > 0){
             for(int i = 0; i < size; i++){
@@ -139,6 +147,12 @@ int read_json_from_port(const char *port_name){
 }
 
 /*Need a functino to write to the port*/
+/*Use sp_blocking_write(port, buf, count, timeout_ms)
+    Only different between this and sp_blocking_read is
+    buf containts the bytes to write, count is the request
+    number of bytes to write and on success it will return
+    the number of bytes written on success. Can use this to
+    get a success rate*/
 
 /*Need a function to close the port*/
 
