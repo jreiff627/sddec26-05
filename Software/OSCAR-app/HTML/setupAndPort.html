@@ -1,33 +1,128 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'"
-    />
-    <meta
-      http-equiv="X-Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'"
-    />
-    <title>Setup Page</title>
-    <link rel="stylesheet" href="../Styles/mainStyles.css">
-  </head>
-  <body>
 
-    <!-- Header section and Navigation bar -->
-    <div id="header">
-      <div id="nav-bar">
-        <nav>
-          <a href="index.html">Home</a>
-          <a href="setupAndPort.html" class="active">Setup</a>
-          <a href="configuration.html">Configuration</a>
-          <a href="powerBattery.html">Power & Battery</a>
-          <a href="motors.html">Motors</a>
-        </nav>
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
+  <title>Setup Page</title>
+  <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/Gracie.css">
+</head>
+
+<body>
+
+  <!-- Header section and Navigation bar -->
+  <div id="header">
+    <div id="nav-bar">
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="setupAndPort.html" class="active">Setup & Ports</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="powerBattery.html">Power & Battery</a>
+        <a href="motors.html">Motors</a>
+      </nav>
+    </div>
+    <h1>Setup & Ports</h1>
+  </div>
+
+  <!-- Callibration Buttons -->
+  <div class="sp-container">
+    <div class="config-box">
+      <div class="config-header">Callibration</div>
+      <div class="callibration-buttons">
+        <button id="calibrateGyro">Calibrate Gyroscope</button>
+        <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Gyroscope, and ensure platform
+          does not move until callibration is complete.</p>
       </div>
-      <h1>Setup Page</h1>
+      <div class="callibration-buttons">
+        <button id="calibrateAccel">Calibrate Accelerometer</button>
+        <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Accelerometer, and ensure
+          platform
+          does not move until callibration is complete.</p>
+      </div>
+      <div class="callibration-buttons">
+        <button id="calibrateMag">Calibrate Magnetometer</button>
+        <p class="paragraph-setup">Move multirotor at least 360 degrees on all axes of rotation. Complete this within 30
+          seconds.</p>
+      </div>
+      <div class="callibration-buttons">
+        <button id="resetToDefault">Reset to Default</button>
+        <p class="paragraph-setup">Reset all settings to their default values.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gyro Preview and FC Info -->
+  <div class="sp-container gyro-layout">
+    <!-- Gyro Preview -->
+    <div class="gyro-left">
+      <div class="config-box">
+        <div class="config-header">Gyro Preview</div>
+        <div class="config-content-gracie gyro-image-container">
+          <img width="600" height="400" src="../images/filler_gyro_preview.png" alt="Gyro Preview Filler Image"
+            class="gyro-image">
+        </div>
+      </div>
     </div>
 
-  </body>
+    <!-- FC Info and Ports -->
+    <div class="gyro-right">
+      <!-- FC Info -->
+      <div class="config-box fc-info-box">
+        <div class="config-header">FC Info</div>
+        <div class="config-content-gracie">
+
+          <div class="status-row">
+            <span>Roll:</span>
+            <span class="status-indicator" data-telemetry="roll">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Pitch:</span>
+            <span class="status-indicator" data-telemetry="pitch">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Yaw:</span>
+            <span class="status-indicator" data-telemetry="yaw">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Battery Voltage:</span>
+            <span class="status-indicator" data-telemetry="batteryVoltage">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Current Drawn:</span>
+            <span class="status-indicator" data-telemetry="currentDrawn">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Firmware Version:</span>
+            <span class="status-indicator" data-telemetry="firmwareVersion">--</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Ports -->
+      <div class="config-box ports-box">
+        <div class="config-header">Ports</div>
+        <div class="config-content-gracie">
+          <div class="status-row">
+            <span>I2C:</span>
+            <span class="status-indicator">--</span>
+          </div>
+          <div class="status-row">
+            <span>UART:</span>
+            <span class="status-indicator">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+
 </html>
