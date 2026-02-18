@@ -79,6 +79,32 @@
 
 // }
 
+/* Helper function for error handling. */
+int check(enum sp_return result){
+	/* For this example we'll just exit on any error by calling abort(). */
+	char *error_message;
+
+	switch (result) {
+	case SP_ERR_ARG:
+		printf("Error: Invalid argument.\n");
+		abort();
+	case SP_ERR_FAIL:
+		error_message = sp_last_error_message();
+		printf("Error: Failed: %s\n", error_message);
+		sp_free_error_message(error_message);
+		abort();
+	case SP_ERR_SUPP:
+		printf("Error: Not supported.\n");
+		abort();
+	case SP_ERR_MEM:
+		printf("Error: Couldn't allocate memory.\n");
+		abort();
+	case SP_OK:
+	default:
+		return result;
+    }
+}
+
 /*Need a function to read from the port*/
 int read_json_from_port(const char *port_name){
     struct sp_port *port;
@@ -154,7 +180,16 @@ int read_json_from_port(const char *port_name){
     the number of bytes written on success. Can use this to
     get a success rate*/
 
+int write_to_port(const char *port_name){
+
+}
+
 /*Need a function to close the port*/
+int close_port(sp_port *port_struct){
+    check(sp_close(port_struct));
+    sp_free_port(port_struct);
+    return 0;
+}
 
 /*Need a function to test connection to the port after opening*/
 
