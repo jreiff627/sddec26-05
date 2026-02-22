@@ -1,0 +1,50 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "7ee83c25-887b-45f2-b977-490a2d686d8b")
+	(paper "A4")
+	(lib_symbols)
+	(sheet
+		(at 15.24 17.78)
+		(size 55.88 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "80684796-2ae9-4a11-9d1d-eeda64acd924")
+		(property "Sheetname" "Online_PCB_Quote"
+			(at 15.24 17.0684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Online_PCB_Quote.kicad_sch"
+			(at 15.24 60.2746 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/53da5d93-d48a-4f65-9c9d-9f747e87b9ab"
+					(page "9")
+				)
+			)
+		)
+	)
+)

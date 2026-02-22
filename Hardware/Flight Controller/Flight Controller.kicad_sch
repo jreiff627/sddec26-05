@@ -13,9 +13,9 @@
 		(comment 2 "Matthew Smith")
 	)
 	(lib_symbols)
-	(text "TODO List:\n- ESD Protection (X)\n- Debugging LEDs (X)\n- Crystal Oscillator(X)\n- USB C Connection (X)\n- Bluetooth Module ( )\n- GPS & Antenna ( )"
+	(text "TODO List:\n- ESD Protection (X)\n- Debugging LEDs (X)\n- Crystal Oscillator(X)\n- USB C Connection (X)\n- JLCPCB Stack-Up Choice ( )\n- Bluetooth Module ( )\n- GPS & Antenna ( )\n	- UBLOX Module ( )\n	- PATCH ANTENNA ( )\n	- LNA DESIGN ( )\n\n"
 		(exclude_from_sim no)
-		(at 14.478 25.908 0)
+		(at 14.478 32.258 0)
 		(effects
 			(font
 				(size 1.905 1.905)
@@ -120,7 +120,49 @@
 		)
 	)
 	(sheet
-		(at 118.11 19.05)
+		(at 151.13 19.05)
+		(size 66.04 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "53da5d93-d48a-4f65-9c9d-9f747e87b9ab")
+		(property "Sheetname" "JLCPCB Stack-UP"
+			(at 151.13 18.3384 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "JLCPCB_Stack_Up.kicad_sch"
+			(at 151.13 61.5446 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 78.74 19.05)
 		(size 66.04 41.91)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -136,7 +178,7 @@
 		)
 		(uuid "75ac3cac-8139-4de4-a18b-e340ad98605a")
 		(property "Sheetname" "STM32H753VIT6"
-			(at 118.11 18.3384 0)
+			(at 78.74 18.3384 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -145,7 +187,7 @@
 			)
 		)
 		(property "Sheetfile" "STM32H753VIT6.kicad_sch"
-			(at 118.11 61.5446 0)
+			(at 78.74 61.5446 0)
 			(effects
 				(font
 					(size 1.27 1.27)

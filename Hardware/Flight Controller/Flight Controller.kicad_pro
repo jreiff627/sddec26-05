@@ -643,6 +643,14 @@
     [
       "c298c126-3f19-414a-8ca4-f3fd2ae01a5a",
       "Flight Controller Sensors"
+    ],
+    [
+      "53da5d93-d48a-4f65-9c9d-9f747e87b9ab",
+      "JLCPCB Stack-UP"
+    ],
+    [
+      "80684796-2ae9-4a11-9d1d-eeda64acd924",
+      "Online_PCB_Quote"
     ]
   ],
   "text_variables": {}
