@@ -629,8 +629,20 @@
       "Flight Controller RF"
     ],
     [
-      "0bd82988-29ee-4182-82d6-1f6484000f1c",
+      "95235260-08ef-45be-8264-d12353200db1",
       "External Oscillator Documentation"
+    ],
+    [
+      "2436aa9c-8db0-414a-b284-72281ab10215",
+      "Voltage Regulation"
+    ],
+    [
+      "75ac3cac-8139-4de4-a18b-e340ad98605a",
+      "STM32H753VIT6"
+    ],
+    [
+      "c298c126-3f19-414a-8ca4-f3fd2ae01a5a",
+      "Flight Controller Sensors"
     ]
   ],
   "text_variables": {}
