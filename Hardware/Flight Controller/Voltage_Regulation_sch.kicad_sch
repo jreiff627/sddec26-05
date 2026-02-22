@@ -2000,7 +2000,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "08963713-9d70-41a7-9805-9e62c98f4f6e")
-		(property "Reference" "#PWR085"
+		(property "Reference" "#PWR027"
 			(at 107.95 106.68 0)
 			(effects
 				(font
@@ -2050,7 +2050,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR085")
+					(reference "#PWR027")
 					(unit 1)
 				)
 			)
@@ -2066,7 +2066,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "0db2751b-9b2c-4e2f-88d9-71a9cba26b7a")
-		(property "Reference" "#PWR087"
+		(property "Reference" "#PWR028"
 			(at 152.4 109.22 0)
 			(effects
 				(font
@@ -2116,7 +2116,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR087")
+					(reference "#PWR028")
 					(unit 1)
 				)
 			)
@@ -2198,7 +2198,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1f0981bf-6a97-47b8-bdba-05dbb9f13ecd")
-		(property "Reference" "C29"
+		(property "Reference" "C2"
 			(at 83.82 88.9062 0)
 			(effects
 				(font
@@ -2252,7 +2252,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "C29")
+					(reference "C2")
 					(unit 1)
 				)
 			)
@@ -2268,7 +2268,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "220b54cb-dc76-4452-9de9-637943a06d2a")
-		(property "Reference" "C12"
+		(property "Reference" "C3"
 			(at 204.47 88.9062 0)
 			(effects
 				(font
@@ -2322,7 +2322,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "C12")
+					(reference "C3")
 					(unit 1)
 				)
 			)
@@ -2338,7 +2338,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "27f977ee-3501-4073-92ed-23d758c7f289")
-		(property "Reference" "L2"
+		(property "Reference" "L1"
 			(at 138.43 81.28 90)
 			(effects
 				(font
@@ -2390,7 +2390,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "L2")
+					(reference "L1")
 					(unit 1)
 				)
 			)
@@ -2406,7 +2406,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "2877a727-4995-4faf-9c3b-2374c713e8ed")
-		(property "Reference" "C31"
+		(property "Reference" "C6"
 			(at 167.64 96.5262 0)
 			(effects
 				(font
@@ -2460,7 +2460,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "C31")
+					(reference "C6")
 					(unit 1)
 				)
 			)
@@ -2476,7 +2476,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "2ea64c7f-982d-46a7-9c1d-85040d31bffd")
-		(property "Reference" "#PWR088"
+		(property "Reference" "#PWR029"
 			(at 165.1 109.22 0)
 			(effects
 				(font
@@ -2526,7 +2526,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR088")
+					(reference "#PWR029")
 					(unit 1)
 				)
 			)
@@ -2542,7 +2542,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "35dce694-9a9c-49ae-8c6b-bfe82db896c7")
-		(property "Reference" "R8"
+		(property "Reference" "R7"
 			(at 180.34 97.7899 0)
 			(effects
 				(font
@@ -2596,7 +2596,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "R8")
+					(reference "R7")
 					(unit 1)
 				)
 			)
@@ -2612,7 +2612,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "398fb795-dc82-4f26-a555-d9ec3d2fe1e9")
-		(property "Reference" "#PWR023"
+		(property "Reference" "#PWR020"
 			(at 201.93 83.82 0)
 			(effects
 				(font
@@ -2662,7 +2662,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR023")
+					(reference "#PWR020")
 					(unit 1)
 				)
 			)
@@ -2744,7 +2744,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "53694d08-550e-4461-aa2a-684aadae0522")
-		(property "Reference" "#PWR084"
+		(property "Reference" "#PWR023"
 			(at 81.28 101.6 0)
 			(effects
 				(font
@@ -2794,7 +2794,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR084")
+					(reference "#PWR023")
 					(unit 1)
 				)
 			)
@@ -2809,7 +2809,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "5648a5b3-394e-4928-8e1f-326115c0f32f")
-		(property "Reference" "C27"
+		(property "Reference" "C1"
 			(at 125.73 93.98 90)
 			(effects
 				(font
@@ -2861,7 +2861,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "C27")
+					(reference "C1")
 					(unit 1)
 				)
 			)
@@ -2877,7 +2877,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5a93f957-810d-4426-a90b-a914d9237ba4")
-		(property "Reference" "C30"
+		(property "Reference" "C5"
 			(at 154.94 96.5262 0)
 			(effects
 				(font
@@ -2931,7 +2931,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "C30")
+					(reference "C5")
 					(unit 1)
 				)
 			)
@@ -2947,7 +2947,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5d63521b-62fd-4bf7-ab7e-ff2c09186059")
-		(property "Reference" "#FLG03"
+		(property "Reference" "#FLG01"
 			(at 81.28 84.455 0)
 			(effects
 				(font
@@ -2997,7 +2997,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#FLG03")
+					(reference "#FLG01")
 					(unit 1)
 				)
 			)
@@ -3013,7 +3013,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5ed6fc71-f05d-4528-a7f6-f8c28521642d")
-		(property "Reference" "#PWR033"
+		(property "Reference" "#PWR026"
 			(at 233.68 104.14 0)
 			(effects
 				(font
@@ -3063,7 +3063,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR033")
+					(reference "#PWR026")
 					(unit 1)
 				)
 			)
@@ -3078,7 +3078,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "67d18151-98b5-43c8-afc2-ca6fca1fd3fb")
-		(property "Reference" "D6"
+		(property "Reference" "D3"
 			(at 181.61 91.7574 90)
 			(effects
 				(font
@@ -3141,7 +3141,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "D6")
+					(reference "D3")
 					(unit 1)
 				)
 			)
@@ -3157,7 +3157,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7139ba23-1b2b-48b2-89ae-d1858e834142")
-		(property "Reference" "U4"
+		(property "Reference" "U1"
 			(at 219.71 77.47 0)
 			(effects
 				(font
@@ -3218,7 +3218,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "U4")
+					(reference "U1")
 					(unit 1)
 				)
 			)
@@ -3234,7 +3234,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a96263c5-91a2-4a57-a3a5-3c9705d9c231")
-		(property "Reference" "#PWR081"
+		(property "Reference" "#PWR022"
 			(at 179.07 86.36 0)
 			(effects
 				(font
@@ -3285,7 +3285,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR081")
+					(reference "#PWR022")
 					(unit 1)
 				)
 			)
@@ -3301,7 +3301,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c9ebaa7f-008e-45b3-87c8-107c38629041")
-		(property "Reference" "#PWR034"
+		(property "Reference" "#PWR021"
 			(at 233.68 83.82 0)
 			(effects
 				(font
@@ -3351,7 +3351,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR034")
+					(reference "#PWR021")
 					(unit 1)
 				)
 			)
@@ -3366,7 +3366,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "d8c02dcc-9c17-4220-ae6f-7e1146298b17")
-		(property "Reference" "U8"
+		(property "Reference" "U2"
 			(at 108.204 79.502 0)
 			(effects
 				(font
@@ -3430,7 +3430,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "U8")
+					(reference "U2")
 					(unit 1)
 				)
 			)
@@ -3446,7 +3446,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "e264f3e0-7d7e-43e4-9497-a4808c4866c5")
-		(property "Reference" "C18"
+		(property "Reference" "C4"
 			(at 236.22 88.9062 0)
 			(effects
 				(font
@@ -3500,7 +3500,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "C18")
+					(reference "C4")
 					(unit 1)
 				)
 			)
@@ -3516,7 +3516,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "f08de5a9-ea17-42f7-9075-6385c6efe324")
-		(property "Reference" "#PWR089"
+		(property "Reference" "#PWR030"
 			(at 177.8 109.22 0)
 			(effects
 				(font
@@ -3566,7 +3566,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR089")
+					(reference "#PWR030")
 					(unit 1)
 				)
 			)

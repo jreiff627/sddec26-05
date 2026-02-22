@@ -13,7 +13,7 @@
 		(comment 2 "Matthew Smith")
 	)
 	(lib_symbols)
-	(text "TODO List:\n- ESD Protection (X)\n- Debugging LEDs (X)\n- Crystal Oscillator(X)\n- USB C Connection (X)\n- JLCPCB Stack-Up Choice ( )\n- Bluetooth Module ( )\n- GPS & Antenna ( )\n	- UBLOX Module ( )\n	- PATCH ANTENNA ( )\n	- LNA DESIGN ( )\n\n"
+	(text "TODO List:\n- ESD Protection (X)\n- Debugging LEDs (X)\n- Crystal Oscillator(X)\n- USB C Connection (X)\n- JLCPCB Stack-Up Choice (X)\n- Bluetooth Module (X)\n- NOT DOING VTX SYSTEM !\n- GPS & Antenna ( )\n	- UBLOX Module ( )\n	- PATCH ANTENNA ( )\n	- LNA DESIGN ( )\n\n"
 		(exclude_from_sim no)
 		(at 14.478 32.258 0)
 		(effects
