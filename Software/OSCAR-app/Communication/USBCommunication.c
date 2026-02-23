@@ -193,14 +193,19 @@ e_SetCurrentScale =				0x8007u,
 e_SetCurrentOffset =				0x8008u,*/
 
 
-/*Need a functino to write to the port*/
 /*Use sp_blocking_write(port, buf, count, timeout_ms)
     Only different between this and sp_blocking_read is
     buf containts the bytes to write, count is the request
     number of bytes to write and on success it will return
     the number of bytes written on success. Can use this to
     get a success rate*/
+/* Function that writes to port. Will be called by another function
+    that is called from JS files. 
 
+    TODO: Will need to be updated to return the json formatted value to 
+    JS file that called this.
+
+*/
 int write_to_port(const char *port_name, unsigned short header, const unsigned char *payload, int payload_length){
 
     struct sp_port *port;
@@ -268,7 +273,7 @@ int write_to_port(const char *port_name, unsigned short header, const unsigned c
         }
     }*/
 
-/*If nothing prints add check(sp_flush(port, SP_BUF_INPUT));*/
+    /*If nothing prints add check(sp_flush(port, SP_BUF_INPUT));*/
 
 
     //wait for response
@@ -288,8 +293,6 @@ int write_to_port(const char *port_name, unsigned short header, const unsigned c
         }
 
         printf("\n");
-
-        // printf("As string: %s\n", response);
 
         if (bytes_read > 2) {
 
@@ -325,18 +328,17 @@ int close_port(struct sp_port *port_struct){
 
 /*Need a function to test connection to the port after opening*/
 
+/*Need a function to match header name with nums*/
+
+/*Need a function to populate whole page*/
+
+/*Need a function to send request for 1 item at a time*/
+
+
 /*Need main function for testing. Do not think will use main function in 
     desktop application though because I will want everything triggered
     by the JS interactions */
 int main(){
-    // int result = read_json_from_port(COM_PORT);
-
-    // if(result == 0){
-    //     printf("Success\n");
-    // }else{
-    //     printf("Failed\n");
-    // }
-
     const char *json = "{\"Connected\": true }";
 
 
