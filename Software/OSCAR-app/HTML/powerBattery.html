@@ -27,13 +27,13 @@
     <h1>OSCAR - Power & Battery</h1>
   </div>
 
-  <!-- Power & Battery Content Wrapper -->
-  <div class="pb-container">
+    <!-- Power & Battery Content Wrapper -->
+    <div class="pb-container">
 
-    <!-- Battery -->
-    <div class="config-box">
-      <div class="config-header">Battery</div>
-      <div class="config-content">
+      <!-- Battery -->
+      <div class="config-box">
+        <div class="config-header">Battery</div>
+        <div class="config-content">
 
         <div class="form-row">
           <label for="voltageMeterSource">Voltage Meter Source</label>
@@ -68,16 +68,13 @@
           <input type="number" id="batteryCapacity" data-setting="batteryCapacity" min="100" max="10000" step="100">
         </div>
 
+        </div>
       </div>
-    </div>
 
-
-    <!-- Voltage -->
-    <div class="config-box">
-      <div class="config-header">Voltage</div>
-      <div class="config-content">
-
-        <!-- <p class="warning-text">Values limited to safe calibration range.</p> -->
+      <!-- Voltage -->
+      <div class="config-box">
+        <div class="config-header">Voltage</div>
+        <div class="config-content">
 
         <div class="form-row">
           <label for="voltageCalibrationOffset">Voltage Calibration Offset</label>
@@ -85,16 +82,13 @@
             step="0.01">
         </div>
 
+        </div>
       </div>
-    </div>
 
-
-    <!-- Amperage Meter -->
-    <div class="config-box">
-      <div class="config-header">Amperage Meter</div>
-      <div class="config-content">
-
-        <!-- <p class="warning-text">Values limited to sensor specifications.</p> -->
+      <!-- Amperage Meter -->
+      <div class="config-box">
+        <div class="config-header">Amperage Meter</div>
+        <div class="config-content">
 
         <div class="form-row">
           <label for="currentScale">Current Scale</label>
@@ -106,14 +100,13 @@
           <input type="number" id="currentOffset" data-setting="currentOffset" min="-50" max="50" step="1">
         </div>
 
+        </div>
       </div>
-    </div>
 
-
-    <!-- Power State (Live Telemetry) -->
-    <div class="config-box">
-      <div class="config-header">Power State</div>
-      <div class="config-content">
+      <!-- Power State (Live Telemetry) -->
+      <div class="config-box">
+        <div class="config-header">Power State</div>
+        <div class="config-content">
 
         <div class="status-row">
           <span>Connected:</span>
@@ -122,33 +115,34 @@
           </span>
         </div>
 
-        <div class="status-row">
-          <span>Battery Voltage:</span>
-          <span data-telemetry="batteryVoltage">
-            --
-          </span>
-        </div>
+          <div class="status-row">
+            <span>Battery Voltage:</span>
+            <span data-telemetry="batteryVoltage">
+              --
+            </span>
+          </div>
 
-        <div class="status-row">
-          <span>mAh Used:</span>
-          <span data-telemetry="mahUsed">
-            --
-          </span>
-        </div>
+          <div class="status-row">
+            <span>mAh Used:</span>
+            <span data-telemetry="mahUsed">
+              --
+            </span>
+          </div>
 
-        <div class="status-row">
-          <span>Current Draw:</span>
-          <span data-telemetry="currentDraw">
-            --
-          </span>
-        </div>
+          <div class="status-row">
+            <span>Current Draw:</span>
+            <span data-telemetry="currentDraw">
+              --
+            </span>
+          </div>
 
+        </div>
       </div>
-    </div>
 
-  </div>
+    </div><!-- end pb-container -->
 
-
+    <!-- Script at the bottom so DOM is fully loaded before it runs -->
+    <script src="../Components/powerBattery.js"></script>
 
 </body>
 
