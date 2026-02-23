@@ -29,17 +29,20 @@
 /*Dummy library needed to make USB easier with custom implementation.
     Provides the sp functions and configurations functions. */
 #include <libserialport.h>
-#include <node_api.n>
+//#include <node_api.n>
 /*Standard C librarys*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+//To compile: gcc -o test.exe USBCommunication.c -lserialport -lsetupapi
+
+
 /*Windows create thread*/
 #include <windows.h>
 
 #define READ_BUFFER_SIZE 1024
-#define COM_PORT "COM4"
+#define COM_PORT "COM3"
 #define BAUD_RATE 115200
 #define START_BITS 1
 #define STOP_BITS 1
@@ -61,14 +64,6 @@
 // hasn't resolved yet*/
 // static napi_deferred current_deferred = NULL;
 
-// typedef struct {
-//     unsigned char cmd1;
-//     unsigned char cmd2;
-//     char payload[512];  //JSON string payload
-//     int pending;        //1 is request pending
-// }
-
-// static uart_request_t request;
 
 /*DWORD: Windows 32-bit unsigned integer. For thread IDs*/
 
@@ -79,9 +74,12 @@
 
 // }
 
-/* Helper function for error handling. */
+/* Helper function for error handling. 
+    This example was taken from the libserialport
+    git repository. Used for error handling
+*/
 int check(enum sp_return result){
-	/* For this example we'll just exit on any error by calling abort(). */
+	//For this example we'll just exit on any error by calling abort().
 	char *error_message;
 
 	switch (result) {
@@ -105,7 +103,14 @@ int check(enum sp_return result){
     }
 }
 
-/*Need a function to read from the port*/
+/* This function reads from a port. Most of the time
+    our stuff is setup to only send us information
+    as a response to what we send but if/when we setup
+    receiving a constant stream of data for streaming
+    or we that display that will show the orientation
+    of the drone this code will probably be helpful
+
+Need a function to read from the port*/
 int read_json_from_port(const char *port_name){
     struct sp_port *port;
     char buffer[READ_BUFFER_SIZE];
@@ -182,10 +187,119 @@ int read_json_from_port(const char *port_name){
 
 int write_to_port(const char *port_name){
 
+    struct sp_port *port;
+
+    //Get port
+    if(sp_get_port_by_name(port_name, &port) != SP_OK){
+        printf("Failed to get port\n");
+        return -1;
+    }
+
+    //Open for read + write
+    if(sp_open(port, SP_MODE_READ_WRITE) != SP_OK){
+        printf("Failed to open port\n");
+        return -1;
+    }
+
+    //configure
+    check(sp_set_baudrate(port, BAUD_RATE));
+    check(sp_set_bits(port, DATA_BITS));
+    check(sp_set_parity(port, SP_PARITY_NONE));
+    check(sp_set_stopbits(port, STOP_BITS));
+
+    printf("Sending handshake...\n");
+
+    //Build handshake packet
+    unsigned char packet[256];
+    int index = 0;
+
+    //header
+    packet[index++] = 0x80;
+    packet[index++] = 0x00;
+
+    //Example payload
+    const char *payload = "Hello";
+    int payload_len = strlen(payload);
+
+    memcpy(&packet[index], payload, payload_len);
+    index += payload_len;
+
+    //send packet
+
+    int bytes_written = sp_blocking_write(port, packet, index, 1000);
+
+    if (bytes_written < 0) {
+        printf("Write failed\n");
+        sp_close(port);
+        sp_free_port(port);
+        return -1;
+    }
+
+
+    printf("Sent %d bytes\n", bytes_written);
+
+    /*Validating header example:
+    
+    if (bytes_read >= 2) {
+    unsigned short header = (response[0] << 8) | response[1];
+
+    if (header == 0x9000) {
+        printf("Valid ACK received\n");
+    } else {
+        printf("Unexpected header: 0x%04X\n", header);
+    }
+}*/
+
+/*If nothing prints add check(sp_flush(port, SP_BUF_INPUT));*/
+
+
+    //wait for response
+    unsigned char response[256];
+
+    // Wait up to 2000ms for reply
+    int bytes_read = sp_blocking_read(port, response, sizeof(response) - 1, 2000);
+
+    if (bytes_read > 0) {
+        response[bytes_read] = '\0';  // null terminate for printing
+
+        printf("Received %d bytes\n", bytes_read);
+        printf("Raw response bytes: ");
+
+        for (int i = 0; i < bytes_read; i++) {
+            printf("%02X ", response[i]);
+        }
+
+        printf("\n");
+
+        // printf("As string: %s\n", response);
+
+        if (bytes_read > 2) {
+
+            int json_length = bytes_read - 2;
+
+            char json_string[256];
+
+            memcpy(json_string, &response[2], json_length);
+            json_string[json_length] = '\0';
+
+            printf("JSON Response:\n%s\n", json_string);
+        }
+    }
+    else if (bytes_read == 0) {
+        printf("No response (timeout)\n");
+    }
+    else {
+        printf("Read error\n");
+    }
+
+    sp_close(port);
+    sp_free_port(port);
+
+    return 0;
 }
 
 /*Need a function to close the port*/
-int close_port(sp_port *port_struct){
+int close_port(struct sp_port *port_struct){
     check(sp_close(port_struct));
     sp_free_port(port_struct);
     return 0;
@@ -197,21 +311,28 @@ int close_port(sp_port *port_struct){
     desktop application though because I will want everything triggered
     by the JS interactions */
 int main(){
-    int result = read_json_from_port(COM_PORT);
+    // int result = read_json_from_port(COM_PORT);
 
-    if(result == 0){
-        printf("Success\n");
-    }else{
-        printf("Failed\n");
+    // if(result == 0){
+    //     printf("Success\n");
+    // }else{
+    //     printf("Failed\n");
+    // }
+
+    if(write_to_port(COM_PORT) != 0){
+        printf("handshake failed\n");
+        return 1;
     }
+
+    printf("Handshake send Successfully\n");
 
     return 0;
 }
 
 //Need to connect to N-API for JS
 
-napi_value Init(napi_env env, napi_value exports){
-    return exports;
-}
+// napi_value Init(napi_env env, napi_value exports){
+//     return exports;
+// }
 
-NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
+// NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
