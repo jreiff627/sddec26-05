@@ -1,26 +1,23 @@
-const { contextBridge, ipcRenderer } = require('electron');
+// Components/preload.js
+const { contextBridge } = require("electron");
+const path = require("path");
 
-// contextBridge.exposeInMainWorld('api', {
-//   checkSerial: () => ipcRenderer.invoke('get-backend-status')
-// });
+// Require your native addon **relative to preload.js**
+const addon = require(path.join(__dirname, "../build/Release/serial_addon.node"));
 
+// Expose a safe API to the renderer
+contextBridge.exposeInMainWorld("backendAPI", {
+  populateAll: (command) => {
+    try {
+      const jsonString = addon.populateAll(command);
+      return JSON.parse(jsonString); // Always return JS object
+    } catch (err) {
+      console.error("Error calling backend:", err);
+      return null;
+    }
+  }
+});
 
-// const addon = require('./build/Release/addon.node');
-
-// // Start streaming
-// addon.startReading("COM4", (message) => {
-//   console.log("RAW:", message);
-
-//   const header = message.slice(0, 2);
-//   const json = message.slice(2).trim();
-
-//   console.log("Header:", header);
-//   console.log("JSON:", JSON.parse(json));
-// });
-
-// // Send command
-// const header = [0x01, 0x02];
-// const ascii = new TextEncoder().encode("updateValue");
-// const packet = new Uint8Array([...header, ...ascii, 0x0A]); // newline
-
-// addon.writeArray("COM4", packet);
+const jsonString = addon.populateAll(command);
+console.log("Raw string from addon:", jsonString);  // add this
+return JSON.parse(jsonString);
