@@ -177,6 +177,22 @@ int read_json_from_port(const char *port_name){
         return 0;
 }
 
+
+/*
+//general connection check command
+e_GetConnection =				0x8000u,
+
+//Power and Battery Section
+e_SetVoltMeterSource =			0x8001u,
+e_SetCurrentMeterSource =			0x8002u,
+e_SetMinCellVoltage =			0x8003u,
+e_SetWarningCellVoltage =			0x8004u,
+e_SetBatteryCapacity =			0x8005u,
+e_SetVoltageCalibrationOffset =		0x8006u,
+e_SetCurrentScale =				0x8007u,
+e_SetCurrentOffset =				0x8008u,*/
+
+
 /*Need a functino to write to the port*/
 /*Use sp_blocking_write(port, buf, count, timeout_ms)
     Only different between this and sp_blocking_read is
@@ -185,7 +201,7 @@ int read_json_from_port(const char *port_name){
     the number of bytes written on success. Can use this to
     get a success rate*/
 
-int write_to_port(const char *port_name){
+int write_to_port(const char *port_name, unsigned short header, const unsigned char *payload, int payload_length){
 
     struct sp_port *port;
 
@@ -214,15 +230,17 @@ int write_to_port(const char *port_name){
     int index = 0;
 
     //header
-    packet[index++] = 0x80;
-    packet[index++] = 0x00;
+    packet[index++] = (header >> 8) & 0xFF;
+    packet[index++] = header & 0xFF;
 
     //Example payload
-    const char *payload = "Hello";
-    int payload_len = strlen(payload);
+    //const char *payload = "Hello";
+    //int payload_len = strlen(payload);
 
-    memcpy(&packet[index], payload, payload_len);
-    index += payload_len;
+    if(payload != NULL && payload_length > 0){
+        memcpy(&packet[index], payload, payload_length);
+        index += payload_length;
+    }
 
     //send packet
 
@@ -241,14 +259,14 @@ int write_to_port(const char *port_name){
     /*Validating header example:
     
     if (bytes_read >= 2) {
-    unsigned short header = (response[0] << 8) | response[1];
+        unsigned short header = (response[0] << 8) | response[1];
 
-    if (header == 0x9000) {
-        printf("Valid ACK received\n");
-    } else {
-        printf("Unexpected header: 0x%04X\n", header);
-    }
-}*/
+        if (header == 0x9000) {
+            printf("Valid ACK received\n");
+        } else {
+            printf("Unexpected header: 0x%04X\n", header);
+        }
+    }*/
 
 /*If nothing prints add check(sp_flush(port, SP_BUF_INPUT));*/
 
@@ -319,7 +337,10 @@ int main(){
     //     printf("Failed\n");
     // }
 
-    if(write_to_port(COM_PORT) != 0){
+    const char *json = "{\"Connected\": true }";
+
+
+    if(write_to_port(COM_PORT, 0x8000, (const unsigned char*)json, strlen(json)) != 0){
         printf("handshake failed\n");
         return 1;
     }
