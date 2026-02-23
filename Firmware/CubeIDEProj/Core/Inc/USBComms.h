@@ -39,6 +39,8 @@ typedef enum
 	e_SetCurrentScale =				0x8007u,
 	e_SetCurrentOffset =			0x8008u,
 
+	e_GetInitalValuesVolt =			0x8009u,
+
 
 
 } RecieveMessageType;
@@ -51,7 +53,7 @@ typedef enum
 	e_ResGetConnection =				0x5000u,
 
 	//Power and Battery Section
-	e_ReSetVoltMeterSource =			0x5001u,
+	e_ResSetVoltMeterSource =			0x5001u,
 	e_ResSetCurrentMeterSource =		0x5002u,
 	e_ResSetMinCellVoltage =			0x5003u,
 	e_ResSetWarningCellVoltage =		0x5004u,
@@ -59,6 +61,8 @@ typedef enum
 	e_ResSetVoltageCalibrationOffset =	0x5006u,
 	e_ResSetCurrentScale =				0x5007u,
 	e_ResSetCurrentOffset =				0x5008u,
+
+	e_ResGetInitalValuesVolt = 			0x5009u,
 
 } ResponseMessageType;
 
