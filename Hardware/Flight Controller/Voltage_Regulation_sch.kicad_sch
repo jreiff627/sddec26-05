@@ -3225,6 +3225,86 @@
 		)
 	)
 	(symbol
+		(lib_id "Regulator_Switching:AP63203WU")
+		(at 107.95 88.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a812fe0a-014a-4ba1-bd2f-866b92275b50")
+		(property "Reference" "U5"
+			(at 107.95 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "AP63203WU"
+			(at 107.95 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:TSOT-23-6"
+			(at 107.95 111.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf"
+			(at 107.95 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2A, 1.1MHz Buck DC/DC Converter, fixed 3.3V output voltage, TSOT-23-6"
+			(at 107.95 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "3"
+			(uuid "46618dc2-fb58-4cde-8907-e66720e2164a")
+		)
+		(pin "4"
+			(uuid "b9dde584-7a00-4184-9ec4-1a33df7f890d")
+		)
+		(pin "2"
+			(uuid "f2aabdad-3c34-418b-a83c-db5e4c105836")
+		)
+		(pin "5"
+			(uuid "9c026d07-efbf-4e82-a79b-4eb6a4282885")
+		)
+		(pin "6"
+			(uuid "dbddee7e-abf2-41a8-9eba-ee50e3759839")
+		)
+		(pin "1"
+			(uuid "701386a0-57af-49dd-92ee-621e16a13560")
+		)
+		(instances
+			(project ""
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
+					(reference "U5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+3.3V")
 		(at 182.88 86.36 270)
 		(unit 1)
@@ -3352,85 +3432,6 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
 					(reference "#PWR021")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Regulator_Switching:AP63203WU")
-		(at 107.95 88.9 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "d8c02dcc-9c17-4220-ae6f-7e1146298b17")
-		(property "Reference" "U2"
-			(at 108.204 79.502 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "AP63203WU"
-			(at 108.204 82.042 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "sd_dec_6:AP63203_3V3"
-			(at 107.95 111.76 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf"
-			(at 107.95 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "2A, 1.1MHz Buck DC/DC Converter, fixed 3.3V output voltage, TSOT-23-6"
-			(at 107.95 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "5"
-			(uuid "a12a484a-b1f5-4d80-bb0c-fded9505dbef")
-		)
-		(pin "2"
-			(uuid "db5a2d97-f0ba-49ee-8050-8301e13d3d01")
-		)
-		(pin "6"
-			(uuid "03401acc-78c0-44cf-a664-e50be982db24")
-		)
-		(pin "1"
-			(uuid "ffaee138-555f-45f8-807c-f6acddf5ddf7")
-		)
-		(pin "3"
-			(uuid "460fc6ac-5dd3-4124-b2d0-16e56f8a3065")
-		)
-		(pin "4"
-			(uuid "773d16b1-30bc-49c0-ba09-ebf33336af9f")
-		)
-		(instances
-			(project "Flight Controller"
-				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "U2")
 					(unit 1)
 				)
 			)

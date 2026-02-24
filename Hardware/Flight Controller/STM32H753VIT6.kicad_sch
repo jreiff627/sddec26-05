@@ -4935,14 +4935,6 @@
 		(uuid "ff8cc544-f850-466f-adf4-3c936d60b9fd")
 	)
 	(no_connect
-		(at 125.73 55.88)
-		(uuid "0c6af192-2231-4f87-9d2f-ea109571abb5")
-	)
-	(no_connect
-		(at 34.29 90.17)
-		(uuid "16374215-7017-459c-a3d8-d2e88059aed3")
-	)
-	(no_connect
 		(at 80.01 109.22)
 		(uuid "17e27b6f-44f0-4301-aaf5-6f9fc10bd66e")
 	)
@@ -4951,20 +4943,12 @@
 		(uuid "188e4b1e-f108-4ad2-b9f0-998893be7415")
 	)
 	(no_connect
-		(at 34.29 85.09)
-		(uuid "1c6394eb-3c8d-418b-a8b9-c93e7a96fa81")
-	)
-	(no_connect
 		(at 125.73 63.5)
 		(uuid "1ca40d94-2eb1-47cb-83ff-f04559ef89c0")
 	)
 	(no_connect
 		(at 125.73 99.06)
 		(uuid "1fe17262-48d4-4d58-bab0-e9f4bf9874fc")
-	)
-	(no_connect
-		(at 80.01 78.74)
-		(uuid "23fdcae2-27a4-4e75-beb0-8c90f0fb46f4")
 	)
 	(no_connect
 		(at 80.01 114.3)
@@ -4997,10 +4981,6 @@
 	(no_connect
 		(at 125.73 91.44)
 		(uuid "3c8bd050-07e4-4775-bbcf-d2c9ac913402")
-	)
-	(no_connect
-		(at 34.29 100.33)
-		(uuid "3dcb5b4d-b61b-4ddb-beae-33c4fc6258dd")
 	)
 	(no_connect
 		(at 125.73 137.16)
@@ -5043,14 +5023,6 @@
 		(uuid "57dd2350-2ab3-4c06-bf02-0aa10028c204")
 	)
 	(no_connect
-		(at 34.29 110.49)
-		(uuid "596beb1e-b528-42ba-b1ab-0282a2e355b7")
-	)
-	(no_connect
-		(at 125.73 149.86)
-		(uuid "5b2cc58b-0cd9-4eb3-b423-a6258eeac2bc")
-	)
-	(no_connect
 		(at 125.73 124.46)
 		(uuid "5c4627e4-ce36-47c7-bc29-ec2cc2e92c01")
 	)
@@ -5069,10 +5041,6 @@
 	(no_connect
 		(at 80.01 104.14)
 		(uuid "634aa16b-eb04-4578-9e51-17e84601962e")
-	)
-	(no_connect
-		(at 34.29 78.74)
-		(uuid "687977c3-cab5-4c1c-8399-92685304439a")
 	)
 	(no_connect
 		(at 125.73 172.72)
@@ -5123,14 +5091,6 @@
 		(uuid "99fdd65a-e086-4372-ae43-8e7d5587242d")
 	)
 	(no_connect
-		(at 80.01 76.2)
-		(uuid "9abafc7c-2dde-4d67-92e4-938b39c2f213")
-	)
-	(no_connect
-		(at 34.29 105.41)
-		(uuid "9baa64b9-f8be-4107-9590-6cde518bffff")
-	)
-	(no_connect
 		(at 80.01 86.36)
 		(uuid "a045100e-672e-4f23-aed6-6fb79965077b")
 	)
@@ -5171,10 +5131,6 @@
 		(uuid "c831cd92-da5e-47d6-b388-664be08233be")
 	)
 	(no_connect
-		(at 34.29 87.63)
-		(uuid "cb3265fd-4dd7-431a-8528-b00c4c4f5cbe")
-	)
-	(no_connect
 		(at 80.01 93.98)
 		(uuid "cd71f0ed-1307-460e-b9dd-a8848913ab15")
 	)
@@ -5185,14 +5141,6 @@
 	(no_connect
 		(at 125.73 162.56)
 		(uuid "d0383099-b61c-4592-83c5-89efb453c66a")
-	)
-	(no_connect
-		(at 125.73 152.4)
-		(uuid "d138fdd5-a4c8-4bc8-88d3-a73091425585")
-	)
-	(no_connect
-		(at 125.73 53.34)
-		(uuid "d34bd23f-c839-41c6-9e9b-667a7eb504b4")
 	)
 	(no_connect
 		(at 80.01 116.84)
@@ -5215,14 +5163,6 @@
 		(uuid "e2a518a9-4882-4803-ad53-9ac56cfbfb70")
 	)
 	(no_connect
-		(at 34.29 92.71)
-		(uuid "e38e1096-59a1-43fc-85fe-b0868ed95177")
-	)
-	(no_connect
-		(at 34.29 97.79)
-		(uuid "e424cba1-ce73-40b4-8dcd-fb23074bb215")
-	)
-	(no_connect
 		(at 80.01 134.62)
 		(uuid "e43331e0-85a6-4668-ac50-543af8ce6149")
 	)
@@ -5237,10 +5177,6 @@
 	(no_connect
 		(at 125.73 129.54)
 		(uuid "ebcdfd22-dd58-4824-8ca8-4dd936c8b5d6")
-	)
-	(no_connect
-		(at 34.29 76.2)
-		(uuid "f8d5a4c6-299a-4c58-afb1-664735ecf17f")
 	)
 	(wire
 		(pts
@@ -5291,16 +5227,6 @@
 			(type default)
 		)
 		(uuid "079497eb-0f50-4e92-bd71-5b4984d07e8b")
-	)
-	(wire
-		(pts
-			(xy 128.27 50.8) (xy 125.73 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0eb3b553-87c4-4d48-8a48-bb16decf3377")
 	)
 	(wire
 		(pts
@@ -5464,16 +5390,6 @@
 	)
 	(wire
 		(pts
-			(xy 128.27 48.26) (xy 125.73 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "30245501-24d4-41af-bc25-ff485eb67c8e")
-	)
-	(wire
-		(pts
 			(xy 231.14 113.03) (xy 233.68 113.03)
 		)
 		(stroke
@@ -5494,6 +5410,16 @@
 	)
 	(wire
 		(pts
+			(xy 128.27 149.86) (xy 125.73 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "328c01b8-351d-42a0-a842-82c4d9fe22ec")
+	)
+	(wire
+		(pts
 			(xy 219.71 143.51) (xy 227.33 143.51)
 		)
 		(stroke
@@ -5511,6 +5437,16 @@
 			(type default)
 		)
 		(uuid "36b17ced-f029-48ac-b639-7cced3926ea8")
+	)
+	(wire
+		(pts
+			(xy 127 55.88) (xy 125.73 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39e992c3-5a07-4633-a627-11c4b1711ac1")
 	)
 	(wire
 		(pts
@@ -5624,6 +5560,26 @@
 	)
 	(wire
 		(pts
+			(xy 127 50.8) (xy 125.73 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "526fcd3d-fb79-4595-b2ad-78ced8cb98cf")
+	)
+	(wire
+		(pts
+			(xy 127 48.26) (xy 125.73 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "53a5d1df-2426-414f-9922-3fa8a1620fd5")
+	)
+	(wire
+		(pts
 			(xy 95.25 27.94) (xy 95.25 38.1)
 		)
 		(stroke
@@ -5664,6 +5620,16 @@
 	)
 	(wire
 		(pts
+			(xy 53.34 26.67) (xy 53.34 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d78870d-c1ad-47e0-aa37-f2efc3a185d8")
+	)
+	(wire
+		(pts
 			(xy 77.47 48.26) (xy 80.01 48.26)
 		)
 		(stroke
@@ -5671,6 +5637,16 @@
 			(type default)
 		)
 		(uuid "6075ea65-54ed-48a0-93c3-b940621d4671")
+	)
+	(wire
+		(pts
+			(xy 76.2 76.2) (xy 80.01 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "64a0922c-5213-4341-a885-c2f5e876b599")
 	)
 	(wire
 		(pts
@@ -5694,7 +5670,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 154.94) (xy 125.73 154.94)
+			(xy 128.27 154.94) (xy 125.73 154.94)
 		)
 		(stroke
 			(width 0)
@@ -5964,16 +5940,6 @@
 	)
 	(wire
 		(pts
-			(xy 53.34 26.67) (xy 53.34 27.94)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bfc73314-9876-4701-8ad1-1dfe63c8460a")
-	)
-	(wire
-		(pts
 			(xy 100.33 38.1) (xy 102.87 38.1)
 		)
 		(stroke
@@ -6084,6 +6050,16 @@
 	)
 	(wire
 		(pts
+			(xy 76.2 78.74) (xy 80.01 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dd9d05b7-c44e-461d-b501-4b20c78f5e98")
+	)
+	(wire
+		(pts
 			(xy 19.05 25.4) (xy 19.05 27.94)
 		)
 		(stroke
@@ -6121,6 +6097,16 @@
 			(type default)
 		)
 		(uuid "e014219c-4abb-49a1-b469-679115701666")
+	)
+	(wire
+		(pts
+			(xy 128.27 152.4) (xy 125.73 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e21fd59e-d5ea-4c0f-be5f-72daf8dcf2f4")
 	)
 	(wire
 		(pts
@@ -6204,6 +6190,16 @@
 	)
 	(wire
 		(pts
+			(xy 127 53.34) (xy 125.73 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f417b6f6-1528-40df-a91d-84024a29ca76")
+	)
+	(wire
+		(pts
 			(xy 191.77 36.83) (xy 199.39 36.83)
 		)
 		(stroke
@@ -6234,7 +6230,7 @@
 	)
 	(global_label "PWM_2"
 		(shape input)
-		(at 128.27 50.8 0)
+		(at 128.27 152.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6244,7 +6240,7 @@
 		)
 		(uuid "1017df60-b022-4395-b237-ab13a43548d6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 137.6051 50.8 0)
+			(at 137.6051 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6298,46 +6294,24 @@
 			)
 		)
 	)
-	(global_label "TIME_PULSE"
-		(shape input)
-		(at 34.29 92.71 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "24abd9c0-9de9-47a9-86bd-7a34a1ddbed2")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 20.1773 92.71 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "EXPRESSLRS_RX"
 		(shape input)
-		(at 34.29 97.79 180)
+		(at 127 55.88 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "2b41e036-60e3-4311-8018-abc2293075a4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 15.8836 97.79 0)
+			(at 145.4064 55.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 				(hide yes)
 			)
 		)
@@ -6366,7 +6340,7 @@
 	)
 	(global_label "PWM_1"
 		(shape input)
-		(at 128.27 48.26 0)
+		(at 128.27 149.86 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6376,7 +6350,7 @@
 		)
 		(uuid "2d5c0d22-65e5-4dc2-a6ae-db0f304d33d1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 137.6051 48.26 0)
+			(at 137.6051 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6432,7 +6406,7 @@
 	)
 	(global_label "PWM_3"
 		(shape input)
-		(at 129.54 154.94 0)
+		(at 128.27 154.94 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6442,7 +6416,7 @@
 		)
 		(uuid "40287a1d-67cc-422f-af16-9bce66c73de6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 138.8751 154.94 0)
+			(at 137.6051 154.94 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6630,44 +6604,22 @@
 	)
 	(global_label "GPS_TX"
 		(shape input)
-		(at 34.29 90.17 180)
+		(at 127 48.26 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "67295f55-08c3-426b-a0e1-ff91136d224f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 24.4106 90.17 0)
+			(at 136.8794 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "BL_TX"
-		(shape input)
-		(at 34.29 76.2 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "71072ede-43de-4e9e-bca8-04a72b56d253")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.862 76.2 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
+				(justify left)
 				(hide yes)
 			)
 		)
@@ -6696,7 +6648,7 @@
 	)
 	(global_label "DEBUG_BL"
 		(shape input)
-		(at 34.29 110.49 180)
+		(at 76.2 78.74 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6706,7 +6658,7 @@
 		)
 		(uuid "89ae833f-f0ea-4c70-911e-726beafbd1eb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 21.7496 110.49 0)
+			(at 63.6596 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6826,28 +6778,6 @@
 			)
 		)
 	)
-	(global_label "BL_RX"
-		(shape input)
-		(at 34.29 78.74 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "bda87aa7-066d-45f8-bd60-998ea5dc4d31")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.5596 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "BOOT0"
 		(shape input)
 		(at 208.28 115.57 180)
@@ -6894,7 +6824,7 @@
 	)
 	(global_label "DEBUG_GR"
 		(shape input)
-		(at 34.29 105.41 180)
+		(at 76.2 76.2 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6904,7 +6834,7 @@
 		)
 		(uuid "d88c9b3c-c0c0-4add-8057-dbf8438204f3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 21.5077 105.41 0)
+			(at 63.4177 76.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6938,66 +6868,44 @@
 	)
 	(global_label "GPS_RX"
 		(shape input)
-		(at 34.29 87.63 180)
+		(at 127 50.8 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "eb07ffe9-5a55-4b02-bf4a-e8553c2b5663")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 24.1082 87.63 0)
+			(at 137.1818 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 				(hide yes)
 			)
 		)
 	)
 	(global_label "EXPRESSLRS_TX"
 		(shape input)
-		(at 34.29 100.33 180)
+		(at 127 53.34 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "f1a682df-f694-445b-bea8-f9fab862a7a2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 16.186 100.33 0)
+			(at 145.104 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "GPS_NRST"
-		(shape input)
-		(at 34.29 85.09 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "f7b373d6-6b9e-4bda-89e5-92161d2099aa")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 21.8101 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
+				(justify left)
 				(hide yes)
 			)
 		)
@@ -7290,72 +7198,6 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/75ac3cac-8139-4de4-a18b-e340ad98605a"
 					(reference "#PWR044")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 53.34 26.67 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "13860309-b821-491c-b3b5-ce44a8a7b34e")
-		(property "Reference" "#FLG02"
-			(at 53.34 24.765 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 53.34 21.59 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 53.34 26.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 53.34 26.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 53.34 26.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "ddbb05a7-056b-496b-bfef-14954e96988b")
-		)
-		(instances
-			(project "Flight Controller"
-				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/75ac3cac-8139-4de4-a18b-e340ad98605a"
-					(reference "#FLG02")
 					(unit 1)
 				)
 			)
@@ -10847,6 +10689,72 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/75ac3cac-8139-4de4-a18b-e340ad98605a"
 					(reference "#PWR035")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 53.34 26.67 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fd629675-516e-443c-9d7a-b9a979ffa3ee")
+		(property "Reference" "#FLG02"
+			(at 53.34 24.765 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 53.34 21.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 53.34 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 53.34 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 53.34 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b88d4163-d874-488b-b6bb-f092e9bc7635")
+		)
+		(instances
+			(project ""
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/75ac3cac-8139-4de4-a18b-e340ad98605a"
+					(reference "#FLG02")
 					(unit 1)
 				)
 			)
