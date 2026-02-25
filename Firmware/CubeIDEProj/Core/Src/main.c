@@ -24,6 +24,7 @@
 /* USER CODE BEGIN Includes */
 #include "INA219.h"
 #include "BMI323.h"
+#include "BNO055.h"
 #include "ENS220.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -175,20 +176,39 @@ int main(void)
   }
   printf("Scan complete.\r\n");
 
-  	 //INA219_init();
+//     if (ENS220_init() != 0 )
+//     {
+//    	 printf("ENS220 init failed!\n");
+//     }
+//
+//  	  HAL_Delay(10);
 
-     if (ENS220_init() != 0 )
-     {
-    	 printf("ENS220 init failed!\n");
-     }
+  	  BNO055_Quaternion_t quat; //FIXME FOR TESTING
 
-  	  HAL_Delay(10);
-
-      if (BMI323_fullConfig() != 0)
+      if (BNO055_Init() != 0)
       {
-          printf("BMI323 init failed!\n");
+          printf("BNO055 init failed!\n");
       }
 
+      while (1)
+      {
+          if (BNO055_ReadQuaternion(&quat) == 0)
+          {
+              // Convert raw int16 to unit float by dividing by 16384
+              float w = quat.w / 16384.0f;
+              float x = quat.x / 16384.0f;
+              float y = quat.y / 16384.0f;
+              float z = quat.z / 16384.0f;
+
+              printf("W: %.4f  X: %.4f  Y: %.4f  Z: %.4f\r\n", w, x, y, z);
+          }
+          else
+          {
+              printf("Quaternion read failed\r\n");
+          }
+
+          HAL_Delay(100);
+      }
 
 
 

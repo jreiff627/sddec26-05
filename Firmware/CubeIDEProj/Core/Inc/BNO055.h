@@ -66,7 +66,7 @@ extern I2C_HandleTypeDef hi2c1;
 #define PWR_MODE 0x3E
 #define SYS_TRIGGER 0x3F
 
-#define BNO055_I2C_ADDR 0x28 //COM3 gnd 0x28 -- COM3 high 0x29
+#define BNO055_I2C_ADDR 0x29 //COM3 gnd 0x28 -- COM3 high 0x29
 
 //operating modes
 typedef enum {
