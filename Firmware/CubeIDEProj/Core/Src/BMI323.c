@@ -4,8 +4,6 @@
 #include "main.h"
 #include "stm32h7xx_hal_i2c.h"
 
-extern I2C_HandleTypeDef hi2c1;
-
 int BMI323_fullConfig(void){
 	//check connection
 	HAL_Delay(50);

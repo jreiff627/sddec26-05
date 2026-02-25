@@ -8,6 +8,8 @@
 #ifndef INA219_H_
 #define INA219_H_
 #include <stdint.h>
+#include "stm32h7xx_hal.h"
+extern I2C_HandleTypeDef hi2c3;
 
 // Register addresses
 #define INA219_configReg 0x00
@@ -23,7 +25,8 @@
 #define INA219_cal 0x20C4
 #define r_shunt 0.005
 #define v_shunt 0.160
-#define P_LSB 5.12
+#define p_shunt 5.12
+#define P_LSB (I_LSB * 20)
 
 
 // Function declarations

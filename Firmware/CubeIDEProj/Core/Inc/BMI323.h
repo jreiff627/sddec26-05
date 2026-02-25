@@ -9,6 +9,8 @@
 #define BMI323_H_
 
 #include <stdint.h>
+#include "stm32h7xx_hal.h"
+extern I2C_HandleTypeDef hi2c1;
 
 // Register addresses
 #define BMI323_ChipIDReg      0x00

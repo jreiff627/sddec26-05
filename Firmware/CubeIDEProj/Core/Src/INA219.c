@@ -4,8 +4,6 @@
 #include "main.h"
 #include "stm32h7xx_hal_i2c.h"
 
-extern I2C_HandleTypeDef hi2c3;
-
 
 uint16_t INA219_readRegister(uint8_t reg)
 {
