@@ -1785,6 +1785,16 @@
 		)
 		(uuid bb89830c-ccdd-440e-ab4c-0917507b114c)
 	)
+	(text "I~ 5mA"
+		(exclude_from_sim no)
+		(at 180.086 103.124 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "0e41e54f-e975-4ee9-829a-695ed3aa0cb5")
+	)
 	(text "From Table 1 Recommended Componenet Selections for AP63203"
 		(exclude_from_sim no)
 		(at 75.692 57.912 0)
@@ -1794,16 +1804,6 @@
 			)
 		)
 		(uuid "372c3a3e-145c-499c-bc91-83cad079bbd3")
-	)
-	(text "I~ 5mA"
-		(exclude_from_sim no)
-		(at 183.896 103.124 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "8c212552-ebc6-4f89-b6b0-8f7f61c88609")
 	)
 	(text "Voltage Input Range (3.8V - 32V)\n"
 		(exclude_from_sim no)
@@ -1849,6 +1849,12 @@
 		(uuid "08efeefd-2e48-4677-aa9c-4a1979b724d4")
 	)
 	(junction
+		(at 173.99 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0d353ce8-2d18-4c56-885c-d8d51088cdbb")
+	)
+	(junction
 		(at 233.68 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1877,12 +1883,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "356c28ed-fd0b-4b7c-9df8-edbde25e05ea")
-	)
-	(junction
-		(at 177.8 86.36)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5681dfc1-c1ae-4960-a0ff-3fef3ffea139")
 	)
 	(junction
 		(at 201.93 86.36)
@@ -1950,13 +1950,13 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 101.6) (xy 177.8 102.87)
+			(xy 173.99 101.6) (xy 173.99 102.87)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "20eb40a6-4b4b-4b7d-99fc-6939fa2f7bb8")
+		(uuid "1dc5e7e2-e9c9-4cd6-ab4d-9b1526178a68")
 	)
 	(wire
 		(pts
@@ -2130,17 +2130,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 86.36) (xy 177.8 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "930794f4-8bfe-47da-b91f-b884620432a7")
-	)
-	(wire
-		(pts
-			(xy 165.1 86.36) (xy 177.8 86.36)
+			(xy 165.1 86.36) (xy 173.99 86.36)
 		)
 		(stroke
 			(width 0)
@@ -2160,6 +2150,16 @@
 	)
 	(wire
 		(pts
+			(xy 173.99 87.63) (xy 173.99 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "98dfaf42-7f71-472a-a14b-01d43efbdddb")
+	)
+	(wire
+		(pts
 			(xy 147.32 91.44) (xy 118.11 91.44)
 		)
 		(stroke
@@ -2167,16 +2167,6 @@
 			(type default)
 		)
 		(uuid "9c72bf3e-40ac-476b-8d5f-7868c551760f")
-	)
-	(wire
-		(pts
-			(xy 177.8 95.25) (xy 177.8 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9de5d9f0-a923-4b71-b10b-8dacdd100f4c")
 	)
 	(wire
 		(pts
@@ -2290,13 +2280,13 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 86.36) (xy 182.88 86.36)
+			(xy 173.99 95.25) (xy 173.99 96.52)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "df8162e5-a325-45dc-839d-d0173c294171")
+		(uuid "d6dc7b4d-8713-415c-b354-8d45b5b00b25")
 	)
 	(wire
 		(pts
@@ -2367,6 +2357,16 @@
 			(type default)
 		)
 		(uuid "fe443b02-8228-4659-9800-e889f3f08724")
+	)
+	(wire
+		(pts
+			(xy 173.99 86.36) (xy 180.34 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff0cea82-4ed9-4358-99cf-056e297be6be")
 	)
 	(label "SW_3V3"
 		(at 121.92 86.36 0)
@@ -3009,16 +3009,16 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 177.8 99.06 0)
+		(at 173.99 99.06 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "35dce694-9a9c-49ae-8c6b-bfe82db896c7")
+		(uuid "2ec2e712-65d3-45f2-b48e-8df402e1df92")
 		(property "Reference" "R7"
-			(at 180.34 97.7899 0)
+			(at 176.53 97.7899 0)
 			(effects
 				(font
 					(size 1.016 1.016)
@@ -3026,8 +3026,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "280 Ω"
-			(at 180.34 100.3299 0)
+		(property "Value" "X Ω"
+			(at 176.53 100.3299 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3036,7 +3036,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 177.8 99.06 0)
+			(at 173.99 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3045,7 +3045,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 177.8 99.06 0)
+			(at 173.99 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3054,7 +3054,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 177.8 99.06 0)
+			(at 173.99 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3063,10 +3063,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "219a4962-e623-4f76-832b-1841e187ae04")
+			(uuid "6a7fa3d1-4370-454f-a17c-f6e6fe2cdcc1")
 		)
 		(pin "2"
-			(uuid "53c068a9-c570-4e82-8a83-b92a7f491df0")
+			(uuid "3a9baabc-2c33-45ef-8924-1a7f20a00a24")
 		)
 		(instances
 			(project "Flight Controller"
@@ -3544,84 +3544,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:LED")
-		(at 177.8 91.44 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "67d18151-98b5-43c8-afc2-ca6fca1fd3fb")
-		(property "Reference" "D3"
-			(at 181.61 91.7574 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "RED LED"
-			(at 180.848 94.234 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "sd_dec_6:LED0805-R-RD"
-			(at 177.8 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C84259.html"
-			(at 177.8 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Light emitting diode"
-			(at 177.8 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Pins" "1=K 2=A"
-			(at 177.8 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "6b6613bb-9433-4027-ad89-fdb9177abdf8")
-		)
-		(pin "1"
-			(uuid "5e341c87-cff8-4cea-8f4c-7b1871d73ce4")
-		)
-		(instances
-			(project "Flight Controller"
-				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "D3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Regulator_Linear:MIC5317-1.8xM5")
 		(at 219.71 86.36 0)
 		(unit 1)
@@ -3693,6 +3615,84 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
 					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 173.99 91.44 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a3ef8331-bb9e-4643-84cc-f02c0f4594ad")
+		(property "Reference" "D3"
+			(at 177.8 91.7574 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "RED LED"
+			(at 177.038 94.234 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:LED0805-R-RD"
+			(at 173.99 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C84260.html?s_z=n_LED%2520GREEN"
+			(at 173.99 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 173.99 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 173.99 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "36a6cdaa-6b37-4e8d-a372-ab1866f8d698")
+		)
+		(pin "1"
+			(uuid "b1ea4b16-a92f-493e-9c90-d54b151205c6")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
+					(reference "D3")
 					(unit 1)
 				)
 			)
@@ -3780,7 +3780,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 182.88 86.36 270)
+		(at 180.34 86.36 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3789,7 +3789,7 @@
 		(fields_autoplaced yes)
 		(uuid "a96263c5-91a2-4a57-a3a5-3c9705d9c231")
 		(property "Reference" "#PWR022"
-			(at 179.07 86.36 0)
+			(at 176.53 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3798,7 +3798,7 @@
 			)
 		)
 		(property "Value" "+3.3V"
-			(at 186.69 86.3599 90)
+			(at 184.15 86.3599 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3807,7 +3807,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 182.88 86.36 0)
+			(at 180.34 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3816,7 +3816,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 182.88 86.36 0)
+			(at 180.34 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3825,7 +3825,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 182.88 86.36 0)
+			(at 180.34 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3840,6 +3840,72 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
 					(reference "#PWR022")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 173.99 102.87 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "c4d9688c-5d2c-4cf1-a6d8-bae3fc394d4f")
+		(property "Reference" "#PWR030"
+			(at 173.99 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 173.99 107.95 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 173.99 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 173.99 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 173.99 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c4459d44-7044-49da-b603-2d5a9746853b")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
+					(reference "#PWR030")
 					(unit 1)
 				)
 			)
@@ -4155,72 +4221,6 @@
 			(project ""
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
 					(reference "U6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 177.8 102.87 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "f08de5a9-ea17-42f7-9075-6385c6efe324")
-		(property "Reference" "#PWR030"
-			(at 177.8 109.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 177.8 107.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 177.8 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 177.8 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 177.8 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "3dd6e80f-4674-4879-9b20-b538436dfeab")
-		)
-		(instances
-			(project "Flight Controller"
-				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/2436aa9c-8db0-414a-b284-72281ab10215"
-					(reference "#PWR030")
 					(unit 1)
 				)
 			)

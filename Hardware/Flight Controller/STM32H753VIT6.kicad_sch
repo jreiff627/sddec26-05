@@ -1168,7 +1168,6 @@
 					)
 					(alternate "FMC_NWE" bidirectional line)
 					(alternate "HRTIM_EEV3" bidirectional line)
-					(alternate "" input line)
 					(alternate "USART2_TX" bidirectional line)
 				)
 				(pin bidirectional line
@@ -1194,7 +1193,6 @@
 					(alternate "FMC_NWAIT" bidirectional line)
 					(alternate "I2S3_SDO" bidirectional line)
 					(alternate "LTDC_B2" bidirectional line)
-					(alternate "" input line)
 					(alternate "SAI1_D1" bidirectional line)
 					(alternate "SAI1_SD_A" bidirectional line)
 					(alternate "SAI4_D1" bidirectional line)
@@ -10267,7 +10265,6 @@
 		)
 		(pin "86"
 			(uuid "da8906f7-e2a4-4b75-8574-0e29359faa36")
-			(alternate "PD5")
 		)
 		(pin "3"
 			(uuid "7a77e026-d252-4ef6-9a36-07b2e06a0ee0")
@@ -10343,7 +10340,6 @@
 		)
 		(pin "87"
 			(uuid "2545aecc-c789-4d55-bde7-dd8efc9e2125")
-			(alternate "PD6")
 		)
 		(pin "88"
 			(uuid "087875a3-f179-42ea-b063-76fb64cfb185")
