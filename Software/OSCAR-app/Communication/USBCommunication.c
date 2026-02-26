@@ -32,6 +32,7 @@ Provides the sp functions and configurations functions. */
 
 //Function prototypes go here so they can be referenced by the napi_value calls
 char* populateAll(const char* command);
+char* updateValue(const char* command, const char *payload);
 
 /**
     Function wrapper for populateAll().
@@ -72,14 +73,79 @@ napi_value PopulateAll(napi_env env, napi_callback_info info){
     return return_val;
 }
 
+napi_value UpdateValue(napi_env env, napi_callback_info info){
+    size_t argc = 2;
+    napi_value args[2];
+
+    napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+
+    if (argc < 2) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
+
+    //Read command string
+    size_t command_size;
+    napi_get_value_string_utf8(env, args[0], NULL, 0, &command_size);
+
+    char* command = (char*)malloc(command_size + 1);
+    if (!command) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
+
+    napi_get_value_string_utf8(env, args[0], command, command_size + 1, &command_size);
+
+    // Read payload string
+    size_t payload_size;
+    napi_get_value_string_utf8(env, args[1], NULL, 0, &payload_size);
+
+    char* payload = (char*)malloc(payload_size + 1);
+    if (!payload) {
+        free(command);
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
+
+    napi_get_value_string_utf8(env, args[1], payload, payload_size + 1, &payload_size);
+
+    // Call C function
+    char* result = updateValue(command, payload);
+
+    free(command);
+    free(payload);
+
+    if (result == NULL) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
+
+    napi_value return_val;
+    napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
+
+    free(result);
+
+    return return_val;
+}
+
 /**
     Function that initializes a bunch of napi_value
         information so that functions can be called
         from JS
 */
 napi_value Init(napi_env env, napi_value exports){
-    napi_property_descriptor desc = { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 };
-    napi_define_properties(env, exports, 1, &desc);
+
+    napi_property_descriptor desc[] = {
+        { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 },
+        { "updateValue", 0, UpdateValue, 0, 0, 0, napi_default, 0 }
+    };
+
+    napi_define_properties(env, exports, 2, desc);
+
     return exports;
 }
 
@@ -366,14 +432,14 @@ char* populateAll(const char* command){
         then returns the value of write_to_port with 
         the given values.
 */
-char* updateValue(const char* command, const unsigned char *payload){
+char* updateValue(const char* command, const char *payload){
     unsigned short header = map_command(command);
 
     if(header == 0xFFFF){
         return NULL;
     }
 
-    return write_to_port(COM_PORT, header, payload, strlen(payload));
+    return write_to_port(COM_PORT, header, (const unsigned char*)payload, strlen(payload));
 }
 
 /*Need main function for testing. Do not think will use main function in 
