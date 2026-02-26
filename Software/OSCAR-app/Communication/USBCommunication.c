@@ -33,6 +33,13 @@ Provides the sp functions and configurations functions. */
 //Function prototypes go here so they can be referenced by the napi_value calls
 char* populateAll(const char* command);
 
+/**
+    Function wrapper for populateAll().
+        Converts C types to be compatible with Javascript 
+        types and vis versa. When calling function in JS
+        to populate an entire page, this function is what
+        will be called.
+*/
 napi_value PopulateAll(napi_env env, napi_callback_info info){
     size_t argc = 1;
     napi_value args[1];
@@ -65,6 +72,11 @@ napi_value PopulateAll(napi_env env, napi_callback_info info){
     return return_val;
 }
 
+/**
+    Function that initializes a bunch of napi_value
+        information so that functions can be called
+        from JS
+*/
 napi_value Init(napi_env env, napi_value exports){
     napi_property_descriptor desc = { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 };
     napi_define_properties(env, exports, 1, &desc);
@@ -76,8 +88,11 @@ NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
 /*C to USB communication section ------------------------------------------------------------*/
 
 
-/*This function maps commands to their hex value
-    Leave this function at the top since it will be expanding*/
+/**
+    This function maps commands to their hex value
+        Leave this function at the top since it 
+        will be expanding
+*/
 unsigned short map_command(const char* command){
     //Testing Connection
     if(strcmp(command, "GetConnection") == 0) return 0x8000;
@@ -97,8 +112,9 @@ unsigned short map_command(const char* command){
     return 0xFFFF;  //unknown value
 }
 
-/* Helper function for error handling. This example was taken from the libserialport
-    git repository. Used for error handling
+/**
+    Helper function for error handling. This example was taken from the libserialport
+        git repository. Used for error handling
 */
 int check(enum sp_return result){
 	//For this example we'll just exit on any error by calling abort().
@@ -129,13 +145,12 @@ int check(enum sp_return result){
 
 
 /* This function reads from a port. Most of the time
-    our stuff is setup to only send us information
-    as a response to what we send but if/when we setup
-    receiving a constant stream of data for streaming
-    or we that display that will show the orientation
-    of the drone this code will probably be helpful
-
-Need a function to read from the port*/
+        our stuff is setup to only send us information
+        as a response to what we send but if/when we setup
+        receiving a constant stream of data for streaming
+        or we that display that will show the orientation
+        of the drone this code will probably be helpful
+*/
 int read_json_from_port(const char *port_name){
     struct sp_port *port;
     char buffer[READ_BUFFER_SIZE];
@@ -202,33 +217,11 @@ int read_json_from_port(const char *port_name){
         return 0;
 }
 
+/**
+    Function that writes to port. Will be called by another 
+        function that is called from JS files. 
 
-/*
-//general connection check command
-e_GetConnection =				0x8000u,
-
-//Power and Battery Section
-e_SetVoltMeterSource =			0x8001u,
-e_SetCurrentMeterSource =			0x8002u,
-e_SetMinCellVoltage =			0x8003u,
-e_SetWarningCellVoltage =			0x8004u,
-e_SetBatteryCapacity =			0x8005u,
-e_SetVoltageCalibrationOffset =		0x8006u,
-e_SetCurrentScale =				0x8007u,
-e_SetCurrentOffset =				0x8008u,*/
-
-
-/*Use sp_blocking_write(port, buf, count, timeout_ms)
-    Only different between this and sp_blocking_read is
-    buf containts the bytes to write, count is the request
-    number of bytes to write and on success it will return
-    the number of bytes written on success. Can use this to
-    get a success rate*/
-/* Function that writes to port. Will be called by another function
-    that is called from JS files. 
-
-    TODO: Will need to be updated to return the json formatted value to 
-    JS file that called this.
+    TODO: add port checking functionality
 
 */
 char* write_to_port(const char *port_name, unsigned short header, const unsigned char *payload, int payload_length){
@@ -280,7 +273,6 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
         return NULL;
     }
 
-
     printf("Sent %d bytes\n", bytes_written);
 
     /*Validating header example:
@@ -296,6 +288,10 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
     }*/
 
     /*If nothing prints add check(sp_flush(port, SP_BUF_INPUT));*/
+
+
+
+    //TODO: Add handshake validation
 
 
     //wait for response
@@ -345,25 +341,14 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
     sp_free_port(port);
 
     return json_string_heap;
-
-    //return 0;
 }
 
-/*Need a function to close the port*/
-int close_port(struct sp_port *port_struct){
-    check(sp_close(port_struct));
-    sp_free_port(port_struct);
-    return 0;
-}
-
-/*Need a function to test connection to the port after opening*/
-
-/*Need a function to match header name with nums*/
-
-/*Need a function to populate whole page*/
-
-/*Need a function to send request for 1 item at a time*/
-
+/**
+    Function that populates an entire page. 
+        maps the header to its hex value, verifies it
+        then returns the value of write_to_port with 
+        the given values.
+*/
 char* populateAll(const char* command){
     unsigned short header = map_command(command);
 
@@ -371,8 +356,24 @@ char* populateAll(const char* command){
         return NULL;
     }
 
-    //Pass NULL payload for now
+    //Pass NULL payload for updating an entire page
     return write_to_port(COM_PORT, header, NULL, 0);
+}
+
+/**
+    Function that updates a single value on a page. 
+        maps the header to its hex value, verifies it
+        then returns the value of write_to_port with 
+        the given values.
+*/
+char* updateValue(const char* command, const unsigned char *payload){
+    unsigned short header = map_command(command);
+
+    if(header == 0xFFFF){
+        return NULL;
+    }
+
+    return write_to_port(COM_PORT, header, payload, strlen(payload));
 }
 
 /*Need main function for testing. Do not think will use main function in 
