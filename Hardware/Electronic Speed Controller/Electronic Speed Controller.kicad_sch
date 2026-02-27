@@ -1406,13 +1406,14 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "r1 = 100k\nr2 = 10k"
+	(text "r1 = 100k\nr2 = 10k\nL = 10uH (need to handle 2.5A)(100mOhm or less DCR)\nC1 = 10 uF (low esr for transient filtering) \n			(need to handle voltage spike)\nC2 = 2x22uF low esr (need to handle voltage spike)\nC3 = 100nF\nC4 = 10pF to 220pF"
 		(exclude_from_sim no)
-		(at 128.016 208.026 0)
+		(at 123.19 203.708 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
+			(justify left)
 		)
 		(uuid "1160ea8f-7bfe-4e48-b460-3d53cc7acdac")
 	)
@@ -1437,7 +1438,7 @@
 		)
 		(uuid "52d3e646-3317-4f56-a15d-5612dbfc0a64")
 	)
-	(text "3.3v - ~2v = 1.3v\n1.3v/4.7k =~ 28mA\nDC Forward current rated to 30mA"
+	(text "3.3v - ~2v = 1.3v\n1.3v/4.7k =~ 28mA\nDC Forward current rated to 30mA\n\nTODO UPDATE TO BE LESS CURRENT\n"
 		(exclude_from_sim no)
 		(at 119.634 113.792 0)
 		(effects
@@ -1502,6 +1503,12 @@
 		(uuid "2e94cb44-7b8b-4fc7-b092-4ddf46c50d4d")
 	)
 	(junction
+		(at 107.95 176.53)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "36423219-bc7e-4d2d-a9a8-295fbc79d28c")
+	)
+	(junction
 		(at 87.63 166.37)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1530,6 +1537,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "80caec0b-0ae7-4c61-ba45-3725cd4e58bc")
+	)
+	(junction
+		(at 113.03 166.37)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "91b030a4-efec-4e72-b03e-9696c1edb446")
 	)
 	(junction
 		(at 107.95 153.67)
@@ -1668,6 +1681,16 @@
 			(type default)
 		)
 		(uuid "25b88beb-da6c-4857-a8bc-d117d1e52734")
+	)
+	(wire
+		(pts
+			(xy 113.03 166.37) (xy 115.57 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "26ff5cce-7e6a-46c2-b674-a7251e740e1d")
 	)
 	(wire
 		(pts
@@ -1891,6 +1914,16 @@
 	)
 	(wire
 		(pts
+			(xy 107.95 176.53) (xy 113.03 176.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c7941eb-dc18-41f8-b98d-421ec8e72a09")
+	)
+	(wire
+		(pts
 			(xy 107.95 153.67) (xy 107.95 166.37)
 		)
 		(stroke
@@ -1921,7 +1954,7 @@
 	)
 	(wire
 		(pts
-			(xy 107.95 166.37) (xy 115.57 166.37)
+			(xy 107.95 166.37) (xy 113.03 166.37)
 		)
 		(stroke
 			(width 0)
@@ -1938,6 +1971,16 @@
 			(type default)
 		)
 		(uuid "9faaeebe-cb0b-4b7f-8a93-a4707ba5a03d")
+	)
+	(wire
+		(pts
+			(xy 113.03 176.53) (xy 113.03 173.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "abf87ebd-9756-4766-9a8d-fd9ceb3cec4a")
 	)
 	(wire
 		(pts
@@ -1968,6 +2011,16 @@
 			(type default)
 		)
 		(uuid "bef49d01-35b0-4338-81e5-2f04b6f45b6b")
+	)
+	(wire
+		(pts
+			(xy 113.03 168.91) (xy 113.03 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bf7284bd-a2d9-4699-84b3-20b8418311e0")
 	)
 	(wire
 		(pts
@@ -4552,7 +4605,7 @@
 				)
 			)
 		)
-		(property "Value" "L_Small"
+		(property "Value" "10uH"
 			(at 101.6 163.83 90)
 			(effects
 				(font
@@ -4621,7 +4674,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DS_C3"
+		(property "Value" "100nF"
 			(at 90.17 163.8362 0)
 			(effects
 				(font
@@ -4689,7 +4742,7 @@
 				)
 			)
 		)
-		(property "Value" "DS_R1"
+		(property "Value" "100k"
 			(at 96.52 151.384 90)
 			(effects
 				(font
@@ -4949,10 +5002,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "582f3832-5a34-43e6-854f-a3785377b70c")
 		(property "Reference" "C12"
-			(at 110.49 170.1862 0)
+			(at 101.346 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4960,8 +5012,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DS_C2"
-			(at 110.49 172.7262 0)
+		(property "Value" "22uF"
+			(at 101.346 172.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5028,7 +5080,7 @@
 				)
 			)
 		)
-		(property "Value" "DS_R2"
+		(property "Value" "10k"
 			(at 31.496 163.576 0)
 			(effects
 				(font
@@ -5232,7 +5284,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DS_C1"
+		(property "Value" "10uF"
 			(at 50.8 171.4562 0)
 			(effects
 				(font
@@ -5707,6 +5759,76 @@
 			(project ""
 				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4"
 					(reference "U5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 113.03 171.45 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a3ad435a-063b-4355-b28d-be8a90b3c94a")
+		(property "Reference" "C13"
+			(at 115.57 170.1862 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "22uF"
+			(at 115.57 172.7262 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 113.03 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 113.03 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 113.03 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ee79a1b6-5f05-4413-ad71-e7eee33cc290")
+		)
+		(pin "2"
+			(uuid "3724763a-7cf1-4726-b44f-c1c841b26f15")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4"
+					(reference "C13")
 					(unit 1)
 				)
 			)
