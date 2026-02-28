@@ -41,6 +41,12 @@ typedef enum
 
 	e_GetInitalValuesVolt =			0x8009u,
 
+	//Power and Battery Section - Power State info
+	e_GetPowerStateConnection =		0x800Au,
+	e_GetPowerStateBatVolt = 		0x800Bu,
+	e_GetPowerStatemAhUsed =  		0x800Cu,
+	e_GetPowerStateCurrentDraw =	0x800Du,
+
 
 
 } RecieveMessageType;
@@ -63,6 +69,12 @@ typedef enum
 	e_ResSetCurrentOffset =				0x5008u,
 
 	e_ResGetInitalValuesVolt = 			0x5009u,
+
+	//Power and Battery Section - Power State info
+	e_ResGetPowerStateConnection =		0x500Au,
+	e_ResGetPowerStateBatVolt = 		0x500Bu,
+	e_ResGetPowerStatemAhUsed =  		0x500Cu,
+	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
 } ResponseMessageType;
 

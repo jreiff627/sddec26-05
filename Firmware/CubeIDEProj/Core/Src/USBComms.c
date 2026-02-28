@@ -167,6 +167,49 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			break;
 		}
 
+		case(e_GetPowerStateConnection):
+		{
+			ResponseJSON = cJSON_CreateObject();
+			cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
+			ResponseCmd = e_ResGetPowerStateConnection;
+		}
+
+		case(e_GetPowerStateBatVolt):
+		{
+			ResponseJSON = cJSON_CreateObject();
+			cJSON* VoltageJSON = cJSON_CreateObject();
+			cJSON* JSONValue = cJSON_CreateNumber(25);
+
+			cJSON_AddItemToObject(VoltageJSON, "Battery Voltage", JSONValue);
+
+			cJSON_AddItemToObject(ResponseJSON, "Power State Battery Voltage", VoltageJSON);
+			ResponseCmd = e_ResGetPowerStateBatVolt;
+		}
+
+		case(e_GetPowerStatemAhUsed):
+		{
+			ResponseJSON = cJSON_CreateObject();
+			cJSON* mAhJSON = cJSON_CreateObject();
+			cJSON* JSONValue = cJSON_CreateNumber(1000);
+
+			cJSON_AddItemToObject(mAhJSON, "mAh Used", JSONValue);
+
+			cJSON_AddItemToObject(ResponseJSON, "Power State mAh Used", mAhJSON);
+			ResponseCmd = e_ResGetPowerStatemAhUsed;
+		}
+
+		case(e_GetPowerStateCurrentDraw):
+		{
+			ResponseJSON = cJSON_CreateObject();
+			cJSON* CurrentDrawJSON = cJSON_CreateObject();
+			cJSON* JSONValue = cJSON_CreateNumber(250);
+
+			cJSON_AddItemToObject(CurrentDrawJSON, "Current Draw", JSONValue);
+
+			cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
+			ResponseCmd = e_ResGetPowerStateCurrentDraw;
+		}
+
 
 		default:
 		{
