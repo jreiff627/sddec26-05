@@ -172,6 +172,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			ResponseJSON = cJSON_CreateObject();
 			cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
 			ResponseCmd = e_ResGetPowerStateConnection;
+			break;
 		}
 
 		case(e_GetPowerStateBatVolt):
@@ -184,6 +185,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			cJSON_AddItemToObject(ResponseJSON, "Power State Battery Voltage", VoltageJSON);
 			ResponseCmd = e_ResGetPowerStateBatVolt;
+			break;
 		}
 
 		case(e_GetPowerStatemAhUsed):
@@ -196,6 +198,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			cJSON_AddItemToObject(ResponseJSON, "Power State mAh Used", mAhJSON);
 			ResponseCmd = e_ResGetPowerStatemAhUsed;
+			break;
 		}
 
 		case(e_GetPowerStateCurrentDraw):
@@ -208,6 +211,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
 			ResponseCmd = e_ResGetPowerStateCurrentDraw;
+			break;
 		}
 
 
