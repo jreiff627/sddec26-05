@@ -5,12 +5,15 @@
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "main": "main.js",
+  "main": "Components/main.js",
   "scripts": {
     "start": "electron .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {
     "electron": "^40.1.0"
+  },
+  "dependencies": {
+    "node-addon-api": "^8.5.0"
   }
 }
