@@ -16,7 +16,6 @@
 # Build output directories
 Debug/
 Release/
-build/
 Build/
 Obj/
 obj/
@@ -117,6 +116,7 @@ jspm_packages/
 dist/
 out/
 build/
+!build/Release/serial_addon.node
 *.app
 *.exe
 *.deb
