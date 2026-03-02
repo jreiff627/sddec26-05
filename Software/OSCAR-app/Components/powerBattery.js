@@ -32,6 +32,10 @@ function refreshBackendStatus() {
   const data = window.backendAPI.populateAll("GetInitialValuesVolt");
   if (!data) return;
 
+  // Example usage of updateValue function
+  // const result = window.backendAPI.updateValue("SetVoltMeter", "3.7");
+  // console.log(result);
+
   // VoltagePageValues contains the settings from the C backend
   populateSettings(data.VoltagePageValues);
   updateTelemetry(data.VoltagePageValues);

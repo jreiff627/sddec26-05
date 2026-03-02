@@ -16,11 +16,14 @@ Provides the sp functions and configurations functions. */
 #include <windows.h>
 
 #define READ_BUFFER_SIZE 1024
-#define COM_PORT "COM3"
+//#define COM_PORT "COM3"
 #define BAUD_RATE 115200
 #define START_BITS 1
 #define STOP_BITS 1
 #define DATA_BITS 8
+
+static char verified_port[64] = {0};
+static int port_verified = 0;
 
 /*Node-API section. -------------------------------------------------------------------------
     Comment out when testing with just C code.
@@ -153,7 +156,6 @@ NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
 
 /*C to USB communication section ------------------------------------------------------------*/
 
-
 /**
     This function maps commands to their hex value
         Leave this function at the top since it 
@@ -213,7 +215,84 @@ int check(enum sp_return result){
     }
 }
 
+/**
+    Function that should check all COM ports in use on the machine and try to handshake
+        with them all until it handshakes with the one that provides the proper response.
+        That port is then set at the verified_port that will be used by other functions
+        when requesing/updating information.
+*/
+int find_com_port(unsigned short handshake_header,
+                  unsigned short expected_ack,
+                  char *out_port_name,
+                  size_t max_len){
+    struct sp_port **port_list;
 
+    if (sp_list_ports(&port_list) != SP_OK) {
+        printf("Failed to list ports\n");
+        return 0;
+    }
+
+    for (int i = 0; port_list[i] != NULL; i++) {
+
+        struct sp_port *port = port_list[i];
+        const char *port_name = sp_get_port_name(port);
+
+        printf("Testing %s...\n", port_name);
+
+        // Open
+        if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK)
+            continue;
+
+        // Configure
+        sp_set_baudrate(port, BAUD_RATE);
+        sp_set_bits(port, DATA_BITS);
+        sp_set_parity(port, SP_PARITY_NONE);
+        sp_set_stopbits(port, STOP_BITS);
+
+        // Build handshake packet
+        unsigned char packet[2];
+        packet[0] = (handshake_header >> 8) & 0xFF;
+        packet[1] = handshake_header & 0xFF;
+
+        // Flush buffers first
+        sp_flush(port, SP_BUF_INPUT);
+        sp_flush(port, SP_BUF_OUTPUT);
+
+        // Send handshake
+        int written = sp_blocking_write(port, packet, 2, 500);
+        if (written < 0) {
+            sp_close(port);
+            continue;
+        }
+
+        // Read response
+        unsigned char response[16];
+        int bytes_read = sp_blocking_read(port, response, sizeof(response), 1000);
+
+        if (bytes_read >= 2) {
+
+            unsigned short response_header =
+                (response[0] << 8) | response[1];
+
+            if (response_header == expected_ack) {
+
+                printf("Device found on %s\n", port_name);
+
+                strncpy(out_port_name, port_name, max_len - 1);
+                out_port_name[max_len - 1] = '\0';
+
+                sp_close(port);
+                sp_free_port_list(port_list);
+                return 1;
+            }
+        }
+
+        sp_close(port);
+    }
+
+    sp_free_port_list(port_list);
+    return 0;
+}
 
 
 /* This function reads from a port. Most of the time
@@ -320,8 +399,6 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
     check(sp_set_parity(port, SP_PARITY_NONE));
     check(sp_set_stopbits(port, STOP_BITS));
 
-    printf("Sending handshake...\n");
-
     //Build handshake packet
     unsigned char packet[256];
     int index = 0;
@@ -347,30 +424,26 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
 
     printf("Sent %d bytes\n", bytes_written);
 
-    /*Validating header example:
-    
-    if (bytes_read >= 2) {
-        unsigned short header = (response[0] << 8) | response[1];
-
-        if (header == 0x9000) {
-            printf("Valid ACK received\n");
-        } else {
-            printf("Unexpected header: 0x%04X\n", header);
-        }
-    }*/
-
-    /*If nothing prints add check(sp_flush(port, SP_BUF_INPUT));*/
-
-
-
-    //TODO: Add handshake validation
-
-
     //wait for response
     unsigned char response[4096];
 
     // Wait up to 2000ms for reply
     int bytes_read = sp_blocking_read(port, response, sizeof(response) - 1, 2000);
+
+    if (bytes_read >= 2) {
+
+        unsigned short response_header =
+            (response[0] << 8) | response[1];
+
+        unsigned short expected_ack = SP_OK;
+
+        if (response_header != expected_ack) {
+            printf("Unexpected response header: 0x%04X\n", response_header);
+            sp_close(port);
+            sp_free_port(port);
+            return NULL;
+        }
+    }
 
     if (bytes_read > 0) {
         response[bytes_read] = '\0';  // null terminate for printing
@@ -429,7 +502,7 @@ char* populateAll(const char* command){
     }
 
     //Pass NULL payload for updating an entire page
-    return write_to_port(COM_PORT, header, NULL, 0);
+    return write_to_port(verified_port, header, NULL, 0);
 }
 
 /**
@@ -445,7 +518,7 @@ char* updateValue(const char* command, const char *payload){
         return NULL;
     }
 
-    return write_to_port(COM_PORT, header, (const unsigned char*)payload, strlen(payload));
+    return write_to_port(verified_port, header, (const unsigned char*)payload, strlen(payload));
 }
 
 /*Need main function for testing. Do not think will use main function in 
@@ -454,8 +527,15 @@ char* updateValue(const char* command, const char *payload){
 int main(){
     const char *json = "{\"Connected\": true }";
 
+    if (!port_verified) {
+        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
+            return NULL;
+        }
+    port_verified = 1;
+}
 
-    if(write_to_port(COM_PORT, 0x8000, (const unsigned char*)json, strlen(json)) != 0){
+
+    if(write_to_port(verified_port, 0x8000, (const unsigned char*)json, strlen(json)) != 0){
         printf("handshake failed\n");
         return 1;
     }

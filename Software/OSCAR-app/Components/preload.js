@@ -15,6 +15,17 @@ contextBridge.exposeInMainWorld("backendAPI", {
       console.error("Error calling backend:", err);
       return null;
     }
+  },
+  updateValue: (command, payload) => {
+    try{
+    const jsonString = addon.updateValue(command, payload);
+    console.log("Raw string from addon: ", jsonString);
+    return JSON.parse(jsonString);
+    }catch(e){
+      console.error("Error calling updateValue: ", err);
+      return null;
+    }
+
   }
 });
 
