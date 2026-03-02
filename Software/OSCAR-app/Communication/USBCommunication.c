@@ -174,6 +174,12 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "SetCurrentOffset") == 0) return 0x8008;
     if(strcmp(command, "GetInitialValuesVolt") == 0) return 0x8009;
 
+    //Power & Battery Power State Info:
+    if(strcmp(command, "GetPowerStateConnection") == 0) return 0x800A;
+    if(strcmp(command, "GetPowerStateBatVolt") == 0) return 0x800B;
+    if(strcmp(command, "GetPowerStatemAhUsed") == 0) return 0x800C;
+    if(strcmp(command, "GetPowerStateCurrentDraw") == 0) return 0x800D;
+
 
     return 0xFFFF;  //unknown value
 }
