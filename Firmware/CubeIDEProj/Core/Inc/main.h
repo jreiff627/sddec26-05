@@ -59,6 +59,10 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define SPI4_CS_Pin GPIO_PIN_15
+#define SPI4_CS_GPIO_Port GPIOE
+#define SPI3_CS_Pin GPIO_PIN_7
+#define SPI3_CS_GPIO_Port GPIOD
 
 /* USER CODE BEGIN Private defines */
 

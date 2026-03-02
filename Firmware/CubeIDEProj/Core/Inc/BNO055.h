@@ -101,10 +101,18 @@ typedef struct {
     uint8_t mag;
 } BNO055_CalibStatus_t;
 
+
+typedef struct {
+    float heading;   // Z axis
+    float roll;      // X axis
+    float pitch;     // Y axis
+} BNO055_Euler_t;
+
 //functions
 int BNO055_checkChipID(void);
 int BNO055_Init(void);
 int BNO055_ReadQuaternion(BNO055_Quaternion_t *quat);
+int BNO055_ReadEuler(BNO055_Euler_t *euler);
 
 
 //I2C Functions -- Note that BNO055 only has 1 Byte Registers

@@ -105,6 +105,8 @@ int BNO055_ReadQuaternion(BNO055_Quaternion_t *quat)
 {
 
     uint8_t buf[8];
+    int16_t raw_w, raw_x, raw_y, raw_z;
+
 	//read all 8 bytes in one go
     if (I2C_ReadByte(BNO055_I2C_ADDR, QUA_DATA_W_LSB, buf, 8) != 0)
     {
@@ -112,10 +114,43 @@ int BNO055_ReadQuaternion(BNO055_Quaternion_t *quat)
         return -1;
     }
 
-    quat->w = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);
-    quat->x = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);
-    quat->y = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);
-    quat->z = (int16_t)((uint16_t)buf[7] << 8 | buf[6]);
+    raw_w = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);
+    raw_x = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);
+    raw_y = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);
+    raw_z = (int16_t)((uint16_t)buf[7] << 8 | buf[6]);
+
+    const float scale = 1.0f / 16384.0f;
+
+    quat->w = (float)raw_w * scale;
+    quat->x = (float)raw_x * scale;
+    quat->y = (float)raw_y * scale;
+    quat->z = (float)raw_z * scale;
 
     return 0;
 }
+
+int BNO055_ReadEuler(BNO055_Euler_t *euler)
+{
+    uint8_t buf[6];
+    int16_t raw_heading, raw_roll, raw_pitch;
+
+    // Read all 6 Bytes in 1 go
+    if (I2C_ReadByte(BNO055_I2C_ADDR, EUL_HEADING_LSB, buf, 6) != 0)
+    {
+        return -1;
+    }
+
+    raw_heading = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);
+    raw_roll    = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);
+    raw_pitch   = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);
+
+    const float scale = 1.0f / 16.0f;
+
+    euler->heading = raw_heading * scale;
+    euler->roll    = raw_roll    * scale;
+    euler->pitch   = raw_pitch   * scale;
+
+    return 0;
+}
+
+

@@ -1,0 +1,59 @@
+#ifndef ICM40609_H
+#define ICM40609_H
+
+#include <stdint.h>
+#include "stm32h7xx_hal.h"
+#include "main.h"
+extern SPI_HandleTypeDef hspi4;
+
+
+//Config Chip Select GPIO output pin
+#define SPI4_CS_LOW()   HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_RESET)
+#define SPI4_CS_HIGH()  HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_SET)
+
+#define SPI_MAX_BUFFER 128
+
+//Config Regs (BANK 0)
+#define PWR_MGMT0 0x4E
+#define GYR_CONFIG0 0x4F
+#define GYR_CONFIG1 0x51
+#define ACC_CONFIG0 0x50
+#define ACC_CONFIG1 0x53
+#define GYR_ACC_CONFIG0 0x52
+#define SELF_TEST_CONFIG 0x70
+#define ICM40609_CHIP_ID 0x75  //should be 0x3B
+#define REG_BANK_SEL 0x76
+
+
+//Accel Data (BANK 0)
+#define ACC_DATA_X_LSB 0x20
+#define ACC_DATA_X_MSB 0x1F
+#define ACC_DATA_Y_LSB 0x22
+#define ACC_DATA_Y_MSB 0x21
+#define ACC_DATA_Z_LSB 0x24
+#define ACC_DATA_Z_MSB 0x23
+
+//Gyro Data (BANK 0)
+#define GYR_DATA_X_LSB 0x26
+#define GYR_DATA_X_MSB 0x25
+#define GYR_DATA_Y_LSB 0x28
+#define GYR_DATA_Y_MSB 0x27
+#define GYR_DATA_Z_LSB 0x2A
+#define GYR_DATA_Z_MSB 0x29
+
+//Temperature Regs (BANK 0)
+#define TEMP_DATA1 0x1D
+#define TEMP_DATA0 0x1E
+
+//Functions
+int ICM40609_checkChipID(void);
+int ICM40609_Init(void);
+
+//SPI Functions -- Note that ICM40609 only has 1 Byte Registers
+uint8_t ICM40609_readByte(uint8_t reg);
+void ICM40609_writeByte(uint8_t reg, uint8_t value);
+int SPI_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);
+int SPI_WriteBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);
+
+#endif // ICM40609_H
+
