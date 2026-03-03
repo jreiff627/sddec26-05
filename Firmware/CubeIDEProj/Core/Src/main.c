@@ -55,7 +55,13 @@ I2C_HandleTypeDef hi2c3;
 
 SPI_HandleTypeDef hspi1;
 
+TIM_HandleTypeDef htim3;
 TIM_HandleTypeDef htim12;
+
+DMA_HandleTypeDef hdma_tim3_ch0;
+DMA_HandleTypeDef hdma_tim3_ch1;
+DMA_HandleTypeDef hdma_tim3_ch2;
+DMA_HandleTypeDef hdma_tim3_ch3;
 
 UART_HandleTypeDef huart8;
 
@@ -86,10 +92,12 @@ static void MX_I2C1_Init(void);
 static void MX_I2C2_Init(void);
 static void MX_ADC3_Init(void);
 static void MX_I2C3_Init(void);
+static void MX_TIM3_Init(void);
 static void MX_TIM12_Init(void);
 static void MX_USB_OTG_FS_USB_Init(void);
 static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
+static void MX_DMA_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 
@@ -144,10 +152,12 @@ int main(void)
   MX_I2C2_Init();
   MX_ADC3_Init();
   MX_I2C3_Init();
+  MX_TIM3_Init();
   MX_TIM12_Init();
   MX_USB_OTG_FS_USB_Init();
   MX_UART8_Init();
   MX_SPI1_Init();
+  MX_DMA_Init();
   /* USER CODE BEGIN 2 */
   /*
   printf("Scanning I2C bus...");
@@ -565,6 +575,153 @@ static void MX_SPI1_Init(void)
 }
 
 /**
+  * @brief TIM3 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM3_Init(void)
+{
+	__HAL_RCC_TIM3_CLK_ENABLE();
+
+	TIM_MasterConfigTypeDef sMasterConfig = {0};
+	TIM_OC_InitTypeDef sConfigOC = {0};
+
+	htim3.Instance = TIM3;
+	htim3.Init.Prescaler = 0;
+	htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
+	htim3.Init.Period = 0;
+	htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+	htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+	if (HAL_TIM_Base_Init(&htim3) != HAL_OK)
+	{
+		Error_Handler();
+	}
+	sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+	sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+	if (HAL_TIMEx_MasterConfigSynchronization(&htim3, &sMasterConfig) != HAL_OK)
+	{
+		Error_Handler();
+	}
+	sConfigOC.OCMode = TIM_OCMODE_PWM1;
+	sConfigOC.Pulse = 0;
+	sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+	sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+	if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+	{
+		Error_Handler();
+	}
+	if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
+	{
+		Error_Handler();
+	}
+	if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
+	{
+		Error_Handler();
+	}
+	if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_4) != HAL_OK)
+	{
+		Error_Handler();
+	}
+}
+
+/**
+  * @brief DMA Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_DMA_Init(void)
+{
+	// DMA controller clock enable
+	__HAL_RCC_DMA1_CLK_ENABLE();
+
+	// DMA 1 Stream 0 interrupt config
+	HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 0, 0);
+	HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
+	// DMA 1 Stream 1 interrupt config
+	HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 0, 0);
+	HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
+	// DMA 1 Stream 2 interrupt config
+	HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 0, 0);
+	HAL_NVIC_EnableIRQ(DMA1_Stream2_IRQn);
+	// DMA 1 Stream 3 interrupt config
+	HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 0, 0);
+	HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
+
+	hdma_tim3_ch0.Instance = DMA1_Stream0;
+	hdma_tim3_ch0.Init.Direction = DMA_MEMORY_TO_PERIPH;
+	hdma_tim3_ch0.Init.PeriphInc = DMA_PINC_DISABLE;
+	hdma_tim3_ch0.Init.MemInc = DMA_MINC_ENABLE;
+	hdma_tim3_ch0.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
+	hdma_tim3_ch0.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
+	hdma_tim3_ch0.Init.Mode = DMA_NORMAL;
+	hdma_tim3_ch0.Init.Priority = DMA_PRIORITY_HIGH;
+	hdma_tim3_ch0.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
+	hdma_tim3_ch0.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
+	hdma_tim3_ch0.Init.PeriphBurst = DMA_PBurst_Single;
+	hdma_tim3_ch0.Init.MemBurst = DMA_MBurst_Single;
+	if (HAL_DMA_Init(&hdma_tim3_ch0) != HAL_OK)
+	{
+		Error_Handler();
+	}
+
+	hdma_tim3_ch1.Instance = DMA1_Stream1;
+	hdma_tim3_ch1.Init.Direction = DMA_MEMORY_TO_PERIPH;
+	hdma_tim3_ch1.Init.PeriphInc = DMA_PINC_DISABLE;
+	hdma_tim3_ch1.Init.MemInc = DMA_MINC_ENABLE;
+	hdma_tim3_ch1.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
+	hdma_tim3_ch1.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
+	hdma_tim3_ch1.Init.Mode = DMA_NORMAL;
+	hdma_tim3_ch1.Init.Priority = DMA_PRIORITY_HIGH;
+	hdma_tim3_ch1.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
+	hdma_tim3_ch1.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
+	hdma_tim3_ch1.Init.PeriphBurst = DMA_PBurst_Single;
+	hdma_tim3_ch1.Init.MemBurst = DMA_MBurst_Single;
+	if (HAL_DMA_Init(&hdma_tim3_ch1) != HAL_OK)
+	{
+		Error_Handler();
+	}
+
+	hdma_tim3_ch2.Instance = DMA1_Stream2;
+	hdma_tim3_ch2.Init.Direction = DMA_MEMORY_TO_PERIPH;
+	hdma_tim3_ch2.Init.PeriphInc = DMA_PINC_DISABLE;
+	hdma_tim3_ch2.Init.MemInc = DMA_MINC_ENABLE;
+	hdma_tim3_ch2.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
+	hdma_tim3_ch2.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
+	hdma_tim3_ch2.Init.Mode = DMA_NORMAL;
+	hdma_tim3_ch2.Init.Priority = DMA_PRIORITY_HIGH;
+	hdma_tim3_ch2.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
+	hdma_tim3_ch2.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
+	hdma_tim3_ch2.Init.PeriphBurst = DMA_PBurst_Single;
+	hdma_tim3_ch2.Init.MemBurst = DMA_MBurst_Single;
+	if (HAL_DMA_Init(&hdma_tim3_ch2) != HAL_OK)
+	{
+		Error_Handler();
+	}
+
+	hdma_tim3_ch3.Instance = DMA1_Stream3;
+	hdma_tim3_ch3.Init.Direction = DMA_MEMORY_TO_PERIPH;
+	hdma_tim3_ch3.Init.PeriphInc = DMA_PINC_DISABLE;
+	hdma_tim3_ch3.Init.MemInc = DMA_MINC_ENABLE;
+	hdma_tim3_ch3.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
+	hdma_tim3_ch3.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
+	hdma_tim3_ch3.Init.Mode = DMA_NORMAL;
+	hdma_tim3_ch3.Init.Priority = DMA_PRIORITY_HIGH;
+	hdma_tim3_ch3.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
+	hdma_tim3_ch3.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
+	hdma_tim3_ch3.Init.PeriphBurst = DMA_PBurst_Single;
+	hdma_tim3_ch3.Init.MemBurst = DMA_MBurst_Single;
+	if (HAL_DMA_Init(&hdma_tim3_ch3) != HAL_OK)
+	{
+		Error_Handler();
+	}
+
+	__HAL_LINKDMA(timpwmHandle, hdma[TIM_DMA_ID_CC1], hdma_tim3_ch0);
+	__HAL_LINKDMA(timpwmHandle, hdma[TIM_DMA_ID_CC2], hdma_tim3_ch1);
+	__HAL_LINKDMA(timpwmHandle, hdma[TIM_DMA_ID_CC3], hdma_tim3_ch2);
+	__HAL_LINKDMA(timpwmHandle, hdma[TIM_DMA_ID_CC4], hdma_tim3_ch3);
+}
+
+/**
   * @brief TIM12 Initialization Function
   * @param None
   * @retval None
@@ -762,6 +919,22 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF6_SPI3;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : PC6 PC7 PC8 */
+  GPIO_InitStruct.Pin = GPIO_PIN_6|GPIO_PIN_7|GPIO_PIN_8;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  GPIO_InitStruct.Alternate = GPIO_AF2_TIM3;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : PB1 */
+  GPIO_InitStruct.Pin = GPIO_PIN_1;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  GPIO_InitStruct.Alternate = GPIO_AF2_TIM3;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
