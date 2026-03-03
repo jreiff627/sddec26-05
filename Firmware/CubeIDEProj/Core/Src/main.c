@@ -657,8 +657,8 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch0.Init.Priority = DMA_PRIORITY_HIGH;
 	hdma_tim3_ch0.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
 	hdma_tim3_ch0.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
-	hdma_tim3_ch0.Init.PeriphBurst = DMA_PBurst_Single;
-	hdma_tim3_ch0.Init.MemBurst = DMA_MBurst_Single;
+	hdma_tim3_ch0.Init.PeriphBurst = DMA_PBURST_SINGLE;
+	hdma_tim3_ch0.Init.MemBurst = DMA_MBURST_SINGLE;
 	if (HAL_DMA_Init(&hdma_tim3_ch0) != HAL_OK)
 	{
 		Error_Handler();
@@ -674,8 +674,8 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch1.Init.Priority = DMA_PRIORITY_HIGH;
 	hdma_tim3_ch1.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
 	hdma_tim3_ch1.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
-	hdma_tim3_ch1.Init.PeriphBurst = DMA_PBurst_Single;
-	hdma_tim3_ch1.Init.MemBurst = DMA_MBurst_Single;
+	hdma_tim3_ch1.Init.PeriphBurst = DMA_PBURST_SINGLE;
+	hdma_tim3_ch1.Init.MemBurst = DMA_MBURST_SINGLE;
 	if (HAL_DMA_Init(&hdma_tim3_ch1) != HAL_OK)
 	{
 		Error_Handler();
@@ -691,8 +691,8 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch2.Init.Priority = DMA_PRIORITY_HIGH;
 	hdma_tim3_ch2.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
 	hdma_tim3_ch2.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
-	hdma_tim3_ch2.Init.PeriphBurst = DMA_PBurst_Single;
-	hdma_tim3_ch2.Init.MemBurst = DMA_MBurst_Single;
+	hdma_tim3_ch2.Init.PeriphBurst = DMA_PBURST_SINGLE;
+	hdma_tim3_ch2.Init.MemBurst = DMA_MBURST_SINGLE;
 	if (HAL_DMA_Init(&hdma_tim3_ch2) != HAL_OK)
 	{
 		Error_Handler();
@@ -708,17 +708,17 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch3.Init.Priority = DMA_PRIORITY_HIGH;
 	hdma_tim3_ch3.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
 	hdma_tim3_ch3.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
-	hdma_tim3_ch3.Init.PeriphBurst = DMA_PBurst_Single;
-	hdma_tim3_ch3.Init.MemBurst = DMA_MBurst_Single;
+	hdma_tim3_ch3.Init.PeriphBurst = DMA_PBURST_SINGLE;
+	hdma_tim3_ch3.Init.MemBurst = DMA_MBURST_SINGLE;
 	if (HAL_DMA_Init(&hdma_tim3_ch3) != HAL_OK)
 	{
 		Error_Handler();
 	}
 
-	__HAL_LINKDMA(timpwmHandle, hdma[TIM_DMA_ID_CC1], hdma_tim3_ch0);
-	__HAL_LINKDMA(timpwmHandle, hdma[TIM_DMA_ID_CC2], hdma_tim3_ch1);
-	__HAL_LINKDMA(timpwmHandle, hdma[TIM_DMA_ID_CC3], hdma_tim3_ch2);
-	__HAL_LINKDMA(timpwmHandle, hdma[TIM_DMA_ID_CC4], hdma_tim3_ch3);
+	__HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC1], hdma_tim3_ch0);
+	__HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC2], hdma_tim3_ch1);
+	__HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC3], hdma_tim3_ch2);
+	__HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC4], hdma_tim3_ch3);
 }
 
 /**

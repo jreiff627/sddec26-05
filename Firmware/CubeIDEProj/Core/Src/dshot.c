@@ -6,6 +6,9 @@
  */
 
 #include "dshot.h"
+#include "main.h"
+
+extern TIM_HandleTypeDef htim3;
 
 /* Variables */
 static uint32_t motor1_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
