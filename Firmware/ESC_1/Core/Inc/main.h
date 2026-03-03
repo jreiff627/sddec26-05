@@ -54,6 +54,12 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
 
+//defines readable language for 1 = true and 0 = false
+enum
+{
+	e_TRUE  = 1u,
+	e_FALSE = 0u,
+};
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
