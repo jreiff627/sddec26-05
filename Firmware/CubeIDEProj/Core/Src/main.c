@@ -25,6 +25,7 @@
 #include "INA219.h"
 #include "BMI323.h"
 #include "ENS220.h"
+#include "dshot.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdio.h>
@@ -187,13 +188,13 @@ int main(void)
 //          Error_Handler();
 //      }
 
-
+  dshot_init(DSHOT600);
 
 
   /* USER CODE END 2 */
 
   /* Init scheduler */
-  osKernelInitialize();
+//  osKernelInitialize();
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
@@ -213,10 +214,10 @@ int main(void)
 
   /* Create the thread(s) */
   /* creation of LEDTask1 */
-  LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
+//  LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
 
   /* creation of BMI_Task */
-  BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
+//  BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -227,14 +228,18 @@ int main(void)
   /* USER CODE END RTOS_EVENTS */
 
   /* Start scheduler */
-  osKernelStart();
+//  osKernelStart();
 
   /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  uint16_t motor_values[4] = {1, 2, 3, 4};
+
   while (1)
   {
+	  dshot_write(motor_values);
+	  HAL_Delay(1);
 	  //ENS220_readAll();
 
     /* USER CODE END WHILE */

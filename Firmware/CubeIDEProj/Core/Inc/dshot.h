@@ -8,19 +8,19 @@
 // 100 MHz
 #define TIMER_CLOCK			100000000
 
-// Motor 1 (PC6) - TIM3 Channel 1, DMA1 Stream 1
+// Motor 1 (PC6) - TIM3 Channel 1, DMA1 Stream 0
 #define MOTOR_1_TIM			(&htim3)
 #define MOTOR_1_TIM_CHANNEL	TIM_CHANNEL_1
 
-// Motor 2 (PC7) - TIM3 Channel 2, DMA1 Stream 2
+// Motor 2 (PC7) - TIM3 Channel 2, DMA1 Stream 1
 #define MOTOR_2_TIM			(&htim3)
 #define MOTOR_2_TIM_CHANNEL	TIM_CHANNEL_2
 
-// Motor 3 (PC8) - TIM3 Channel 3, DMA1 Stream 3
+// Motor 3 (PC8) - TIM3 Channel 3, DMA1 Stream 2
 #define MOTOR_3_TIM			(&htim3)
 #define MOTOR_3_TIM_CHANNEL	TIM_CHANNEL_3
 
-// Motor 4 (PB1) - TIM3 Channel 4, DMA1 Stream 4
+// Motor 4 (PB1) - TIM3 Channel 4, DMA1 Stream 3
 #define MOTOR_4_TIM			(&htim3)
 #define MOTOR_4_TIM_CHANNEL	TIM_CHANNEL_4
 
