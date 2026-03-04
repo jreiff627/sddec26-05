@@ -77,15 +77,21 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
 
-	//looping variable
+	//looping variables
 	int i = 0u;
 	int j = 0u;
 
+	//variables to hold recieved information
 	uint16_t DecodedDShotBuf[16] = {0u};
-	float TimeDifference = 0.0f;
 	uint32_t Throttle = 0u;
 	uint8_t Telemetry = 0u;
-	uint16_t Checksum = 0u;
+	uint16_t RxChecksum = 0u;
+
+	//variables used in calculations on received info
+	uint32_t ValueToCalcCRC = 0u;
+	uint16_t CalculatedChecksum = 0u;
+	float TimeDifference = 0.0f;
+
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -153,9 +159,19 @@ int main(void)
 		  //iterate through the checksum bits
 		  for(i = TELEMETRY_POS_LEN; i < CRC_POS_LEN ; i++)
 		  {
-			  Checksum = ((Checksum << 1) + DecodedDShotBuf[i]); //converts to decimal
+			  RxChecksum = ((RxChecksum << 1) + DecodedDShotBuf[i]); //converts to decimal
 		  }
 
+		  //Gather bits 0 - 11 (throttle and telemetry) to use in calculating CRC
+		  ValueToCalcCRC = (Throttle << 1) + Telemetry;
+
+		  //Formula from Beta Flight description of DSHOT
+		  CalculatedChecksum = (ValueToCalcCRC ^ (ValueToCalcCRC >> 4) ^ (ValueToCalcCRC >> 8)) & 0x0F;
+
+		  if(CalculatedChecksum != RxChecksum)
+		  {
+			  break; //bad transmission
+		  }
 
 	  }
     /* USER CODE BEGIN 3 */
