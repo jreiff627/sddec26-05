@@ -82,7 +82,8 @@ Hardware/**/*-backups/*.zip
 *.m~
 
 #Make sure to not ignore .m files inside the MATLAB folder
-!Frimware/MATLAB/**/*.m
+!Firmware/MATLAB/**/*.m
+!/MATLAB/*.m
 
 *.autosave
 *.slx.r*
