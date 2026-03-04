@@ -28,14 +28,16 @@ static int port_verified = 0;
 /*Node-API section. -------------------------------------------------------------------------
     Comment out when testing with just C code.
     The Node-API stuff only works with Node.js and Electron and
-    the C compiler does not understand it*/
-
-//C interface for Node-API. Allows C code to create JS values/functions
-#include <node_api.h>   
+    the C compiler does not understand it*/  
 
 //Function prototypes go here so they can be referenced by the napi_value calls
 char* populateAll(const char* command);
 char* updateValue(const char* command, const char *payload);
+
+
+// //C interface for Node-API. Allows C code to create JS values/functions
+#include <node_api.h> 
+
 
 /**
     Function wrapper for populateAll().
@@ -166,14 +168,15 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "GetConnection") == 0) return 0x8000;
 
     //Power & Battery Page Values
-    if(strcmp(command, "SetVoltMeter") == 0) return 0x8001;
-    if(strcmp(command, "SetCurrentMeter") == 0) return 0x8002;
-    if(strcmp(command, "SetMinCellVoltage") == 0) return 0x8003;
-    if(strcmp(command, "SetWarningCellVoltage") == 0) return 0x8004;
-    if(strcmp(command, "SetBatteryCapacity") == 0) return 0x8005;
-    if(strcmp(command, "SetVoltageOffset") == 0) return 0x8006;
-    if(strcmp(command, "SetCurrentScale") == 0) return 0x8007;
-    if(strcmp(command, "SetCurrentOffset") == 0) return 0x8008;
+    if(strcmp(command, "VoltMeterSource") == 0) return 0x8001;
+    if(strcmp(command, "CurrentMeterSource") == 0) return 0x8002;
+    if(strcmp(command, "MinCellVoltage") == 0) return 0x8003;
+    if(strcmp(command, "WarningCellVoltage") == 0) return 0x8004;
+    if(strcmp(command, "BatteryCapacity") == 0) return 0x8005;
+    if(strcmp(command, "VoltageCalibrationOffset") == 0) return 0x8006;
+    if(strcmp(command, "CurrentScale") == 0) return 0x8007;
+    if(strcmp(command, "CurrentOffset") == 0) return 0x8008;
+    
     if(strcmp(command, "GetInitialValuesVolt") == 0) return 0x8009;
 
     //Power & Battery Power State Info:
@@ -435,9 +438,7 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
         unsigned short response_header =
             (response[0] << 8) | response[1];
 
-        unsigned short expected_ack = SP_OK;
-
-        if (response_header != expected_ack) {
+        if ((response_header & 0xFF00) != 0x5000) {
             printf("Unexpected response header: 0x%04X\n", response_header);
             sp_close(port);
             sp_free_port(port);
@@ -501,6 +502,15 @@ char* populateAll(const char* command){
         return NULL;
     }
 
+    if (!port_verified) {
+        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
+            printf("Port verification failed.\n");
+            return NULL;
+        }
+        port_verified = 1;
+        printf("Port verified: %s\n", verified_port);
+    }
+
     //Pass NULL payload for updating an entire page
     return write_to_port(verified_port, header, NULL, 0);
 }
@@ -518,29 +528,72 @@ char* updateValue(const char* command, const char *payload){
         return NULL;
     }
 
+    if (!port_verified) {
+        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
+            printf("Port verification failed.\n");
+            return NULL;
+        }
+        port_verified = 1;
+        printf("Port verified: %s\n", verified_port);
+    }
+
     return write_to_port(verified_port, header, (const unsigned char*)payload, strlen(payload));
 }
 
 /*Need main function for testing. Do not think will use main function in 
     desktop application though because I will want everything triggered
     by the JS interactions */
-int main(){
-    const char *json = "{\"Connected\": true }";
+int main() {
 
-    if (!port_verified) {
-        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
-            return NULL;
-        }
-    port_verified = 1;
-}
+    printf("---- OSCAR USB Backend Test ----\n\n");
 
+    /*VERIFY COM PORT (Handshake Test) */
 
-    if(write_to_port(verified_port, 0x8000, (const unsigned char*)json, strlen(json)) != 0){
-        printf("handshake failed\n");
+    printf("Searching for device...\n");
+
+    if (!find_com_port(
+            0x8000,        // Handshake header (GetConnection)
+            0x5000,        // Expected ACK from firmware
+            verified_port,
+            sizeof(verified_port))) 
+    {
+        printf("❌ Device not found.\n");
         return 1;
     }
 
-    printf("Handshake send Successfully\n");
+    port_verified = 1;
+    printf("Verified device on port: %s\n\n", verified_port);
+
+
+    /*TEST populateAll()*/
+
+    printf("Testing populateAll(\"GetInitialValuesVolt\")...\n");
+
+    char* populate_response = populateAll("GetInitialValuesVolt");
+
+    if (populate_response == NULL) {
+        printf("populateAll failed.\n");
+    } else {
+        printf("populateAll Success:\n%s\n\n", populate_response);
+        free(populate_response);
+    }
+
+
+    /* TEST updateValue()  */
+
+    printf("Testing updateValue(\"SetVoltMeter\", \"3\")...\n");
+
+    char* update_response = updateValue("SetVoltMeter", "3");
+
+    if (update_response == NULL) {
+        printf("updateValue failed.\n");
+    } else {
+        printf("updateValue Success:\n%s\n\n", update_response);
+        free(update_response);
+    }
+
+
+    printf("---- Test Complete ----\n");
 
     return 0;
 }
