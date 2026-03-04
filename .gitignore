@@ -73,9 +73,17 @@ Firmware/**/*.html
 Hardware/**/*-backups/*.zip
 
 #MATLAB
+
+*.m
+
+
 # Autosave files
 *.asv
 *.m~
+
+#Make sure to not ignore .m files inside the MATLAB folder
+!MATLAB/**/*.m
+
 *.autosave
 *.slx.r*
 *.mdl.r*
