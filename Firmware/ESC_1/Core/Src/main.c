@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "stdlib.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -32,7 +32,12 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 #define DSHOT_RX_LEN 32 //captures both edges 2 x 16 bits = 32
-#define DSHOT_600_BIT_TIME 1.67 //in microseconds; from DSHOT github page
+
+//Duty cycle of bit 1 = 74.85%; seconds per bit is 1.67us
+#define DSHOT_600_BIT_TIME 1.67 * .7485 //in microseconds; from DSHOT github page
+#define THROTTLE_POS_LEN 11 //bits 0-11 are throttle
+#define TELEMETRY_POS_LEN 12 //bit 12 is TELEMETRY
+#define CRC_POS_LEN 16 //bits 13-16 are the checksum
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -74,9 +79,13 @@ int main(void)
 
 	//looping variable
 	int i = 0u;
+	int j = 0u;
 
 	uint16_t DecodedDShotBuf[16] = {0u};
 	float TimeDifference = 0.0f;
+	uint32_t Throttle = 0u;
+	uint8_t Telemetry = 0u;
+	uint16_t Checksum = 0u;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -110,19 +119,44 @@ int main(void)
     /* USER CODE END WHILE */
 	  if(DSohotFrameReady)
 	  {
-		  for(i = 1; i < DSHOT_RX_LEN; i++)
+		  //run through the RX buffer from DMA
+		  for(i = 1; i < DSHOT_RX_LEN; i+= 2)
 		  {
+
+			  //grab the time difference between rising and falling edges
 			  TimeDifference = DShotRxBuf[i] - DShotRxBuf[i-1];
 
+			  //check how long the rising edge was
 			  if(TimeDifference < DSHOT_600_BIT_TIME)
 			  {
-				  DecodedDShotBuf[i-1] = 0u;
+				  //set bit to 0
+				  DecodedDShotBuf[j] = 0u;
+				  j++;
 			  }
 			  else
 			  {
-				  DecodedDShotBuf[i-1] = 1u;
+				  //set bit to 1
+				  DecodedDShotBuf[j] = 1u;
+				  j++;
 			  }
 		  }
+
+		  //iterate through the throttle bits
+		  for(i = 0; i < THROTTLE_POS_LEN ; i++)
+		  {
+			  Throttle = ((Throttle << 1) + DecodedDShotBuf[i]); //converts to decimal
+		  }
+
+		  //get Telemetry bit
+		  Telemetry = DecodedDShotBuf[TELEMETRY_POS_LEN];
+
+		  //iterate through the checksum bits
+		  for(i = TELEMETRY_POS_LEN; i < CRC_POS_LEN ; i++)
+		  {
+			  Checksum = ((Checksum << 1) + DecodedDShotBuf[i]); //converts to decimal
+		  }
+
+
 	  }
     /* USER CODE BEGIN 3 */
   }
