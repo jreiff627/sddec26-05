@@ -4,12 +4,6 @@ fs = 50;               % sampling frequency
 t = 0:1/fs:10;         
 N = length(t);
 
-
-
-
-
-
-
 %% Simulated Motion
 roll  = deg2rad(10 * sin(2*pi*0.1*t));
 pitch = deg2rad(5  * sin(2*pi*0.2*t));
