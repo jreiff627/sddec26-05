@@ -47,6 +47,7 @@ typedef enum
 	e_GetPowerStatemAhUsed =  		0x800Cu,
 	e_GetPowerStateCurrentDraw =	0x800Du,
 
+	//UPDATE DOCUMENTATION
 
 
 } RecieveMessageType;
