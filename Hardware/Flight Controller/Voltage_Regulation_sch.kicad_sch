@@ -1774,7 +1774,7 @@
 		(uuid 37e1f7ca-d464-48b0-894a-19077a09721f)
 	)
 	(rectangle
-		(start 195.58 68.58)
+		(start 195.58 55.88)
 		(end 242.57 111.76)
 		(stroke
 			(width 0)
@@ -1817,7 +1817,7 @@
 	)
 	(text "LDO 1V8 @150mA Max"
 		(exclude_from_sim no)
-		(at 195.834 67.056 0)
+		(at 195.834 53.848 0)
 		(effects
 			(font
 				(size 1.905 1.905)
@@ -1831,7 +1831,7 @@
 	)
 	(text "Switching Regulator 3V3 @2A Max"
 		(exclude_from_sim no)
-		(at 68.326 49.276 0)
+		(at 67.818 53.848 0)
 		(effects
 			(font
 				(size 1.905 1.905)

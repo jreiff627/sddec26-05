@@ -13,9 +13,9 @@
 		(comment 2 "Matthew Smith")
 	)
 	(lib_symbols)
-	(text "TODO List:\n- Update Current Limiting Resistor Values\n\n- GPS & Antenna ( )\n	- UBLOX Module ( )\n	- PATCH ANTENNA ( )\n	- LNA DESIGN ( )\n\n\n"
+	(text "TODO List:\n- Update Current Limiting Resistor Values\n- FIX SILKSCREEN TEXT\n- FIX Via's\n\n- ADD EEPROM\n- ADD NEW IMU \n- ADD GPS BOARD W MAGNETOMETER\n\n- GPS & Antenna ( )\n	- UBLOX Module ( )\n	- PATCH ANTENNA ( )\n	- LNA DESIGN ( )\n\n\n"
 		(exclude_from_sim no)
-		(at 14.478 34.036 0)
+		(at 14.478 38.354 0)
 		(effects
 			(font
 				(size 1.905 1.905)
