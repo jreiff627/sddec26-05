@@ -20,7 +20,10 @@ extern SPI_HandleTypeDef hspi4;
 #define ACC_CONFIG0 0x50
 #define ACC_CONFIG1 0x53
 #define GYR_ACC_CONFIG0 0x52
+#define DEVICE_CONFIG 0x11
 #define SELF_TEST_CONFIG 0x70
+#define INTF_CONFIG0 0x4C
+#define INTF_CONFIG1 0x4D
 #define ICM40609_CHIP_ID 0x75  //should be 0x3B
 #define REG_BANK_SEL 0x76
 
@@ -48,10 +51,14 @@ extern SPI_HandleTypeDef hspi4;
 //Functions
 int ICM40609_checkChipID(void);
 int ICM40609_Init(void);
+int ICM40609_softReset(void);
+int ICM40609_deviceConfig(void);
+int ICM40609_accelConfig(void);
+int ICM40609_gyroConfig(void);
 
 //SPI Functions -- Note that ICM40609 only has 1 Byte Registers
 uint8_t ICM40609_readByte(uint8_t reg);
-void ICM40609_writeByte(uint8_t reg, uint8_t value);
+int ICM40609_writeByte(uint8_t reg, uint8_t* value);
 int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size);
 int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size);
 
