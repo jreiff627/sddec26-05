@@ -12,6 +12,8 @@ extern SPI_HandleTypeDef hspi4;
 #define SPI4_CS_HIGH()  HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_SET)
 
 #define SPI_MAX_BUFFER 128 //16 Bytes -- FIXME maybe?
+int16_t imu_data[7];  // [ax ay az gx gy gz temp]
+#define FIFO_PACKET_SIZE 15
 
 //Config Regs (BANK 0)
 #define PWR_MGMT0 0x4E
@@ -24,6 +26,8 @@ extern SPI_HandleTypeDef hspi4;
 #define SELF_TEST_CONFIG 0x70
 #define INTF_CONFIG0 0x4C
 #define INTF_CONFIG1 0x4D
+#define FIFO_CONFIG 0x16
+#define FIFO_CONFIG1 0x5F
 #define ICM40609_CHIP_ID 0x75  //should be 0x3B
 #define REG_BANK_SEL 0x76
 
@@ -48,19 +52,31 @@ extern SPI_HandleTypeDef hspi4;
 #define TEMP_DATA1 0x1D
 #define TEMP_DATA0 0x1E
 
-//Functions
+//data reading Regs
+#define FIFO_COUNTH 0x2E
+#define FIFO_COUNTL 0x2F
+#define FIFO_DATA 0x30
+
+//Init Functions
 int ICM40609_checkChipID(void);
 int ICM40609_Init(void);
 int ICM40609_softReset(void);
 int ICM40609_deviceConfig(void);
 int ICM40609_accelConfig(void);
 int ICM40609_gyroConfig(void);
+int ICM40609_fifoConfig(void);
 
 //SPI Functions -- Note that ICM40609 only has 1 Byte Registers
 uint8_t ICM40609_readByte(uint8_t reg);
 int ICM40609_writeByte(uint8_t reg, uint8_t* value);
 int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size);
 int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size);
+
+//Data Functions
+uint16_t ICM40609_getFIFOCount(void);
+int ICM40609_readFIFO(uint8_t *buffer, uint16_t length);
+void IMU_ReadData(int16_t *imuData);
+void ICM40609_parsePacket(uint8_t *buf, int16_t *data);
 
 #endif // ICM40609_H
 

@@ -1,5 +1,6 @@
 #include "ICM40609.h"
 
+//----------------------------------  INIT Functions  ----------------------------------
 
 int ICM40609_Init(void)
 { //Initialize sequence for ICM
@@ -35,6 +36,10 @@ int ICM40609_Init(void)
 	 if(ICM40609_gyroConfig() != 0)
 		 return -1;
 
+	 HAL_Delay(10);
+
+	 if(ICM40609_fifoConfig() != 0)
+		 return -1;
 
 	 return 0;
 
@@ -118,6 +123,40 @@ int ICM40609_gyroConfig(void)
     return 0;
 }
 
+int ICM40609_fifoConfig(void)
+{
+	uint8_t fifoConfig = 0;
+
+	//Set FIFO packets to include temp, gyro, and accel
+	fifoConfig = ICM40609_readByte(FIFO_CONFIG1) & 0xF4;
+	fifoConfig |= 0x0B;
+
+    if (ICM40609_writeByte(FIFO_CONFIG1, &fifoConfig) != 0)
+        return -1;
+
+	 HAL_Delay(10);
+
+    //enable SPI, and put FIFO stuff in little Endian
+	fifoConfig = ICM40609_readByte(INTF_CONFIG0) & 0x0C;
+	fifoConfig |= 0x43;
+
+    if (ICM40609_writeByte(INTF_CONFIG0, &fifoConfig) != 0)
+        return -1;
+
+	 HAL_Delay(10);
+
+    //enable FIFO
+    fifoConfig = ICM40609_readByte(FIFO_CONFIG) & 0x3F;
+	fifoConfig |= 0x40;
+
+    if (ICM40609_writeByte(FIFO_CONFIG, &fifoConfig) != 0)
+        return -1;
+
+    return 0;
+}
+
+
+//----------------------------------  SPI Functions  ----------------------------------
 
 
 int ICM40609_writeByte(uint8_t reg, uint8_t* value)
@@ -202,4 +241,52 @@ int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
     }
 
     return 0;
+}
+
+//----------------------------------  DATA PARSING  ----------------------------------
+
+uint16_t ICM40609_getFIFOCount(void)
+{
+    uint8_t buf[2];
+
+    if(SPI_ReadBytes(FIFO_COUNTH, buf, 2) != 0)
+        return 0;
+
+    return ((uint16_t)buf[0] << 8) | buf[1];
+}
+
+int ICM40609_readFIFO(uint8_t *buffer, uint16_t length)
+{
+    if(SPI_ReadBytes(FIFO_DATA, buffer, length) != 0)
+        return -1;
+
+    return 0;
+}
+
+void IMU_ReadData(int16_t *imuData)
+{
+    uint16_t fifoCount = ICM40609_getFIFOCount();
+
+    if(fifoCount < FIFO_PACKET_SIZE)
+        return;
+
+    uint8_t packet[FIFO_PACKET_SIZE];
+
+    if(ICM40609_readFIFO(packet, FIFO_PACKET_SIZE) != 0)
+        return;
+
+    ICM40609_parsePacket(packet, imuData);
+}
+
+void ICM40609_parsePacket(uint8_t *buf, int16_t *data)
+{
+    data[0] = (int16_t)((buf[1] << 8) | buf[2]);   // ax
+    data[1] = (int16_t)((buf[3] << 8) | buf[4]);   // ay
+    data[2] = (int16_t)((buf[5] << 8) | buf[6]);   // az
+
+    data[3] = (int16_t)((buf[7] << 8) | buf[8]);   // gx
+    data[4] = (int16_t)((buf[9] << 8) | buf[10]);  // gy
+    data[5] = (int16_t)((buf[11] << 8) | buf[12]); // gz
+
+    data[6] = (int16_t)((buf[13] << 8) | buf[14]); // temp
 }

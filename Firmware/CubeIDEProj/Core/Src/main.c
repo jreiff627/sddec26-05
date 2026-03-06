@@ -54,7 +54,7 @@
 ADC_HandleTypeDef hadc3;
 
 I2C_HandleTypeDef hi2c2;
-I2C_HandleTypeDef hi2c3;
+I2C_HandleTypeDef hi2c4;
 
 SPI_HandleTypeDef hspi1;
 SPI_HandleTypeDef hspi4;
@@ -96,12 +96,12 @@ static void MPU_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C2_Init(void);
 static void MX_ADC3_Init(void);
-static void MX_I2C3_Init(void);
 static void MX_TIM12_Init(void);
 static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_SPI4_Init(void);
+static void MX_I2C4_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
@@ -155,12 +155,12 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C2_Init();
   MX_ADC3_Init();
-  MX_I2C3_Init();
   MX_TIM12_Init();
   MX_UART8_Init();
   MX_SPI1_Init();
   MX_USART2_UART_Init();
   MX_SPI4_Init();
+  MX_I2C4_Init();
   /* USER CODE BEGIN 2 */
 
   MX_USB_DEVICE_Init();
@@ -180,6 +180,8 @@ int main(void)
   }
   printf("Scan complete.\r\n");
 
+  */
+
 //     if (ENS220_init() != 0 )
 //     {
 //    	 printf("ENS220 init failed!\n");
@@ -187,47 +189,7 @@ int main(void)
 //
 //  	  HAL_Delay(10);
 
-  	  BNO055_Quaternion_t quat; //FIXME FOR TESTING
-  	  BNO055_Euler_t euler; //FIXME FOR TESTING
 
-      if (BNO055_Init() != 0)
-      {
-          printf("BNO055 init failed!\n");
-      }
-
-      while (1)
-      {
-          if (BNO055_ReadQuaternion(&quat) == 0)
-          {
-              float w = quat.w;
-              float x = quat.x;
-              float y = quat.y;
-              float z = quat.z;
-              float sqrt =  sqrtf(w*w + x*x + y*y + z*z);
-
-              printf("W: %.4f  X: %.4f  Y: %.4f  Z: %.4f\r\n", w, x, y, z);
-          }
-          else
-          {
-              printf("Quaternion read failed\r\n");
-          }
-
-
-          if (BNO055_ReadEuler(&euler) == 0)
-          {
-              float heading = euler.heading;
-              float roll =  euler.roll;
-              float pitch = euler.pitch;
-
-              printf("Heading: %.2f  Roll: %.2f  Pitch: %.2f\r\n", heading, roll, pitch);
-          }
-          else
-          {
-              printf("Euler read failed\r\n");
-          }
-
-          HAL_Delay(100);
-      }
 
 
 
@@ -475,50 +437,50 @@ static void MX_I2C2_Init(void)
 }
 
 /**
-  * @brief I2C3 Initialization Function
+  * @brief I2C4 Initialization Function
   * @param None
   * @retval None
   */
-static void MX_I2C3_Init(void)
+static void MX_I2C4_Init(void)
 {
 
-  /* USER CODE BEGIN I2C3_Init 0 */
+  /* USER CODE BEGIN I2C4_Init 0 */
 
-  /* USER CODE END I2C3_Init 0 */
+  /* USER CODE END I2C4_Init 0 */
 
-  /* USER CODE BEGIN I2C3_Init 1 */
+  /* USER CODE BEGIN I2C4_Init 1 */
 
-  /* USER CODE END I2C3_Init 1 */
-  hi2c3.Instance = I2C3;
-  hi2c3.Init.Timing = 0x00707CBB;
-  hi2c3.Init.OwnAddress1 = 0;
-  hi2c3.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
-  hi2c3.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
-  hi2c3.Init.OwnAddress2 = 0;
-  hi2c3.Init.OwnAddress2Masks = I2C_OA2_NOMASK;
-  hi2c3.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
-  hi2c3.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
-  if (HAL_I2C_Init(&hi2c3) != HAL_OK)
+  /* USER CODE END I2C4_Init 1 */
+  hi2c4.Instance = I2C4;
+  hi2c4.Init.Timing = 0x307075B1;
+  hi2c4.Init.OwnAddress1 = 0;
+  hi2c4.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+  hi2c4.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+  hi2c4.Init.OwnAddress2 = 0;
+  hi2c4.Init.OwnAddress2Masks = I2C_OA2_NOMASK;
+  hi2c4.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+  hi2c4.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
+  if (HAL_I2C_Init(&hi2c4) != HAL_OK)
   {
     Error_Handler();
   }
 
   /** Configure Analogue filter
   */
-  if (HAL_I2CEx_ConfigAnalogFilter(&hi2c3, I2C_ANALOGFILTER_ENABLE) != HAL_OK)
+  if (HAL_I2CEx_ConfigAnalogFilter(&hi2c4, I2C_ANALOGFILTER_ENABLE) != HAL_OK)
   {
     Error_Handler();
   }
 
   /** Configure Digital filter
   */
-  if (HAL_I2CEx_ConfigDigitalFilter(&hi2c3, 0) != HAL_OK)
+  if (HAL_I2CEx_ConfigDigitalFilter(&hi2c4, 0) != HAL_OK)
   {
     Error_Handler();
   }
-  /* USER CODE BEGIN I2C3_Init 2 */
+  /* USER CODE BEGIN I2C4_Init 2 */
 
-  /* USER CODE END I2C3_Init 2 */
+  /* USER CODE END I2C4_Init 2 */
 
 }
 
@@ -776,6 +738,7 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOE_CLK_ENABLE();
+  __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);
