@@ -24,7 +24,6 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#include "BNO055.h"
 #include "ENS220.h"
 #include <stdint.h>
 #include <stdio.h>
