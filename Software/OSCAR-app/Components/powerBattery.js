@@ -86,8 +86,8 @@ async function sendUpdate(element) {
   console.log("Updating:", settingKey, "=", newValue);
   const response = await window.backendAPI.updateValue(settingKey, newValue);
 
-  if (data.ERROR) {
-    showError(data.ERROR);
+  if (response && response.ERROR) {
+    showError(response.ERROR);
     return;
   }
   
@@ -117,21 +117,22 @@ document.addEventListener("DOMContentLoaded", () => {
   attachUpdateListeners();
 });
 
-const modal = document.getElementById("errorModal");
-const span = document.getElementsByClassName("close")[0];
+let modal;
+let closeButton;
 
-span.onclick = function () {
-  modal.style.display = "none";
-};
+document.addEventListener("DOMContentLoaded", () => {
 
-window.onclick = function (event) {
-  if (event.target == modal) {
+  modal = document.getElementById("errorModal");
+  closeButton = document.querySelector(".close");
+
+  closeButton.onclick = () => {
     modal.style.display = "none";
-  }
-};
+  };
 
-function showError(message) {
-  document.getElementById("errorMessage").textContent = message;
-  modal.style.display = "block";
-}
+  window.onclick = (event) => {
+    if (event.target === modal) {
+      modal.style.display = "flex";
+    }
+  };
 
+});

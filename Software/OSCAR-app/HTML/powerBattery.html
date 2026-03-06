@@ -11,13 +11,24 @@
 
 <body>
 
-  <!-- <button id="openPopupBtn">Show Error</button> -->
-
   <div id="errorModal" class="modal">
     <div class="modal-content">
-      <span class="close">&times;</span>
-      <h2>Error!</h2>
-      <p id="errorMessage">An unexpected error occurred.</p>
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button onclick="document.getElementById('errorModal').style.display='none'">
+          Close
+        </button>
+      </div>
+
     </div>
   </div>
 
