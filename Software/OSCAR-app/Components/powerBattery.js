@@ -24,26 +24,6 @@
  *    ipcMain.handle() (main.js) -> Worker Thread -> C Addon -> USB Hardware
  */
 
-function attachUpdateListeners() {
-  const fields = document.querySelectorAll("[data-setting]");
-
-  fields.forEach(el => {
-
-    // For dropdowns
-    if (el.tagName === "SELECT") {
-      el.addEventListener("change", () => {
-        sendUpdate(el);
-      });
-    }
-
-    // For number inputs (wait until user finishes typing)
-    if (el.tagName === "INPUT") {
-      el.addEventListener("change", () => {
-        sendUpdate(el);
-      });
-    }
-  });
-}
 
 
 function populateSettings(data) {
@@ -105,6 +85,12 @@ async function sendUpdate(element) {
   // debounce handles the throttling
   console.log("Updating:", settingKey, "=", newValue);
   const response = await window.backendAPI.updateValue(settingKey, newValue);
+
+  if (data.ERROR) {
+    showError(data.ERROR);
+    return;
+  }
+  
   console.log("Update response:", response);
 }
 
@@ -117,6 +103,11 @@ async function refreshBackendStatus() {
   const data = await window.backendAPI.populateAll("GetInitialValuesVolt");
   if (!data) return;
 
+  if (data.ERROR) {
+    showError(data.ERROR);
+    return;
+  }
+
   populateSettings(data.VoltagePageValues);
   updateTelemetry(data.VoltagePageValues);
 }
@@ -125,3 +116,22 @@ document.addEventListener("DOMContentLoaded", () => {
   refreshBackendStatus();
   attachUpdateListeners();
 });
+
+const modal = document.getElementById("errorModal");
+const span = document.getElementsByClassName("close")[0];
+
+span.onclick = function () {
+  modal.style.display = "none";
+};
+
+window.onclick = function (event) {
+  if (event.target == modal) {
+    modal.style.display = "none";
+  }
+};
+
+function showError(message) {
+  document.getElementById("errorMessage").textContent = message;
+  modal.style.display = "block";
+}
+

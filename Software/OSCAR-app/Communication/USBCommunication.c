@@ -24,6 +24,7 @@ Provides the sp functions and configurations functions. */
 
 static char verified_port[64] = {0};
 static int port_verified = 0;
+static const char* NO_COM_PORT = "{ \"ERROR\": \"No COM Port detected. Consider reconnecting device\" }";
 
 /*Node-API section. -------------------------------------------------------------------------
     Comment out when testing with just C code.
@@ -35,7 +36,7 @@ char* populateAll(const char* command);
 char* updateValue(const char* command, const char *payload);
 
 
-// //C interface for Node-API. Allows C code to create JS values/functions
+//C interface for Node-API. Allows C code to create JS values/functions
 #include <node_api.h> 
 
 
@@ -375,8 +376,6 @@ int read_json_from_port(const char *port_name){
     Function that writes to port. Will be called by another 
         function that is called from JS files. 
 
-    TODO: add port checking functionality
-
 */
 char* write_to_port(const char *port_name, unsigned short header, const unsigned char *payload, int payload_length){
 
@@ -385,15 +384,15 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
 
     //Get port
     if(sp_get_port_by_name(port_name, &port) != SP_OK){
-        printf("Failed to get port\n");
-        return NULL;
+        printf("Failed to get port name\n");
+        return strdup(NO_COM_PORT);;
     }
 
     //Open for read + write
     if(sp_open(port, SP_MODE_READ_WRITE) != SP_OK){
         printf("Failed to open port\n");
         sp_free_port(port);
-        return NULL;
+        return strdup(NO_COM_PORT);;
     }
 
     //configure
@@ -422,7 +421,7 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
         printf("Write failed\n");
         sp_close(port);
         sp_free_port(port);
-        return NULL;
+        return strdup(NO_COM_PORT);;
     }
 
     printf("Sent %d bytes\n", bytes_written);
@@ -439,10 +438,10 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
             (response[0] << 8) | response[1];
 
         if ((response_header & 0xFF00) != 0x5000) {
-            printf("Unexpected response header: 0x%04X\n", response_header);
+            printf("Unexpected response header\n");
             sp_close(port);
             sp_free_port(port);
-            return NULL;
+            return strdup(NO_COM_PORT);;
         }
     }
 
@@ -465,6 +464,7 @@ char* write_to_port(const char *port_name, unsigned short header, const unsigned
             if(!json_string_heap){
                 sp_close(port);
                 sp_free_port(port);
+                printf("Error with initializing json data\n");
                 return NULL;
             }
 
@@ -499,13 +499,14 @@ char* populateAll(const char* command){
     unsigned short header = map_command(command);
 
     if(header == 0xFFFF){
+        printf("Invalid Header value in populateAll()\n");
         return NULL;
     }
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
-            printf("Port verification failed.\n");
-            return NULL;
+            printf("Port verification failed inside populateAll().\n");
+            return strdup(NO_COM_PORT);;
         }
         port_verified = 1;
         printf("Port verified: %s\n", verified_port);
@@ -525,13 +526,14 @@ char* updateValue(const char* command, const char *payload){
     unsigned short header = map_command(command);
 
     if(header == 0xFFFF){
+        printf("Invalid header value in updateValue\n");
         return NULL;
     }
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
-            printf("Port verification failed.\n");
-            return NULL;
+            printf("Port verification failed inside updateValue().\n");
+            return strdup(NO_COM_PORT);;
         }
         port_verified = 1;
         printf("Port verified: %s\n", verified_port);

@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   console.log("Verifying COM port...");
   const result = await window.backendAPI.populateAll("GetConnection");
 
-  if (result) {
+  if (result && result != "{ \"ERROR\": \"No COM Port detected. Consider reconnecting device\" }") {
     console.log("Device connected successfully");
   } else {
     console.warn("Device not found or connection failed");
