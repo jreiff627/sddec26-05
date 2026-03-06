@@ -81,13 +81,6 @@ uint8_t QMC5883P_readByte(uint8_t reg)
 }
 
 
-int16_t QMC5883P_CombineBytes(uint8_t LSB, uint8_t MSB)
-{	//for combining 2 different 8 bit register values into 1 16 bit value
-    return (int16_t)(((uint16_t)MSB << 8) | LSB);
-
-}
-
-
 int QMC5883P_writeByte(uint8_t reg, uint8_t value)
 { //For writing 1 Byte to a register
     uint8_t buf = value;
@@ -98,4 +91,55 @@ int QMC5883P_writeByte(uint8_t reg, uint8_t value)
     }
 
     return 0;
+}
+
+// --------------------- Data Functions ---------------------
+
+int16_t QMC5883P_CombineBytes(uint8_t LSB, uint8_t MSB)
+{	//for combining 2 different 8 bit register values into 1 16 bit value
+    return (int16_t)(((uint16_t)MSB << 8) | LSB);
+
+}
+
+int QMC5883P_DataReady(void)
+{
+    uint8_t status;
+
+    status = QMC5883P_readByte(STATUS_REG);
+
+    if(status & 0x01)
+        return 1;
+    else
+        return 0;
+}
+
+int QMC5883P_ReadMag(int16_t mag[3])
+{
+    uint8_t buffer[6];
+
+    // Wait for data ready
+    while(!QMC5883P_DataReady());
+
+    if(I2C_ReadByte(QMC5883P_I2C_ADDR, DATA_X_LSB, buffer, 6) != 0)
+        return -1;
+
+    mag[0] = QMC5883P_CombineBytes(buffer[0], buffer[1]); // X
+    mag[1] = QMC5883P_CombineBytes(buffer[2], buffer[3]); // Y
+    mag[2] = QMC5883P_CombineBytes(buffer[4], buffer[5]); // Z
+
+    return 0;
+}
+
+float QMC5883P_GetHeading(int16_t mag[3])
+{
+    float heading;
+
+    heading = atan2((float)mag[1], (float)mag[0]);
+
+    heading = heading * 180.0f / M_PI;
+
+    if(heading < 0)
+        heading += 360.0f;
+
+    return heading;
 }
