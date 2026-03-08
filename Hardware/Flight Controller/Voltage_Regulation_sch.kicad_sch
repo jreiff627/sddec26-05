@@ -1785,16 +1785,6 @@
 		)
 		(uuid bb89830c-ccdd-440e-ab4c-0917507b114c)
 	)
-	(text "I~ 5mA"
-		(exclude_from_sim no)
-		(at 180.086 103.124 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "0e41e54f-e975-4ee9-829a-695ed3aa0cb5")
-	)
 	(text "From Table 1 Recommended Componenet Selections for AP63203"
 		(exclude_from_sim no)
 		(at 75.692 57.912 0)
@@ -1804,6 +1794,16 @@
 			)
 		)
 		(uuid "372c3a3e-145c-499c-bc91-83cad079bbd3")
+	)
+	(text "I~ 7.5mA"
+		(exclude_from_sim no)
+		(at 180.848 103.886 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "4ed0e8aa-7c64-48c3-8780-b58390443b6e")
 	)
 	(text "Voltage Input Range (3.8V - 32V)\n"
 		(exclude_from_sim no)
@@ -3026,7 +3026,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "X Ω"
+		(property "Value" "180 Ω"
 			(at 176.53 100.3299 0)
 			(effects
 				(font
@@ -3656,7 +3656,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C84260.html?s_z=n_LED%2520GREEN"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C84256.html"
 			(at 173.99 91.44 0)
 			(effects
 				(font
