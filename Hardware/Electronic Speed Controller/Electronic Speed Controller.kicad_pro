@@ -430,7 +430,7 @@
       "no_connect_dangling": "warning",
       "pin_not_connected": "error",
       "pin_not_driven": "error",
-      "pin_to_pin": "warning",
+      "pin_to_pin": "error",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
       "similar_label_and_power": "warning",
@@ -621,6 +621,14 @@
     [
       "117dae76-4694-415d-afaa-acc9a0f4abef",
       "Drive Circuit 1"
+    ],
+    [
+      "2327df53-2ce9-4b50-bb11-95eb8ef9316b",
+      "Drive Circuit 2"
+    ],
+    [
+      "491567cf-37c7-44e0-b635-a687834379c5",
+      "MOSFETS Motor 2"
     ]
   ],
   "text_variables": {}
