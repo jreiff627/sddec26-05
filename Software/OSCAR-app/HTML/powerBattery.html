@@ -7,11 +7,24 @@
   <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Power & Battery Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
-  <script src="../Components/powerBattery.js"></script>
-
 </head>
 
 <body>
+
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
+  </div>
 
   <!-- Header section and Navigation bar -->
   <div id="header">
@@ -36,8 +49,8 @@
         <div class="config-content">
 
         <div class="form-row">
-          <label for="voltageMeterSource">Voltage Meter Source</label>
-          <select id="voltageMeterSource" data-setting="voltageMeterSource">
+          <label for="SetVoltMeter">Voltage Meter Source</label>
+          <select id="SetVoltMeter" data-setting="VoltMeterSource">
             <option value="adc">Onboard ADC</option>
             <option value="esc">ESC Telemetry</option>
             <option value="external">External Sensor</option>
@@ -45,8 +58,8 @@
         </div>
 
         <div class="form-row">
-          <label for="currentMeterSource">Current Meter Source</label>
-          <select id="currentMeterSource" data-setting="currentMeterSource">
+          <label for="SetCurrentMeter">Current Meter Source</label>
+          <select id="SetCurrentMeter" data-setting="CurrentMeterSource">
             <option value="adc">Onboard ADC</option>
             <option value="esc">ESC Telemetry</option>
             <option value="external">External Sensor</option>
@@ -54,18 +67,18 @@
         </div>
 
         <div class="form-row">
-          <label for="minCellVoltage">Min Cell Voltage (V)</label>
-          <input type="number" id="minCellVoltage" data-setting="minCellVoltage" min="2.5" max="4.2" step="0.1">
+          <label for="SetMinCellVoltage">Min Cell Voltage (V)</label>
+          <input type="number" id="SetMinCellVoltage" data-setting="MinCellVoltage" min="2.5" max="4.2" step="0.1">
         </div>
 
         <div class="form-row">
-          <label for="warningCellVoltage">Warning Cell Voltage (V)</label>
-          <input type="number" id="warningCellVoltage" data-setting="warningCellVoltage" min="2.5" max="4.2" step="0.1">
+          <label for="SetWarningCellVoltage">Warning Cell Voltage (V)</label>
+          <input type="number" id="SetWarningCellVoltage" data-setting="WarningCellVoltage" min="2.5" max="4.2" step="0.1">
         </div>
 
         <div class="form-row">
-          <label for="batteryCapacity">Battery Capacity (mAh)</label>
-          <input type="number" id="batteryCapacity" data-setting="batteryCapacity" min="100" max="10000" step="100">
+          <label for="SetBatteryCapacity">Battery Capacity (mAh)</label>
+          <input type="number" id="SetBatteryCapacity" data-setting="BatteryCapacity" min="100" max="10000" step="100">
         </div>
 
         </div>
@@ -77,8 +90,8 @@
         <div class="config-content">
 
         <div class="form-row">
-          <label for="voltageCalibrationOffset">Voltage Calibration Offset</label>
-          <input type="number" id="voltageCalibrationOffset" data-setting="voltageCalibrationOffset" min="-2" max="2"
+          <label for="SetVoltageOffset">Voltage Calibration Offset</label>
+          <input type="number" id="SetVoltageOffset" data-setting="VoltageCalibrationOffset" min="-2" max="2"
             step="0.01">
         </div>
 
@@ -91,13 +104,13 @@
         <div class="config-content">
 
         <div class="form-row">
-          <label for="currentScale">Current Scale</label>
-          <input type="number" id="currentScale" data-setting="currentScale" min="0" max="500" step="1">
+          <label for="SetCurrentScale">Current Scale</label>
+          <input type="number" id="SetCurrentScale" data-setting="CurrentScale" min="0" max="500" step="1">
         </div>
 
         <div class="form-row">
-          <label for="currentOffset">Current Offset</label>
-          <input type="number" id="currentOffset" data-setting="currentOffset" min="-50" max="50" step="1">
+          <label for="SetCurrentOffset">Current Offset</label>
+          <input type="number" id="SetCurrentOffset" data-setting="CurrentOffset" min="-50" max="50" step="1">
         </div>
 
         </div>
@@ -110,28 +123,28 @@
 
         <div class="status-row">
           <span>Connected:</span>
-          <span class="status-indicator" data-telemetry="connected">
+          <span class="status-indicator" data-telemetry="GetPowerStateConnection">
             --
           </span>
         </div>
 
           <div class="status-row">
             <span>Battery Voltage:</span>
-            <span data-telemetry="batteryVoltage">
+            <span data-telemetry="GetPowerStateBatVolt">
               --
             </span>
           </div>
 
           <div class="status-row">
             <span>mAh Used:</span>
-            <span data-telemetry="mahUsed">
+            <span data-telemetry="GetPowerStatemAhUsed">
               --
             </span>
           </div>
 
           <div class="status-row">
             <span>Current Draw:</span>
-            <span data-telemetry="currentDraw">
+            <span data-telemetry="GetPowerStateCurrentDraw">
               --
             </span>
           </div>
@@ -141,7 +154,7 @@
 
     </div><!-- end pb-container -->
 
-    <!-- Script at the bottom so DOM is fully loaded before it runs -->
+    <script src="../Components/errorHandler.js"></script>
     <script src="../Components/powerBattery.js"></script>
 
 </body>
