@@ -61,17 +61,9 @@ function attachUpdateListeners() {
   fields.forEach(el => {
     const debouncedUpdate = debounce(sendUpdate, 300); // 300ms after last change
 
-    if (el.tagName === "SELECT") {
-      el.addEventListener("change", () => {
-        debouncedUpdate(el);
-      });
-    }
-
-    if (el.tagName === "INPUT") {
-      el.addEventListener("change", () => {
-        debouncedUpdate(el);
-      });
-    }
+    el.addEventListener("change", () => {
+      debouncedUpdate(el);
+    })
   });
 }
 
@@ -117,22 +109,3 @@ document.addEventListener("DOMContentLoaded", () => {
   attachUpdateListeners();
 });
 
-let modal;
-let closeButton;
-
-document.addEventListener("DOMContentLoaded", () => {
-
-  modal = document.getElementById("errorModal");
-  closeButton = document.querySelector(".close");
-
-  closeButton.onclick = () => {
-    modal.style.display = "none";
-  };
-
-  window.onclick = (event) => {
-    if (event.target === modal) {
-      modal.style.display = "flex";
-    }
-  };
-
-});

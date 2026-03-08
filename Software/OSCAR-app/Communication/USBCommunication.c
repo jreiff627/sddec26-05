@@ -24,7 +24,7 @@ Provides the sp functions and configurations functions. */
 
 static char verified_port[64] = {0};
 static int port_verified = 0;
-static const char* NO_COM_PORT = "{ \"ERROR\": \"No COM Port detected. Consider reconnecting device\" }";
+static const char* NO_COM_PORT = "{ \"ERROR\": \"No device detected. Consider reconnecting device\" }";
 
 /*Node-API section. -------------------------------------------------------------------------
     Comment out when testing with just C code.
