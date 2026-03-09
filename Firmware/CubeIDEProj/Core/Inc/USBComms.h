@@ -47,6 +47,20 @@ typedef enum
 	e_GetPowerStatemAhUsed =  		0x800Cu,
 	e_GetPowerStateCurrentDraw =	0x800Du,
 
+	//IMU functions
+	e_GetRoll =				0x8010u,
+	e_GetPitch = 			0x8011u,
+	e_GetYaw =  			0x8012u,
+	e_GetQuaternionW =		0x8013u,
+	e_GetQuaternionX =		0x8014u,
+	e_GetQuaternionY = 		0x8015u,
+	e_GetQuaternionZ =  	0x8016u,
+	e_GetHeading =			0x8017u,
+	e_SetGyroCal =			0x5018u,
+	e_SetAccelCal =			0x5019u,
+	e_SetMagCal =			0x501Au,
+	e_SendPageData = 		0x801Bu,
+
 	//UPDATE DOCUMENTATION
 
 
@@ -76,6 +90,20 @@ typedef enum
 	e_ResGetPowerStateBatVolt = 		0x500Bu,
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
+
+	//IMU functions
+	e_ResGetRoll =				0x5010u,
+	e_ResGetPitch = 			0x5011u,
+	e_ResGetYaw =  				0x5012u,
+	e_ResGetQuaternionW =		0x5013u,
+	e_ResGetQuaternionX =		0x5014u,
+	e_ResGetQuaternionY = 		0x5015u,
+	e_ResGetQuaternionZ =  		0x5016u,
+	e_ResGetHeading =			0x5017u,
+	e_ResSetGyroCal =			0x5018u,
+	e_ResSetAccelCal =			0x5019u,
+	e_ResSetMagCal =			0x501Au,
+	e_ResSendPageData = 		0x501Bu,
 
 } ResponseMessageType;
 
