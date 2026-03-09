@@ -5,8 +5,8 @@
 #include <stdint.h>
 #include <math.h>
 
-// 100 MHz
-#define TIMER_CLOCK			100000000
+// 32 MHz
+#define TIMER_CLOCK			32000000
 
 // Motor 1 (PC6) - TIM3 Channel 1, DMA1 Stream 0
 #define MOTOR_1_TIM			(&htim3)

@@ -44,6 +44,12 @@ void dshot_init(dshot_type_e dshot_type)
 void dshot_write(uint16_t* motor_value)
 {
 	dshot_prepare_dmabuffer_all(motor_value);
+
+	SCB_CleanDCache_by_Addr((uint32_t*)motor1_dmabuffer, sizeof(motor1_dmabuffer));
+	SCB_CleanDCache_by_Addr((uint32_t*)motor2_dmabuffer, sizeof(motor2_dmabuffer));
+	SCB_CleanDCache_by_Addr((uint32_t*)motor3_dmabuffer, sizeof(motor3_dmabuffer));
+	SCB_CleanDCache_by_Addr((uint32_t*)motor4_dmabuffer, sizeof(motor4_dmabuffer));
+
 	dshot_dma_start();
 	dshot_enable_dma_request();
 }

@@ -80,6 +80,14 @@ const osThreadAttr_t BMI_Task_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+
+/* Definitions for BMI_Task */
+osThreadId_t DSHOT_TaskHandle;
+const osThreadAttr_t DSHOT_Task_attributes = {
+  .name = "DSHOT_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -101,6 +109,7 @@ static void MX_SPI1_Init(void);
 static void MX_DMA_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
+void Start_DSHOT_Task(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -159,6 +168,8 @@ int main(void)
   MX_UART8_Init();
   MX_SPI1_Init();
   MX_DMA_Init();
+
+  dshot_init(DSHOT600);
   /* USER CODE BEGIN 2 */
   /*
   printf("Scanning I2C bus...");
@@ -188,8 +199,6 @@ int main(void)
 //          Error_Handler();
 //      }
 
-  dshot_init(DSHOT600);
-
 
   /* USER CODE END 2 */
 
@@ -214,11 +223,12 @@ int main(void)
 
   /* Create the thread(s) */
   /* creation of LEDTask1 */
-//  LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
+  LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
 
   /* creation of BMI_Task */
-//  BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
+  BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
 
+  DSHOT_TaskHandle = osThreadNew(Start_DSHOT_Task, NULL, &DSHOT_Task_attributes);
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -228,18 +238,18 @@ int main(void)
   /* USER CODE END RTOS_EVENTS */
 
   /* Start scheduler */
-//  osKernelStart();
+  osKernelStart();
 
   /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  uint16_t motor_values[4] = {1, 2, 3, 4};
+  uint16_t motor_values[4] = {50, 75, 100, 125};
 
   while (1)
   {
-	  dshot_write(motor_values);
-	  HAL_Delay(1);
+//	  dshot_write(motor_values);
+//	  HAL_Delay(1);
 	  //ENS220_readAll();
 
     /* USER CODE END WHILE */
@@ -664,6 +674,7 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch0.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
 	hdma_tim3_ch0.Init.PeriphBurst = DMA_PBURST_SINGLE;
 	hdma_tim3_ch0.Init.MemBurst = DMA_MBURST_SINGLE;
+	hdma_tim3_ch0.Init.Request = DMA_REQUEST_TIM3_CH1;
 	if (HAL_DMA_Init(&hdma_tim3_ch0) != HAL_OK)
 	{
 		Error_Handler();
@@ -681,6 +692,7 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch1.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
 	hdma_tim3_ch1.Init.PeriphBurst = DMA_PBURST_SINGLE;
 	hdma_tim3_ch1.Init.MemBurst = DMA_MBURST_SINGLE;
+	hdma_tim3_ch1.Init.Request = DMA_REQUEST_TIM3_CH2;
 	if (HAL_DMA_Init(&hdma_tim3_ch1) != HAL_OK)
 	{
 		Error_Handler();
@@ -698,6 +710,7 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch2.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
 	hdma_tim3_ch2.Init.PeriphBurst = DMA_PBURST_SINGLE;
 	hdma_tim3_ch2.Init.MemBurst = DMA_MBURST_SINGLE;
+	hdma_tim3_ch2.Init.Request = DMA_REQUEST_TIM3_CH3;
 	if (HAL_DMA_Init(&hdma_tim3_ch2) != HAL_OK)
 	{
 		Error_Handler();
@@ -715,6 +728,7 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch3.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
 	hdma_tim3_ch3.Init.PeriphBurst = DMA_PBURST_SINGLE;
 	hdma_tim3_ch3.Init.MemBurst = DMA_MBURST_SINGLE;
+	hdma_tim3_ch3.Init.Request = DMA_REQUEST_TIM3_CH4;
 	if (HAL_DMA_Init(&hdma_tim3_ch3) != HAL_OK)
 	{
 		Error_Handler();
@@ -990,6 +1004,26 @@ void Start_BMI_Task(void *argument)
 	osDelay(1000);
 	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
 	osDelay(1000);
+
+	//BMI323_readAll();
+	//HAL_Delay(100);
+    //osDelay(100);
+  }
+  /* USER CODE END Start_BMI_Task */
+}
+
+
+void Start_DSHOT_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_BMI_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+
+	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_SET);
+	osDelay(1000);
+//	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_RESET);
+//	osDelay(1000);
 
 	//BMI323_readAll();
 	//HAL_Delay(100);
