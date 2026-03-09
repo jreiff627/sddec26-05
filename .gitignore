@@ -16,7 +16,6 @@
 # Build output directories
 Debug/
 Release/
-build/
 Build/
 Obj/
 obj/
@@ -74,9 +73,18 @@ Firmware/**/*.html
 Hardware/**/*-backups/*.zip
 
 #MATLAB
+
+*.m
+
+
 # Autosave files
 *.asv
 *.m~
+
+#Make sure to not ignore .m files inside the MATLAB folder
+!Firmware/MATLAB/**/*.m
+!/MATLAB/*.m
+
 *.autosave
 *.slx.r*
 *.mdl.r*
@@ -117,6 +125,7 @@ jspm_packages/
 dist/
 out/
 build/
+!build/Release/serial_addon.node
 *.app
 *.exe
 *.deb
