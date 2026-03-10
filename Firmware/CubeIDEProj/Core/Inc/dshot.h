@@ -12,20 +12,19 @@ extern TIM_HandleTypeDef htim3;
 // 64 MHz
 #define TIMER_CLOCK												HAL_RCC_GetSysClockFreq()
 
+// The motors all share one timer, timer 3
+#define MOTOR_TIM												(&htim3)
+
 // Motor 1 (PC6) - TIM3 Channel 1, DMA1 Stream 0
-#define MOTOR_1_TIM												(&htim3)
 #define MOTOR_1_TIM_CHANNEL										TIM_CHANNEL_1
 
 // Motor 2 (PC7) - TIM3 Channel 2, DMA1 Stream 1
-#define MOTOR_2_TIM												(&htim3)
 #define MOTOR_2_TIM_CHANNEL										TIM_CHANNEL_2
 
 // Motor 3 (PC8) - TIM3 Channel 3, DMA1 Stream 2
-#define MOTOR_3_TIM												(&htim3)
 #define MOTOR_3_TIM_CHANNEL										TIM_CHANNEL_3
 
 // Motor 4 (PB1) - TIM3 Channel 4, DMA1 Stream 3
-#define MOTOR_4_TIM												(&htim3)
 #define MOTOR_4_TIM_CHANNEL										TIM_CHANNEL_4
 
 #define KHZ_TO_HZ(x)											((x) * 1000)
@@ -34,12 +33,11 @@ extern TIM_HandleTypeDef htim3;
 #define DSHOT300_HZ												KHZ_TO_HZ(300)
 #define DSHOT150_HZ												KHZ_TO_HZ(150)
 
-#define MOTOR_BIT_0            									7
-#define MOTOR_BIT_1            									15
-#define MOTOR_BITLENGTH        									20
+#define MOTOR_BIT_0            									6	// CCR value
+#define MOTOR_BIT_1            									13	// CCR value
+#define MOTOR_BITLENGTH        									16	// Aka the frame size
 
-#define DSHOT_FRAME_SIZE       									16
-#define DSHOT_DMA_BUFFER_SIZE   								18 /* resolution + frame reset (2us) */
+#define DSHOT_DMA_BUFFER_SIZE   								MOTOR_BITLENGTH
 
 #define DSHOT_MIN_THROTTLE      								48
 #define DSHOT_MAX_THROTTLE     									2047
