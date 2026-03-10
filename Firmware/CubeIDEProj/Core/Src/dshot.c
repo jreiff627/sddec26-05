@@ -29,6 +29,12 @@ static void dshot_prepare_dmabuffer_all();
 static void dshot_dma_start();
 static void dshot_enable_dma_request();
 
+// dshot special functions
+static void beep_one();
+static void beep_two();
+static void beep_three();
+static void zero_throttle();
+
 
 /* Functions */
 void dshot_init(dshot_type_e dshot_type)
@@ -205,4 +211,45 @@ static void dshot_enable_dma_request()
 	__HAL_TIM_ENABLE_DMA(MOTOR_2_TIM, TIM_DMA_CC2);
 	__HAL_TIM_ENABLE_DMA(MOTOR_3_TIM, TIM_DMA_CC3);
 	__HAL_TIM_ENABLE_DMA(MOTOR_4_TIM, TIM_DMA_CC4);
+}
+
+void arm()
+{
+	beep_one();
+	//260 ms ?
+	osDelay(260);
+	beep_two();
+	//260 ms ?
+	osDelay(260);
+	beep_three();
+	//260 ms ?
+	osDelay(260);
+
+	zero_throttle();
+	//520 ms ? for the low beep and high beep
+	osDelay(520);
+}
+
+static void beep_one()
+{
+	uint16_t motor_values[] = {DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1};
+	dshot_write(motor_values);
+}
+
+static void beep_two()
+{
+	uint16_t motor_values[] = {DSHOT_CMD_BEEP2, DSHOT_CMD_BEEP2, DSHOT_CMD_BEEP2, DSHOT_CMD_BEEP2};
+	dshot_write(motor_values);
+}
+
+static void beep_three()
+{
+	uint16_t motor_values[] = {DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3};
+	dshot_write(motor_values);
+}
+
+static void zero_throttle()
+{
+	uint16_t motor_values[] = {DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP};
+	dshot_write(motor_values);
 }
