@@ -4,9 +4,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <math.h>
+#include "main.h"
 
-// 32 MHz
-#define TIMER_CLOCK			32000000
+extern TIM_HandleTypeDef htim3;
+
+// 64 MHz
+#define TIMER_CLOCK			HAL_RCC_GetSysClockFreq()
 
 // Motor 1 (PC6) - TIM3 Channel 1, DMA1 Stream 0
 #define MOTOR_1_TIM			(&htim3)
@@ -26,12 +29,12 @@
 
 #define MHZ_TO_HZ(x)		((x) * 1000000)
 
-#define DSHOT600_HZ			MHZ_TO_HZ(12)
-#define DSHOT300_HZ			MHZ_TO_HZ(6)
-#define DSHOT150_HZ			MHZ_TO_HZ(3)
+#define DSHOT600_HZ			MHZ_TO_HZ(6)
+#define DSHOT300_HZ			MHZ_TO_HZ(3)
+#define DSHOT150_HZ			MHZ_TO_HZ(1.5)
 
 #define MOTOR_BIT_0            	7
-#define MOTOR_BIT_1            	14
+#define MOTOR_BIT_1            	15
 #define MOTOR_BITLENGTH        	20
 
 #define DSHOT_FRAME_SIZE       	16
@@ -40,7 +43,6 @@
 #define DSHOT_MIN_THROTTLE      48
 #define DSHOT_MAX_THROTTLE     	2047
 #define DSHOT_RANGE 			(DSHOT_MAX_THROTTLE - DSHOT_MIN_THROTTLE)
-
 
 /* Enumeration */
 typedef enum

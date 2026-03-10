@@ -178,7 +178,6 @@ int main(void)
   MX_SPI1_Init();
   MX_DMA_Init();
 
-  dshot_init(DSHOT600);
   /* USER CODE BEGIN 2 */
 
   MX_USB_DEVICE_Init();
@@ -214,7 +213,7 @@ int main(void)
   /* USER CODE END 2 */
 
   /* Init scheduler */
-//  osKernelInitialize();
+  osKernelInitialize();
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
@@ -258,11 +257,9 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  uint16_t motor_values[4] = {50, 75, 100, 125};
 
   while (1)
   {
-//	  dshot_write(motor_values);
 //	  HAL_Delay(1);
 	  //ENS220_readAll();
 
@@ -682,7 +679,7 @@ static void MX_DMA_Init(void)
 	hdma_tim3_ch0.Init.MemInc = DMA_MINC_ENABLE;
 	hdma_tim3_ch0.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
 	hdma_tim3_ch0.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
-	hdma_tim3_ch0.Init.Mode = DMA_NORMAL;
+	hdma_tim3_ch0.Init.Mode = DMA_CIRCULAR;		//CIRCULAR for testing purposes to see if the write actually worked.
 	hdma_tim3_ch0.Init.Priority = DMA_PRIORITY_HIGH;
 	hdma_tim3_ch0.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
 	hdma_tim3_ch0.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
@@ -989,10 +986,10 @@ void Start_BMI_Task(void *argument)
   for(;;)
   {
 
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
-//	osDelay(1000);
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
-//	osDelay(1000);
+	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
+	osDelay(1000);
+	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
+	osDelay(1000);
 
 	//BMI323_readAll();
 	//HAL_Delay(100);
@@ -1011,11 +1008,17 @@ void Start_BMI_Task(void *argument)
 void Start_DSHOT_Task(void *argument)
 {
   /* USER CODE BEGIN Start_DSHOT_Task */
+//  uint16_t prescaler = lrintf((float) HAL_RCC_GetSysClockFreq() / ((12 * 1000000) + 0.01f)) - 1;
+//  __HAL_TIM_SET_PRESCALER(&htim3, prescaler);
+//  htim3.Instance->CCR1 = 75;
+//  htim3.Instance->ARR = 99;
+//  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+	dshot_init(DSHOT600);
+	uint16_t motor_values[4] = {50, 75, 100, 125};
+	dshot_write(motor_values);
   /* Infinite loop */
   for(;;)
   {
-
-	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_SET);
 	osDelay(1000);
 //	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_RESET);
 //	osDelay(1000);

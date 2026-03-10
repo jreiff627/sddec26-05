@@ -6,9 +6,6 @@
  */
 
 #include "dshot.h"
-#include "main.h"
-
-extern TIM_HandleTypeDef htim3;
 
 /* Variables */
 static uint32_t motor1_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
@@ -44,14 +41,8 @@ void dshot_init(dshot_type_e dshot_type)
 void dshot_write(uint16_t* motor_value)
 {
 	dshot_prepare_dmabuffer_all(motor_value);
-
-	SCB_CleanDCache_by_Addr((uint32_t*)motor1_dmabuffer, sizeof(motor1_dmabuffer));
-	SCB_CleanDCache_by_Addr((uint32_t*)motor2_dmabuffer, sizeof(motor2_dmabuffer));
-	SCB_CleanDCache_by_Addr((uint32_t*)motor3_dmabuffer, sizeof(motor3_dmabuffer));
-	SCB_CleanDCache_by_Addr((uint32_t*)motor4_dmabuffer, sizeof(motor4_dmabuffer));
-
-	dshot_dma_start();
 	dshot_enable_dma_request();
+	dshot_dma_start();
 }
 
 
@@ -189,10 +180,23 @@ static void dshot_prepare_dmabuffer_all(uint16_t* motor_value)
 
 static void dshot_dma_start()
 {
-	HAL_DMA_Start_IT(MOTOR_1_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_1_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE);
-	HAL_DMA_Start_IT(MOTOR_2_TIM->hdma[TIM_DMA_ID_CC2], (uint32_t)motor2_dmabuffer, (uint32_t)&MOTOR_2_TIM->Instance->CCR2, DSHOT_DMA_BUFFER_SIZE);
-	HAL_DMA_Start_IT(MOTOR_3_TIM->hdma[TIM_DMA_ID_CC3], (uint32_t)motor3_dmabuffer, (uint32_t)&MOTOR_3_TIM->Instance->CCR3, DSHOT_DMA_BUFFER_SIZE);
-	HAL_DMA_Start_IT(MOTOR_4_TIM->hdma[TIM_DMA_ID_CC4], (uint32_t)motor4_dmabuffer, (uint32_t)&MOTOR_4_TIM->Instance->CCR4, DSHOT_DMA_BUFFER_SIZE);
+	if (HAL_DMA_Start_IT(MOTOR_1_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_1_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
+	  {
+	    Error_Handler();
+	  }
+	if (HAL_DMA_Start_IT(MOTOR_2_TIM->hdma[TIM_DMA_ID_CC2], (uint32_t)motor2_dmabuffer, (uint32_t)&MOTOR_2_TIM->Instance->CCR2, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
+	  {
+		Error_Handler();
+	  }
+	if (HAL_DMA_Start_IT(MOTOR_3_TIM->hdma[TIM_DMA_ID_CC3], (uint32_t)motor3_dmabuffer, (uint32_t)&MOTOR_3_TIM->Instance->CCR3, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
+	  {
+		Error_Handler();
+	  }
+	if (HAL_DMA_Start_IT(MOTOR_4_TIM->hdma[TIM_DMA_ID_CC4], (uint32_t)motor4_dmabuffer, (uint32_t)&MOTOR_4_TIM->Instance->CCR4, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
+	  {
+		Error_Handler();
+	  }
+
 }
 
 static void dshot_enable_dma_request()
