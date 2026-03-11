@@ -6,6 +6,11 @@
     --pageOutline: #3a3a3a;
     --unselectedTab: #3D3D3D;
 
+    /* PID Tab Colors */
+    --unselectedPIDTab: #979696;
+    --hoverPIDTab: #f4f6f3;
+    --selectedPIDTab: #3DDC97;
+
     /* Accent Colors */
     --accentGreen: #3DDC97;
     /* accentGreenSoft is accentGreen but slightly transparent. The 0.6 determines the transparency */
@@ -396,14 +401,14 @@ input:checked+.slider::before {
 
 /* Modal Background Overlay */
 .modal {
-  display: none;
-  position: fixed;
-  z-index: 2000;
-  inset: 0;
-  background: rgba(0,0,0,0.65);
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
 
-  align-items: center;
-  justify-content: center;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Modal Box */
@@ -415,7 +420,7 @@ input:checked+.slider::before {
     border: 1px solid var(--pageOutline);
     border-radius: 10px;
 
-    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
 
     overflow: hidden;
 
@@ -476,8 +481,35 @@ input:checked+.slider::before {
         transform: scale(0.9);
         opacity: 0;
     }
+
     to {
         transform: scale(1);
         opacity: 1;
     }
+}
+
+/* Tabs for PID Tuning Page */
+.tab {
+    overflow: hidden;
+    border-bottom: 2px solid var(--pageOutline);
+}
+
+.tab button {
+    background-color: var(--unselectedPIDTab);
+    border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.tab button:hover {
+    background-color: var(--hoverPIDTab);
+}
+
+.tabcontent {
+    display: none;
+    padding: 20px;
+}
+
+.tab button.active {
+    background-color: var(--selectedPIDTab);
 }

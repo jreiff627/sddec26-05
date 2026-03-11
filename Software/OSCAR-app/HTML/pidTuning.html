@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+    <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
+    <title>PID Tuning Page</title>
+    <link rel="stylesheet" href="../Styles/mainStyles.css">
+    <script src="../Components/pidTuning.js"></script>
+</head>
+
+<body>
+
+    <!-- Header section and Navigation bar -->
+    <div id="header">
+        <div id="nav-bar">
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="setupAndPort.html">Setup & Ports</a>
+                <a href="configuration.html">Configuration</a>
+                <a href="powerBattery.html">Power & Battery</a>
+                <a href="motors.html">Motors</a>
+                <a href="pidTuning.html" class="active">PID Tuning</a>
+            </nav>
+        </div>
+        <h1>PID Tuning</h1>
+    </div>
+
+    <div class="c-container">
+        <div class="config-box">
+            <div class="config-header">Profile</div>
+            <div class="config-content">
+                <div class="form-row">
+                    <select id="Profile" data-setting="Profile">
+                        <option value="Profile1">Profile 1</option>
+                        <option value="Profile2">Profile 2</option>
+                        <option value="Profile3">Profile 3</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="c-container">
+
+    </div>
+    <div class="tab">
+        <button data-tab="pidProfileSettings">PID Profile Settings</button>
+        <button data-tab="rateprofileSettings">Rateprofile Settings</button>
+        <button data-tab="filterSettings">Filter Settings</button>
+
+    </div>
+
+    <div id="pidProfileSettings" class="tabcontent">
+        <h3>PID Profile Settings</h3>
+    </div>
+
+    <div id="rateprofileSettings" class="tabcontent">
+        <h3>Rateprofile Settings</h3>
+    </div>
+
+    <div id="filterSettings" class="tabcontent">
+        <h3>Filter Settings</h3>
+    </div>
+
+</body>
+
+</html>
