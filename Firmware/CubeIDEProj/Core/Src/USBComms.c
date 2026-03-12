@@ -140,16 +140,20 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			//create the JSON object that will hold all the data
 			cJSON* VoltageJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(VoltageJSON, "VoltMeterSource", "Jill");
-			cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Bob");
+			cJSON_AddStringToObject(VoltageJSON, "VoltMeterSource", "ESC Telemetry");
+			cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Onboard ADC");
 
 			//Create a JSON object for all the numbers to be used
-			cJSON* JSONValue = cJSON_CreateNumber(5);
-			cJSON* JSONValue2 = cJSON_CreateNumber(6);
-			cJSON* JSONValue3 = cJSON_CreateNumber(7);
-			cJSON* JSONValue4 = cJSON_CreateNumber(8);
-			cJSON* JSONValue5 = cJSON_CreateNumber(9);
-			cJSON* JSONValue6 = cJSON_CreateNumber(10);
+			cJSON* JSONValue = cJSON_CreateNumber(5.65);
+			cJSON* JSONValue2 = cJSON_CreateNumber(15.5);
+			cJSON* JSONValue3 = cJSON_CreateNumber(16);
+			cJSON* JSONValue4 = cJSON_CreateNumber(3.457);
+			cJSON* JSONValue5 = cJSON_CreateNumber(1.23);
+			cJSON* JSONValue6 = cJSON_CreateNumber(0.67);
+
+			cJSON* JSONValue7 = cJSON_CreateNumber(8.8);
+			cJSON* JSONValue8 = cJSON_CreateNumber(54.3);
+			cJSON* JSONValue9 = cJSON_CreateNumber(12.1);
 
 			//Add each number with a name to the JSON that holds all the data
 			cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage", JSONValue);
@@ -158,6 +162,10 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			cJSON_AddItemToObject(VoltageJSON, "VoltageCalibrationOffset", JSONValue4);
 			cJSON_AddItemToObject(VoltageJSON, "CurrentScale", JSONValue5);
 			cJSON_AddItemToObject(VoltageJSON, "CurrentOffset", JSONValue6);
+			cJSON_AddStringToObject(VoltageJSON, "PowerStateConnected", "True");
+			cJSON_AddItemToObject(VoltageJSON, "PowerStateBatteryVoltage", JSONValue7);
+			cJSON_AddItemToObject(VoltageJSON, "PowerStatemAHUsed", JSONValue8);
+			cJSON_AddItemToObject(VoltageJSON, "PowerStateCurrentDraw", JSONValue9);
 
 
 			//Add the data JSON to the over-arching JSON
