@@ -7,6 +7,7 @@
   <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Setup Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/ChloeTemp.css">
 </head>
 
 <body>
@@ -57,10 +58,13 @@
     <!-- Gyro Preview -->
     <div class="config-box">
       <div class="config-header">Gyro Preview</div>
-      <div class="config-content gyro-image-container">
+      <!-- <div class="config-content gyro-image-container">
         <img width="600" height="400" src="../images/filler_gyro_preview.png" alt="Gyro Preview Filler Image"
           class="gyro-image">
-      </div>
+      </div> -->
+          <div class="config-content gyro-image-container">
+            <div id="gyro-3d-view"></div>
+          </div>
     </div>
 
     <!-- FC Info and Ports -->
@@ -119,7 +123,7 @@
       </div>
     </div>
   </div>
-
 </body>
 
+<script type="module" src="../Components/setupAndPort.js"></script>
 </html>
