@@ -13,6 +13,7 @@
 
 //defines/////////////
 #define SIZE_OF_COMMAND_IN_BYTES 2
+#define SIZE_OF_CRC_IN_BYTES 2
 
 //variables////////////
 uint8_t TxBuf[APP_TX_DATA_SIZE]; //size defined from ST driver
@@ -34,6 +35,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	cJSON *ResponseJSON;
 	char *JSONAsString;
 	size_t JSONLen;
+	uint16_t CRC_Calculation = 0u;
 
 	switch(cmd)
 	{
@@ -225,7 +227,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 		default:
 		{
-			return e_FALSE;
+			ResponseCmd = e_ErrorUknownCommand;
 		}
 	}
 
@@ -243,9 +245,12 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	//Copy over the JSON to the buffer
 	memcpy(&TxBuf[2], JSONAsString, JSONLen);
 
+	CRC_Calculation = CRC_crc16_ccitt(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES);
+	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES] = (uint8_t)(CRC_Calculation & 0xFF); //lower byte
+	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + 1] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
 
 	//Transmit the response
-	while(CDC_Transmit_FS(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES) == USBD_BUSY)
+	while(CDC_Transmit_FS(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_CRC_IN_BYTES) == USBD_BUSY)
 	{
 		//wait...
 	}
