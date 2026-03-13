@@ -2177,7 +2177,7 @@
 	)
 	(text "If accidental short circuit\nmax curr GPIO = 15mA\n3.3v / 15mA = 220ohm"
 		(exclude_from_sim no)
-		(at 128.778 54.864 0)
+		(at 129.032 59.436 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2287,6 +2287,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "452c3551-84a9-4b4e-b99b-2f58d1f5ecaf")
+	)
+	(junction
+		(at 119.38 49.53)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5cd100d9-dd51-44df-95bc-e67ca402d252")
 	)
 	(junction
 		(at 297.18 116.84)
@@ -2429,6 +2435,16 @@
 			(type default)
 		)
 		(uuid "091bd3e2-3eff-49bb-acf8-0c76962494df")
+	)
+	(wire
+		(pts
+			(xy 119.38 49.53) (xy 115.57 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0a84451b-301a-47bb-a455-1b5ebb8fa63f")
 	)
 	(wire
 		(pts
@@ -2582,7 +2598,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 49.53) (xy 115.57 49.53)
+			(xy 129.54 49.53) (xy 119.38 49.53)
 		)
 		(stroke
 			(width 0)
@@ -2769,6 +2785,16 @@
 			(type default)
 		)
 		(uuid "6791be12-dc33-45e6-a693-66d94251b9ed")
+	)
+	(wire
+		(pts
+			(xy 119.38 41.91) (xy 119.38 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b774b17-c2b5-43d7-b9a3-c9c58331e315")
 	)
 	(wire
 		(pts
@@ -10713,6 +10739,76 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small_US")
+		(at 119.38 46.99 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "676d1a8c-9f64-4dee-8b2c-991887c96bf7")
+		(property "Reference" "R48"
+			(at 121.92 45.7199 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TBD"
+			(at 121.92 48.2599 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder"
+			(at 119.38 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 119.38 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 119.38 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "8a8823ed-cc48-4dab-b690-7e368920a855")
+		)
+		(pin "2"
+			(uuid "bfc99852-a72a-4b62-8e2c-8942979ab843")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/117dae76-4694-415d-afaa-acc9a0f4abef"
+					(reference "R48")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
 		(at 199.39 191.77 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -11298,6 +11394,72 @@
 			(project "Electronic Speed Controller"
 				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/117dae76-4694-415d-afaa-acc9a0f4abef"
 					(reference "#PWR06")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 119.38 41.91 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "ad4eb08c-c80a-439c-a3cd-3d423c91be86")
+		(property "Reference" "#PWR043"
+			(at 119.38 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 119.38 36.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 119.38 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 119.38 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "8fdf457a-882b-4db8-a02d-cbfea0d83c14")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/117dae76-4694-415d-afaa-acc9a0f4abef"
+					(reference "#PWR043")
 					(unit 1)
 				)
 			)
