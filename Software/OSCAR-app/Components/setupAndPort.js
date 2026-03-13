@@ -24,7 +24,7 @@ function setYAxisView() {
 }
 
 //Default angle view:
-setAngledView();
+setYAxisView();
 
 // Renderer
 const renderer = new THREE.WebGLRenderer({ antialias: true });
