@@ -186,6 +186,13 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "GetPowerStatemAhUsed") == 0) return 0x800C;
     if(strcmp(command, "GetPowerStateCurrentDraw") == 0) return 0x800D;
 
+    //IMU & Mag Info (Gyroscope)
+    if(strcmp(command, "CallGyroCalibration") == 0) return 0x8018;
+    if(strcmp(command, "CallAccelCalibration") == 0) return 0x8019;
+    if(strcmp(command, "CallMagCalibration") == 0) return 0x801A;
+    if(strcmp(command, "GyroPageData") == 0) return 0x801B;
+
+
 
     return 0xFFFF;  //unknown value
 }

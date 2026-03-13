@@ -55,16 +55,26 @@
 
   <!-- Gyro Preview and FC Info -->
   <div class="pb-container gyro-layout">
+    
     <!-- Gyro Preview -->
     <div class="config-box">
       <div class="config-header">Gyro Preview</div>
-      <!-- <div class="config-content gyro-image-container">
-        <img width="600" height="400" src="../images/filler_gyro_preview.png" alt="Gyro Preview Filler Image"
-          class="gyro-image">
-      </div> -->
-          <div class="config-content gyro-image-container">
-            <div id="gyro-3d-view"></div>
-          </div>
+
+      <div class="config-content">
+
+        <div class="form-row">
+          <label for="SelectViewAngle">Select Viewing Angle</label>
+          <select id="SetCurrentView">
+            <option id="viewAngled">Angled View</option>
+            <option id="viewYAxis">Front (Y Axis) View</option>
+          </select>
+        </div>
+
+        <div class="gyro-image-container">
+          <div id="gyro-3d-view"></div>
+        </div>
+
+      </div>
     </div>
 
     <!-- FC Info and Ports -->
@@ -121,7 +131,32 @@
           </div>
         </div>
       </div>
+
+      <!-- GPS -->
+      <div class="config-box">
+        <div class="config-header">GPS</div>
+        <div class="config-content">
+          <div class="status-row">
+            <span>3D Fix:</span>
+            <span class="status-indicator" data-telemetry="3Dfix">--</span>
+          </div>
+          <div class="status-row">
+            <span>Sats:</span>
+            <span class="status-indicator" data-telemetry="GPSstats">--</span>
+          </div>
+          <div class="status-row">
+            <span>Latitude:</span>
+            <span class="status-indicator" data-telemetry="latitude">--</span>
+          </div>
+          <div class="status-row">
+            <span>Longitude:</span>
+            <span class="status-indicator" data-telemetry="longitude">--</span>
+          </div>
+        </div>
+      </div>
     </div>
+
+    
   </div>
 </body>
 

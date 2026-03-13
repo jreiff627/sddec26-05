@@ -1,9 +1,12 @@
 #gyro-3d-view {
-  width: 600px;
-  height: 400px;
+    width: 600px;
+    height: 400px;
 }
 
 .gyro-image-container {
-  width: 100%;
+  display: flex;
+  justify-content: center; /* horizontal centering */
+  align-items: center;     /* vertical centering */
   height: 400px;
+  padding: 8px;
 }
