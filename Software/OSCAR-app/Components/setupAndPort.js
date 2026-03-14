@@ -54,6 +54,20 @@ const material = new THREE.MeshStandardMaterial({
 const fcCube = new THREE.Mesh(geometry, material);
 scene.add(fcCube);
 
+// Current orientation quaternion
+let currentQuat = new THREE.Quaternion();
+
+function updateQuaternion(w, x, y, z) {
+  currentQuat.set(x, y, z, w);
+}
+
+// Example incoming data
+const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0};
+
+updateQuaternion(data.w, data.x, data.y, data.z);
+
+
+
 /** Lighting Section */
 
 const light = new THREE.DirectionalLight(0xffffff, 1);
@@ -71,6 +85,9 @@ function animate() {
   // Temporary rotation so it can be seen rotating
   fcCube.rotation.x += 0.01;
   fcCube.rotation.y += 0.01;
+
+  // To apply the most recent quaternion
+  // fcCube.quaternion.copy(currentQuat);
 
   renderer.render(scene, camera);
 }
