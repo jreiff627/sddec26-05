@@ -2,9 +2,21 @@
 
 //----------------------------------  INIT Functions  ----------------------------------
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_Init
+///
+/// Description:Initializes the ICM40609 IMU by checking chip ID, performing
+/// a soft reset, configuring device, accelerometer, gyro, and FIFO settings.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_Init(void)
-{ //Initialize sequence for ICM
-
+{
 	//check Chip ID to verify connectivity
 	 if (ICM40609_checkChipID() != 0)
 	        return -1;
@@ -45,8 +57,21 @@ int ICM40609_Init(void)
 
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_checkChipID
+///
+/// Description:Verifies that the ICM40609 IMU is connected and
+/// responding by reading the CHIP_ID register.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 if chip ID matches expected value; -1 otherwise
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_checkChipID(void)
-{	//This function is for verifying the IMU is connected and transmitting data
+{
 	uint8_t chipIDRecieved = 0;
 	chipIDRecieved = ICM40609_readByte(ICM40609_CHIP_ID) & 0xFF;
 
@@ -59,6 +84,19 @@ int ICM40609_checkChipID(void)
 	return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_softReset
+///
+/// Description:Performs a soft reset of the IMU by
+/// writing to the DEVICE_CONFIG register.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_softReset(void)
 {
     uint8_t reset_cmd = 0x01;  // Bit0 = soft reset
@@ -71,6 +109,19 @@ int ICM40609_softReset(void)
 	return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_deviceConfig
+///
+/// Description: Configures device settings such as
+/// PLL clock, test mode, and low noise mode.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_deviceConfig(void)
 {
 	uint8_t deviceConfig = 0;
@@ -95,6 +146,18 @@ int ICM40609_deviceConfig(void)
 	return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_accelConfig
+///
+/// Description: Configures accelerometer range and sample rate
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_accelConfig(void)
 {
 	uint8_t accelConfig = 0;
@@ -109,6 +172,18 @@ int ICM40609_accelConfig(void)
     return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_gyroConfig
+///
+/// Description: Configures gyroscope range and sample rate
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_gyroConfig(void)
 {
 	uint8_t gyroConfig = 0;
@@ -123,6 +198,19 @@ int ICM40609_gyroConfig(void)
     return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_fifoConfig
+///
+/// Description:Configures FIFO to include temperature, gyro, and accel
+/// data, enables SPI, sets little-endian mode, and enables FIFO.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_fifoConfig(void)
 {
 	uint8_t fifoConfig = 0;
@@ -158,7 +246,19 @@ int ICM40609_fifoConfig(void)
 
 //----------------------------------  SPI Functions  ----------------------------------
 
-
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_writeByte
+///
+/// Description: Writes a single byte to a register via SPI
+///
+/// Inputs:
+/// reg   - Register address
+/// value - Pointer to byte value to write
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_writeByte(uint8_t reg, uint8_t* value)
 { //For writing 1 Byte to a register
 
@@ -171,6 +271,18 @@ int ICM40609_writeByte(uint8_t reg, uint8_t* value)
     return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_readByte
+///
+/// Description: Reads a single byte from a register via SPI
+///
+/// Inputs:
+/// reg - Register address
+///
+/// Outputs:
+/// Value read from the register
+///
+///////////////////////////////////////////////////////////////
 uint8_t ICM40609_readByte(uint8_t reg)
 {    // Read 1 byte from a register
     uint8_t buf;
@@ -182,7 +294,20 @@ uint8_t ICM40609_readByte(uint8_t reg)
     return buf;
 }
 
-
+///////////////////////////////////////////////////////////////
+/// Function: SPI_WriteBytes
+///
+/// Description: Writes multiple bytes to SPI device starting at regAddr
+///
+/// Inputs:
+/// regAddr - Starting register address
+/// pData   - Pointer to data to write
+/// size    - Number of bytes to write
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 {
     if (size > SPI_MAX_BUFFER)
@@ -209,7 +334,20 @@ int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
         return -1;
 }
 
-
+///////////////////////////////////////////////////////////////
+/// Function: SPI_ReadBytes
+///
+/// Description: Reads multiple bytes from SPI device starting at regAddr
+///
+/// Inputs:
+/// regAddr - Starting register address
+/// pData   - Pointer to buffer to store read data
+/// size    - Number of bytes to read
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 {
     if (size > SPI_MAX_BUFFER)
@@ -245,6 +383,18 @@ int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 
 //----------------------------------  DATA PARSING  ----------------------------------
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_getFIFOCount
+///
+/// Description: Returns the number of bytes currently in the FIFO
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// FIFO byte count
+///
+///////////////////////////////////////////////////////////////
 uint16_t ICM40609_getFIFOCount(void)
 {
     uint8_t buf[2];
@@ -255,6 +405,19 @@ uint16_t ICM40609_getFIFOCount(void)
     return ((uint16_t)buf[0] << 8) | buf[1];
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_readFIFO
+///
+/// Description: Reads bytes from FIFO into provided buffer
+///
+/// Inputs:
+/// buffer - Pointer to store FIFO data
+/// length - Number of bytes to read
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int ICM40609_readFIFO(uint8_t *buffer, uint16_t length)
 {
     if(SPI_ReadBytes(FIFO_DATA, buffer, length) != 0)
@@ -263,6 +426,19 @@ int ICM40609_readFIFO(uint8_t *buffer, uint16_t length)
     return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: IMU_ReadData
+///
+/// Description: Reads one FIFO packet and parses accelerometer,
+///  gyro, and temperature data into imuData array.
+///
+/// Inputs:
+/// imuData - Pointer to int16_t array of size 7
+///
+/// Outputs:
+/// None
+///
+///////////////////////////////////////////////////////////////
 void IMU_ReadData(int16_t *imuData)
 {
     uint16_t fifoCount = ICM40609_getFIFOCount();
@@ -278,6 +454,20 @@ void IMU_ReadData(int16_t *imuData)
     ICM40609_parsePacket(packet, imuData);
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: ICM40609_parsePacket
+///
+/// Description: Parses a FIFO packet into accelerometer,
+/// gyro, and temperature int16_t values.
+///
+/// Inputs:
+/// buf  - FIFO packet buffer
+/// data - Pointer to array to store parsed values (size 7)
+///
+/// Outputs:
+/// None
+///
+///////////////////////////////////////////////////////////////
 void ICM40609_parsePacket(uint8_t *buf, int16_t *data)
 {
     data[0] = (int16_t)((buf[1] << 8) | buf[2]);   // ax
