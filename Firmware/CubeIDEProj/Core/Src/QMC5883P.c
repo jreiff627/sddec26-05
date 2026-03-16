@@ -1,10 +1,22 @@
 #include "QMC5883P.h"
 
 
-
+///////////////////////////////////////////////////////////////
+/// Function: QMC5883P_Init
+///
+/// Description: Initializes the QMC5883P IMU by checking the chip ID,
+/// performing a soft reset, configuring axis signs, setting
+/// the field range, and enabling continuous mode
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int QMC5883P_Init(void)
-{ //Initialize sequence for Mag
-
+{
 	//check Chip ID to verify connectivity
 	 if (QMC5883P_checkChipID() != 0)
 	        return -1;
@@ -37,8 +49,21 @@ int QMC5883P_Init(void)
 
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: QMC5883P_checkChipID
+///
+/// Description: Verifies that the QMC5883P magnetometer is connected and
+/// responding by reading the chip ID register.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 if chip ID matches expected value; -1 otherwise
+///
+///////////////////////////////////////////////////////////////
 int QMC5883P_checkChipID(void)
-{	//This function is for verifying the Mag is connected and transmitting data
+{
 	uint8_t chipIDRecieved = 0;
 	chipIDRecieved = QMC5883P_readByte(CHIP_ID) & 0xFF;
 
@@ -53,6 +78,21 @@ int QMC5883P_checkChipID(void)
 
 //--------------------- I2C Functions ---------------------
 
+///////////////////////////////////////////////////////////////
+/// Function: I2C_ReadByte
+///
+/// Description: Reads bytes from an I2C device at the specified register.
+///
+/// Inputs:
+/// devAddr - I2C device address
+/// regAddr - Register address to read from
+/// pData   - Pointer to buffer to store data
+/// size    - Number of bytes to read
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int I2C_ReadByte(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size)
 {
     if (HAL_I2C_Mem_Read(&hi2c1, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT, pData, size, HAL_MAX_DELAY) == HAL_OK)
@@ -61,6 +101,21 @@ int I2C_ReadByte(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size
         return -1;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: I2C_WriteByte
+///
+/// Description: Writes bytes to an I2C device at the specified register.
+///
+/// Inputs:
+/// devAddr - I2C device address
+/// regAddr - Register address to write to
+/// pData   - Pointer to data to write
+/// size    - Number of bytes to write
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int I2C_WriteByte(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size)
 {
     if (HAL_I2C_Mem_Write(&hi2c1, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT, pData, size, HAL_MAX_DELAY) == HAL_OK)
@@ -69,6 +124,18 @@ int I2C_WriteByte(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t siz
         return -1;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: QMC5883P_readByte
+///
+/// Description: Reads a single byte from a QMC5883P register.
+///
+/// Inputs:
+/// reg - Register address
+///
+/// Outputs:
+/// Value read from the register
+///
+///////////////////////////////////////////////////////////////
 uint8_t QMC5883P_readByte(uint8_t reg)
 {    // Read 1 byte from a register
     uint8_t buf;
@@ -80,7 +147,19 @@ uint8_t QMC5883P_readByte(uint8_t reg)
     return buf;
 }
 
-
+///////////////////////////////////////////////////////////////
+/// Function: QMC5883P_writeByte
+///
+/// Description: Writes a single byte to a QMC5883P register.
+///
+/// Inputs:
+/// reg   - Register address
+/// value - Byte value to write
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int QMC5883P_writeByte(uint8_t reg, uint8_t value)
 { //For writing 1 Byte to a register
     uint8_t buf = value;
@@ -95,12 +174,37 @@ int QMC5883P_writeByte(uint8_t reg, uint8_t value)
 
 // --------------------- Data Functions ---------------------
 
+///////////////////////////////////////////////////////////////
+/// Function: QMC5883P_CombineBytes
+///
+/// Description: Combines two 8-bit values (LSB and MSB)
+/// into a single 16-bit signed integer.
+///
+/// Inputs:
+/// LSB - Least significant byte
+/// MSB - Most significant byte
+///
+/// Outputs:
+/// Combined int16_t value
+///
+///////////////////////////////////////////////////////////////
 int16_t QMC5883P_CombineBytes(uint8_t LSB, uint8_t MSB)
-{	//for combining 2 different 8 bit register values into 1 16 bit value
+{
     return (int16_t)(((uint16_t)MSB << 8) | LSB);
-
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: QMC5883P_DataReady
+///
+/// Description: Checks if the QMC5883P has new magnetic data ready.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 1 if data ready; 0 if not
+///
+///////////////////////////////////////////////////////////////
 int QMC5883P_DataReady(void)
 {
     uint8_t status;
@@ -113,6 +217,18 @@ int QMC5883P_DataReady(void)
         return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: QMC5883P_ReadMag
+///
+/// Description: Reads the X, Y, Z magnetometer values from the QMC5883P.
+///
+/// Inputs:
+/// mag - Array to store X, Y, Z values (int16_t mag[3])
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int QMC5883P_ReadMag(int16_t mag[3])
 {
     uint8_t buffer[6];
@@ -130,6 +246,19 @@ int QMC5883P_ReadMag(int16_t mag[3])
     return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: QMC5883P_GetHeading
+///
+/// Description: Calculates the heading in degrees
+/// from magnetometer X and Y values.
+///
+/// Inputs:
+/// mag - Array of X, Y, Z magnetometer values
+///
+/// Outputs:
+/// Heading in degrees (0-360)
+///
+///////////////////////////////////////////////////////////////
 float QMC5883P_GetHeading(int16_t mag[3])
 {
     float heading;
