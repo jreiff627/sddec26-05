@@ -23,9 +23,6 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "INA219.h"
-#include "BMI323.h"
-#include "ENS220.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdio.h>
