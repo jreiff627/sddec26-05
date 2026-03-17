@@ -36,199 +36,210 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	char *JSONAsString;
 	size_t JSONLen;
 	uint16_t CRC_Calculation = 0u;
+	uint16_t CRC_Check = 0u;
 
-	switch(cmd)
+	CRC_Check = CRC_crc16_ccitt(Buf, *Len - 2);
+
+	if(CRC_Check == (((uint16_t)Buf[*Len -2] << 8) | Buf[*Len - 1]))
 	{
-		case(e_GetConnection):
+
+		switch(cmd)
 		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
-			ResponseCmd = e_ResGetConnection;
-			break;
+			case(e_GetConnection):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
+				ResponseCmd = e_ResGetConnection;
+				break;
+			}
+
+			case (e_SetVoltMeterSource):
+			{
+				//Get whatever data was sent
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetVoltMeterSource", "Done");
+				ResponseCmd = e_ResSetVoltMeterSource;
+				break;
+			}
+			case (e_SetCurrentMeterSource):
+			{
+				//Process Data
+
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetCurrentMeterSource", "Done");
+				ResponseCmd = e_ResSetCurrentMeterSource;
+				break;
+			}
+
+			case (e_SetMinCellVoltage):
+			{
+				//Process Data
+
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMinCellVoltage", "Done");
+				ResponseCmd = e_ResSetMinCellVoltage;
+				break;
+			}
+
+			case (e_SetWarningCellVoltage):
+			{
+				//Process Data
+
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetWarningCellVoltage", "Done");
+				ResponseCmd = e_ResSetWarningCellVoltage;
+
+				break;
+			}
+
+			case (e_SetBatteryCapacity):
+			{
+
+				//Process Data
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetBatteryCapacity", "Done");
+				ResponseCmd = e_ResSetBatteryCapacity;
+				break;
+			}
+
+			case(e_SetVoltageCalibrationOffset):
+			{
+
+				//Process Data
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetVoltageCalibrationOffset", "Done");
+				ResponseCmd = e_ResSetVoltageCalibrationOffset;
+				break;
+			}
+
+			case (e_SetCurrentScale):
+			{
+				//Process Data
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetCurrentScale", "Done");
+				ResponseCmd = e_ResSetCurrentScale;
+
+				break;
+			}
+
+			case (e_SetCurrentOffset):
+			{
+
+				//Process Data
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetCurrentOffset", "Done");
+				ResponseCmd = e_ResSetCurrentOffset;
+				break;
+			}
+
+			case (e_GetInitalValuesVolt):
+			{
+				//create the over-arching JSON object
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "name", "Initial Values");
+
+				//create the JSON object that will hold all the data
+				cJSON* VoltageJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(VoltageJSON, "VoltMeterSource", "ESC Telemetry");
+				cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Onboard ADC");
+
+				//Create a JSON object for all the numbers to be used
+				cJSON* JSONValue = cJSON_CreateNumber(5.65);
+				cJSON* JSONValue2 = cJSON_CreateNumber(15.5);
+				cJSON* JSONValue3 = cJSON_CreateNumber(16);
+				cJSON* JSONValue4 = cJSON_CreateNumber(3.457);
+				cJSON* JSONValue5 = cJSON_CreateNumber(1.23);
+				cJSON* JSONValue6 = cJSON_CreateNumber(0.67);
+
+				cJSON* JSONValue7 = cJSON_CreateNumber(8.8);
+				cJSON* JSONValue8 = cJSON_CreateNumber(54.3);
+				cJSON* JSONValue9 = cJSON_CreateNumber(12.1);
+
+				//Add each number with a name to the JSON that holds all the data
+				cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage", JSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage", JSONValue2);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity", JSONValue3);
+				cJSON_AddItemToObject(VoltageJSON, "VoltageCalibrationOffset", JSONValue4);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentScale", JSONValue5);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentOffset", JSONValue6);
+				cJSON_AddStringToObject(VoltageJSON, "PowerStateConnected", "True");
+				cJSON_AddItemToObject(VoltageJSON, "PowerStateBatteryVoltage", JSONValue7);
+				cJSON_AddItemToObject(VoltageJSON, "PowerStatemAHUsed", JSONValue8);
+				cJSON_AddItemToObject(VoltageJSON, "PowerStateCurrentDraw", JSONValue9);
+
+
+				//Add the data JSON to the over-arching JSON
+				cJSON_AddItemToObject(ResponseJSON, "VoltagePageValues", VoltageJSON);
+
+				ResponseCmd = e_ResGetInitalValuesVolt;
+				break;
+			}
+
+			case(e_GetPowerStateConnection):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
+				ResponseCmd = e_ResGetPowerStateConnection;
+				break;
+			}
+
+			case(e_GetPowerStateBatVolt):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* VoltageJSON = cJSON_CreateObject();
+				cJSON* JSONValue = cJSON_CreateNumber(25);
+
+				cJSON_AddItemToObject(VoltageJSON, "Battery Voltage", JSONValue);
+
+				cJSON_AddItemToObject(ResponseJSON, "Power State Battery Voltage", VoltageJSON);
+				ResponseCmd = e_ResGetPowerStateBatVolt;
+				break;
+			}
+
+			case(e_GetPowerStatemAhUsed):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* mAhJSON = cJSON_CreateObject();
+				cJSON* JSONValue = cJSON_CreateNumber(1000);
+
+				cJSON_AddItemToObject(mAhJSON, "mAh Used", JSONValue);
+
+				cJSON_AddItemToObject(ResponseJSON, "Power State mAh Used", mAhJSON);
+				ResponseCmd = e_ResGetPowerStatemAhUsed;
+				break;
+			}
+
+			case(e_GetPowerStateCurrentDraw):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* CurrentDrawJSON = cJSON_CreateObject();
+				cJSON* JSONValue = cJSON_CreateNumber(250);
+
+				cJSON_AddItemToObject(CurrentDrawJSON, "Current Draw", JSONValue);
+
+				cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
+				ResponseCmd = e_ResGetPowerStateCurrentDraw;
+				break;
+			}
+
+
+			default:
+			{
+				ResponseCmd = e_ErrorUknownCommand;
+			}
 		}
-
-		case (e_SetVoltMeterSource):
-		{
-			//Get whatever data was sent
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetVoltMeterSource", "Done");
-			ResponseCmd = e_ResSetVoltMeterSource;
-			break;
-		}
-		case (e_SetCurrentMeterSource):
-		{
-			//Process Data
-
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetCurrentMeterSource", "Done");
-			ResponseCmd = e_ResSetCurrentMeterSource;
-			break;
-		}
-
-		case (e_SetMinCellVoltage):
-		{
-			//Process Data
-
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetMinCellVoltage", "Done");
-			ResponseCmd = e_ResSetMinCellVoltage;
-			break;
-		}
-
-		case (e_SetWarningCellVoltage):
-		{
-			//Process Data
-
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetWarningCellVoltage", "Done");
-			ResponseCmd = e_ResSetWarningCellVoltage;
-
-			break;
-		}
-
-		case (e_SetBatteryCapacity):
-		{
-
-			//Process Data
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetBatteryCapacity", "Done");
-			ResponseCmd = e_ResSetBatteryCapacity;
-			break;
-		}
-
-		case(e_SetVoltageCalibrationOffset):
-		{
-
-			//Process Data
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetVoltageCalibrationOffset", "Done");
-			ResponseCmd = e_ResSetVoltageCalibrationOffset;
-			break;
-		}
-
-		case (e_SetCurrentScale):
-		{
-			//Process Data
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetCurrentScale", "Done");
-			ResponseCmd = e_ResSetCurrentScale;
-
-			break;
-		}
-
-		case (e_SetCurrentOffset):
-		{
-
-			//Process Data
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetCurrentOffset", "Done");
-			ResponseCmd = e_ResSetCurrentOffset;
-			break;
-		}
-
-		case (e_GetInitalValuesVolt):
-		{
-			//create the over-arching JSON object
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "name", "Initial Values");
-
-			//create the JSON object that will hold all the data
-			cJSON* VoltageJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(VoltageJSON, "VoltMeterSource", "ESC Telemetry");
-			cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Onboard ADC");
-
-			//Create a JSON object for all the numbers to be used
-			cJSON* JSONValue = cJSON_CreateNumber(5.65);
-			cJSON* JSONValue2 = cJSON_CreateNumber(15.5);
-			cJSON* JSONValue3 = cJSON_CreateNumber(16);
-			cJSON* JSONValue4 = cJSON_CreateNumber(3.457);
-			cJSON* JSONValue5 = cJSON_CreateNumber(1.23);
-			cJSON* JSONValue6 = cJSON_CreateNumber(0.67);
-
-			cJSON* JSONValue7 = cJSON_CreateNumber(8.8);
-			cJSON* JSONValue8 = cJSON_CreateNumber(54.3);
-			cJSON* JSONValue9 = cJSON_CreateNumber(12.1);
-
-			//Add each number with a name to the JSON that holds all the data
-			cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage", JSONValue);
-			cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage", JSONValue2);
-			cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity", JSONValue3);
-			cJSON_AddItemToObject(VoltageJSON, "VoltageCalibrationOffset", JSONValue4);
-			cJSON_AddItemToObject(VoltageJSON, "CurrentScale", JSONValue5);
-			cJSON_AddItemToObject(VoltageJSON, "CurrentOffset", JSONValue6);
-			cJSON_AddStringToObject(VoltageJSON, "PowerStateConnected", "True");
-			cJSON_AddItemToObject(VoltageJSON, "PowerStateBatteryVoltage", JSONValue7);
-			cJSON_AddItemToObject(VoltageJSON, "PowerStatemAHUsed", JSONValue8);
-			cJSON_AddItemToObject(VoltageJSON, "PowerStateCurrentDraw", JSONValue9);
-
-
-			//Add the data JSON to the over-arching JSON
-			cJSON_AddItemToObject(ResponseJSON, "VoltagePageValues", VoltageJSON);
-
-			ResponseCmd = e_ResGetInitalValuesVolt;
-			break;
-		}
-
-		case(e_GetPowerStateConnection):
-		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
-			ResponseCmd = e_ResGetPowerStateConnection;
-			break;
-		}
-
-		case(e_GetPowerStateBatVolt):
-		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON* VoltageJSON = cJSON_CreateObject();
-			cJSON* JSONValue = cJSON_CreateNumber(25);
-
-			cJSON_AddItemToObject(VoltageJSON, "Battery Voltage", JSONValue);
-
-			cJSON_AddItemToObject(ResponseJSON, "Power State Battery Voltage", VoltageJSON);
-			ResponseCmd = e_ResGetPowerStateBatVolt;
-			break;
-		}
-
-		case(e_GetPowerStatemAhUsed):
-		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON* mAhJSON = cJSON_CreateObject();
-			cJSON* JSONValue = cJSON_CreateNumber(1000);
-
-			cJSON_AddItemToObject(mAhJSON, "mAh Used", JSONValue);
-
-			cJSON_AddItemToObject(ResponseJSON, "Power State mAh Used", mAhJSON);
-			ResponseCmd = e_ResGetPowerStatemAhUsed;
-			break;
-		}
-
-		case(e_GetPowerStateCurrentDraw):
-		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON* CurrentDrawJSON = cJSON_CreateObject();
-			cJSON* JSONValue = cJSON_CreateNumber(250);
-
-			cJSON_AddItemToObject(CurrentDrawJSON, "Current Draw", JSONValue);
-
-			cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
-			ResponseCmd = e_ResGetPowerStateCurrentDraw;
-			break;
-		}
-
-
-		default:
-		{
-			ResponseCmd = e_ErrorUknownCommand;
-		}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
 	}
 
 	//clear the transmit buffer before filling
@@ -246,8 +257,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	memcpy(&TxBuf[2], JSONAsString, JSONLen);
 
 	CRC_Calculation = CRC_crc16_ccitt(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES);
-	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES] = (uint8_t)(CRC_Calculation & 0xFF); //lower byte
-	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + 1] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
 
 	//Transmit the response
 	while(CDC_Transmit_FS(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_CRC_IN_BYTES) == USBD_BUSY)

@@ -84,6 +84,7 @@ typedef enum
 typedef enum
 {
 	e_ErrorUknownCommand =				0xFFFFu,
+	e_CRCFailure	=					0xFFFEu,
 } MessageErrorType;
 
 
