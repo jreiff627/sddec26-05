@@ -1,3 +1,4 @@
+/**GYRO VIEW STYLING */
 #gyro-3d-view {
     width: 600px;
     height: 400px;
@@ -13,7 +14,6 @@
 
 
 /** MOTORS PAGE LAYOUT*/
-
 .motors-page {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -65,7 +65,7 @@
 /* Motor output sliders */
 .motor-sliders-box .config-content {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 0;
   padding: 14px 10px;
 }
@@ -77,7 +77,7 @@
   flex: 1;
   gap: 6px;
   padding: 0 4px;
-  border-right: 1px solid var(--pageOutline);
+  border-right: 1px solid var(--backgroundNavBar);
 }
 
 .motor-col:last-child {
