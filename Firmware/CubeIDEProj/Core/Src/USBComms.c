@@ -47,309 +47,311 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 		switch(cmd)
 		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
-			ResponseCmd = e_ResGetConnection;
-			break;
-		}
+			case(e_GetConnection):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
+				ResponseCmd = e_ResGetConnection;
+				break;
+			}
 
-		case (e_SetVoltMeterSource):
-		{
-			//Get whatever data was sent
+			case (e_SetVoltMeterSource):
+			{
+				//Get whatever data was sent
 
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetVoltMeterSource", "Done");
-			ResponseCmd = e_ResSetVoltMeterSource;
-			break;
-		}
-		case (e_SetCurrentMeterSource):
-		{
-			//Process Data
-
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetCurrentMeterSource", "Done");
-			ResponseCmd = e_ResSetCurrentMeterSource;
-			break;
-		}
-
-		case (e_SetMinCellVoltage):
-		{
-			//Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetVoltMeterSource", "Done");
+				ResponseCmd = e_ResSetVoltMeterSource;
+				break;
+			}
+			case (e_SetCurrentMeterSource):
+			{
+				//Process Data
 
 
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetMinCellVoltage", "Done");
-			ResponseCmd = e_ResSetMinCellVoltage;
-			break;
-		}
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetCurrentMeterSource", "Done");
+				ResponseCmd = e_ResSetCurrentMeterSource;
+				break;
+			}
 
-		case (e_SetWarningCellVoltage):
-		{
-			//Process Data
-
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetWarningCellVoltage", "Done");
-			ResponseCmd = e_ResSetWarningCellVoltage;
-
-			break;
-		}
-
-		case (e_SetBatteryCapacity):
-		{
-
-			//Process Data
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetBatteryCapacity", "Done");
-			ResponseCmd = e_ResSetBatteryCapacity;
-			break;
-		}
-
-		case(e_SetVoltageCalibrationOffset):
-		{
-
-			//Process Data
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetVoltageCalibrationOffset", "Done");
-			ResponseCmd = e_ResSetVoltageCalibrationOffset;
-			break;
-		}
-
-		case (e_SetCurrentScale):
-		{
-			//Process Data
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetCurrentScale", "Done");
-			ResponseCmd = e_ResSetCurrentScale;
-
-			break;
-		}
-
-		case (e_SetCurrentOffset):
-		{
-
-			//Process Data
-
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "SetCurrentOffset", "Done");
-			ResponseCmd = e_ResSetCurrentOffset;
-			break;
-		}
-
-		case (e_GetInitalValuesVolt):
-		{
-			//create the over-arching JSON object
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "name", "Initial Values");
-
-			//create the JSON object that will hold all the data
-			cJSON* VoltageJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(VoltageJSON, "VoltMeterSource", "ESC Telemetry");
-			cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Onboard ADC");
-
-			//Create a JSON object for all the numbers to be used
-			cJSON* JSONValue = cJSON_CreateNumber(5.65);
-			cJSON* JSONValue2 = cJSON_CreateNumber(15.5);
-			cJSON* JSONValue3 = cJSON_CreateNumber(16);
-			cJSON* JSONValue4 = cJSON_CreateNumber(3.457);
-			cJSON* JSONValue5 = cJSON_CreateNumber(1.23);
-			cJSON* JSONValue6 = cJSON_CreateNumber(0.67);
-
-			cJSON* JSONValue7 = cJSON_CreateNumber(8.8);
-			cJSON* JSONValue8 = cJSON_CreateNumber(54.3);
-			cJSON* JSONValue9 = cJSON_CreateNumber(12.1);
+			case (e_SetMinCellVoltage):
+			{
+				//Process Data
 
 
-			//Add each number with a name to the JSON that holds all the data
-			cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage", JSONValue);
-			cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage", JSONValue2);
-			cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity", JSONValue3);
-			cJSON_AddItemToObject(VoltageJSON, "VoltageCalibrationOffset", JSONValue4);
-			cJSON_AddItemToObject(VoltageJSON, "CurrentScale", JSONValue5);
-			cJSON_AddItemToObject(VoltageJSON, "CurrentOffset", JSONValue6);
-			cJSON_AddStringToObject(VoltageJSON, "PowerStateConnected", "True");
-			cJSON_AddItemToObject(VoltageJSON, "PowerStateBatteryVoltage", JSONValue7);
-			cJSON_AddItemToObject(VoltageJSON, "PowerStatemAHUsed", JSONValue8);
-			cJSON_AddItemToObject(VoltageJSON, "PowerStateCurrentDraw", JSONValue9);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMinCellVoltage", "Done");
+				ResponseCmd = e_ResSetMinCellVoltage;
+				break;
+			}
 
-			//Add the data JSON to the over-arching JSON
-			cJSON_AddItemToObject(ResponseJSON, "VoltagePageValues", VoltageJSON);
+			case (e_SetWarningCellVoltage):
+			{
+				//Process Data
 
-			ResponseCmd = e_ResGetInitalValuesVolt;
-			break;
-		}
 
-		case(e_GetPowerStateConnection):
-		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
-			ResponseCmd = e_ResGetPowerStateConnection;
-			break;
-		}
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetWarningCellVoltage", "Done");
+				ResponseCmd = e_ResSetWarningCellVoltage;
 
-		case(e_GetPowerStateBatVolt):
-		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON* VoltageJSON = cJSON_CreateObject();
-			cJSON* JSONValue = cJSON_CreateNumber(25);
+				break;
+			}
 
-			cJSON_AddItemToObject(VoltageJSON, "Battery Voltage", JSONValue);
+			case (e_SetBatteryCapacity):
+			{
 
-			cJSON_AddItemToObject(ResponseJSON, "Power State Battery Voltage", VoltageJSON);
-			ResponseCmd = e_ResGetPowerStateBatVolt;
-			break;
-		}
+				//Process Data
 
-		case(e_GetPowerStatemAhUsed):
-		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON* mAhJSON = cJSON_CreateObject();
-			cJSON* JSONValue = cJSON_CreateNumber(1000);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetBatteryCapacity", "Done");
+				ResponseCmd = e_ResSetBatteryCapacity;
+				break;
+			}
 
-			cJSON_AddItemToObject(mAhJSON, "mAh Used", JSONValue);
+			case(e_SetVoltageCalibrationOffset):
+			{
 
-			cJSON_AddItemToObject(ResponseJSON, "Power State mAh Used", mAhJSON);
-			ResponseCmd = e_ResGetPowerStatemAhUsed;
-			break;
-		}
+				//Process Data
 
-		case(e_GetPowerStateCurrentDraw):
-		{
-			ResponseJSON = cJSON_CreateObject();
-			cJSON* CurrentDrawJSON = cJSON_CreateObject();
-			cJSON* JSONValue = cJSON_CreateNumber(250);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetVoltageCalibrationOffset", "Done");
+				ResponseCmd = e_ResSetVoltageCalibrationOffset;
+				break;
+			}
 
-			cJSON_AddItemToObject(CurrentDrawJSON, "Current Draw", JSONValue);
+			case (e_SetCurrentScale):
+			{
+				//Process Data
 
-			cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
-			ResponseCmd = e_ResGetPowerStateCurrentDraw;
-			break;
-		}
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetCurrentScale", "Done");
+				ResponseCmd = e_ResSetCurrentScale;
 
-		//-------------------- IMU DATA START --------------------
-		case(e_GetRoll):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddNumberToObject(ResponseJSON, "Roll", 12.5);   // FIXME dummy value
-		    ResponseCmd = e_ResGetRoll;
-		    break;
-		}
+				break;
+			}
 
-		case(e_GetPitch):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddNumberToObject(ResponseJSON, "Pitch", -3.2);  // FIXME dummy value
-		    ResponseCmd = e_ResGetPitch;
-		    break;
-		}
+			case (e_SetCurrentOffset):
+			{
 
-		case(e_GetYaw):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddNumberToObject(ResponseJSON, "Yaw", 145.8);   // FIXME dummy value
-		    ResponseCmd = e_ResGetYaw;
-		    break;
-		}
+				//Process Data
 
-		case(e_GetQuaternionW):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddNumberToObject(ResponseJSON, "QuaternionW", 0.98); // FIXME dummy value
-		    ResponseCmd = e_ResGetQuaternionW;
-		    break;
-		}
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetCurrentOffset", "Done");
+				ResponseCmd = e_ResSetCurrentOffset;
+				break;
+			}
 
-		case(e_GetQuaternionX):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddNumberToObject(ResponseJSON, "QuaternionX", 0.10); // FIXME dummy value
-		    ResponseCmd = e_ResGetQuaternionX;
-		    break;
-		}
+			case (e_GetInitalValuesVolt):
+			{
+				//create the over-arching JSON object
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "name", "Initial Values");
 
-		case(e_GetQuaternionY):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddNumberToObject(ResponseJSON, "QuaternionY", -0.05); // FIXME dummy value
-		    ResponseCmd = e_ResGetQuaternionY;
-		    break;
-		}
+				//create the JSON object that will hold all the data
+				cJSON* VoltageJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(VoltageJSON, "VoltMeterSource", "ESC Telemetry");
+				cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Onboard ADC");
 
-		case(e_GetQuaternionZ):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddNumberToObject(ResponseJSON, "QuaternionZ", 0.15); // FIXME dummy value
-		    ResponseCmd = e_ResGetQuaternionZ;
-		    break;
-		}
+				//Create a JSON object for all the numbers to be used
+				cJSON* JSONValue = cJSON_CreateNumber(5.65);
+				cJSON* JSONValue2 = cJSON_CreateNumber(15.5);
+				cJSON* JSONValue3 = cJSON_CreateNumber(16);
+				cJSON* JSONValue4 = cJSON_CreateNumber(3.457);
+				cJSON* JSONValue5 = cJSON_CreateNumber(1.23);
+				cJSON* JSONValue6 = cJSON_CreateNumber(0.67);
 
-		case(e_GetHeading):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddNumberToObject(ResponseJSON, "Heading", 143.7); //  FIXME dummy value
-		    ResponseCmd = e_ResGetHeading;
-		    break;
-		}
+				cJSON* JSONValue7 = cJSON_CreateNumber(8.8);
+				cJSON* JSONValue8 = cJSON_CreateNumber(54.3);
+				cJSON* JSONValue9 = cJSON_CreateNumber(12.1);
 
-		case(e_SetGyroCal):
-		{
-			//FIXME do something probably
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddStringToObject(ResponseJSON, "GyroCal", "Calibration Started");
-		    ResponseCmd = e_ResSetGyroCal;
-		    break;
-		}
+				//Add each number with a name to the JSON that holds all the data
+				cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage", JSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage", JSONValue2);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity", JSONValue3);
+				cJSON_AddItemToObject(VoltageJSON, "VoltageCalibrationOffset", JSONValue4);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentScale", JSONValue5);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentOffset", JSONValue6);
+				cJSON_AddStringToObject(VoltageJSON, "PowerStateConnected", "True");
+				cJSON_AddItemToObject(VoltageJSON, "PowerStateBatteryVoltage", JSONValue7);
+				cJSON_AddItemToObject(VoltageJSON, "PowerStatemAHUsed", JSONValue8);
+				cJSON_AddItemToObject(VoltageJSON, "PowerStateCurrentDraw", JSONValue9);
 
-		case(e_SetAccelCal):
-		{
-			//FIXME do something probably
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddStringToObject(ResponseJSON, "AccelCal", "Calibration Started");
-		    ResponseCmd = e_ResSetAccelCal;
-		    break;
-		}
 
-		case(e_SetMagCal):
-		{
-			//FIXME do something probably
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON_AddStringToObject(ResponseJSON, "MagCal", "Calibration Started");
-		    ResponseCmd = e_ResSetMagCal;
-		    break;
-		}
+				//Add the data JSON to the over-arching JSON
+				cJSON_AddItemToObject(ResponseJSON, "VoltagePageValues", VoltageJSON);
 
-		case(e_SendPageData):
-		{
-		    ResponseJSON = cJSON_CreateObject();
-		    cJSON* IMUJSON = cJSON_CreateObject();
+				ResponseCmd = e_ResGetInitalValuesVolt;
+				break;
+			}
 
-		    //Euler angles (degrees)
-		    cJSON_AddNumberToObject(IMUJSON, "Roll", 10.0); //FIXME dummy data
-		    cJSON_AddNumberToObject(IMUJSON, "Pitch", -5.0); //FIXME dummy data
-		    cJSON_AddNumberToObject(IMUJSON, "Yaw", 135.0); //FIXME dummy data
+			case(e_GetPowerStateConnection):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
+				ResponseCmd = e_ResGetPowerStateConnection;
+				break;
+			}
 
-		    //Quaternion
-		    cJSON_AddNumberToObject(IMUJSON, "QuaternionW", 0.918); //FIXME dummy data
-		    cJSON_AddNumberToObject(IMUJSON, "QuaternionX", 0.078); //FIXME dummy data
-		    cJSON_AddNumberToObject(IMUJSON, "QuaternionY", -0.033); //FIXME dummy data
-		    cJSON_AddNumberToObject(IMUJSON, "QuaternionZ", 0.387); //FIXME dummy data
+			case(e_GetPowerStateBatVolt):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* VoltageJSON = cJSON_CreateObject();
+				cJSON* JSONValue = cJSON_CreateNumber(25);
 
-		    //Heading
-		    cJSON_AddNumberToObject(IMUJSON, "Heading", 135.0); //FIXME dummy data
+				cJSON_AddItemToObject(VoltageJSON, "Battery Voltage", JSONValue);
 
-		    cJSON_AddItemToObject(ResponseJSON, "IMUPageData", IMUJSON);
+				cJSON_AddItemToObject(ResponseJSON, "Power State Battery Voltage", VoltageJSON);
+				ResponseCmd = e_ResGetPowerStateBatVolt;
+				break;
+			}
 
-		    ResponseCmd = e_ResSendPageData;
-		    break;
-		}
+			case(e_GetPowerStatemAhUsed):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* mAhJSON = cJSON_CreateObject();
+				cJSON* JSONValue = cJSON_CreateNumber(1000);
 
-		//-------------------- IMU DATA END --------------------
-		
-		default:
+				cJSON_AddItemToObject(mAhJSON, "mAh Used", JSONValue);
+
+				cJSON_AddItemToObject(ResponseJSON, "Power State mAh Used", mAhJSON);
+				ResponseCmd = e_ResGetPowerStatemAhUsed;
+				break;
+			}
+
+			case(e_GetPowerStateCurrentDraw):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* CurrentDrawJSON = cJSON_CreateObject();
+				cJSON* JSONValue = cJSON_CreateNumber(250);
+
+				cJSON_AddItemToObject(CurrentDrawJSON, "Current Draw", JSONValue);
+
+				cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
+				ResponseCmd = e_ResGetPowerStateCurrentDraw;
+				break;
+			}
+			//-------------------- IMU DATA START --------------------
+			case(e_GetRoll):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddNumberToObject(ResponseJSON, "Roll", 12.5);   // FIXME dummy value
+			    ResponseCmd = e_ResGetRoll;
+			    break;
+			}
+
+			case(e_GetPitch):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddNumberToObject(ResponseJSON, "Pitch", -3.2);  // FIXME dummy value
+			    ResponseCmd = e_ResGetPitch;
+			    break;
+			}
+
+			case(e_GetYaw):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddNumberToObject(ResponseJSON, "Yaw", 145.8);   // FIXME dummy value
+			    ResponseCmd = e_ResGetYaw;
+			    break;
+			}
+
+			case(e_GetQuaternionW):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddNumberToObject(ResponseJSON, "QuaternionW", 0.98); // FIXME dummy value
+			    ResponseCmd = e_ResGetQuaternionW;
+			    break;
+			}
+
+			case(e_GetQuaternionX):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddNumberToObject(ResponseJSON, "QuaternionX", 0.10); // FIXME dummy value
+			    ResponseCmd = e_ResGetQuaternionX;
+			    break;
+			}
+
+			case(e_GetQuaternionY):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddNumberToObject(ResponseJSON, "QuaternionY", -0.05); // FIXME dummy value
+			    ResponseCmd = e_ResGetQuaternionY;
+			    break;
+			}
+
+			case(e_GetQuaternionZ):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddNumberToObject(ResponseJSON, "QuaternionZ", 0.15); // FIXME dummy value
+			    ResponseCmd = e_ResGetQuaternionZ;
+			    break;
+			}
+
+			case(e_GetHeading):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddNumberToObject(ResponseJSON, "Heading", 143.7); //  FIXME dummy value
+			    ResponseCmd = e_ResGetHeading;
+			    break;
+			}
+
+			case(e_SetGyroCal):
+			{
+				//FIXME do something probably
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddStringToObject(ResponseJSON, "GyroCal", "Calibration Started");
+			    ResponseCmd = e_ResSetGyroCal;
+			    break;
+			}
+
+			case(e_SetAccelCal):
+			{
+				//FIXME do something probably
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddStringToObject(ResponseJSON, "AccelCal", "Calibration Started");
+			    ResponseCmd = e_ResSetAccelCal;
+			    break;
+			}
+
+			case(e_SetMagCal):
+			{
+				//FIXME do something probably
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddStringToObject(ResponseJSON, "MagCal", "Calibration Started");
+			    ResponseCmd = e_ResSetMagCal;
+			    break;
+			}
+
+			case(e_SendPageData):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON* IMUJSON = cJSON_CreateObject();
+
+			    //Euler angles (degrees)
+			    cJSON_AddNumberToObject(IMUJSON, "Roll", 10.0); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "Pitch", -5.0); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "Yaw", 135.0); //FIXME dummy data
+
+			    //Quaternion
+			    cJSON_AddNumberToObject(IMUJSON, "QuaternionW", 0.918); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "QuaternionX", 0.078); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "QuaternionY", -0.033); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "QuaternionZ", 0.387); //FIXME dummy data
+
+			    //Heading
+			    cJSON_AddNumberToObject(IMUJSON, "Heading", 135.0); //FIXME dummy data
+
+			    cJSON_AddItemToObject(ResponseJSON, "IMUPageData", IMUJSON);
+
+			    ResponseCmd = e_ResSendPageData;
+			    break;
+			}
+
+			//-------------------- IMU DATA END --------------------
+
+
+			default:
 			{
 				ResponseCmd = e_ErrorUknownCommand;
 			}
