@@ -2338,6 +2338,16 @@
 		)
 		(uuid "4889a80e-19cb-4931-8cc9-2425f8481094")
 	)
+	(text "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CSNL2512FT1L00/1646111\n"
+		(exclude_from_sim no)
+		(at 307.594 101.854 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "494697c9-1315-4e92-986f-932c3293def2")
+	)
 	(text "Microcontroller"
 		(exclude_from_sim no)
 		(at 59.944 32.512 0)
@@ -2472,6 +2482,12 @@
 		(uuid "452c3551-84a9-4b4e-b99b-2f58d1f5ecaf")
 	)
 	(junction
+		(at 287.02 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5b86ecf2-f197-4b44-b37d-9a1d090229b7")
+	)
+	(junction
 		(at 119.38 49.53)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2506,12 +2522,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "8cd38afb-9e9c-493a-b67d-efacb266df1e")
-	)
-	(junction
-		(at 287.02 116.84)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9a485cab-df83-4a16-9cff-b1e4d134295d")
 	)
 	(junction
 		(at 273.05 140.97)
@@ -2841,7 +2851,7 @@
 	)
 	(wire
 		(pts
-			(xy 281.94 125.73) (xy 287.02 125.73)
+			(xy 287.02 125.73) (xy 281.94 125.73)
 		)
 		(stroke
 			(width 0)
@@ -3101,7 +3111,7 @@
 	)
 	(wire
 		(pts
-			(xy 279.4 116.84) (xy 279.4 113.03)
+			(xy 306.07 116.84) (xy 306.07 113.03)
 		)
 		(stroke
 			(width 0)
@@ -3118,16 +3128,6 @@
 			(type default)
 		)
 		(uuid "854be49b-ddc5-47cc-9774-e8699b766f7b")
-	)
-	(wire
-		(pts
-			(xy 287.02 116.84) (xy 279.4 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8715e71f-72d1-4c94-9579-9bf2d95996d9")
 	)
 	(wire
 		(pts
@@ -3468,6 +3468,16 @@
 			(type default)
 		)
 		(uuid "d54d6c58-30ef-400c-acad-e62a49f445df")
+	)
+	(wire
+		(pts
+			(xy 280.67 116.84) (xy 287.02 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d6650305-8792-46d9-8b01-1c88bc2d08de")
 	)
 	(wire
 		(pts
@@ -9343,22 +9353,22 @@
 	)
 	(global_label "V_motor_1"
 		(shape input)
-		(at 306.07 116.84 0)
+		(at 280.67 116.84 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "2d850fdd-20f6-4cad-ad88-2d1b41f8561f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 318.7917 116.84 0)
+			(at 267.9483 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 				(hide yes)
 			)
 		)
@@ -10972,7 +10982,7 @@
 	)
 	(symbol
 		(lib_id "power:+BATT")
-		(at 279.4 113.03 0)
+		(at 306.07 113.03 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -10981,7 +10991,7 @@
 		(fields_autoplaced yes)
 		(uuid "62af0379-5c64-4cfe-ba21-391f5b940774")
 		(property "Reference" "#PWR03"
-			(at 279.4 116.84 0)
+			(at 306.07 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10990,7 +11000,7 @@
 			)
 		)
 		(property "Value" "+BATT"
-			(at 279.4 107.95 0)
+			(at 306.07 107.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10998,7 +11008,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 279.4 113.03 0)
+			(at 306.07 113.03 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11007,7 +11017,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 279.4 113.03 0)
+			(at 306.07 113.03 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11016,7 +11026,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+BATT\""
-			(at 279.4 113.03 0)
+			(at 306.07 113.03 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11204,7 +11214,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder"
 			(at 135.89 102.87 0)
 			(effects
 				(font
@@ -11871,7 +11881,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder"
 			(at 135.89 113.03 0)
 			(effects
 				(font
@@ -12076,7 +12086,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
 			(at 151.13 62.23 0)
 			(effects
 				(font
@@ -12278,7 +12288,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric_Pad1.40x3.35mm_HandSolder"
 			(at 292.1 116.84 0)
 			(effects
 				(font

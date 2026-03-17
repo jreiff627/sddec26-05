@@ -1,4 +1,4 @@
-26743478068323767
+26747042156637794
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -105973,6 +105973,13 @@ INA180A2IDBVR
 5
 5
 sd_dec_6
+IND_BOURNS_SRN6045
+
+SRN6045-100M 
+0
+2
+2
+sd_dec_6
 IRFH7004TRPBF
 
 
@@ -106023,6 +106030,13 @@ USB-C_SMD-TYPE-C-31-M-12
 20
 sd_dec_6
 battery_pad
+
+
+0
+1
+1
+sd_dec_6
+motor_pad
 
 
 0

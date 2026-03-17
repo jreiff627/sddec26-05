@@ -2481,7 +2481,7 @@
 		(at 297.18 116.84)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "61f7b1fd-c3e0-4ab4-bea7-c261f0a6b68b")
+		(uuid "68cf9097-4e6c-4932-8e29-88edb1c83b56")
 	)
 	(junction
 		(at 33.02 46.99)
@@ -2508,16 +2508,16 @@
 		(uuid "8cd38afb-9e9c-493a-b67d-efacb266df1e")
 	)
 	(junction
-		(at 287.02 116.84)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9a485cab-df83-4a16-9cff-b1e4d134295d")
-	)
-	(junction
 		(at 273.05 140.97)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "9c9eae5e-32fc-4faf-805d-fd6910b74f04")
+	)
+	(junction
+		(at 287.02 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a806f706-a83f-4685-828a-7e59682ef89a")
 	)
 	(junction
 		(at 199.39 198.12)
@@ -2588,6 +2588,16 @@
 	(no_connect
 		(at 170.18 81.28)
 		(uuid "fb775db1-5940-4d05-ab11-f44e5228dc20")
+	)
+	(wire
+		(pts
+			(xy 297.18 116.84) (xy 306.07 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "032c496a-64ef-4bee-9b18-321d82922a2d")
 	)
 	(wire
 		(pts
@@ -2981,16 +2991,6 @@
 	)
 	(wire
 		(pts
-			(xy 294.64 116.84) (xy 297.18 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "72522c71-a887-4dcc-a529-4c4f390923b0")
-	)
-	(wire
-		(pts
 			(xy 100.33 57.15) (xy 96.52 57.15)
 		)
 		(stroke
@@ -3061,16 +3061,6 @@
 	)
 	(wire
 		(pts
-			(xy 287.02 116.84) (xy 289.56 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7f07cf45-b16b-4e40-8c90-fae3d360ccc4")
-	)
-	(wire
-		(pts
 			(xy 199.39 194.31) (xy 199.39 198.12)
 		)
 		(stroke
@@ -3081,16 +3071,6 @@
 	)
 	(wire
 		(pts
-			(xy 279.4 116.84) (xy 279.4 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8117a8ef-dfe1-4885-8dd2-42064e0d8d01")
-	)
-	(wire
-		(pts
 			(xy 297.18 116.84) (xy 297.18 125.73)
 		)
 		(stroke
@@ -3098,16 +3078,6 @@
 			(type default)
 		)
 		(uuid "854be49b-ddc5-47cc-9774-e8699b766f7b")
-	)
-	(wire
-		(pts
-			(xy 287.02 116.84) (xy 279.4 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8715e71f-72d1-4c94-9579-9bf2d95996d9")
 	)
 	(wire
 		(pts
@@ -3228,16 +3198,6 @@
 			(type default)
 		)
 		(uuid "a6115338-ac29-49a7-83d4-613ef7e75f5d")
-	)
-	(wire
-		(pts
-			(xy 297.18 116.84) (xy 306.07 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a6411c64-7eba-465d-aa24-4fcc2d368153")
 	)
 	(wire
 		(pts
@@ -3368,6 +3328,16 @@
 			(type default)
 		)
 		(uuid "c30ed84a-7c0e-47cc-8d65-79f352c141e6")
+	)
+	(wire
+		(pts
+			(xy 280.67 116.84) (xy 287.02 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c456d9fa-ba2e-4493-8431-ff81f0dc3fe9")
 	)
 	(wire
 		(pts
@@ -3511,6 +3481,26 @@
 	)
 	(wire
 		(pts
+			(xy 306.07 116.84) (xy 306.07 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dfac732d-ff89-4cba-b313-25fde730ebf2")
+	)
+	(wire
+		(pts
+			(xy 287.02 116.84) (xy 289.56 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e54c1270-3bc2-4f44-8f58-949778daad18")
+	)
+	(wire
+		(pts
 			(xy 273.05 147.32) (xy 273.05 151.13)
 		)
 		(stroke
@@ -3538,6 +3528,16 @@
 			(type default)
 		)
 		(uuid "f2d0a1bd-8195-443e-a72f-dcaeafbcc9d2")
+	)
+	(wire
+		(pts
+			(xy 294.64 116.84) (xy 297.18 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f54e0f5e-07f6-496b-8537-6c579556bdcc")
 	)
 	(wire
 		(pts
@@ -9341,28 +9341,6 @@
 			)
 		)
 	)
-	(global_label "V_motor_2"
-		(shape input)
-		(at 306.07 116.84 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "396a580b-0ec3-4e4a-8d91-86126f648e7f")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 318.7917 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "GLB2"
 		(shape input)
 		(at 205.74 66.04 0)
@@ -9605,6 +9583,28 @@
 			)
 		)
 	)
+	(global_label "V_motor_2"
+		(shape input)
+		(at 280.67 116.84 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "cba319ab-8043-45c8-89d9-54a35daa99ed")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 267.9483 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "GHA2"
 		(shape input)
 		(at 205.74 48.26 0)
@@ -9743,7 +9743,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder"
 			(at 140.97 104.14 0)
 			(effects
 				(font
@@ -10058,74 +10058,6 @@
 			(project "Electronic Speed Controller"
 				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
 					(reference "C20")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_Small_US")
-		(at 292.1 116.84 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "28f44058-c3c8-4965-a330-cadd28c51e13")
-		(property "Reference" "R46"
-			(at 292.1 110.49 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "0.001"
-			(at 292.1 113.03 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 292.1 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 292.1 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, small US symbol"
-			(at 292.1 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "61bd35cb-5385-4cea-b99e-be4358153c2c")
-		)
-		(pin "2"
-			(uuid "3b4a77c6-a7d4-4f8a-b24f-d7163fd99082")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
-					(reference "R46")
 					(unit 1)
 				)
 			)
@@ -11199,72 +11131,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+BATT")
-		(at 279.4 113.03 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "7ba64a49-c4a6-4ffe-9dd4-c2b99225d1ff")
-		(property "Reference" "#PWR040"
-			(at 279.4 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+BATT"
-			(at 279.4 107.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 279.4 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 279.4 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+BATT\""
-			(at 279.4 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "9ef73cac-f375-42be-8be6-38c51187ae33")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
-					(reference "#PWR040")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C_Small")
 		(at 273.05 144.78 0)
 		(unit 1)
@@ -11501,7 +11367,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
 			(at 151.13 62.23 0)
 			(effects
 				(font
@@ -11707,7 +11573,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder"
 			(at 140.97 114.3 0)
 			(effects
 				(font
@@ -11945,6 +11811,72 @@
 			(project "Electronic Speed Controller"
 				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
 					(reference "#PWR038")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+BATT")
+		(at 306.07 113.03 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "bba0503a-1834-45ea-b683-c5993b91ea0c")
+		(property "Reference" "#PWR040"
+			(at 306.07 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+BATT"
+			(at 306.07 107.95 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 306.07 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 306.07 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+BATT\""
+			(at 306.07 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "440f3fb9-8765-4c2c-a7e6-d878ee0dd485")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
+					(reference "#PWR040")
 					(unit 1)
 				)
 			)
@@ -12213,6 +12145,74 @@
 			(project "Electronic Speed Controller"
 				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
 					(reference "#PWR031")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 292.1 116.84 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "dc395530-b68c-42bd-a2e0-06cf496fa05e")
+		(property "Reference" "R46"
+			(at 292.1 110.49 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "0.001"
+			(at 292.1 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric_Pad1.40x3.35mm_HandSolder"
+			(at 292.1 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 292.1 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 292.1 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "28907a05-710f-42d2-a348-64d3e8a366ec")
+		)
+		(pin "2"
+			(uuid "ec259c6f-455c-4512-addd-7d08236d2c9d")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
+					(reference "R46")
 					(unit 1)
 				)
 			)
