@@ -1,0 +1,90 @@
+// CRSF_Comm.h
+#ifndef CRSF_COMM_H
+#define CRSF_COMM_H
+
+#include <stdint.h>
+#include <string.h>
+#include "stm32h7xx_hal.h"
+
+extern UART_HandleTypeDef huart2;
+
+#define CRSF_SYNC_BYTE 0xC8
+#define CRSF_MIN_PACKET_LEN 4
+#define CRSF_MAX_PACKET_LEN 64
+#define PACKED __attribute__((packed))
+
+
+typedef enum
+{
+    CRSF_FRAMETYPE_GPS = 0x02,
+    CRSF_FRAMETYPE_VARIO = 0x07,
+    CRSF_FRAMETYPE_BATTERY_SENSOR = 0x08,
+    CRSF_FRAMETYPE_BARO_ALTITUDE = 0x09,
+    CRSF_FRAMETYPE_AIRSPEED = 0x0A,
+    CRSF_FRAMETYPE_HEARTBEAT = 0x0B,
+    CRSF_FRAMETYPE_RPM = 0x0C,
+    CRSF_FRAMETYPE_TEMP = 0x0D,
+    CRSF_FRAMETYPE_CELLS = 0x0E,
+    CRSF_FRAMETYPE_LINK_STATISTICS = 0x14,
+    CRSF_FRAMETYPE_RC_CHANNELS_PACKED = 0x16,
+    CRSF_FRAMETYPE_ATTITUDE = 0x1E,
+    CRSF_FRAMETYPE_FLIGHT_MODE = 0x21,
+
+    // Extended Header Frames, range: 0x28 to 0x96
+    CRSF_FRAMETYPE_DEVICE_PING = 0x28,
+    CRSF_FRAMETYPE_DEVICE_INFO = 0x29,
+    CRSF_FRAMETYPE_PARAMETER_SETTINGS_ENTRY = 0x2B,
+    CRSF_FRAMETYPE_PARAMETER_READ = 0x2C,
+    CRSF_FRAMETYPE_PARAMETER_WRITE = 0x2D,
+    CRSF_FRAMETYPE_ELRS_STATUS = 0x2E, // ELRS good/bad packet count and status flags
+
+    CRSF_FRAMETYPE_COMMAND = 0x32,
+    CRSF_FRAMETYPE_HANDSET = 0x3A,
+
+    // KISS frames
+    CRSF_FRAMETYPE_KISS_REQ  = 0x78,
+    CRSF_FRAMETYPE_KISS_RESP = 0x79,
+
+    // MSP commands
+    CRSF_FRAMETYPE_MSP_REQ = 0x7A,   // response request using msp sequence as command
+    CRSF_FRAMETYPE_MSP_RESP = 0x7B,  // reply with 58 byte chunked binary
+    CRSF_FRAMETYPE_MSP_WRITE = 0x7C, // write with 8 byte chunked binary (OpenTX outbound telemetry buffer limit)
+
+    // Ardupilot frames
+    CRSF_FRAMETYPE_ARDUPILOT_RESP = 0x80,
+} crsf_frame_type_e;
+
+//this struct maps the data into the CRSF Channels
+typedef struct
+{
+    unsigned ch0  : 11;
+    unsigned ch1  : 11;
+    unsigned ch2  : 11;
+    unsigned ch3  : 11;
+    unsigned ch4  : 11;
+    unsigned ch5  : 11;
+    unsigned ch6  : 11;
+    unsigned ch7  : 11;
+    unsigned ch8  : 11;
+    unsigned ch9  : 11;
+    unsigned ch10 : 11;
+    unsigned ch11 : 11;
+    unsigned ch12 : 11;
+    unsigned ch13 : 11;
+    unsigned ch14 : 11;
+    unsigned ch15 : 11;
+} __attribute__((packed)) crsf_channels_t;
+
+typedef struct
+{
+    uint8_t  sync;
+    uint8_t  len;
+    uint8_t  type;
+    uint8_t  payload[CRSF_MAX_PACKET_LEN];
+    uint8_t  crc;
+} crsf_frame_t;
+
+//functions
+uint8_t crsf_crc8(const uint8_t *data, uint8_t len);
+
+#endif
