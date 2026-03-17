@@ -14,6 +14,7 @@
 //defines/////////////
 #define SIZE_OF_COMMAND_IN_BYTES 2
 #define SIZE_OF_CRC_IN_BYTES 2
+#define SIZE_OF_LEN_DATA_IN_BYTES 4
 
 //variables////////////
 uint8_t TxBuf[APP_TX_DATA_SIZE]; //size defined from ST driver
@@ -37,6 +38,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	size_t JSONLen;
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
+	uint32_t TransmissionLength = 0u;
 
 	CRC_Check = CRC_crc16_ccitt(Buf, *Len - 2);
 
@@ -253,15 +255,23 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	JSONAsString = cJSON_Print(ResponseJSON);
 	JSONLen = strlen(JSONAsString);
 
-	//Copy over the JSON to the buffer
-	memcpy(&TxBuf[2], JSONAsString, JSONLen);
+	//Add the transmission size of the packet minus the header and this length data
+	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
+	TxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+    TxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	TxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	TxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
 
-	CRC_Calculation = CRC_crc16_ccitt(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES);
-	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
-	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+	//Copy over the JSON to the buffer
+
+	memcpy(&TxBuf[6], JSONAsString, JSONLen);
+
+	CRC_Calculation = CRC_crc16_ccitt(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
 
 	//Transmit the response
-	while(CDC_Transmit_FS(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_CRC_IN_BYTES) == USBD_BUSY)
+	while(CDC_Transmit_FS(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_CRC_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES) == USBD_BUSY)
 	{
 		//wait...
 	}
