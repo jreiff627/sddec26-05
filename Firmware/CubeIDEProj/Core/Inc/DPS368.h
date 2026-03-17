@@ -25,6 +25,9 @@ extern I2C_HandleTypeDef hi2c2;
 //calibration coefficient start, goes 18 Bytes after too
 #define COEF0 0x10
 
+//Value from Table 9 with 8 OSR
+#define DPS368_SCALE_FACTOR 7864320.0f
+
 #define DPS368_I2C_ADDR	0x77 //or 0x76 if SDO pulled GND -- Check with HW
 
 //Init Functions
@@ -34,6 +37,10 @@ int DPS368_PRSConfig(void);
 int DPS368_TempConfig(void);
 int DPS368_init(void);
 int calibrationCoefficients(void);
+int DPS368_startMeasurement(void);
+
+//Data Reading Functions
+int DPS368_compute(float *temperature, float *pressure);
 
 //I2C functions
 int DPS368_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);

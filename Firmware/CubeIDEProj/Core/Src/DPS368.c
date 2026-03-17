@@ -25,20 +25,37 @@ int DPS368_init(void)
 	//check ChipID
     if (DPS368_checkChipID() != 0) return -1;
 
+    HAL_Delay(10);
+
     //soft reset
     if (DPS368_softReset() != 0) return -1;
+
+    HAL_Delay(10);
 
     //check ChipID again
     if (DPS368_checkChipID() != 0) return -1;
 
+    HAL_Delay(10);
+
 	//read the coefficients
     if (calibrationCoefficients() != 0) return -1;
+
+    HAL_Delay(10);
 
     //config pressure sensor
     if (DPS368_PRSConfig() != 0) return -1;
 
+    HAL_Delay(10);
+
     //config temp sensor
     if (DPS368_TempConfig() != 0) return -1;
+
+    HAL_Delay(10);
+
+    //set operating mode
+    if (DPS368_startMeasurement() != 0) return -1;
+
+    HAL_Delay(10);
 
     return 0;
 }
@@ -62,8 +79,8 @@ int DPS368_checkChipID(void)
 
 	chipIDRecieved = DPS368_read8(DPS368_CHIPID);
 
-	if(chipIDRecieved != 0x10){
-		//doesn't match 0x10, number got from pg 37 user Manual
+	if(chipIDRecieved != 0x10)
+	{	//doesn't match 0x10, number got from pg 37 user Manual
 	    printf("Unexpected Chip ID: 0x%04X\n", chipIDRecieved);
 		return -1;
 	}
@@ -87,31 +104,126 @@ int DPS368_checkChipID(void)
 int DPS368_softReset(void)
 {
 	DPS368_write8(RESET_REG, 0x09);
+	 HAL_Delay(10);
 	return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: DPS368_PRSConfig
+///
+/// Description: Configures the pressure sensor measurement rate
+/// and oversampling settings by modifying the PRS_CONFIG register.
+/// Current configuration sets 128 Hz measurement rate with 8x
+/// oversampling.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int DPS368_PRSConfig(void)
 {
 	uint8_t prsConfigVal = 0;
 
 	prsConfigVal = DPS368_read8(PRS_CONFIG);
 
-	//128 measurements per second with 128 over-sampling rate
+    // 128Hz with 8 OSR
 	prsConfigVal &= 0x80;
-	prsConfigVal |= 0x77;
+	prsConfigVal |= 0x73;
 
 	DPS368_write8(PRS_CONFIG, prsConfigVal);
 
 	return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: DPS368_TempConfig
+///
+/// Description: Configures the temperature sensor measurement rate
+/// and oversampling settings by modifying the TMP_CONFIG register.
+/// Current configuration sets 128 Hz measurement rate with 8x
+/// oversampling.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int DPS368_TempConfig(void)
 {
-	return 0;
+    uint8_t tempConfigVal = 0;
+
+    tempConfigVal = DPS368_read8(TEMP_CONFIG);
+
+    // 128Hz with 8 OSR
+    tempConfigVal &= 0x80;
+    tempConfigVal |= 0x73;
+
+    DPS368_write8(TEMP_CONFIG, tempConfigVal);
+
+    return 0;
 }
 
+///////////////////////////////////////////////////////////////
+/// Function: DPS368_startMeasurement
+///
+/// Description: Enables continuous background measurement mode
+/// for both pressure and temperature by configuring the MEAS_CONFIG
+/// register. This allows the sensor to continuously update data
+/// without requiring manual triggering.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
+int DPS368_startMeasurement(void)
+{
+    uint8_t measConfigVal = 0;
+
+    measConfigVal = DPS368_read8(MEAS_CONFIG);
+
+    // Continuous pressure and temp measurement
+    measConfigVal &= 0xF8;
+    measConfigVal |= 0x03;
+
+    DPS368_write8(MEAS_CONFIG, measConfigVal);
+
+    return 0;
+}
+
+///////////////////////////////////////////////////////////////
+/// Function: calibrationCoefficients
+///
+/// Description: Reads calibration coefficients from the DPS368
+/// internal registers and converts them into signed integer values
+/// used for pressure and temperature compensation. The function
+/// waits until the coefficient ready flag is set before reading.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
 int calibrationCoefficients(void)
 {
+	//wait until coefficients are ready
+    uint8_t coefRdy = 0;
+
+	while(!(coefRdy & 0x80))
+	{
+		coefRdy = DPS368_read8(MEAS_CONFIG);
+
+	}
+
 	uint8_t calVals[18];
 
     if (DPS368_ReadBytes(DPS368_I2C_ADDR, COEF0, calVals, 18) != 0)
@@ -142,6 +254,71 @@ int calibrationCoefficients(void)
 
 	return 0;
 }
+
+// --------------------- Data Reading Functions ---------------------
+///////////////////////////////////////////////////////////////
+/// Function: DPS368_compute
+///
+/// Description: Reads raw pressure and temperature measurements
+/// from the DPS368 sensor, applies scaling based on the configured
+/// oversampling rate, and computes compensated temperature (°C)
+/// and pressure (Pa) using calibration coefficients from the
+/// device datasheet.
+///
+/// Inputs:
+/// temperature - Pointer to float where computed temperature (°C)
+///               will be stored
+/// pressure    - Pointer to float where computed pressure (Pa)
+///               will be stored
+///
+/// Outputs:
+/// 0 on success; -1 on failure
+///
+///////////////////////////////////////////////////////////////
+int DPS368_compute(float *temperature, float *pressure)
+{
+	uint8_t rawTempVals[3], rawPressVals[3];
+	int32_t rawTemp, rawPress;
+
+    uint8_t dataRdy = 0;
+
+	//wait until temp data is ready
+	while(!(dataRdy & 0x20))
+	{
+		dataRdy = DPS368_read8(MEAS_CONFIG);
+
+	}
+
+    if (DPS368_ReadBytes(DPS368_I2C_ADDR, TEMP_MEAS_B2, rawTempVals, 3) != 0) return -1;
+
+	//wait until pressure data is ready
+	while(!(dataRdy & 0x10))
+	{
+		dataRdy = DPS368_read8(MEAS_CONFIG);
+
+	}
+
+    if (DPS368_ReadBytes(DPS368_I2C_ADDR, PRS_MEAS_B2, rawPressVals, 3) != 0) return -1;
+
+    rawTemp = (rawTempVals[0] << 16) | (rawTempVals[1] << 8) | rawTempVals[2];
+    if (rawTemp & (1 << 23)) rawTemp -= (1 << 24);
+    rawPress = (rawPressVals[0] << 16) | (rawPressVals[1] << 8) | rawPressVals[2];
+    if (rawPress & (1 << 23)) rawPress -= (1 << 24);
+
+    // Scale raw values
+    float Traw_sc = (float) rawTemp / DPS368_SCALE_FACTOR;
+    float Praw_sc = (float) rawPress / DPS368_SCALE_FACTOR;
+
+    // Temperature (C)
+    *temperature = (c0 * 0.5f) + (c1 * Traw_sc);
+
+    // Pressure (Pa)
+    *pressure = c00 + Praw_sc * (c10 + Praw_sc * (c20 + Praw_sc * c30)) +
+        Traw_sc * c01 + Traw_sc * Praw_sc * (c11 + Praw_sc * c21);
+
+    return 0;
+}
+
 
 // --------------------- I2C Functions ---------------------
 
