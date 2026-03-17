@@ -541,7 +541,34 @@ char* write_to_port(const char *port_name, unsigned short header,
             continue;
         }
 
-        bytes_read = sp_blocking_read(port, response, sizeof(response), 2000);
+        //Read the irst 6 bytes first (header + length)
+        bytes_read = sp_blocking_read(port, response, 6, 1000);
+        if(bytes_read != 6){
+            printf("Failed to read header/length - Retrying\n");
+            continue;
+        }
+
+        //Parse payload and CRC length
+        uint32_t payload_crc_length = ((uint32_t)response[2] << 24) |
+            ((uint32_t)response[3] << 16) |
+            ((uint32_t)response[4] << 8)  |
+            (uint32_t)response[5];
+
+        //Read the remaining bytes
+        int remaining_bytes = payload_crc_length;
+        int offset = 6;
+        while(remaining_bytes > 0){
+            int n = sp_blocking_read(port, response + offset, remaining_bytes, 1000);
+            if (n <= 0){
+                printf("Failed to read remaining bytes\n");
+                continue;
+            }
+            offset += n;
+            remaining_bytes -= n;
+        }
+
+        bytes_read = offset;
+        //bytes_read = sp_blocking_read(port, response, sizeof(response), 2000);
 
         printf("Raw bytes received (%d):\n", bytes_read);
         for(int i = 0; i < bytes_read; i++){
