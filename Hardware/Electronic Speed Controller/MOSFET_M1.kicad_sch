@@ -1519,7 +1519,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 85.09) (xy 52.07 88.9)
+			(xy 52.07 85.09) (xy 52.07 87.63)
 		)
 		(stroke
 			(width 0)
@@ -2309,7 +2309,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 93.98) (xy 52.07 97.79)
+			(xy 52.07 92.71) (xy 52.07 97.79)
 		)
 		(stroke
 			(width 0)
@@ -10380,7 +10380,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small_US")
-		(at 52.07 91.44 0)
+		(at 52.07 90.17 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -10389,7 +10389,7 @@
 		(fields_autoplaced yes)
 		(uuid "eff29160-524f-4375-8848-075330477cb0")
 		(property "Reference" "R12"
-			(at 54.61 90.1699 0)
+			(at 54.61 88.8999 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10398,7 +10398,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 54.61 92.7099 0)
+			(at 54.61 91.4399 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10407,7 +10407,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder"
-			(at 52.07 91.44 0)
+			(at 52.07 90.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10416,7 +10416,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 52.07 91.44 0)
+			(at 52.07 90.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10425,7 +10425,7 @@
 			)
 		)
 		(property "Description" "Resistor, small US symbol"
-			(at 52.07 91.44 0)
+			(at 52.07 90.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
