@@ -12,6 +12,8 @@ Provides the sp functions and configurations functions. */
 #include <stdlib.h>
 #include <string.h>
 
+#include <stdint.h>
+
 /*Windows create thread*/
 #include <windows.h>
 
@@ -21,6 +23,9 @@ Provides the sp functions and configurations functions. */
 #define START_BITS 1
 #define STOP_BITS 1
 #define DATA_BITS 8
+
+#define MAX_RETRIES 3
+#define FW_CRC_ERROR 0xFFFE
 
 static char verified_port[64] = {0};
 static int port_verified = 0;
@@ -37,125 +42,125 @@ char* updateValue(const char* command, const char *payload);
 
 
 //C interface for Node-API. Allows C code to create JS values/functions
-#include <node_api.h> 
+// #include <node_api.h> 
 
 
-/**
-    Function wrapper for populateAll().
-        Converts C types to be compatible with Javascript 
-        types and vis versa. When calling function in JS
-        to populate an entire page, this function is what
-        will be called.
-*/
-napi_value PopulateAll(napi_env env, napi_callback_info info){
-    size_t argc = 1;
-    napi_value args[1];
-    napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+// /**
+//     Function wrapper for populateAll().
+//         Converts C types to be compatible with Javascript 
+//         types and vis versa. When calling function in JS
+//         to populate an entire page, this function is what
+//         will be called.
+// */
+// napi_value PopulateAll(napi_env env, napi_callback_info info){
+//     size_t argc = 1;
+//     napi_value args[1];
+//     napi_get_cb_info(env, info, &argc, args, NULL, NULL);
 
-    //Read JS string
-    size_t str_size;
-    napi_get_value_string_utf8(env, args[0], NULL, 0, &str_size);
-    char* command = (char*)malloc(str_size + 1);
-    if(!command) {
-        napi_value null_val;
-        napi_get_null(env, &null_val);
-        return null_val;
-    }
-    napi_get_value_string_utf8(env, args[0], command, str_size + 1, &str_size);
+//     //Read JS string
+//     size_t str_size;
+//     napi_get_value_string_utf8(env, args[0], NULL, 0, &str_size);
+//     char* command = (char*)malloc(str_size + 1);
+//     if(!command) {
+//         napi_value null_val;
+//         napi_get_null(env, &null_val);
+//         return null_val;
+//     }
+//     napi_get_value_string_utf8(env, args[0], command, str_size + 1, &str_size);
 
-    char* result = populateAll(command);
+//     char* result = populateAll(command);
 
-    if(result == NULL){
-        napi_value null_val;
-        napi_get_null(env, &null_val);
-        return null_val;
-    }
+//     if(result == NULL){
+//         napi_value null_val;
+//         napi_get_null(env, &null_val);
+//         return null_val;
+//     }
 
-    napi_value return_val;
-    napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
+//     napi_value return_val;
+//     napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
 
-    free(command);
-    free(result);
-    return return_val;
-}
+//     free(command);
+//     free(result);
+//     return return_val;
+// }
 
-napi_value UpdateValue(napi_env env, napi_callback_info info){
-    size_t argc = 2;
-    napi_value args[2];
+// napi_value UpdateValue(napi_env env, napi_callback_info info){
+//     size_t argc = 2;
+//     napi_value args[2];
 
-    napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+//     napi_get_cb_info(env, info, &argc, args, NULL, NULL);
 
-    if (argc < 2) {
-        napi_value null_val;
-        napi_get_null(env, &null_val);
-        return null_val;
-    }
+//     if (argc < 2) {
+//         napi_value null_val;
+//         napi_get_null(env, &null_val);
+//         return null_val;
+//     }
 
-    //Read command string
-    size_t command_size;
-    napi_get_value_string_utf8(env, args[0], NULL, 0, &command_size);
+//     //Read command string
+//     size_t command_size;
+//     napi_get_value_string_utf8(env, args[0], NULL, 0, &command_size);
 
-    char* command = (char*)malloc(command_size + 1);
-    if (!command) {
-        napi_value null_val;
-        napi_get_null(env, &null_val);
-        return null_val;
-    }
+//     char* command = (char*)malloc(command_size + 1);
+//     if (!command) {
+//         napi_value null_val;
+//         napi_get_null(env, &null_val);
+//         return null_val;
+//     }
 
-    napi_get_value_string_utf8(env, args[0], command, command_size + 1, &command_size);
+//     napi_get_value_string_utf8(env, args[0], command, command_size + 1, &command_size);
 
-    // Read payload string
-    size_t payload_size;
-    napi_get_value_string_utf8(env, args[1], NULL, 0, &payload_size);
+//     // Read payload string
+//     size_t payload_size;
+//     napi_get_value_string_utf8(env, args[1], NULL, 0, &payload_size);
 
-    char* payload = (char*)malloc(payload_size + 1);
-    if (!payload) {
-        free(command);
-        napi_value null_val;
-        napi_get_null(env, &null_val);
-        return null_val;
-    }
+//     char* payload = (char*)malloc(payload_size + 1);
+//     if (!payload) {
+//         free(command);
+//         napi_value null_val;
+//         napi_get_null(env, &null_val);
+//         return null_val;
+//     }
 
-    napi_get_value_string_utf8(env, args[1], payload, payload_size + 1, &payload_size);
+//     napi_get_value_string_utf8(env, args[1], payload, payload_size + 1, &payload_size);
 
-    // Call C function
-    char* result = updateValue(command, payload);
+//     // Call C function
+//     char* result = updateValue(command, payload);
 
-    free(command);
-    free(payload);
+//     free(command);
+//     free(payload);
 
-    if (result == NULL) {
-        napi_value null_val;
-        napi_get_null(env, &null_val);
-        return null_val;
-    }
+//     if (result == NULL) {
+//         napi_value null_val;
+//         napi_get_null(env, &null_val);
+//         return null_val;
+//     }
 
-    napi_value return_val;
-    napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
+//     napi_value return_val;
+//     napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
 
-    free(result);
+//     free(result);
 
-    return return_val;
-}
+//     return return_val;
+// }
 
-/**
-    Function that initializes a bunch of napi_value
-        information so that functions can be called
-        from JS
-*/
-napi_value Init(napi_env env, napi_value exports){
+// /**
+//     Function that initializes a bunch of napi_value
+//         information so that functions can be called
+//         from JS
+// */
+// napi_value Init(napi_env env, napi_value exports){
 
-    napi_property_descriptor desc[] = {
-        { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 },
-        { "updateValue", 0, UpdateValue, 0, 0, 0, napi_default, 0 }
-    };
+//     napi_property_descriptor desc[] = {
+//         { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 },
+//         { "updateValue", 0, UpdateValue, 0, 0, 0, napi_default, 0 }
+//     };
 
-    napi_define_properties(env, exports, 2, desc);
+//     napi_define_properties(env, exports, 2, desc);
 
-    return exports;
-}
+//     return exports;
+// }
 
-NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
+// NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
 
 /*C to USB communication section ------------------------------------------------------------*/
 
@@ -227,6 +232,37 @@ int check(enum sp_return result){
 }
 
 /**
+    CRC function
+*/
+uint16_t CRC_crc16_ccitt(uint8_t* data, uint16_t length)
+{
+    uint16_t crc = 0xFFFFu;
+    uint16_t poly = 0x1021u; // Standard CCITT polynomial
+    uint16_t i = 0u; //looping variable
+    uint8_t j = 0u; //looping variable
+
+    for (i = 0; i < length; i++)
+    {
+        crc ^= (data[i] << 8); // XOR with the current byte
+
+        for (j = 0; j < 8; j++)
+        {
+            if (crc & 0x8000)
+            {
+                crc = (crc << 1) ^ poly;
+            }
+            else
+            {
+                crc <<= 1;
+
+            }
+        }
+    }
+
+    return crc;
+}
+
+/**
     Function that should check all COM ports in use on the machine and try to handshake
         with them all until it handshakes with the one that provides the proper response.
         That port is then set at the verified_port that will be used by other functions
@@ -261,24 +297,51 @@ int find_com_port(unsigned short handshake_header,
         sp_set_stopbits(port, STOP_BITS);
 
         // Build handshake packet
-        unsigned char packet[2];
-        packet[0] = (handshake_header >> 8) & 0xFF;
-        packet[1] = handshake_header & 0xFF;
+        unsigned char packet[4];
+        int index = 0;
+
+        packet[index++] = (handshake_header >> 8) & 0xFF;
+        packet[index++] = handshake_header & 0xFF;
+
+        //Adding CRC to packet
+        uint16_t crc = CRC_crc16_ccitt(packet, index);
+        packet[index++] = (crc >> 8) & 0xFF;
+        packet[index++] = crc & 0xFF;
 
         // Flush buffers first
         sp_flush(port, SP_BUF_INPUT);
         sp_flush(port, SP_BUF_OUTPUT);
 
         // Send handshake
-        int written = sp_blocking_write(port, packet, 2, 500);
+        int written = sp_blocking_write(port, packet, index, 500);
         if (written < 0) {
             sp_close(port);
             continue;
         }
 
         // Read response
-        unsigned char response[16];
+        unsigned char response[64];
         int bytes_read = sp_blocking_read(port, response, sizeof(response), 1000);
+
+        if (bytes_read >= 4) {
+            printf("Bytes Read %d\n", bytes_read);
+
+            uint16_t received_crc =
+                (response[bytes_read - 2] << 8) |
+                response[bytes_read - 1];
+
+            uint16_t computed_crc =
+                CRC_crc16_ccitt(response, bytes_read - 2);
+
+            if (received_crc != computed_crc) {
+                printf("Handshake CRC failed\n");
+                printf("CRC mismatch! Expected %04X, got %04X\n", computed_crc, received_crc);
+                sp_close(port);
+                continue;
+            }else{
+                printf("Valid handshake CRC\n");
+            }
+        }
 
         if (bytes_read >= 2) {
 
@@ -384,110 +447,126 @@ int read_json_from_port(const char *port_name){
         function that is called from JS files. 
 
 */
-char* write_to_port(const char *port_name, unsigned short header, const unsigned char *payload, int payload_length){
+char* write_to_port(const char *port_name, unsigned short header,
+                    const unsigned char *payload, int payload_length){
 
     struct sp_port *port;
-    char* json_string_heap = NULL; //allocated later
+    char* json_string_heap = NULL;
 
-    //Get port
+    unsigned char response[256];
+    int bytes_read = 0;
+    int success = 0;
+
     if(sp_get_port_by_name(port_name, &port) != SP_OK){
         printf("Failed to get port name\n");
-        return strdup(NO_COM_PORT);;
+        return strdup(NO_COM_PORT);
     }
 
-    //Open for read + write
     if(sp_open(port, SP_MODE_READ_WRITE) != SP_OK){
         printf("Failed to open port\n");
         sp_free_port(port);
-        return strdup(NO_COM_PORT);;
+        return strdup(NO_COM_PORT);
     }
 
-    //configure
     check(sp_set_baudrate(port, BAUD_RATE));
     check(sp_set_bits(port, DATA_BITS));
     check(sp_set_parity(port, SP_PARITY_NONE));
     check(sp_set_stopbits(port, STOP_BITS));
 
-    //Build handshake packet
-    unsigned char packet[256];
-    int index = 0;
+    for(int attempt = 0; attempt < MAX_RETRIES; attempt++){
 
-    //header
-    packet[index++] = (header >> 8) & 0xFF;
-    packet[index++] = header & 0xFF;
+        printf("Attempt %d...\n", attempt + 1);
 
-    if(payload != NULL && payload_length > 0){
-        memcpy(&packet[index], payload, payload_length);
-        index += payload_length;
-    }
+        sp_flush(port, SP_BUF_INPUT);
+        sp_flush(port, SP_BUF_OUTPUT);
 
-    //send packet
-    int bytes_written = sp_blocking_write(port, packet, index, 1000);
+        // Build packet
+        unsigned char packet[4096];
+        int index = 0;
 
-    if (bytes_written < 0) {
-        printf("Write failed\n");
-        sp_close(port);
-        sp_free_port(port);
-        return strdup(NO_COM_PORT);;
-    }
+        packet[index++] = (header >> 8) & 0xFF;
+        packet[index++] = header & 0xFF;
 
-    printf("Sent %d bytes\n", bytes_written);
+        if(payload && payload_length > 0){
+            memcpy(&packet[index], payload, payload_length);
+            index += payload_length;
+        }
 
-    //wait for response
-    unsigned char response[4096];
+        uint16_t crc = CRC_crc16_ccitt(packet, index);
 
-    // Wait up to 2000ms for reply
-    int bytes_read = sp_blocking_read(port, response, sizeof(response) - 1, 2000);
+        packet[index++] = (crc >> 8) & 0xFF;
+        packet[index++] = crc & 0xFF;
 
-    if (bytes_read >= 2) {
+        int bytes_written = sp_blocking_write(port, packet, index, 1000);
+
+        if (bytes_written != index) {
+            printf("Write failed - Retrying\n");
+            continue;
+        }
+
+        bytes_read = sp_blocking_read(port, response, sizeof(response), 2000);
+
+        if(bytes_read < 4){
+            printf("Packet too small - Retrying\n");
+            continue;
+        }
+
+        uint16_t received_crc =
+            (response[bytes_read - 2] << 8) |
+             response[bytes_read - 1];
+
+        uint16_t computed_crc =
+            CRC_crc16_ccitt(response, bytes_read - 2);
+
+        if(received_crc != computed_crc){
+            printf("CRC mismatch - Retrying (%04X vs %04X)\n",
+                   computed_crc, received_crc);
+            continue;
+        }
 
         unsigned short response_header =
             (response[0] << 8) | response[1];
 
+        if(response_header == 0xFFFE){
+            printf("FW CRC error - Retrying\n");
+            continue;
+        }
+
         if ((response_header & 0xFF00) != 0x5000) {
-            printf("Unexpected response header\n");
+            printf("Unexpected header - Retrying\n");
+            continue;
+        }
+
+        printf("Valid response received\n");
+        success = 1;
+        break;
+    }
+
+    if(!success){
+        printf("All retries failed\n");
+        sp_close(port);
+        sp_free_port(port);
+        return strdup("{ \"Error\": \"Communication failed\" }");
+    }
+
+    // Process response AFTER success
+    printf("Received %d bytes\n", bytes_read);
+
+    if (bytes_read > 4) {
+
+        int json_length = bytes_read - 4;
+
+        json_string_heap = (char*)malloc(json_length + 1);
+        if(!json_string_heap){
             sp_close(port);
             sp_free_port(port);
-            return strdup(NO_COM_PORT);;
-        }
-    }
-
-    if (bytes_read > 0) {
-        response[bytes_read] = '\0';  // null terminate for printing
-
-        printf("Received %d bytes\n", bytes_read);
-        printf("Raw response bytes: ");
-
-        for (int i = 0; i < bytes_read; i++) {
-            printf("%02X ", response[i]);
+            return NULL;
         }
 
-        printf("\n");
+        memcpy(json_string_heap, &response[2], json_length);
+        json_string_heap[json_length] = '\0';
 
-        if (bytes_read > 2) {
-
-            int json_length = bytes_read - 2;
-            json_string_heap = (char*)malloc(json_length + 1);
-            if(!json_string_heap){
-                sp_close(port);
-                sp_free_port(port);
-                printf("Error with initializing json data\n");
-                return NULL;
-            }
-
-
-
-            memcpy(json_string_heap, &response[2], json_length);
-            json_string_heap[json_length] = '\0';
-
-            printf("JSON Response:\n%s\n", json_string_heap);
-        }
-    }
-    else if (bytes_read == 0) {
-        printf("No response (timeout)\n");
-    }
-    else {
-        printf("Read error\n");
+        printf("JSON Response:\n%s\n", json_string_heap);
     }
 
     sp_close(port);
@@ -519,6 +598,7 @@ char* populateAll(const char* command){
         printf("Port verified: %s\n", verified_port);
     }
 
+    //unsigned char empty_payload[1] = {0};
     //Pass NULL payload for updating an entire page
     return write_to_port(verified_port, header, NULL, 0);
 }
@@ -590,9 +670,9 @@ int main() {
 
     /* TEST updateValue()  */
 
-    printf("Testing updateValue(\"SetVoltMeter\", \"3\")...\n");
+    printf("Testing updateValue(\"MinCellVoltage\", \"3\")...\n");
 
-    char* update_response = updateValue("SetVoltMeter", "3");
+    char* update_response = updateValue("MinCellVoltage", "3");
 
     if (update_response == NULL) {
         printf("updateValue failed.\n");
