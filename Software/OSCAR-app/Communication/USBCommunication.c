@@ -12,6 +12,8 @@ Provides the sp functions and configurations functions. */
 #include <stdlib.h>
 #include <string.h>
 
+#include <stdint.h>
+
 /*Windows create thread*/
 #include <windows.h>
 
@@ -21,6 +23,9 @@ Provides the sp functions and configurations functions. */
 #define START_BITS 1
 #define STOP_BITS 1
 #define DATA_BITS 8
+
+#define MAX_RETRIES 3
+#define FW_CRC_ERROR 0xFFFE
 
 static char verified_port[64] = {0};
 static int port_verified = 0;
@@ -186,6 +191,13 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "GetPowerStatemAhUsed") == 0) return 0x800C;
     if(strcmp(command, "GetPowerStateCurrentDraw") == 0) return 0x800D;
 
+    //IMU & Mag Info (Gyroscope)
+    if(strcmp(command, "CallGyroCalibration") == 0) return 0x8018;
+    if(strcmp(command, "CallAccelCalibration") == 0) return 0x8019;
+    if(strcmp(command, "CallMagCalibration") == 0) return 0x801A;
+    if(strcmp(command, "GyroPageData") == 0) return 0x801B;
+
+
 
     return 0xFFFF;  //unknown value
 }
@@ -217,6 +229,37 @@ int check(enum sp_return result){
 	default:
 		return result;
     }
+}
+
+/**
+    CRC function
+*/
+uint16_t CRC_crc16_ccitt(uint8_t* data, uint16_t length)
+{
+    uint16_t crc = 0xFFFFu;
+    uint16_t poly = 0x1021u; // Standard CCITT polynomial
+    uint16_t i = 0u; //looping variable
+    uint8_t j = 0u; //looping variable
+
+    for (i = 0; i < length; i++)
+    {
+        crc ^= (data[i] << 8); // XOR with the current byte
+
+        for (j = 0; j < 8; j++)
+        {
+            if (crc & 0x8000)
+            {
+                crc = (crc << 1) ^ poly;
+            }
+            else
+            {
+                crc <<= 1;
+
+            }
+        }
+    }
+
+    return crc;
 }
 
 /**
@@ -254,24 +297,104 @@ int find_com_port(unsigned short handshake_header,
         sp_set_stopbits(port, STOP_BITS);
 
         // Build handshake packet
-        unsigned char packet[2];
-        packet[0] = (handshake_header >> 8) & 0xFF;
-        packet[1] = handshake_header & 0xFF;
+        unsigned char packet[8];
+        int index = 0;
+
+        packet[index++] = (handshake_header >> 8) & 0xFF;
+        packet[index++] = handshake_header & 0xFF;
+
+        //length = payload length + 2 (CRC)
+        //uint8_t length = (uint8_t)(0 + 2);
+        uint32_t length = 2;
+        packet[index++] = (length >> 24) & 0xFF;
+        packet[index++] = (length >> 16) & 0xFF;
+        packet[index++] = (length >> 8)  & 0xFF;
+        packet[index++] = length & 0xFF;
+
+        //Adding CRC to packet
+        uint16_t crc = CRC_crc16_ccitt(packet, index);
+        packet[index++] = (crc >> 8) & 0xFF;
+        packet[index++] = crc & 0xFF;
 
         // Flush buffers first
         sp_flush(port, SP_BUF_INPUT);
         sp_flush(port, SP_BUF_OUTPUT);
 
         // Send handshake
-        int written = sp_blocking_write(port, packet, 2, 500);
+        int written = sp_blocking_write(port, packet, index, 500);
         if (written < 0) {
             sp_close(port);
             continue;
         }
 
         // Read response
-        unsigned char response[16];
-        int bytes_read = sp_blocking_read(port, response, sizeof(response), 1000);
+        unsigned char response[64];
+
+        int bytes_read = sp_blocking_read(port, response, 6, 1000);
+        if(bytes_read != 6){
+            printf("Failed to read header/length\n");
+            continue;
+        }
+
+        //Parse payload and CRC length
+        uint32_t payload_crc_length = ((uint32_t)response[2] << 24) |
+            ((uint32_t)response[3] << 16) |
+            ((uint32_t)response[4] << 8)  |
+            (uint32_t)response[5];
+
+        //int bytes_read = sp_blocking_read(port, response, sizeof(response), 1000);
+        //Read the remaining bytes
+        int remaining_bytes = payload_crc_length;
+        int offset = 6;
+        while(remaining_bytes > 0){
+            int n = sp_blocking_read(port, response + offset, remaining_bytes, 1000);
+            if (n <= 0){
+                printf("Failed to read remaining bytes\n");
+                continue;
+            }
+            offset += n;
+            remaining_bytes -= n;
+        }
+
+        bytes_read = offset;
+
+        printf("Handshake raw bytes (%d):\n", bytes_read);
+        for(int i = 0; i < bytes_read; i++){
+            printf("%02X ", response[i]);
+        }
+        printf("\n");
+
+        //Validate length stuff
+        uint32_t response_length = ((uint32_t)response[2] << 24) |
+            ((uint32_t)response[3] << 16) |
+            ((uint32_t)response[4] << 8)  |
+            (uint32_t)response[5];
+        int expected_length = 2 + 4 + (int)response_length;
+
+        if(bytes_read != expected_length){
+            printf("Packet size is not expected length\n");
+            continue;
+        }
+
+        if (bytes_read >= 8) {
+            printf("Bytes Read %d\n", bytes_read);
+
+            uint16_t received_crc =
+                (response[bytes_read - 2] << 8) |
+                response[bytes_read - 1];
+
+            uint16_t computed_crc =
+                CRC_crc16_ccitt(response, bytes_read - 2);
+
+            if (received_crc != computed_crc) {
+                printf("Handshake CRC failed\n");
+                printf("CRC mismatch! Expected %04X, got %04X\n", computed_crc, received_crc);
+                sp_close(port);
+                continue;
+            }else{
+                printf("Valid handshake CRC\n");
+            }
+        }
 
         if (bytes_read >= 2) {
 
@@ -377,110 +500,181 @@ int read_json_from_port(const char *port_name){
         function that is called from JS files. 
 
 */
-char* write_to_port(const char *port_name, unsigned short header, const unsigned char *payload, int payload_length){
+char* write_to_port(const char *port_name, unsigned short header,
+                    const unsigned char *payload, int payload_length){
 
     struct sp_port *port;
-    char* json_string_heap = NULL; //allocated later
+    char* json_string_heap = NULL;
 
-    //Get port
+    unsigned char response[4096];
+    int bytes_read = 0;
+    int success = 0;
+
     if(sp_get_port_by_name(port_name, &port) != SP_OK){
         printf("Failed to get port name\n");
-        return strdup(NO_COM_PORT);;
+        return strdup(NO_COM_PORT);
     }
 
-    //Open for read + write
     if(sp_open(port, SP_MODE_READ_WRITE) != SP_OK){
         printf("Failed to open port\n");
         sp_free_port(port);
-        return strdup(NO_COM_PORT);;
+        return strdup(NO_COM_PORT);
     }
 
-    //configure
+
     check(sp_set_baudrate(port, BAUD_RATE));
     check(sp_set_bits(port, DATA_BITS));
     check(sp_set_parity(port, SP_PARITY_NONE));
     check(sp_set_stopbits(port, STOP_BITS));
 
-    //Build handshake packet
-    unsigned char packet[256];
-    int index = 0;
+    for(int attempt = 0; attempt < MAX_RETRIES; attempt++){
 
-    //header
-    packet[index++] = (header >> 8) & 0xFF;
-    packet[index++] = header & 0xFF;
+        printf("Attempt %d...\n", attempt + 1);
 
-    if(payload != NULL && payload_length > 0){
-        memcpy(&packet[index], payload, payload_length);
-        index += payload_length;
-    }
+        memset(response, 0, sizeof(response));
+        bytes_read = 0;
 
-    //send packet
-    int bytes_written = sp_blocking_write(port, packet, index, 1000);
+        sp_flush(port, SP_BUF_INPUT);
+        sp_flush(port, SP_BUF_OUTPUT);
 
-    if (bytes_written < 0) {
-        printf("Write failed\n");
-        sp_close(port);
-        sp_free_port(port);
-        return strdup(NO_COM_PORT);;
-    }
+        // Build packet
+        unsigned char packet[4096];
+        int index = 0;
 
-    printf("Sent %d bytes\n", bytes_written);
+        packet[index++] = (header >> 8) & 0xFF;
+        packet[index++] = header & 0xFF;
 
-    //wait for response
-    unsigned char response[4096];
+        //length = payload length + 2 (CRC)
+        uint32_t length = (uint32_t)(payload_length + 2);
+        packet[index++] = (length >> 24) & 0xFF;
+        packet[index++] = (length >> 16) & 0xFF;
+        packet[index++] = (length >> 8)  & 0xFF;
+        packet[index++] = length & 0xFF;
 
-    // Wait up to 2000ms for reply
-    int bytes_read = sp_blocking_read(port, response, sizeof(response) - 1, 2000);
+        if(payload && payload_length > 0){
+            memcpy(&packet[index], payload, payload_length);
+            index += payload_length;
+        }
 
-    if (bytes_read >= 2) {
+        uint16_t crc = CRC_crc16_ccitt(packet, index);
+        packet[index++] = (crc >> 8) & 0xFF;
+        packet[index++] = crc & 0xFF;
+
+        int bytes_written = sp_blocking_write(port, packet, index, 1000);
+
+        if (bytes_written != index) {
+            printf("Write failed - Retrying\n");
+            continue;
+        }
+
+        //Read the irst 6 bytes first (header + length)
+        bytes_read = sp_blocking_read(port, response, 6, 1000);
+        if(bytes_read != 6){
+            printf("Failed to read header/length - Retrying\n");
+            continue;
+        }
+
+        //Parse payload and CRC length
+        uint32_t payload_crc_length = ((uint32_t)response[2] << 24) |
+            ((uint32_t)response[3] << 16) |
+            ((uint32_t)response[4] << 8)  |
+            (uint32_t)response[5];
+
+        //Read the remaining bytes
+        int remaining_bytes = payload_crc_length;
+        int offset = 6;
+        while(remaining_bytes > 0){
+            int n = sp_blocking_read(port, response + offset, remaining_bytes, 1000);
+            if (n <= 0){
+                printf("Failed to read remaining bytes\n");
+                continue;
+            }
+            offset += n;
+            remaining_bytes -= n;
+        }
+
+        bytes_read = offset;
+        //bytes_read = sp_blocking_read(port, response, sizeof(response), 2000);
+
+        printf("Raw bytes received (%d):\n", bytes_read);
+        for(int i = 0; i < bytes_read; i++){
+            printf("%02X ", response[i]);
+        }
+        printf("\n");
+
+        if(bytes_read < 8){
+            printf("Packet too small - Retrying\n");
+            continue;
+        }
+
+        //Validate length stuff
+        uint32_t response_length = ((uint32_t)response[2] << 24) |
+            ((uint32_t)response[3] << 16) |
+            ((uint32_t)response[4] << 8)  |
+            (uint32_t)response[5];
+        int expected_length = 2 + 4 + (int)response_length;
+
+        if(bytes_read != expected_length){
+            printf("Packet size is not expected length - Retrying\n");
+            continue;
+        }
+
+        uint16_t received_crc =
+            (response[bytes_read - 2] << 8) |
+             response[bytes_read - 1];
+
+        uint16_t computed_crc =
+            CRC_crc16_ccitt(response, bytes_read - 2);
+
+        if(received_crc != computed_crc){
+            printf("CRC mismatch - Retrying (%04X vs %04X)\n",
+                   computed_crc, received_crc);
+            continue;
+        }
 
         unsigned short response_header =
             (response[0] << 8) | response[1];
 
+        if(response_header == 0xFFFE){
+            printf("FW CRC error - Retrying\n");
+            continue;
+        }
+
         if ((response_header & 0xFF00) != 0x5000) {
-            printf("Unexpected response header\n");
+            printf("Unexpected header - Retrying\n");
+            continue;
+        }
+
+        printf("Valid response received\n");
+        success = 1;
+        break;
+    }
+
+    if(!success){
+        printf("All retries failed\n");
+        sp_close(port);
+        sp_free_port(port);
+        return strdup("{ \"Error\": \"Communication failed\" }");
+    }
+
+    // Process response AFTER success
+    printf("Received %d bytes\n", bytes_read);
+
+    if (bytes_read > 8) {
+
+        int json_length = bytes_read - 8;
+
+        json_string_heap = (char*)malloc(json_length + 1);
+        if(!json_string_heap){
             sp_close(port);
             sp_free_port(port);
-            return strdup(NO_COM_PORT);;
-        }
-    }
-
-    if (bytes_read > 0) {
-        response[bytes_read] = '\0';  // null terminate for printing
-
-        printf("Received %d bytes\n", bytes_read);
-        printf("Raw response bytes: ");
-
-        for (int i = 0; i < bytes_read; i++) {
-            printf("%02X ", response[i]);
+            return NULL;
         }
 
-        printf("\n");
+        memcpy(json_string_heap, &response[6], json_length);
+        json_string_heap[json_length] = '\0';
 
-        if (bytes_read > 2) {
-
-            int json_length = bytes_read - 2;
-            json_string_heap = (char*)malloc(json_length + 1);
-            if(!json_string_heap){
-                sp_close(port);
-                sp_free_port(port);
-                printf("Error with initializing json data\n");
-                return NULL;
-            }
-
-
-
-            memcpy(json_string_heap, &response[2], json_length);
-            json_string_heap[json_length] = '\0';
-
-            printf("JSON Response:\n%s\n", json_string_heap);
-        }
-    }
-    else if (bytes_read == 0) {
-        printf("No response (timeout)\n");
-    }
-    else {
-        printf("Read error\n");
+        printf("JSON Response:\n%s\n", json_string_heap);
     }
 
     sp_close(port);
@@ -512,6 +706,7 @@ char* populateAll(const char* command){
         printf("Port verified: %s\n", verified_port);
     }
 
+    //unsigned char empty_payload[1] = {0};
     //Pass NULL payload for updating an entire page
     return write_to_port(verified_port, header, NULL, 0);
 }
@@ -567,6 +762,7 @@ int main() {
     printf("Verified device on port: %s\n\n", verified_port);
 
 
+
     /*TEST populateAll()*/
 
     printf("Testing populateAll(\"GetInitialValuesVolt\")...\n");
@@ -583,9 +779,9 @@ int main() {
 
     /* TEST updateValue()  */
 
-    printf("Testing updateValue(\"SetVoltMeter\", \"3\")...\n");
+    printf("Testing updateValue(\"MinCellVoltage\", \"3\")...\n");
 
-    char* update_response = updateValue("SetVoltMeter", "3");
+    char* update_response = updateValue("MinCellVoltage", "3");
 
     if (update_response == NULL) {
         printf("updateValue failed.\n");

@@ -7,6 +7,7 @@
   <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Setup Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/ChloeTemp.css">
 </head>
 
 <body>
@@ -54,12 +55,25 @@
 
   <!-- Gyro Preview and FC Info -->
   <div class="pb-container gyro-layout">
+    
     <!-- Gyro Preview -->
     <div class="config-box">
       <div class="config-header">Gyro Preview</div>
-      <div class="config-content gyro-image-container">
-        <img width="600" height="400" src="../images/filler_gyro_preview.png" alt="Gyro Preview Filler Image"
-          class="gyro-image">
+
+      <div class="config-content">
+
+        <div class="form-row">
+          <label for="SelectViewAngle">Select Viewing Angle</label>
+          <select id="SetCurrentView">
+            <option id="viewYAxis">Front (Y Axis) View</option>
+            <option id="viewAngled">Angled View</option>
+          </select>
+        </div>
+
+        <div class="gyro-image-container">
+          <div id="gyro-3d-view"></div>
+        </div>
+
       </div>
     </div>
 
@@ -69,6 +83,11 @@
       <div class="config-box fc-info-box">
         <div class="config-header">FC Info</div>
         <div class="config-content">
+
+          <div class="status-row">
+            <span>Heading:</span>
+            <span class="status-indicator" data-telemetry="heading">--</span>
+          </div>
 
           <div class="status-row">
             <span>Roll:</span>
@@ -117,9 +136,34 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
+      <!-- GPS -->
+      <div class="config-box">
+        <div class="config-header">GPS</div>
+        <div class="config-content">
+          <div class="status-row">
+            <span>3D Fix:</span>
+            <span class="status-indicator" data-telemetry="3Dfix">--</span>
+          </div>
+          <div class="status-row">
+            <span>Sats:</span>
+            <span class="status-indicator" data-telemetry="GPSstats">--</span>
+          </div>
+          <div class="status-row">
+            <span>Latitude:</span>
+            <span class="status-indicator" data-telemetry="latitude">--</span>
+          </div>
+          <div class="status-row">
+            <span>Longitude:</span>
+            <span class="status-indicator" data-telemetry="longitude">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+  </div>
 </body>
 
+<script type="module" src="../Components/setupAndPort.js"></script>
 </html>
