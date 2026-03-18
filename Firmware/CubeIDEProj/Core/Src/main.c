@@ -1015,12 +1015,15 @@ void Start_DSHOT_Task(void *argument)
 //  htim3.Instance->ARR = 99;
 //  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
 	dshot_init(DSHOT600);
-	uint16_t motor_values[4] = {50, 75, 100, 125};
-	dshot_write(motor_values);
+
+	//uint16_t motor_values[4] = {50, 75, 100, 125};
+	//dshot_write(motor_values);
   /* Infinite loop */
   for(;;)
   {
-	osDelay(1000);
+	osDelay(100);
+	beep_one();
+	//arm();
 //	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_RESET);
 //	osDelay(1000);
   }

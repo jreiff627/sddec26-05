@@ -30,7 +30,7 @@ static void dshot_dma_start();
 static void dshot_enable_dma_request();
 
 // dshot special functions
-static void beep_one();
+ void beep_one();
 static void beep_two();
 static void beep_three();
 static void zero_throttle();
@@ -215,7 +215,7 @@ void arm()
 	osDelay(520);
 }
 
-static void beep_one()
+void beep_one()
 {
 	uint16_t motor_values[] = {DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1};
 	dshot_write(motor_values);
