@@ -488,7 +488,96 @@ input:checked+.slider::before {
     }
 }
 
-/* Tabs for PID Tuning Page */
+/* --------------------- PID Tuning Page --------------------- */
+.pid-tuning-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 30px;
+}
+
+.pid-inner-container {
+    display: grid;
+    /* Automatically fills columns, max 2, wraps to 1 on small screens */
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 25px;
+    padding: 30px;
+}
+
+.pid-tuning-content {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    justify-content: center;
+}
+
+.profile-buttons {
+    background-color: var(--accentGreenSoft);
+    margin-bottom: 14px;
+}
+
+.profile-name-form {
+    background-color: var(--backgroundMain);
+    margin-bottom: 20px;
+}
+
+.profile-pid-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 6 flexible columns that shrink as small as needed */
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    gap: 0px;
+    border: 1px solid var(--pageOutline);
+}
+
+.profile-pid-table .label {
+    font-weight: 600;
+    color: var(--fontGrey);
+    justify-content: center;
+    display: flex;
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.profile-pid-table input,
+.profile-pid-table select {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    /* Let the grid cell define the width */
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    /* Prevents overflow out of grid cell */
+    height: fit-content;
+    padding: 6px 8px;
+    background-color: var(--unselectedPIDTab);
+    color: var(--fontBlack);
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+    outline: var(--pageOutline);
+    box-sizing: border-box;
+    /* Padding included in width calculation */
+}
+
+.profile-pid-table input:focus,
+.profile-pid-table select:focus {
+    border-color: var(--accentBlue);
+    box-shadow: 0 0 4px var(--accentBlue);
+}
+
+.profile-pid-table-container {
+    padding: 6px 8px;
+    background-color: var(--backgroundMain);
+    color: var(--fontWhite);
+    border: 1px solid var(--fontWhite);
+    border-radius: 4px;
+    outline: none;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Tabs */
 .tab {
     overflow: hidden;
     border-bottom: 2px solid var(--pageOutline);

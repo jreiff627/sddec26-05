@@ -27,43 +27,148 @@
         <h1>PID Tuning</h1>
     </div>
 
-    <div class="c-container">
-        <div class="config-box">
-            <div class="config-header">Profile</div>
-            <div class="config-content">
-                <div class="form-row">
-                    <select id="Profile" data-setting="Profile">
-                        <option value="Profile1">Profile 1</option>
-                        <option value="Profile2">Profile 2</option>
-                        <option value="Profile3">Profile 3</option>
-                    </select>
-                </div>
+    <div class="pid-tuning-container">
+        <div class="pid-tuning-content">
+            <div class="form-row">
+                <select id="Profile" data-setting="Profile">
+                    <!-- Dummy data for now, will have user-specific profiles saved??-->
+                    <option value="Profile1">Profile 1</option>
+                    <option value="Profile2">Profile 2</option>
+                    <option value="Profile3">Profile 3</option>
+                </select>
             </div>
+
+            <div class="form-row">
+                <select id="Rateprofile" data-setting="Rateprofile">
+                    <!-- Dummy data for now, will have user-specific profiles saved??-->
+                    <option value="Rateprofile1">Rateprofile 1</option>
+                    <option value="Rateprofile2">Rateprofile 2</option>
+                    <option value="Rateprofile3">Rateprofile 3</option>
+                </select>
+            </div>
+
+            <button title="Copies the current profile to another profile" id="copyProfile" class="profile-buttons">Copy
+                Profile</button>
+            <button title="Copies the current rateprofile to another rateprofile" id="copyRateprofile"
+                class="profile-buttons">Copy Rateprofile</button>
+            <button title="Resets the current profile to its default values" id="ResetProfile"
+                class="profile-buttons">Reset Profile</button>
+            <button title="Displays the PID values for the current profile" id="showPIDs" class="profile-buttons">Show
+                PIDs</button>
         </div>
 
-    </div>
+        <div class="tab">
+            <button data-tab="pidProfileSettings">PID Profile Settings</button>
+            <button data-tab="rateprofileSettings">Rateprofile Settings</button>
+            <button data-tab="filterSettings">Filter Settings</button>
+        </div>
 
-    <div class="c-container">
+        <div id="pidProfileSettings" class="tabcontent">
+            <div class="profile-name-form">
+                <label for="pidProfileName">PID Profile Name</label>
+                <input type="text" id="pidProfileName" data-setting="PIDProfileName">
+            </div>
 
-    </div>
-    <div class="tab">
-        <button data-tab="pidProfileSettings">PID Profile Settings</button>
-        <button data-tab="rateprofileSettings">Rateprofile Settings</button>
-        <button data-tab="filterSettings">Filter Settings</button>
+            <div class="pid-inner-container">
+                <div class="config-box">
+                    <div class="config-header">PID Settings</div>
+                    <div class="config-content">
+                        <div class="profile-pid-table">
+                            <!-- Table headers (Row 1) -->
+                            <div class="label"></div>
+                            <div class="label">Proportional</div>
+                            <div class="label">Integral</div>
+                            <div class="label">D Max</div>
+                            <div class="label">Derivative</div>
+                            <div class="label">Feedforward</div>
 
-    </div>
+                            <!-- Row 2: ROLL -->
+                            <div class="label">Roll</div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetRollProportional" data-setting="RollProportional" min="0"
+                                    max="150" step="1">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetRollIntegral" data-setting="RollIntegral" min="0" max="150"
+                                    step="1">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetRollDMax" data-setting="RollDMax" min="0" max="150"
+                                    step="1">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetRollDerivative" data-setting="RollDerivative" min="0"
+                                    max="150" step="1">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetRollFeedforward" data-setting="RollFeedforward" min="0"
+                                    max="150" step="1">
+                            </div>
 
-    <div id="pidProfileSettings" class="tabcontent">
-        <h3>PID Profile Settings</h3>
-    </div>
+                            <!-- Row 3: PITCH -->
+                            <div class="label">Pitch</div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetPitchProportional" data-setting="PitchProportional" min="0"
+                                    max="150" step="1" defaultValue="0">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetPitchIntegral" data-setting="PitchIntegral" min="0"
+                                    max="150" step="1" defaultValue="0">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetPitchDMax" data-setting="PitchDMax" min="0" max="150"
+                                    step="1" defaultValue="0">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetPitchDerivative" data-setting="PitchDerivative" min="0"
+                                    max="150" step="1" defaultValue="0">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetPitchFeedforward" data-setting="PitchFeedforward" min="0"
+                                    max="150" step="1" defaultValue="0">
+                            </div>
 
-    <div id="rateprofileSettings" class="tabcontent">
-        <h3>Rateprofile Settings</h3>
-    </div>
+                            <!-- Row 4: YAW -->
+                            <div class="label">Yaw</div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetYawProportional" data-setting="YawProportional" min="0"
+                                    max="150" step="1">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetYawIntegral" data-setting="YawIntegral" min="0" max="150"
+                                    step="1">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetYawDMax" data-setting="YawDMax" min="0" max="150" step="1">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetYawDerivative" data-setting="YawDerivative" min="0"
+                                    max="150" step="1">
+                            </div>
+                            <div class="profile-pid-table-container">
+                                <input type="number" id="SetYawFeedforward" data-setting="YawFeedforward" min="0"
+                                    max="150" step="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-    <div id="filterSettings" class="tabcontent">
-        <h3>Filter Settings</h3>
-    </div>
+                <div class="config-box">
+                    <div class="config-header">PID Controller Settings</div>
+                    <div class="config-content">
+
+                    </div>
+                </div>
+            </div>
+
+            <div id="rateprofileSettings" class="tabcontent">
+                <h3>Rateprofile Settings</h3>
+            </div>
+
+            <div id="filterSettings" class="tabcontent">
+                <h3>Filter Settings</h3>
+            </div>
+        </div>
 
 </body>
 
