@@ -156,7 +156,54 @@
                 <div class="config-box">
                     <div class="config-header">PID Controller Settings</div>
                     <div class="config-content">
-
+                        <div class="profile-controller-settings-table">
+                            <div class="label">Feedforward</div>
+                            <div class="profile-controller-settings-table-inputs">
+                                <label for="SetJitterReduction">Jitter Reduction</label>
+                                <input type="number" id="SetJitterReduction" data-setting="JitterReduction" min="0"
+                                    max="50" step="1" title="Jitter Reduction">
+                                <label for="SetSmoothness">Smoothness</label>
+                                <input type="number" id="SetSmoothness" data-setting="Smoothness" min="0" max="50"
+                                    step="1" title="Smoothness">
+                                <label for="SetAveraging">Averaging</label>
+                                <select id="averagingSelect" data-setting="averagingSelect">
+                                    <option value="0">OFF</option>
+                                    <option value="1">ON</option>
+                                </select>
+                                <label for="SetBoost">Boost</label>
+                                <input type="number" id="SetBoost" data-setting="Boost" min="0" max="50" step="1"
+                                    title="Boost">
+                                <label for="SetMaxRateLimit">Max Rate Limit</label>
+                                <input type="number" id="SetMaxRateLimit" data-setting="MaxRateLimit" min="0" max="50"
+                                    step="1" title="Max Rate Limit">
+                                <label for="SetTransition">Transition</label>
+                                <input type="number" id="SetTransition" data-setting="Transition" min="0" max="10"
+                                    step="0.01" title="Transition">
+                            </div>
+                            <div class="label label--vertical">I Term Relax
+                                <div class="toggle-wrapper">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="myToggle" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="profile-controller-settings-table-inputs">
+                                <label for="SetAxes">Axes</label>
+                                <select id="axesSelect" data-setting="axesSelect">
+                                    <option value="0">RP</option>
+                                    <option value="1">RPY</option>
+                                </select>
+                                <label for="SetType">Type</label>
+                                <select id="typeSelect" data-setting="typeSelect">
+                                    <option value="0">Setpoint</option>
+                                    <option value="1">Other</option>
+                                </select>
+                                <label for="SetCutoff">Cutoff</label>
+                                <input type="number" id="SetCutoff" data-setting="Cutoff" min="0" max="50" step="1"
+                                    title="Cutoff">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
