@@ -379,8 +379,12 @@ input:checked+.slider::before {
 .toggle-wrapper {
     display: flex;
     flex-direction: row;
+    /* Added to keep the toggles from breaking
+        when shrinking screen */
+    flex-wrap: wrap;
+    align-items: center;
     color: var(--fontGrey);
-    gap: 30px;
+    gap: 10px 16px;
     padding: 10px;
 }
 

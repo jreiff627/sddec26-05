@@ -31,6 +31,7 @@
 #include <stdio.h>
 #include "usbd_cdc_if.h"
 #include "String.h"
+#include "CRC.h"
 
 
 /* USER CODE END Includes */
@@ -823,6 +824,7 @@ void Start_Send_Comms(void *argument)
   /* Infinite loop */
   char *data = "Initial Test!! :)\r\n";
   CDC_Transmit_FS((uint8_t *) data, strlen(data));
+
 
   for(;;)
   {
