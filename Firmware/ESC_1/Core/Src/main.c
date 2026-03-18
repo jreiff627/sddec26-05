@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "stdlib.h"
+#include <stdbool.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -36,8 +37,10 @@
 //Duty cycle of bit 1 = 74.85%; seconds per bit is 1.67us
 #define DSHOT_600_BIT_TIME 1.67 * .7485 //in microseconds; from DSHOT github page
 #define THROTTLE_POS_LEN 11 //bits 0-11 are throttle
-#define TELEMETRY_POS_LEN 12 //bit 12 is TELEMETRY
+#define TELEMETRY_POS_LEN 11 //bit 12 is TELEMETRY
+#define CRC_START_POS 12 //13th bit is the start of CRC
 #define CRC_POS_LEN 16 //bits 13-16 are the checksum
+#define DSHOT_THRESHOLD_TICKS 20
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -60,7 +63,7 @@ static void MX_GPIO_Init(void);
 static void MX_DMA_Init(void);
 static void MX_TIM3_Init(void);
 /* USER CODE BEGIN PFP */
-
+static uint16_t DSHOT_CRC_calc(uint16_t value);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -125,6 +128,11 @@ int main(void)
     /* USER CODE END WHILE */
 	  if(DSohotFrameReady)
 	  {
+
+		  Throttle = 0u;
+		  RxChecksum = 0u;
+		  j = 0;
+
 		  //run through the RX buffer from DMA
 		  for(i = 1; i < DSHOT_RX_LEN; i+= 2)
 		  {
@@ -133,7 +141,7 @@ int main(void)
 			  TimeDifference = DShotRxBuf[i] - DShotRxBuf[i-1];
 
 			  //check how long the rising edge was
-			  if(TimeDifference < DSHOT_600_BIT_TIME)
+			  if(TimeDifference < DSHOT_THRESHOLD_TICKS)
 			  {
 				  //set bit to 0
 				  DecodedDShotBuf[j] = 0u;
@@ -150,23 +158,24 @@ int main(void)
 		  //iterate through the throttle bits
 		  for(i = 0; i < THROTTLE_POS_LEN ; i++)
 		  {
-			  Throttle = ((Throttle << 1) + DecodedDShotBuf[i]); //converts to decimal
+			  Throttle = ((Throttle << 1) | DecodedDShotBuf[i]); //converts to decimal
 		  }
 
 		  //get Telemetry bit
 		  Telemetry = DecodedDShotBuf[TELEMETRY_POS_LEN];
 
 		  //iterate through the checksum bits
-		  for(i = TELEMETRY_POS_LEN; i < CRC_POS_LEN ; i++)
+		  for(i = CRC_START_POS; i < CRC_POS_LEN ; i++)
 		  {
-			  RxChecksum = ((RxChecksum << 1) + DecodedDShotBuf[i]); //converts to decimal
+			  RxChecksum = ((RxChecksum << 1) | DecodedDShotBuf[i]); //converts to decimal
 		  }
 
 		  //Gather bits 0 - 11 (throttle and telemetry) to use in calculating CRC
-		  ValueToCalcCRC = (Throttle << 1) + Telemetry;
+		  ValueToCalcCRC = (Throttle << 1) | Telemetry;
 
 		  //Formula from Beta Flight description of DSHOT
-		  CalculatedChecksum = (ValueToCalcCRC ^ (ValueToCalcCRC >> 4) ^ (ValueToCalcCRC >> 8)) & 0x0F;
+		  CalculatedChecksum = DSHOT_CRC_calc(ValueToCalcCRC);
+				  //(ValueToCalcCRC ^ (ValueToCalcCRC >> 4) ^ (ValueToCalcCRC >> 8)) & 0x0F;
 
 		  if(CalculatedChecksum != RxChecksum)
 		  {
@@ -312,12 +321,43 @@ static void MX_GPIO_Init(void)
 // of DSHOT processing
 //
 ////////////////////////////////////////
-void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+void HAL_TIM_IC_CaptureCpltCallback(TIM_HandleTypeDef *htim)
 {
 	if(htim->Instance == TIM3)
 	{
 		DSohotFrameReady = e_TRUE;
 	}
+}
+
+//////////////////////////////////////////////////////////////
+/// Function: DSHOT_CRC_calc
+///
+/// Description: Function to calculate the CRC of the received
+/// DSHOT signal. Comes from DSHOT.c from github
+///
+///
+/// Inputs: value of the DSHOT signal in binary
+///
+///
+/// Outputs: crc value
+///
+///
+///////////////////////////////////////////////////////////////
+static uint16_t DSHOT_CRC_calc(uint16_t value)
+{
+
+	// compute checksum
+	unsigned csum = value;
+	unsigned csum_data = value;
+
+	for (int i = 0; i < 2; i++)
+	{
+		csum_data >>= 4;
+		csum ^=  csum_data; // xor data by nibbles
+	}
+
+
+	return csum & 0xf;
 }
 /* USER CODE END 4 */
 
