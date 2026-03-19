@@ -49,6 +49,8 @@ extern "C" {
 
 /* USER CODE END EM */
 
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -61,6 +63,14 @@ void Error_Handler(void);
 #define GPS_NRST_GPIO_Port GPIOA
 #define GPS_LNEn_Pin GPIO_PIN_3
 #define GPS_LNEn_GPIO_Port GPIOA
+#define DSHOT_CH4_Pin GPIO_PIN_1
+#define DSHOT_CH4_GPIO_Port GPIOB
+#define DSHOT_CH1_Pin GPIO_PIN_6
+#define DSHOT_CH1_GPIO_Port GPIOC
+#define DSHOT_CH2_Pin GPIO_PIN_7
+#define DSHOT_CH2_GPIO_Port GPIOC
+#define DSHOT_CH3_Pin GPIO_PIN_8
+#define DSHOT_CH3_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
 
