@@ -1,5 +1,8 @@
 #include "CRSF_Comm.h"
 
+extern crsf_channels_t   crsf_channels;
+extern crsf_link_stats_t crsf_link_stats;
+extern crsf_battery_t    crsf_battery;
 
 //////////////////////////////////////////////////////////////
 /// Function: crsf_crc8
@@ -31,4 +34,212 @@ uint8_t crsf_crc8(const uint8_t *data, uint8_t len)
         }
     }
     return crc;
+}
+
+//////////////////////////////////////////////////////////////
+/// Function: crsf_parse_byte
+///
+/// Description:
+/// Feeds one byte at a time into the CRSF frame state machine.
+/// Should be called from your UART receive interrupt or DMA
+/// byte-complete callback. Internally tracks sync, length,
+/// and payload accumulation. When a complete frame is received
+/// and its CRC is valid, crsf_handle_frame() is called
+/// automatically.
+///
+/// Inputs:
+/// byte - The next raw byte received from the UART RX line
+///
+/// Outputs:
+/// None - Frame handling is triggered internally on completion
+///////////////////////////////////////////////////////////////
+void crsf_parse_byte(uint8_t byte)
+{
+    static crsf_parse_state_t state  = CRSF_STATE_WAIT_SYNC;
+    static crsf_frame_t       frame;
+    static uint8_t            buf_idx      = 0;
+    static uint8_t            expected_len = 0;
+
+    switch (state)
+    {
+        case CRSF_STATE_WAIT_SYNC:
+            if (byte == CRSF_SYNC_BYTE)
+            {
+                frame.sync = byte;
+                state = CRSF_STATE_READ_LEN;
+            }
+            break;
+
+        case CRSF_STATE_READ_LEN:
+            if (byte < 2 || byte > CRSF_MAX_PACKET_LEN + 2)
+            {
+                /* Invalid length — reset and re-sync */
+                state = CRSF_STATE_WAIT_SYNC;
+                break;
+            }
+            frame.len    = byte;
+            expected_len = byte;
+            buf_idx      = 0;
+            state        = CRSF_STATE_READ_PAYLOAD;
+            break;
+
+        case CRSF_STATE_READ_PAYLOAD:
+            ((uint8_t *)&frame.type)[buf_idx++] = byte;
+
+            if (buf_idx >= expected_len)
+            {
+                /* Last accumulated byte is the CRC */
+                uint8_t rx_crc   = ((uint8_t *)&frame.type)[expected_len - 1];
+                uint8_t calc_crc = crsf_crc8((uint8_t *)&frame.type,
+                                              expected_len - 1);
+
+                if (rx_crc == calc_crc)
+                {
+                    crsf_handle_frame(&frame, expected_len - 2);
+                }
+
+                state = CRSF_STATE_WAIT_SYNC;
+            }
+            break;
+
+        default:
+            state = CRSF_STATE_WAIT_SYNC;
+            break;
+    }
+}
+
+//////////////////////////////////////////////////////////////
+/// Function: crsf_to_us
+///
+/// Description:
+/// Converts a raw 11-bit CRSF channel value to a standard
+/// RC pulse width in microseconds. The CRSF raw range of
+/// 172–1811 maps linearly to 1000–2000 us, with 992 being
+/// the nominal center (1500 us).
+///
+/// Inputs:
+/// raw - 11-bit raw channel value from the packed payload
+///       Valid range: 172 (min) to 1811 (max)
+///
+/// Outputs:
+/// uint16_t - Pulse width in microseconds (1000–2000 us)
+///////////////////////////////////////////////////////////////
+uint16_t crsf_to_us(uint16_t raw)
+{
+    return (uint16_t)(((raw - 172) * 1000) / 1639) + 1000;
+}
+
+//////////////////////////////////////////////////////////////
+/// Function: crsf_process_rc_channels
+///
+/// Description:
+/// Unpacks the 22-byte RC channels payload (frame type 0x16)
+/// into 16 individual 11-bit channel values and converts
+/// each to standard microsecond pulse widths (1000–2000 us).
+/// Results are written into the global crsf_channels struct
+/// for use by the rest of the application.
+///
+/// Inputs:
+/// *payload    - Pointer to the raw channel payload bytes
+/// payload_len - Length of payload in bytes (expected: 22)
+///
+/// Outputs:
+/// None - Results written to the global crsf_channels struct
+///////////////////////////////////////////////////////////////
+//void crsf_process_rc_channels(const uint8_t *payload, uint8_t payload_len)
+//{
+//    if (payload_len < 22) return;
+//
+//    const crsf_channels_packed_t *packed = (const crsf_channels_packed_t *)payload;
+//
+//    crsf_channels.ch[0]  = crsf_to_us(packed->ch0);
+//    crsf_channels.ch[1]  = crsf_to_us(packed->ch1);
+//    crsf_channels.ch[2]  = crsf_to_us(packed->ch2);
+//    crsf_channels.ch[3]  = crsf_to_us(packed->ch3);
+//    crsf_channels.ch[4]  = crsf_to_us(packed->ch4);
+//    crsf_channels.ch[5]  = crsf_to_us(packed->ch5);
+//    crsf_channels.ch[6]  = crsf_to_us(packed->ch6);
+//    crsf_channels.ch[7]  = crsf_to_us(packed->ch7);
+//    crsf_channels.ch[8]  = crsf_to_us(packed->ch8);
+//    crsf_channels.ch[9]  = crsf_to_us(packed->ch9);
+//    crsf_channels.ch[10] = crsf_to_us(packed->ch10);
+//    crsf_channels.ch[11] = crsf_to_us(packed->ch11);
+//    crsf_channels.ch[12] = crsf_to_us(packed->ch12);
+//    crsf_channels.ch[13] = crsf_to_us(packed->ch13);
+//    crsf_channels.ch[14] = crsf_to_us(packed->ch14);
+//    crsf_channels.ch[15] = crsf_to_us(packed->ch15);
+//
+//    crsf_channels.updated = 1;
+//}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: crsf_handle_frame
+///
+/// Description:
+/// Dispatches a validated, fully-received CRSF frame to the
+/// appropriate handler based on its type byte. Called
+/// automatically by crsf_parse_byte() after CRC validation.
+/// Add additional cases here as you need more frame types.
+///
+/// Inputs:
+/// *frame       - Pointer to the fully populated CRSF frame
+/// payload_len  - Length of the payload in bytes, excluding
+///               the type byte and CRC byte
+///
+/// Outputs:
+/// None
+///////////////////////////////////////////////////////////////
+void crsf_handle_frame(const crsf_frame_t *frame, uint8_t payload_len)
+{
+    switch (frame->type)
+    {
+        case CRSF_FRAMETYPE_RC_CHANNELS_PACKED:
+           // crsf_process_rc_channels(frame->payload, payload_len);
+            break;
+
+        case CRSF_FRAMETYPE_LINK_STATISTICS:
+            //crsf_process_link_stats(frame->payload, payload_len);
+            break;
+
+        case CRSF_FRAMETYPE_BATTERY_SENSOR:
+           //crsf_process_battery(frame->payload, payload_len);
+            break;
+
+        default:
+            // Unknown or unhandled frame type — ignore
+            break;
+    }
+}
+
+//////////////////////////////////////////////////////////////
+/// Function: crsf_process_link_stats
+///
+/// Description:
+/// Parses the link statistics payload (frame type 0x14) and
+/// writes RSSI, link quality (LQ), SNR, and TX power into
+/// the global crsf_link_stats struct. Useful for telemetry
+/// display or failsafe logic based on signal quality.
+///
+/// Inputs:
+/// *payload    - Pointer to the raw link statistics payload
+/// payload_len - Length of payload in bytes (expected: 10)
+///
+/// Outputs:
+/// None - Results written to the global crsf_link_stats struct
+///////////////////////////////////////////////////////////////
+void crsf_process_link_stats(const uint8_t *payload, uint8_t payload_len)
+{
+    if (payload_len < 10) return;
+
+    crsf_link_stats.uplink_rssi_ant1  = payload[0];
+    crsf_link_stats.uplink_rssi_ant2  = payload[1];
+    crsf_link_stats.uplink_lq         = payload[2];
+    crsf_link_stats.uplink_snr        = (int8_t)payload[3];
+    crsf_link_stats.active_antenna    = payload[4];
+    crsf_link_stats.rf_mode           = payload[5];
+    crsf_link_stats.uplink_tx_power   = payload[6];
+    crsf_link_stats.downlink_rssi     = payload[7];
+    crsf_link_stats.downlink_lq       = payload[8];
+    crsf_link_stats.downlink_snr      = (int8_t)payload[9];
 }

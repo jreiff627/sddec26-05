@@ -11,6 +11,7 @@ extern UART_HandleTypeDef huart2;
 #define CRSF_SYNC_BYTE 0xC8
 #define CRSF_MIN_PACKET_LEN 4
 #define CRSF_MAX_PACKET_LEN 64
+
 #define PACKED __attribute__((packed))
 
 
@@ -55,6 +56,8 @@ typedef enum
 } crsf_frame_type_e;
 
 //this struct maps the data into the CRSF Channels
+//the  __attribute__((packed)) ensures the channels are packed together with 11 bits each
+//and no padding is added to the channel bits
 typedef struct
 {
     unsigned ch0  : 11;
@@ -84,7 +87,42 @@ typedef struct
     uint8_t  crc;
 } crsf_frame_t;
 
+
+typedef enum
+{
+    CRSF_STATE_WAIT_SYNC = 0,
+    CRSF_STATE_READ_LEN,
+    CRSF_STATE_READ_PAYLOAD
+} crsf_parse_state_t;
+
+typedef struct
+{
+    int16_t voltage;    // x0.1V  - divide by 10 for volts
+    int16_t current;    // x0.1A  - divide by 10 for amps
+    int32_t capacity;   // mAh used - actually int24??
+    int8_t  remaining;  // % remaining
+} crsf_battery_t;
+
+typedef struct
+{
+    uint8_t  uplink_rssi_ant1;
+    uint8_t  uplink_rssi_ant2;
+    uint8_t  uplink_lq;
+    int8_t   uplink_snr;
+    uint8_t  active_antenna;
+    uint8_t  rf_mode;
+    uint8_t  uplink_tx_power;
+    uint8_t  downlink_rssi;
+    uint8_t  downlink_lq;
+    int8_t   downlink_snr;
+} crsf_link_stats_t;
+
+
 //functions
 uint8_t crsf_crc8(const uint8_t *data, uint8_t len);
+void crsf_parse_byte(uint8_t byte);
+void crsf_handle_frame(const crsf_frame_t *frame, uint8_t payload_len);
+uint16_t crsf_to_us(uint16_t raw);
+void crsf_process_link_stats(const uint8_t *payload, uint8_t payload_len);
 
 #endif
