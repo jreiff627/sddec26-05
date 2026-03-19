@@ -32,6 +32,7 @@
 #include "usbd_cdc_if.h"
 #include "String.h"
 #include "CRC.h"
+#include "dshot.h"
 
 
 /* USER CODE END Includes */
@@ -171,36 +172,6 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   MX_USB_DEVICE_Init();
-  /*
-  printf("Scanning I2C bus...");
-  HAL_StatusTypeDef result;
-  uint8_t i;
-  for (i=1; i<128; i++)
-  {
-	 HAL_Delay(5);
-    result = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 2);
-
-    if (result == HAL_OK) // Sensor responded with ACK!
-    {
-        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-    }
-  }
-  printf("Scan complete.\r\n");
-  */
-  	 //INA219_init();
-
-//     if (ENS220_init() != 0 ) { printf("ENS220 init failed!\n");}
-//
-//  	  HAL_Delay(10);
-//
-//      printf("Initializing BMI323...\n");
-//      if (BMI323_fullConfig() != 0) {
-//          printf("BMI323 init failed!\n");
-//          Error_Handler();
-//      }
-
-
-
 
   /* USER CODE END 2 */
 
@@ -250,7 +221,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  //ENS220_readAll();
+
 
     /* USER CODE END WHILE */
 
@@ -764,75 +735,19 @@ static void MX_DMA_Init(void)
 
   /* DMA interrupt init */
   /* DMA1_Stream0_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 5, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
   /* DMA1_Stream1_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 5, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
   /* DMA1_Stream2_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 5, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream2_IRQn);
   /* DMA1_Stream3_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
 
-  /* USER CODE BEGIN MX_DMA_Init_2 */
-  // DMA1 Stream0 → TIM3_CH1
-//  hdma_tim3_ch1.Instance                 = DMA1_Stream0;
-//  hdma_tim3_ch1.Init.Request             = DMA_REQUEST_TIM3_CH1;
-//  hdma_tim3_ch1.Init.Direction           = DMA_MEMORY_TO_PERIPH;
-//  hdma_tim3_ch1.Init.PeriphInc           = DMA_PINC_DISABLE;
-//  hdma_tim3_ch1.Init.MemInc              = DMA_MINC_ENABLE;
-//  hdma_tim3_ch1.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
-//  hdma_tim3_ch1.Init.MemDataAlignment    = DMA_MDATAALIGN_WORD;
-//  hdma_tim3_ch1.Init.Mode                = DMA_NORMAL;
-//  hdma_tim3_ch1.Init.Priority            = DMA_PRIORITY_HIGH;
-//  hdma_tim3_ch1.Init.FIFOMode            = DMA_FIFOMODE_DISABLE;
-//  if (HAL_DMA_Init(&hdma_tim3_ch1) != HAL_OK) { Error_Handler(); }
-//  __HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC1], hdma_tim3_ch1);
-//
-//  // DMA1 Stream1 → TIM3_CH2
-//  hdma_tim3_ch2.Instance                 = DMA1_Stream1;
-//  hdma_tim3_ch2.Init.Request             = DMA_REQUEST_TIM3_CH2;
-//  hdma_tim3_ch2.Init.Direction           = DMA_MEMORY_TO_PERIPH;
-//  hdma_tim3_ch2.Init.PeriphInc           = DMA_PINC_DISABLE;
-//  hdma_tim3_ch2.Init.MemInc              = DMA_MINC_ENABLE;
-//  hdma_tim3_ch2.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
-//  hdma_tim3_ch2.Init.MemDataAlignment    = DMA_MDATAALIGN_WORD;
-//  hdma_tim3_ch2.Init.Mode                = DMA_NORMAL;
-//  hdma_tim3_ch2.Init.Priority            = DMA_PRIORITY_HIGH;
-//  hdma_tim3_ch2.Init.FIFOMode            = DMA_FIFOMODE_DISABLE;
-//  if (HAL_DMA_Init(&hdma_tim3_ch2) != HAL_OK) { Error_Handler(); }
-//  __HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC2], hdma_tim3_ch2);
-//
-//  // DMA1 Stream2 → TIM3_CH3
-//  hdma_tim3_ch3.Instance                 = DMA1_Stream2;
-//  hdma_tim3_ch3.Init.Request             = DMA_REQUEST_TIM3_CH3;
-//  hdma_tim3_ch3.Init.Direction           = DMA_MEMORY_TO_PERIPH;
-//  hdma_tim3_ch3.Init.PeriphInc           = DMA_PINC_DISABLE;
-//  hdma_tim3_ch3.Init.MemInc              = DMA_MINC_ENABLE;
-//  hdma_tim3_ch3.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
-//  hdma_tim3_ch3.Init.MemDataAlignment    = DMA_MDATAALIGN_WORD;
-//  hdma_tim3_ch3.Init.Mode                = DMA_NORMAL;
-//  hdma_tim3_ch3.Init.Priority            = DMA_PRIORITY_HIGH;
-//  hdma_tim3_ch3.Init.FIFOMode            = DMA_FIFOMODE_DISABLE;
-//  if (HAL_DMA_Init(&hdma_tim3_ch3) != HAL_OK) { Error_Handler(); }
-//  __HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC3], hdma_tim3_ch3);
-//
-//  // DMA1 Stream3 → TIM3_CH4
-//  hdma_tim3_ch4.Instance                 = DMA1_Stream3;
-//  hdma_tim3_ch4.Init.Request             = DMA_REQUEST_TIM3_CH4;
-//  hdma_tim3_ch4.Init.Direction           = DMA_MEMORY_TO_PERIPH;
-//  hdma_tim3_ch4.Init.PeriphInc           = DMA_PINC_DISABLE;
-//  hdma_tim3_ch4.Init.MemInc              = DMA_MINC_ENABLE;
-//  hdma_tim3_ch4.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
-//  hdma_tim3_ch4.Init.MemDataAlignment    = DMA_MDATAALIGN_WORD;
-//  hdma_tim3_ch4.Init.Mode                = DMA_NORMAL;
-//  hdma_tim3_ch4.Init.Priority            = DMA_PRIORITY_HIGH;
-//  hdma_tim3_ch4.Init.FIFOMode            = DMA_FIFOMODE_DISABLE;
-//  if (HAL_DMA_Init(&hdma_tim3_ch4) != HAL_OK) { Error_Handler(); }
-//  __HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC4], hdma_tim3_ch4);
-  /* USER CODE END MX_DMA_Init_2 */
+
 
 }
 
@@ -909,23 +824,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
-  /* USER CODE BEGIN MX_GPIO_Init_2 */
-  // PC6=TIM3_CH1, PC7=TIM3_CH2, PC8=TIM3_CH3 → AF2
-//  GPIO_InitStruct.Pin       = GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8;
-//  GPIO_InitStruct.Mode      = GPIO_MODE_AF_PP;
-//  GPIO_InitStruct.Pull      = GPIO_NOPULL;
-//  GPIO_InitStruct.Speed     = GPIO_SPEED_FREQ_LOW;
-//  GPIO_InitStruct.Alternate = GPIO_AF2_TIM3;
-//  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
-//
-//  // PB1=TIM3_CH4 → AF2
-//  GPIO_InitStruct.Pin       = GPIO_PIN_1;
-//  GPIO_InitStruct.Mode      = GPIO_MODE_AF_PP;
-//  GPIO_InitStruct.Pull      = GPIO_NOPULL;
-//  GPIO_InitStruct.Speed     = GPIO_SPEED_FREQ_LOW;
-//  GPIO_InitStruct.Alternate = GPIO_AF2_TIM3;
-//  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-  /* USER CODE END MX_GPIO_Init_2 */
+
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
@@ -945,12 +844,23 @@ void StartLEDTask(void *argument)
   /* init code for USB_DEVICE */
   //MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
-  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
-  	  TIM3->CCR1 = 200;
+
+//  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+//  TIM3->CCR1 = 200;
+	//HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+	//TIM3->CCR1 = 10;
+	dshot_init(DSHOT600);
+	uint16_t motor_values[4] = {1, 1, 1, 1};
+	uint16_t motor_values2[4] = {2, 2, 2, 2};
+
   /* Infinite loop */
   for(;;)
   {
-	    // ~50% duty cycle (out of Period=399)
+	 dshot_write(motor_values);
+	 osDelay(60);
+	 dshot_write(motor_values2);
+	 osDelay(60);
+
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
 //    osDelay(1000);
 //    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);

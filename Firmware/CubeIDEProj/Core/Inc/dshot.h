@@ -9,6 +9,7 @@
 
 extern TIM_HandleTypeDef htim3;
 
+
 // 120 MHz
 #define TIMER_CLOCK												240000000
 
@@ -39,11 +40,11 @@ extern TIM_HandleTypeDef htim3;
 #define DSHOT300_HZ     										MHZ_TO_HZ(6)
 #define DSHOT150_HZ     										MHZ_TO_HZ(3)
 
-#define MOTOR_BIT_0            									7	// CCR value
-#define MOTOR_BIT_1            									14	// CCR value
-#define MOTOR_BITLENGTH        									20	// Aka the frame size
+#define MOTOR_BIT_0            									8	// CCR value
+#define MOTOR_BIT_1            									16	// CCR value
+#define MOTOR_BITLENGTH        									20
 
-#define DSHOT_DMA_BUFFER_SIZE   								18 //MOTOR_BITLENGTH
+#define DSHOT_DMA_BUFFER_SIZE   								18 //16 data bits + 2 empty buffer
 
 #define DSHOT_MIN_THROTTLE      								48
 #define DSHOT_MAX_THROTTLE     									2047

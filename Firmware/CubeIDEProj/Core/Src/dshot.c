@@ -47,8 +47,10 @@ void dshot_init(dshot_type_e dshot_type)
 void dshot_write(uint16_t* motor_value)
 {
 	dshot_prepare_dmabuffer_all(motor_value);
-	dshot_enable_dma_request();
 	dshot_dma_start();
+	dshot_enable_dma_request();
+
+
 }
 
 
@@ -72,7 +74,7 @@ static uint32_t dshot_choose_type(dshot_type_e dshot_type)
 static void dshot_set_timer(dshot_type_e dshot_type)
 {
 	uint16_t dshot_prescaler;
-	uint32_t timer_clock = TIMER_CLOCK; // timer clock is same as SystemCoreClock
+	uint32_t timer_clock = TIMER_CLOCK;
 
 	// Calculate prescaler by dshot type
 	dshot_prescaler = lrintf((float) timer_clock / dshot_choose_type(dshot_type) + 0.01f) - 1;
@@ -86,6 +88,8 @@ static void dshot_set_timer(dshot_type_e dshot_type)
 // I don't know why :(
 static void dshot_dma_tc_callback(DMA_HandleTypeDef *hdma)
 {
+
+
 	TIM_HandleTypeDef *htim = (TIM_HandleTypeDef *)((DMA_HandleTypeDef *)hdma)->Parent;
 
 	if (hdma == htim->hdma[TIM_DMA_ID_CC1])
@@ -174,6 +178,7 @@ static void dshot_prepare_dmabuffer_all(uint16_t* motor_value)
 
 static void dshot_dma_start()
 {
+
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 	    Error_Handler();
@@ -190,6 +195,7 @@ static void dshot_dma_start()
 	  {
 		Error_Handler();
 	  }
+
 
 }
 
