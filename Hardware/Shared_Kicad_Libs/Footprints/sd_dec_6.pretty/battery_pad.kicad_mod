@@ -67,8 +67,8 @@
 	)
 	(pad "1" thru_hole roundrect
 		(at 0 0)
-		(size 5 5)
-		(drill 3)
+		(size 7 7)
+		(drill 4)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(roundrect_rratio 0.1968503937)
