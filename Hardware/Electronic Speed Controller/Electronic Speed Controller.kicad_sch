@@ -2285,6 +2285,16 @@
 		)
 		(uuid "1160ea8f-7bfe-4e48-b460-3d53cc7acdac")
 	)
+	(text "CAPS SHOULD BE X7R"
+		(exclude_from_sim no)
+		(at 88.9 52.832 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "1ac5ba9b-7f2d-477a-b743-ea94bf0c417f")
+	)
 	(text "2x3 connection for motor phases\n\n1 gnd\n1 8.8\n2 dshot\n1 telem\n\n2 battery pads\n"
 		(exclude_from_sim no)
 		(at 322.58 161.036 0)
@@ -2346,16 +2356,6 @@
 		)
 		(uuid "52d3e646-3317-4f56-a15d-5612dbfc0a64")
 	)
-	(text "3.3v - ~2v = 1.3v\n1.3v/4.7k =~ 28mA\nDC Forward current rated to 30mA\n\nTODO UPDATE TO BE LESS CURRENT\n"
-		(exclude_from_sim no)
-		(at 119.634 113.792 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "57fa7810-7819-4960-9d9c-938d7ca74af3")
-	)
 	(text "I can't tell if bidirectional dshot\nneeds a pull up resistor or not\n\nRegular dshot may need a pull down resistor, too,\nI can't tell.\nThis needs to be investigated further or just have\nsolder spots to test/."
 		(exclude_from_sim no)
 		(at 161.29 109.982 0)
@@ -2376,6 +2376,16 @@
 			)
 		)
 		(uuid "7913df3c-d3b0-4441-90f4-c3ae0dd00d4d")
+	)
+	(text "Interogate this"
+		(exclude_from_sim no)
+		(at 102.616 115.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "7a65c101-2c17-46a1-aea1-125cc97eb244")
 	)
 	(text "PLACEHOLDER"
 		(exclude_from_sim no)
@@ -6978,7 +6988,7 @@
 	)
 	(global_label "DSHOT2"
 		(shape input)
-		(at 278.13 219.71 0)
+		(at 278.13 217.17 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6988,7 +6998,7 @@
 		)
 		(uuid "1d82e05f-cb24-4dba-b72d-adadf59e0a38")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 288.4328 219.71 0)
+			(at 288.4328 217.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7000,7 +7010,7 @@
 	)
 	(global_label "DSHOT1"
 		(shape input)
-		(at 278.13 217.17 0)
+		(at 278.13 219.71 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7010,7 +7020,7 @@
 		)
 		(uuid "268c0678-c70b-4a4e-afeb-4c45622037b4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 288.4328 217.17 0)
+			(at 288.4328 219.71 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7448,7 +7458,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_1.00mm:PinHeader_1x02_P1.00mm_Horizontal"
 			(at 323.85 196.85 0)
 			(effects
 				(font
@@ -8331,7 +8341,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_1.00mm:PinHeader_1x02_P1.00mm_Horizontal"
 			(at 323.85 213.36 0)
 			(effects
 				(font
@@ -8467,7 +8477,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2"
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_DIN965_Pad"
 			(at 115.57 68.58 0)
 			(effects
 				(font
@@ -8538,7 +8548,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/835/AZ1117_Rev5.3_Jan2019_DS.pdf"
 			(at 213.36 176.53 0)
 			(effects
 				(font
@@ -9048,7 +9058,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2"
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_DIN965_Pad"
 			(at 115.57 78.74 0)
 			(effects
 				(font
@@ -9374,7 +9384,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_1.00mm:PinHeader_1x05_P1.00mm_Horizontal"
 			(at 267.97 217.17 0)
 			(effects
 				(font
@@ -10544,7 +10554,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2"
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_DIN965_Pad"
 			(at 115.57 83.82 0)
 			(effects
 				(font
@@ -11007,7 +11017,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2"
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_DIN965_Pad"
 			(at 115.57 73.66 0)
 			(effects
 				(font

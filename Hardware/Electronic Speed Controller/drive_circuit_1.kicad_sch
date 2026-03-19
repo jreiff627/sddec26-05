@@ -2123,7 +2123,7 @@
 							)
 						)
 					)
-					(number "EXP"
+					(number "33"
 						(effects
 							(font
 								(size 0.0254 0.0254)
@@ -2399,6 +2399,16 @@
 			(justify left)
 		)
 		(uuid "721c826b-59da-4400-9b09-30f430e3a7f6")
+	)
+	(text "Interogate this"
+		(exclude_from_sim no)
+		(at 127 116.84 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "72dedc15-6f08-47b9-805d-90688df68a92")
 	)
 	(text "https://wiki.am32.ca/development/Hardware-Design.html"
 		(exclude_from_sim no)
@@ -10048,7 +10058,7 @@
 		(pin "31"
 			(uuid "c0023fe6-83f5-4c2d-b1db-65d91483c576")
 		)
-		(pin "EXP"
+		(pin "33"
 			(uuid "e3402db0-b4c7-4c6a-a9cd-5fa18f31d48b")
 		)
 		(pin "30"
