@@ -64,6 +64,7 @@ static void MX_DMA_Init(void);
 static void MX_TIM3_Init(void);
 /* USER CODE BEGIN PFP */
 static uint16_t DSHOT_CRC_calc(uint16_t value);
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -180,6 +181,13 @@ int main(void)
 		  if(CalculatedChecksum != RxChecksum)
 		  {
 			  break; //bad transmission
+		  }
+		  else
+		  {
+			  if(Throttle <= 47)
+			  {
+
+			  }
 		  }
 
 	  }
@@ -321,7 +329,7 @@ static void MX_GPIO_Init(void)
 // of DSHOT processing
 //
 ////////////////////////////////////////
-void HAL_TIM_IC_CaptureCpltCallback(TIM_HandleTypeDef *htim)
+void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
 	if(htim->Instance == TIM3)
 	{
@@ -359,6 +367,7 @@ static uint16_t DSHOT_CRC_calc(uint16_t value)
 
 	return csum & 0xf;
 }
+
 /* USER CODE END 4 */
 
 /**
