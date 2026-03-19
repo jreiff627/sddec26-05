@@ -1,4 +1,5 @@
 #include "ICM40609.h"
+int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 
 //----------------------------------  INIT Functions  ----------------------------------
 
@@ -82,6 +83,68 @@ int ICM40609_checkChipID(void)
 	}
 
 	return 0;
+}
+
+int ICM40609_checkConnectivity(void)
+{
+	#define TEST_SIZE 8
+	uint8_t txBuf[TEST_SIZE] = {ICM40609_CHIP_ID | 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+	uint8_t rxBuf[TEST_SIZE] = {0};
+
+    SPI4_CS_LOW();
+    HAL_Delay(1);
+
+    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi1, txBuf, rxBuf, TEST_SIZE, 100);
+
+    HAL_Delay(1);
+    SPI4_CS_HIGH();
+
+    // rxBuf[0] is dummy (clocked out during address phase)
+    // rxBuf[1] is the actual WHO_AM_I response
+    //printf("SPI status: %d\r\n", status);
+    //printf("WHO_AM_I raw: 0x%02X 0x%02X\r\n", rxBuf[0], rxBuf[1]);
+
+    if (status != HAL_OK)
+    {
+        //printf("SPI transaction failed!\r\n");
+        return -1;
+    }
+
+    if (rxBuf[1] == 0x3B)
+    {
+        //printf("ICM40609 found! WHO_AM_I = 0x%02X\r\n", rxBuf[1]);
+        return 0;
+    }
+    else
+    {
+        //printf("Wrong WHO_AM_I: 0x%02X (expected 0x3B)\r\n", rxBuf[1]);
+        return -1;
+    }
+}
+
+void SPI_LoopbackTest(void)
+{
+    uint8_t txBuf[4] = {0xA5, 0x5A, 0xDE, 0xAD};
+    uint8_t rxBuf[4] = {0x00, 0x00, 0x00, 0x00};
+    int dummy;
+
+    SPI4_CS_LOW();
+    HAL_Delay(1);
+    HAL_SPI_TransmitReceive(&hspi1, txBuf, rxBuf, 4, 100);
+    HAL_Delay(1);
+    SPI4_CS_HIGH();
+
+   // printf("Loopback TX: 0x%02X 0x%02X 0x%02X 0x%02X\r\n",
+          // txBuf[0], txBuf[1], txBuf[2], txBuf[3]);
+   // printf("Loopback RX: 0x%02X 0x%02X 0x%02X 0x%02X\r\n",
+          // rxBuf[0], rxBuf[1], rxBuf[2], rxBuf[3]);
+
+    if(memcmp(txBuf, rxBuf, 4) == 0){
+    	dummy = 1;
+    }
+    else{
+    	dummy = 0;
+    }
 }
 
 ///////////////////////////////////////////////////////////////
@@ -324,7 +387,11 @@ int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 
     SPI4_CS_LOW();
 
-    HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi4, txBuf, size + 1, HAL_MAX_DELAY);
+    //HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi4, txBuf, size + 1, HAL_MAX_DELAY);
+
+    //FIXME FOR NUCLEO TESTING
+    HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi1, txBuf, size + 1, HAL_MAX_DELAY);
+
 
     SPI4_CS_HIGH();
 
@@ -365,7 +432,11 @@ int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 
     SPI4_CS_LOW();
 
-    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, size + 1, HAL_MAX_DELAY);
+    //HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, size + 1, HAL_MAX_DELAY);
+
+    //FIXME FOR TESTING ON NUCLEO
+    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi1, txBuf, rxBuf, size + 1, HAL_MAX_DELAY);
+
 
     SPI4_CS_HIGH();
 

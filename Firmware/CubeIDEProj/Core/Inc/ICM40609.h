@@ -2,17 +2,24 @@
 #define ICM40609_H
 
 #include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 #include "stm32h7xx_hal.h"
 #include "main.h"
-extern SPI_HandleTypeDef hspi4;
+//extern SPI_HandleTypeDef hspi4;
+extern SPI_HandleTypeDef hspi1;
 
 
 //Config Chip Select GPIO output pin
-#define SPI4_CS_LOW()   HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_RESET)
-#define SPI4_CS_HIGH()  HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_SET)
+//#define SPI4_CS_LOW()   HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_RESET)
+//#define SPI4_CS_HIGH()  HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_SET)
+
+//FIXME FOR TESTING ON NUCLEO BOARD
+#define SPI4_CS_LOW()   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET)
+#define SPI4_CS_HIGH()  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET)
 
 #define SPI_MAX_BUFFER 128 //16 Bytes -- FIXME maybe?
-int16_t imu_data[7];  // [ax ay az gx gy gz temp]
+extern int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 #define FIFO_PACKET_SIZE 15
 
 //Config Regs (BANK 0)
@@ -58,6 +65,7 @@ int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 #define FIFO_DATA 0x30
 
 //Init Functions
+int ICM40609_checkConnectivity(void);
 int ICM40609_checkChipID(void);
 int ICM40609_Init(void);
 int ICM40609_softReset(void);
@@ -65,6 +73,7 @@ int ICM40609_deviceConfig(void);
 int ICM40609_accelConfig(void);
 int ICM40609_gyroConfig(void);
 int ICM40609_fifoConfig(void);
+void SPI_LoopbackTest(void);
 
 //SPI Functions -- Note that ICM40609 only has 1 Byte Registers
 uint8_t ICM40609_readByte(uint8_t reg);
