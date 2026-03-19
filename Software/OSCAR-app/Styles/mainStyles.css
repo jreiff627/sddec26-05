@@ -352,6 +352,89 @@ button {
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
+.range-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.range-control label {
+    font-weight: 600;
+    color: var(--fontGrey);
+    min-width: 120px;
+}
+
+.range-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.range-control label {
+    font-weight: 600;
+    color: var(--fontGrey);
+    min-width: 120px;
+}
+
+.range-control input[type="range"] {
+    flex: none;
+    width: 320px;
+    accent-color: var(--accentGreen);
+    height: 10px;
+    border-radius: 999px;
+    background: var(--accentGreen);
+    outline: none;
+    transition: box-shadow 0.2s ease;
+}
+
+.range-control span {
+    width: 48px;
+    text-align: right;
+    color: var(--fontWhite);
+    font-weight: 600;
+}
+
+.range-control input[type="range"]::-webkit-slider-runnable-track,
+.range-control input[type="range"]::-moz-range-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--accentGreen);
+}
+
+.range-control input[type="range"]::-moz-range-track {
+    height: 10px;
+    border-radius: 999px;
+    background: #4a4a4a;
+}
+
+.range-control input[type="range"]:focus {
+    box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.25);
+}
+
+.range-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accentGreen);
+    border: 2px solid #fff;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+    margin-top: -5px;
+}
+
+.range-control input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accentGreen);
+    border: 2px solid #fff;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+}
+
+
 /* The knob */
 .slider::before {
     content: "";
@@ -501,11 +584,23 @@ input:checked+.slider::before {
 }
 
 .pid-inner-container {
-    display: grid;
-    /* Automatically fills columns, max 2, wraps to 1 on small screens */
-    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 25px;
-    padding: 30px;
+}
+
+.pid-left-column,
+.pid-right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    flex: 1 1 320px;
+}
+
+@media (max-width: 900px) {
+    .pid-inner-container {
+        flex-direction: column;
+    }
 }
 
 .pid-tuning-content {
@@ -534,7 +629,28 @@ input:checked+.slider::before {
     gap: 0px;
 }
 
-.profile-pid-table .label {
+.profile-pid-angle-horizon-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 4 flexible columns that shrink as small as needed */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: 0px;
+}
+
+.profile-pid-tpa-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 3 flexible columns that shrink as small as needed */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: 0px;
+}
+
+.profile-pid-table .label,
+.profile-pid-gains-table .label,
+.profile-pid-angle-horizon-table .label,
+.profile-pid-tpa-table .label {
     font-weight: 600;
     color: var(--fontGrey);
     justify-content: center;
@@ -544,7 +660,13 @@ input:checked+.slider::before {
 }
 
 .profile-pid-table input,
-.profile-pid-table select {
+.profile-pid-table select,
+.profile-pid-gains-table input,
+.profile-pid-gains-table select,
+.profile-pid-angle-horizon-table input,
+.profile-pid-angle-horizon-table select,
+.profile-pid-tpa-table input,
+.profile-pid-tpa-table select {
     display: flex;
     flex: 1;
     justify-content: center;
@@ -565,7 +687,13 @@ input:checked+.slider::before {
 }
 
 .profile-pid-table input:focus,
-.profile-pid-table select:focus {
+.profile-pid-table select:focus,
+.profile-pid-gains-table input:focus,
+.profile-pid-gains-table select:focus,
+.profile-pid-angle-horizon-table input:focus,
+.profile-pid-angle-horizon-table select:focus,
+.profile-pid-tpa-table input:focus,
+.profile-pid-tpa-table select:focus {
     border-color: var(--accentBlue);
     box-shadow: 0 0 4px var(--accentBlue);
 }
@@ -580,6 +708,15 @@ input:checked+.slider::before {
     transition: border 0.2s ease, box-shadow 0.2s ease;
 }
 
+.profile-pid-gains-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 2 columns (left narrow, right ~75% width) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    grid-template-rows: repeat(8, auto);
+    gap: 0px;
+}
+
 .profile-controller-settings-table {
     background-color: var(--unselectedTab);
     display: grid;
@@ -589,7 +726,25 @@ input:checked+.slider::before {
     gap: 0px;
 }
 
-.profile-controller-settings-table .label {
+.profile-throttle-settings-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto);
+    gap: 0px;
+}
+
+.profile-misc-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    gap: 0px;
+}
+
+.profile-controller-settings-table .label,
+.profile-throttle-settings-table .label,
+.profile-misc-table .label {
     font-weight: 600;
     color: var(--fontGrey);
     justify-content: center;
@@ -600,7 +755,9 @@ input:checked+.slider::before {
     margin-top: 10px;
 }
 
-.profile-controller-settings-table .label--vertical {
+.profile-controller-settings-table .label--vertical,
+.profile-throttle-settings-table .label--vertical,
+.profile-misc-table .label--vertical {
     flex-direction: column;
     gap: 8px;
 }
@@ -616,7 +773,11 @@ input:checked+.slider::before {
 }
 
 .profile-controller-settings-table input,
-.profile-controller-settings-table select {
+.profile-controller-settings-table select,
+.profile-throttle-settings-table input,
+.profile-throttle-settings-table select,
+.profile-misc-table input,
+.profile-misc-table select {
     display: flex;
     flex: 1;
     justify-content: center;
@@ -637,7 +798,11 @@ input:checked+.slider::before {
 }
 
 .profile-controller-settings-table input:focus,
-.profile-controller-settings-table select:focus {
+.profile-controller-settings-table select:focus,
+.profile-throttle-settings-table input:focus,
+.profile-throttle-settings-table select:focus,
+.profile-misc-table input:focus,
+.profile-misc-table select:focus {
     border-color: var(--accentBlue);
     box-shadow: 0 0 4px var(--accentBlue);
 }

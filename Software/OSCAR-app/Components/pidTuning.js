@@ -25,4 +25,16 @@ window.onload = function () {
     if (buttons.length > 0) {
         openTab(buttons[0].dataset.tab, buttons[0]);
     }
+
+    const sliders = document.querySelectorAll('.range-control input[type="range"]');
+
+    sliders.forEach(slider => {
+        const valueEl = slider.parentElement.querySelector('.range-value');
+        if (!valueEl) return;
+
+        valueEl.textContent = slider.value;
+        slider.addEventListener('input', () => {
+            valueEl.textContent = slider.value;
+        });
+    });
 };
