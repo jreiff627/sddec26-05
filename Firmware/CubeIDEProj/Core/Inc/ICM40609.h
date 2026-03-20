@@ -18,6 +18,11 @@ extern SPI_HandleTypeDef hspi1;
 #define SPI4_CS_LOW()   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET)
 #define SPI4_CS_HIGH()  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET)
 
+#define ACCEL_SCALE  1024.0f
+#define GYRO_SCALE   16.4f
+#define TEMP_SCALE   132.48f
+#define TEMP_OFFSET  25.0f
+
 #define SPI_MAX_BUFFER 128 //16 Bytes -- FIXME maybe?
 extern int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 #define FIFO_PACKET_SIZE 15
@@ -86,6 +91,7 @@ uint16_t ICM40609_getFIFOCount(void);
 int ICM40609_readFIFO(uint8_t *buffer, uint16_t length);
 void IMU_ReadData(int16_t *imuData);
 void ICM40609_parsePacket(uint8_t *buf, int16_t *data);
+void IMU_ReadDataDirect(int16_t *imuData);
 
 #endif // ICM40609_H
 

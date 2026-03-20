@@ -99,11 +99,6 @@ int ICM40609_checkConnectivity(void)
     HAL_Delay(1);
     SPI4_CS_HIGH();
 
-    // rxBuf[0] is dummy (clocked out during address phase)
-    // rxBuf[1] is the actual WHO_AM_I response
-    //printf("SPI status: %d\r\n", status);
-    //printf("WHO_AM_I raw: 0x%02X 0x%02X\r\n", rxBuf[0], rxBuf[1]);
-
     if (status != HAL_OK)
     {
         //printf("SPI transaction failed!\r\n");
@@ -124,26 +119,20 @@ int ICM40609_checkConnectivity(void)
 
 void SPI_LoopbackTest(void)
 {
-    uint8_t txBuf[4] = {0xA5, 0x5A, 0xDE, 0xAD};
-    uint8_t rxBuf[4] = {0x00, 0x00, 0x00, 0x00};
-    int dummy;
+    uint8_t txBuf[8] = {0xA5, 0x5A, 0xDE, 0xAD, 0x00, 0x00, 0x00, 0x00};
+    uint8_t rxBuf[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
     SPI4_CS_LOW();
     HAL_Delay(1);
-    HAL_SPI_TransmitReceive(&hspi1, txBuf, rxBuf, 4, 100);
+    HAL_SPI_TransmitReceive(&hspi1, txBuf, rxBuf, 8, 100);
     HAL_Delay(1);
     SPI4_CS_HIGH();
 
-   // printf("Loopback TX: 0x%02X 0x%02X 0x%02X 0x%02X\r\n",
-          // txBuf[0], txBuf[1], txBuf[2], txBuf[3]);
-   // printf("Loopback RX: 0x%02X 0x%02X 0x%02X 0x%02X\r\n",
-          // rxBuf[0], rxBuf[1], rxBuf[2], rxBuf[3]);
-
     if(memcmp(txBuf, rxBuf, 4) == 0){
-    	dummy = 1;
+
     }
     else{
-    	dummy = 0;
+
     }
 }
 
@@ -523,6 +512,41 @@ void IMU_ReadData(int16_t *imuData)
         return;
 
     ICM40609_parsePacket(packet, imuData);
+}
+
+///////////////////////////////////////////////////////////////
+/// Function: IMU_ReadDataDirect
+///
+/// Description: Reads latest accel, gyro, and temp data
+/// directly from registers, bypassing FIFO
+///
+/// Inputs:
+/// imuData - Pointer to int16_t array of size 7
+///
+/// Outputs:
+/// None
+///////////////////////////////////////////////////////////////
+void IMU_ReadDataDirect(int16_t *imuData)
+{
+    uint8_t buf[14];  // 6 accel + 6 gyro + 2 temp bytes
+
+    // Read all data registers in one burst starting at TEMP_DATA1
+    // Registers are sequential: TEMP, AX, AY, AZ, GX, GY, GZ
+    if(SPI_ReadBytes(TEMP_DATA1, buf, 14) != 0)
+        return;
+
+    // Temperature
+    imuData[6] = (int16_t)((buf[0] << 8) | buf[1]);
+
+    // Accel
+    imuData[0] = (int16_t)((buf[2] << 8)  | buf[3]);   // ax
+    imuData[1] = (int16_t)((buf[4] << 8)  | buf[5]);   // ay
+    imuData[2] = (int16_t)((buf[6] << 8)  | buf[7]);   // az
+
+    // Gyro
+    imuData[3] = (int16_t)((buf[8] << 8)  | buf[9]);   // gx
+    imuData[4] = (int16_t)((buf[10] << 8) | buf[11]);  // gy
+    imuData[5] = (int16_t)((buf[12] << 8) | buf[13]);  // gz
 }
 
 ///////////////////////////////////////////////////////////////

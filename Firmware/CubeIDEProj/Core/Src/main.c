@@ -154,6 +154,7 @@ int main(void)
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
+  MX_GPIO_Init();
   MX_I2C2_Init();
   MX_ADC3_Init();
   MX_TIM12_Init();
@@ -163,7 +164,6 @@ int main(void)
   MX_I2C4_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
-  MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
 
   MX_USB_DEVICE_Init();
@@ -183,9 +183,30 @@ int main(void)
 //  }
   printf("Scan complete.\r\n");
 
-SPI_LoopbackTest();
 ICM40609_checkChipID();
-ICM40609_checkConnectivity();
+
+ICM40609_Init();
+
+int16_t imuData[7] = {0};
+float ax, ay, az, gx, gy, gz, temp;
+
+
+while (1){
+    IMU_ReadDataDirect(imuData);
+
+    ax = (float)imuData[0] / ACCEL_SCALE;
+    ay = (float)imuData[1] / ACCEL_SCALE;
+    az = (float)imuData[2] / ACCEL_SCALE;
+
+    gx = (float)imuData[3] / GYRO_SCALE;
+    gy = (float)imuData[4] / GYRO_SCALE;
+    gz = (float)imuData[5] / GYRO_SCALE;
+
+    temp = ((float)imuData[6] / TEMP_SCALE) + TEMP_OFFSET;
+
+    HAL_Delay(100);
+}
+
 
 //     if (ENS220_init() != 0 )
 //     {
@@ -560,7 +581,7 @@ static void MX_SPI1_Init(void)
   hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
   hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
   hspi1.Init.NSS = SPI_NSS_SOFT;
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
   hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
   hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
   hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
@@ -840,12 +861,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
-  GPIO_InitStruct.Pin = GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
