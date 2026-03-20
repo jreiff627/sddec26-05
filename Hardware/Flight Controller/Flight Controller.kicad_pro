@@ -757,6 +757,14 @@
       "version": 1
     },
     "net_format_name": "",
+    "ngspice": {
+      "fix_include_paths": true,
+      "meta": {
+        "version": 0
+      },
+      "model_mode": 4,
+      "workbook_filename": ""
+    },
     "page_layout_descr_file": "",
     "plot_directory": "",
     "space_save_all_events": true,
@@ -813,6 +821,10 @@
     [
       "778da19a-1e1b-46e4-b87b-e377f7ccaafd",
       "6_layer_information"
+    ],
+    [
+      "c43d7c6e-b964-480b-95b2-2cf8d1b390da",
+      "RF_Trace_Calculations"
     ]
   ],
   "text_variables": {}

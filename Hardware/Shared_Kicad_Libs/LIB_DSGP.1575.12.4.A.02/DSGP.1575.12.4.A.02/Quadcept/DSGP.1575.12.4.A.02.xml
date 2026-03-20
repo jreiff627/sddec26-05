@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--/1204876/1526524/2.50/9/4/Antenna/-->
+<quadcept_library>
+  <setting unit="mil" />
+  <textstyle name="Default" height="47.244094488189" strokewidth="7.8740157480315" charwidth="47.244094488189" />
+  <textstyle name="Dimension" height="19.6850393700787" strokewidth="0" charwidth="19.6850393700787" />
+  <textstyle name="H127W0635TH00762" height="50" strokewidth="3" charwidth="25" />
+  <textstyle name="H15W15TH02" height="59.0551181102362" strokewidth="7.8740157480315" charwidth="59.0551181102362" />
+  <padstyle name="s300" surface="True" plated="False" isvia="False" nopaste="False" nomask="True" complex="False" holesize="0">
+    <padshape layer="TOP" shape="square" width="118.11023622047" height="118.11023622047" />
+    <padshape layer="TOP_SOLDER_MASK" shape="square" width="125.9842519685" height="125.9842519685" />
+    <padshape layer="TOP_SOLDER_PASTE" shape="square" width="118.11023622047" height="118.11023622047" />
+  </padstyle>
+  <padstyle name="s200" surface="True" plated="False" isvia="False" nopaste="False" nomask="True" complex="False" holesize="0">
+    <padshape layer="TOP" shape="square" width="78.740157480314" height="78.740157480314" />
+    <padshape layer="TOP_SOLDER_MASK" shape="square" width="86.614173228345" height="86.614173228345" />
+    <padshape layer="TOP_SOLDER_PASTE" shape="square" width="78.740157480314" height="78.740157480314" />
+  </padstyle>
+  <footprint name="DSGP1575124A02" originx="0" originy="0" pickpointx="0" pickpointy="0">
+    <pcbpin number="1" name="1" style="s300" originx="-177.16535433071" originy="177.16535433071" rotation="90" />
+    <pcbpin number="2" name="2" style="s300" originx="0" originy="177.16535433071" rotation="90" />
+    <pcbpin number="3" name="3" style="s300" originx="177.16535433071" originy="177.16535433071" rotation="90" />
+    <pcbpin number="4" name="4" style="s300" originx="-177.16535433071" originy="0" rotation="90" />
+    <pcbpin number="5" name="5" style="s300" originx="0" originy="0" rotation="90" />
+    <pcbpin number="6" name="6" style="s300" originx="177.16535433071" originy="0" rotation="90" />
+    <pcbpin number="7" name="7" style="s300" originx="-177.16535433071" originy="-177.16535433071" rotation="90" />
+    <pcbpin number="8" name="8" style="s200" originx="0" originy="-236.22047244094" rotation="90" />
+    <pcbpin number="9" name="9" style="s300" originx="177.16535433071" originy="-177.16535433071" rotation="90" />
+    <line layer="TOP_ASSEMBLY" originx="-236.22047244094" originy="-236.22047244094" endx="236.22047244094" endy="-236.22047244094" width="7.8740157480314" />
+    <line layer="TOP_ASSEMBLY" originx="236.22047244094" originy="-236.22047244094" endx="236.22047244094" endy="236.22047244094" width="7.8740157480314" />
+    <line layer="TOP_ASSEMBLY" originx="236.22047244094" originy="236.22047244094" endx="-236.22047244094" endy="236.22047244094" width="7.8740157480314" />
+    <line layer="TOP_ASSEMBLY" originx="-236.22047244094" originy="236.22047244094" endx="-236.22047244094" endy="-236.22047244094" width="7.8740157480314" />
+    <line layer="TOP_SILKSCREEN" originx="-98.425196850392" originy="236.22047244094" endx="-78.740157480314" endy="236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-78.740157480314" originy="236.22047244094" endx="-78.740157480314" endy="236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-78.740157480314" originy="236.22047244094" endx="-98.425196850392" endy="236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-98.425196850392" originy="236.22047244094" endx="-98.425196850392" endy="236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="78.740157480314" originy="236.22047244094" endx="98.425196850392" endy="236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="98.425196850392" originy="236.22047244094" endx="98.425196850392" endy="236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="98.425196850392" originy="236.22047244094" endx="78.740157480314" endy="236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="78.740157480314" originy="236.22047244094" endx="78.740157480314" endy="236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="236.22047244094" originy="98.425196850392" endx="236.22047244094" endy="98.425196850392" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="236.22047244094" originy="98.425196850392" endx="236.22047244094" endy="78.740157480314" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="236.22047244094" originy="78.740157480314" endx="236.22047244094" endy="78.740157480314" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="236.22047244094" originy="78.740157480314" endx="236.22047244094" endy="98.425196850392" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-236.22047244094" originy="98.425196850392" endx="-236.22047244094" endy="98.425196850392" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-236.22047244094" originy="98.425196850392" endx="-236.22047244094" endy="78.740157480314" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-236.22047244094" originy="78.740157480314" endx="-236.22047244094" endy="78.740157480314" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-236.22047244094" originy="78.740157480314" endx="-236.22047244094" endy="98.425196850392" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-236.22047244094" originy="-78.740157480314" endx="-236.22047244094" endy="-78.740157480314" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-236.22047244094" originy="-78.740157480314" endx="-236.22047244094" endy="-98.425196850392" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-236.22047244094" originy="-98.425196850392" endx="-236.22047244094" endy="-98.425196850392" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-236.22047244094" originy="-98.425196850392" endx="-236.22047244094" endy="-78.740157480314" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-98.425196850392" originy="-236.22047244094" endx="-68.897637795275" endy="-236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-68.897637795275" originy="-236.22047244094" endx="-68.897637795275" endy="-236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-68.897637795275" originy="-236.22047244094" endx="-98.425196850392" endy="-236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-98.425196850392" originy="-236.22047244094" endx="-98.425196850392" endy="-236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="59.055118110235" originy="-236.22047244094" endx="98.425196850392" endy="-236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="98.425196850392" originy="-236.22047244094" endx="98.425196850392" endy="-236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="98.425196850392" originy="-236.22047244094" endx="59.055118110235" endy="-236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="59.055118110235" originy="-236.22047244094" endx="59.055118110235" endy="-236.22047244094" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="236.22047244094" originy="-98.425196850392" endx="236.22047244094" endy="-98.425196850392" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="236.22047244094" originy="-98.425196850392" endx="236.22047244094" endy="-78.740157480314" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="236.22047244094" originy="-78.740157480314" endx="236.22047244094" endy="-78.740157480314" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="236.22047244094" originy="-78.740157480314" endx="236.22047244094" endy="-98.425196850392" width="3.9370078740157" />
+    <line layer="TOP_PLACE_BOUND" originx="-314.96062992126" originy="275.5905511811" endx="275.5905511811" endy="275.5905511811" width="3.9370078740157" />
+    <line layer="TOP_PLACE_BOUND" originx="275.5905511811" originy="275.5905511811" endx="275.5905511811" endy="-314.96062992126" width="3.9370078740157" />
+    <line layer="TOP_PLACE_BOUND" originx="275.5905511811" originy="-314.96062992126" endx="-314.96062992126" endy="-314.96062992126" width="3.9370078740157" />
+    <line layer="TOP_PLACE_BOUND" originx="-314.96062992126" originy="-314.96062992126" endx="-314.96062992126" endy="275.5905511811" width="3.9370078740157" />
+    <line layer="TOP_SILKSCREEN" originx="-275.5905511811" originy="181.10236220472" endx="-275.5905511811" endy="181.10236220472" width="7.8740157480314" />
+    <arc layer="TOP_SILKSCREEN" originx="-273.62204724409" originy="181.10236220472" startangle="180.0" sweepangle="180.0" radius="1.9685039370079" width="7.8740157480314" />
+    <line layer="TOP_SILKSCREEN" originx="-271.65354330708" originy="181.10236220472" endx="-271.65354330708" endy="181.10236220472" width="7.8740157480314" />
+    <arc layer="TOP_SILKSCREEN" originx="-273.62204724409" originy="181.10236220472" startangle=".0" sweepangle="180.0" radius="1.9685039370079" width="7.8740157480314" />
+    <line layer="TOP_SILKSCREEN" originx="-275.5905511811" originy="181.10236220472" endx="-275.5905511811" endy="181.10236220472" width="7.8740157480314" />
+    <arc layer="TOP_SILKSCREEN" originx="-273.62204724409" originy="181.10236220472" startangle="180.0" sweepangle="180.0" radius="1.9685039370079" width="7.8740157480314" />
+  </footprint>
+  <symbol name="DSGP.1575.12.4.A.02" originx="0" originy="0">
+    <line originx="200" originy="100" endx="1600" endy="100" width="0" />
+    <line originx="1600" originy="-500" endx="1600" endy="100" width="0" />
+    <line originx="1600" originy="-500" endx="200" endy="-500" width="0" />
+    <line originx="200" originy="100" endx="200" endy="-500" width="0" />
+    <sympin number="1" originx="200" originy="0" rotation="180" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="230" originy="0" style="Default" rotation="0" justify="left" flipped="False" hidden="False" data="GND_1" />
+      <text name="pindes" originx="140" originy="20" style="Default" rotation="0" justify="lowerright" flipped="False" hidden="False" data="1" />
+    </sympin>
+    <sympin number="2" originx="200" originy="-100" rotation="180" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="230" originy="-100" style="Default" rotation="0" justify="left" flipped="False" hidden="False" data="GND_2" />
+      <text name="pindes" originx="140" originy="-80" style="Default" rotation="0" justify="lowerright" flipped="False" hidden="False" data="2" />
+    </sympin>
+    <sympin number="3" originx="200" originy="-200" rotation="180" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="230" originy="-200" style="Default" rotation="0" justify="left" flipped="False" hidden="False" data="GND_3" />
+      <text name="pindes" originx="140" originy="-180" style="Default" rotation="0" justify="lowerright" flipped="False" hidden="False" data="3" />
+    </sympin>
+    <sympin number="4" originx="200" originy="-300" rotation="180" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="230" originy="-300" style="Default" rotation="0" justify="left" flipped="False" hidden="False" data="GND_4" />
+      <text name="pindes" originx="140" originy="-280" style="Default" rotation="0" justify="lowerright" flipped="False" hidden="False" data="4" />
+    </sympin>
+    <sympin number="5" originx="200" originy="-400" rotation="180" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="230" originy="-400" style="Default" rotation="0" justify="left" flipped="False" hidden="False" data="GND_5" />
+      <text name="pindes" originx="140" originy="-380" style="Default" rotation="0" justify="lowerright" flipped="False" hidden="False" data="5" />
+    </sympin>
+    <sympin number="6" originx="1600" originy="0" rotation="0" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="1570" originy="0" style="Default" rotation="0" justify="right" flipped="False" hidden="False" data="GND_6" />
+      <text name="pindes" originx="1660" originy="20" style="Default" rotation="0" justify="lowerleft" flipped="False" hidden="False" data="6" />
+    </sympin>
+    <sympin number="7" originx="1600" originy="-100" rotation="0" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="1570" originy="-100" style="Default" rotation="0" justify="right" flipped="False" hidden="False" data="GND_7" />
+      <text name="pindes" originx="1660" originy="-80" style="Default" rotation="0" justify="lowerleft" flipped="False" hidden="False" data="7" />
+    </sympin>
+    <sympin number="8" originx="1600" originy="-200" rotation="0" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="1570" originy="-200" style="Default" rotation="0" justify="right" flipped="False" hidden="False" data="TRANSMISSION_LINE" />
+      <text name="pindes" originx="1660" originy="-180" style="Default" rotation="0" justify="lowerleft" flipped="False" hidden="False" data="8" />
+    </sympin>
+    <sympin number="9" originx="1600" originy="-300" rotation="0" length="100" width="7.8740157480315" flipped="False">
+      <text name="pinname" originx="1570" originy="-300" style="Default" rotation="0" justify="right" flipped="False" hidden="False" data="GND_8" />
+      <text name="pindes" originx="1660" originy="-280" style="Default" rotation="0" justify="lowerleft" flipped="False" hidden="False" data="9" />
+    </sympin>
+  </symbol>
+  <component name="DSGP.1575.12.4.A.02" designatorprefix="ANT" height="169.29133858268" footprint="DSGP1575124A02">
+    <comppin designator="1" sympin="1" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="GND_1" />
+    <comppin designator="2" sympin="2" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="GND_2" />
+    <comppin designator="3" sympin="3" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="GND_3" />
+    <comppin designator="4" sympin="4" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="GND_4" />
+    <comppin designator="5" sympin="5" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="GND_5" />
+    <comppin designator="6" sympin="6" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="GND_6" />
+    <comppin designator="7" sympin="7" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="GND_7" />
+    <comppin designator="8" sympin="8" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="TRANSMISSION_LINE" />
+    <comppin designator="9" sympin="9" pinswap="0" gateswap="0" gate="1" group="1" side="" type="Any" name="GND_8" />
+    <attached_symbol gate="1" name="DSGP.1575.12.4.A.02" />
+    <pinmap designator="1" footprintpin="1" />
+    <pinmap designator="2" footprintpin="2" />
+    <pinmap designator="3" footprintpin="3" />
+    <pinmap designator="4" footprintpin="4" />
+    <pinmap designator="5" footprintpin="5" />
+    <pinmap designator="6" footprintpin="6" />
+    <pinmap designator="7" footprintpin="7" />
+    <pinmap designator="8" footprintpin="8" />
+    <pinmap designator="9" footprintpin="9" />
+    <text name="Datasheet" originx="0" originy="0" style="Default" rotation="0" justify="" flipped="False" hidden="True" data="https://componentsearchengine.com/Datasheets/1/DSGP.1575.12.4.A.02.pdf" />
+    <text name="Description" originx="0" originy="0" style="Default" rotation="0" justify="" flipped="False" hidden="True" data="Antennas 12*12*4mm DSGP.1575.12 GPS L1 &amp; GALILEO E1 Ceramic Patch" />
+    <text name="Mouser Part Number" originx="0" originy="0" style="Default" rotation="0" justify="" flipped="False" hidden="True" data="960-DSGP1575124A02" />
+    <text name="Mouser Price/Stock" originx="0" originy="0" style="Default" rotation="0" justify="" flipped="False" hidden="True" data="https://www.mouser.co.uk/ProductDetail/Taoglas/DSGP.1575.12.4.A.02?qs=rrS6PyfT74fd4GAxHem1rg%3D%3D" />
+    <text name="Manufacturer_Name" originx="0" originy="0" style="Default" rotation="0" justify="" flipped="False" hidden="True" data="Taoglas" />
+    <text name="Manufacturer_Part_Number" originx="1650" originy="200" style="Default" rotation="0" justify="left" flipped="False" hidden="False" data="DSGP.1575.12.4.A.02" />
+  </component>
+</quadcept_library>

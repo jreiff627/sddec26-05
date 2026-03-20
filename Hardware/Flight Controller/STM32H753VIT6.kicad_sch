@@ -6235,7 +6235,7 @@
 		(uuid "fe7a1f93-049a-49a0-9921-b2515c6a640a")
 	)
 	(global_label "PWM_2"
-		(shape input)
+		(shape output)
 		(at 128.27 152.4 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6257,7 +6257,7 @@
 		)
 	)
 	(global_label "BAR_SCL"
-		(shape input)
+		(shape bidirectional)
 		(at 129.54 116.84 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6268,7 +6268,7 @@
 		)
 		(uuid "232cc860-42cd-4a66-af7f-74dd6db8b59f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 140.629 116.84 0)
+			(at 141.7403 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6323,7 +6323,7 @@
 		)
 	)
 	(global_label "PWM_1"
-		(shape input)
+		(shape output)
 		(at 128.27 149.86 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6367,7 +6367,7 @@
 		)
 	)
 	(global_label "PWM_3"
-		(shape input)
+		(shape output)
 		(at 128.27 154.94 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6499,7 +6499,7 @@
 		)
 	)
 	(global_label "BAR_SDA"
-		(shape input)
+		(shape bidirectional)
 		(at 129.54 119.38 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6510,7 +6510,7 @@
 		)
 		(uuid "60b6a61f-c6d4-4880-b71d-9137fbf394cb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 140.6895 119.38 0)
+			(at 141.8008 119.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6652,8 +6652,8 @@
 			)
 		)
 	)
-	(global_label "IMU_SCL"
-		(shape input)
+	(global_label "IMU_BNO055_SCL"
+		(shape bidirectional)
 		(at 129.54 106.68 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6664,7 +6664,7 @@
 		)
 		(uuid "8e23633d-e613-4f79-b1af-65320b864a7e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 140.3871 106.68 0)
+			(at 150.0255 106.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6807,7 +6807,7 @@
 		)
 	)
 	(global_label "PWM_4"
-		(shape input)
+		(shape output)
 		(at 129.54 93.98 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6872,8 +6872,8 @@
 			)
 		)
 	)
-	(global_label "IMU_SDA"
-		(shape input)
+	(global_label "IMU_BNO055_SDA"
+		(shape bidirectional)
 		(at 129.54 109.22 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6884,7 +6884,7 @@
 		)
 		(uuid "e28aa3a9-3f69-4d7a-8ce7-dd8307fe1dd4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 140.4476 109.22 0)
+			(at 150.086 109.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)

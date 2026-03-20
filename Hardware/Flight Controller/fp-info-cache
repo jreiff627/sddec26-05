@@ -1,4 +1,4 @@
-25643599299061902
+25650694969923249
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -102746,6 +102746,20 @@ Button SPST
 4
 2
 sd_dec_6
+DPS368
+
+
+0
+8
+8
+sd_dec_6
+DSGP1575124A02
+DSGP.1575.12.4.A.02-2
+Antenna
+0
+9
+9
+sd_dec_6
 ENS220S-BLGT
 
 
@@ -102780,6 +102794,20 @@ MOLEX_10P_CONN
 0
 10
 10
+sd_dec_6
+QMC5883
+
+
+0
+16
+16
+sd_dec_6
+SMA_CONN
+
+
+0
+5
+5
 sd_dec_6
 SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL
 

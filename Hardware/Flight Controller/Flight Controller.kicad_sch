@@ -13,7 +13,7 @@
 		(comment 2 "Matthew Smith")
 	)
 	(lib_symbols)
-	(text "TODO List:\n- ADD MAGNETOMETER\n- ADD NEW BAROMETER\n\n- GPS & Antenna ( )\n	- UBLOX Module ( )\n	- PATCH ANTENNA ( )\n	- LNA DESIGN ( )\n\n\n"
+	(text "TODO List:\n- GPS & Antenna ( )\n	- UBLOX Module ( )\n	- PATCH ANTENNA ( )\n	- LNA DESIGN ( )\n\n\n"
 		(exclude_from_sim no)
 		(at 13.462 31.496 0)
 		(effects
