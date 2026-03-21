@@ -106,32 +106,32 @@ void BNO055_writeByte(uint8_t reg, uint8_t value)
     }
 }
 
-int BNO055_ReadQuaternion(BNO055_Quaternion_t *quat)
+int BNO055_ReadQuaternion(int16_t *quat)
 {
-
     uint8_t buf[8];
-    int16_t raw_w, raw_x, raw_y, raw_z;
 
-	//read all 8 bytes in one go
-    if (I2C_ReadByte(BNO055_I2C_ADDR, QUA_DATA_W_LSB, buf, 8) != 0)
-    {
-       // printf("BNO055: quaternion read failed\r\n");
+    if (BNO055_ReadBytes(QUA_DATA_W_LSB, buf, 8) != 0)
         return -1;
-    }
 
-    raw_w = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);
-    raw_x = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);
-    raw_y = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);
-    raw_z = (int16_t)((uint16_t)buf[7] << 8 | buf[6]);
 
-    const float scale = 1.0f / 16384.0f;
-
-    quat->w = (float)raw_w * scale;
-    quat->x = (float)raw_x * scale;
-    quat->y = (float)raw_y * scale;
-    quat->z = (float)raw_z * scale;
+    quat[0] = (int16_t)((uint16_t)buf[1] << 8 | buf[0]) ;  // w
+    quat[1] = (int16_t)((uint16_t)buf[3] << 8 | buf[2]) ;  // x
+    quat[2] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]) ;  // y
+    quat[3] = (int16_t)((uint16_t)buf[7] << 8 | buf[6]) ;  // z
 
     return 0;
+}
+
+void BNO055_ScaleQuat(int16_t *rawData, float *scaledData)
+{
+    const float scale = 1.0f / 16384.0f;
+
+    scaledData[0] = rawData[0] * scale;
+    scaledData[1] = rawData[1]* scale;
+    scaledData[2] = rawData[2] * scale;
+    scaledData[3] = rawData[3] * scale;
+    scaledData[4] = rawData[4] * scale;
+    scaledData[5] = rawData[5] * scale;
 }
 
 int BNO055_ReadEuler(BNO055_Euler_t *euler)
@@ -158,35 +158,10 @@ int BNO055_ReadEuler(BNO055_Euler_t *euler)
     return 0;
 }
 
+
 //void BNO055_GyroAccelRead()
 //{
-//	int16_t imuData[7] = {0};
-//	uint8_t buf[12];
 //	int16_t raw[6];
-//	float ICM_ax, ICM_ay, ICM_az, ICM_gx, ICM_gy, ICM_gz, ICM_temp;
-//	float BNO_ax, BNO_ay, BNO_az, BNO_gx, BNO_gy, BNO_gz;
-//
-//	uint8_t status = ICM40609_readByte(0x2D);  // INT_STATUS
-//	if (status & 0x08)  // DATA_RDY_INT bit
-//	{
-//	    IMU_ReadDataDirect(imuData);
-//	}
-//
-//    ICM_ax = (float)imuData[0] / ACCEL_SCALE;
-//    ICM_ay = (float)imuData[1] / ACCEL_SCALE;
-//    ICM_az = (float)imuData[2] / ACCEL_SCALE;
-//
-//    ICM_ax *= 9.81;
-//    ICM_ay *= 9.81;
-//    ICM_az *= 9.81;
-//
-//    ICM_gx = (float)imuData[3] / GYRO_SCALE;
-//    ICM_gy = (float)imuData[4] / GYRO_SCALE;
-//    ICM_gz = (float)imuData[5] / GYRO_SCALE;
-//
-//    ICM_temp = ((float)imuData[6] / TEMP_SCALE) + TEMP_OFFSET;
-//
-//
 //
 //	BNO055_ReadBytes(0x08, buf, 6);
 //	raw[0] = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);  // ax
@@ -199,7 +174,7 @@ int BNO055_ReadEuler(BNO055_Euler_t *euler)
 //	raw[4] = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);  // gy
 //	raw[5] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);  // gz
 //
-//	// Accel scale in NDOF is 100 LSB/m/s²
+//	// Accel scale in NDOF is 100 LSB/m/s^2
 //	// Gyro scale in NDOF is 16 LSB/dps
 //	BNO_ax = raw[0] / 100.0f;
 //	BNO_ay = raw[1] / 100.0f;

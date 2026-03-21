@@ -32,6 +32,7 @@
 #include "CRC.h"
 #include "ICM40609.h"
 #include "BNO055.h"
+#include "quaternionHelpers.h"
 
 /* USER CODE END Includes */
 
@@ -168,20 +169,20 @@ int main(void)
 
   MX_USB_DEVICE_Init();
 
-  printf("Scanning I2C bus...");
-  HAL_StatusTypeDef result;
-  uint8_t i;
-  for (i=1; i<128; i++)
-  {
-	 HAL_Delay(5);
-    result = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-
-    if (result == HAL_OK) // Sensor responded with ACK!
-    {
-        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-    }
-  }
-  printf("Scan complete.\r\n");
+//  printf("Scanning I2C bus...");
+//  HAL_StatusTypeDef result;
+//  uint8_t i;
+//  for (i=1; i<128; i++)
+//  {
+//	 HAL_Delay(5);
+//    result = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+//
+//    if (result == HAL_OK) // Sensor responded with ACK!
+//    {
+//        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+//    }
+//  }
+//  printf("Scan complete.\r\n");
 
 if (ICM40609_checkChipID() != 0){
 	printf("error");
@@ -202,14 +203,27 @@ if (BNO055_Quat_Init() != 0){
 
 int16_t raw[7] = {0};
 float imuData[7] = {0};
-uint8_t buf[12];
-//int16_t raw[6];
-float ICM_ax, ICM_ay, ICM_az, ICM_gx, ICM_gy, ICM_gz, ICM_temp;
-float BNO_ax, BNO_ay, BNO_az, BNO_gx, BNO_gy, BNO_gz;
+//uint8_t buf[6];
+//int16_t mx,my,mz;
+//float BNO_mx, BNO_my, BNO_mz;
+float gx_rad, gy_rad, gz_rad;
+float q[4];
+float roll, pitch, yaw;
+float bno_roll, bno_pitch, bno_yaw;
+int16_t bno_quat_raw[4];
+float bno_quat[4];
+initQuaternion(q);
+uint32_t lastTick = HAL_GetTick();
 
 
 while (1)
 {
+	//timing for quat
+    uint32_t now = HAL_GetTick();
+    float dt = (now - lastTick) / 1000.0f;
+    lastTick = now;
+
+    //get ICM accel and gyro
 	uint8_t status = ICM40609_readByte(INT_STATUS);
 	if (status & 0x08)  // DATA_RDY_INT
 	{
@@ -217,38 +231,29 @@ while (1)
 		IMU_ScaleData(raw, imuData);
 	}
 
-    ICM_ax = (float)imuData[0];
-    ICM_ay = (float)imuData[1];
-    ICM_az = (float)imuData[2];
+	//switch from deg to rad
+     gx_rad = imuData[3] * (M_PI / 180.0f);
+     gy_rad = imuData[4] * (M_PI / 180.0f);
+     gz_rad = imuData[5] * (M_PI / 180.0f);
 
-    ICM_gx = (float)imuData[3];
-    ICM_gy = (float)imuData[4];
-    ICM_gz = (float)imuData[5];
+     madgwickUpdateIMU(q, gx_rad, gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.1f, dt);
 
-    ICM_temp = (float)imuData[6] ;
+     //read mag
+//    BNO055_ReadBytes(0x0E, buf, 6);
+//     mx = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);
+//     my = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);
+//     mz = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);
+//
+//     BNO_mx = mx / 16.0f;
+//     BNO_my = my / 16.0f;
+//     BNO_mz = mz / 16.0f;
 
+     quatToEuler(q, &roll, &pitch, &yaw);
 
-
-	BNO055_ReadBytes(0x08, buf, 6);
-	raw[0] = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);  // ax
-	raw[1] = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);  // ay
-	raw[2] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);  // az
-
-	// Gyro: registers 0x14-0x19
-	BNO055_ReadBytes(0x14, buf, 6);
-	raw[3] = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);  // gx
-	raw[4] = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);  // gy
-	raw[5] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);  // gz
-
-	// Accel scale in NDOF is 100 LSB/m/s^2
-	// Gyro scale in NDOF is 16 LSB/dps
-	BNO_ax = raw[0] / 100.0f;
-	BNO_ay = raw[1] / 100.0f;
-	BNO_az = raw[2] / 100.0f;
-
-	BNO_gx = raw[3] / 16.0f;
-	BNO_gy = raw[4] / 16.0f;
-	BNO_gz = raw[5] / 16.0f;
+     // --- BNO quaternion ---
+     BNO055_ReadQuaternion(bno_quat_raw);
+     BNO055_ScaleQuat(bno_quat_raw, bno_quat);
+     quatToEuler(bno_quat, &bno_roll, &bno_pitch, &bno_yaw);
 
     HAL_Delay(100);
 }

@@ -111,9 +111,9 @@ typedef struct {
 //functions
 int BNO055_checkChipID(void);
 int BNO055_Quat_Init(void);
-int BNO055_ReadQuaternion(BNO055_Quaternion_t *quat);
+int BNO055_ReadQuaternion(int16_t *quat);
 int BNO055_ReadEuler(BNO055_Euler_t *euler);
-
+void BNO055_ScaleQuat(int16_t *rawData, float *scaledData);
 
 //I2C Functions -- Note that BNO055 only has 1 Byte Registers
 uint8_t BNO055_readByte(uint8_t reg);
