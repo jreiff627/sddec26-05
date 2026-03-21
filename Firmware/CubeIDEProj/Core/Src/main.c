@@ -168,57 +168,90 @@ int main(void)
 
   MX_USB_DEVICE_Init();
 
-//  printf("Scanning I2C bus...");
-//  HAL_StatusTypeDef result;
-//  uint8_t i;
-//  for (i=1; i<128; i++)
-//  {
-//	 HAL_Delay(5);
-//    result = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-//
-//    if (result == HAL_OK) // Sensor responded with ACK!
-//    {
-//        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-//    }
-//  }
+  printf("Scanning I2C bus...");
+  HAL_StatusTypeDef result;
+  uint8_t i;
+  for (i=1; i<128; i++)
+  {
+	 HAL_Delay(5);
+    result = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+
+    if (result == HAL_OK) // Sensor responded with ACK!
+    {
+        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+    }
+  }
   printf("Scan complete.\r\n");
 
-ICM40609_checkChipID();
+if (ICM40609_checkChipID() != 0){
+	printf("error");
+}
 
-ICM40609_Init();
+if (ICM40609_Init() != 0){
+	printf("error");
+}
 
-int16_t imuData[7] = {0};
-float ax, ay, az, gx, gy, gz, temp;
-
-
-while (1){
-    IMU_ReadDataDirect(imuData);
-
-    ax = (float)imuData[0] / ACCEL_SCALE;
-    ay = (float)imuData[1] / ACCEL_SCALE;
-    az = (float)imuData[2] / ACCEL_SCALE;
-
-    gx = (float)imuData[3] / GYRO_SCALE;
-    gy = (float)imuData[4] / GYRO_SCALE;
-    gz = (float)imuData[5] / GYRO_SCALE;
-
-    temp = ((float)imuData[6] / TEMP_SCALE) + TEMP_OFFSET;
-
-    HAL_Delay(100);
+if (BNO055_checkChipID() != 0){
+	printf("error");
 }
 
 
-//     if (ENS220_init() != 0 )
-//     {
-//    	 printf("ENS220 init failed!\n");
-//     }
-//
-//  	  HAL_Delay(10);
+if (BNO055_Quat_Init() != 0){
+	printf("error");
+}
+
+int16_t raw[7] = {0};
+float imuData[7] = {0};
+uint8_t buf[12];
+//int16_t raw[6];
+float ICM_ax, ICM_ay, ICM_az, ICM_gx, ICM_gy, ICM_gz, ICM_temp;
+float BNO_ax, BNO_ay, BNO_az, BNO_gx, BNO_gy, BNO_gz;
+
+
+while (1)
+{
+	uint8_t status = ICM40609_readByte(INT_STATUS);
+	if (status & 0x08)  // DATA_RDY_INT
+	{
+	    IMU_ReadDataDirect(raw);
+		IMU_ScaleData(raw, imuData);
+	}
+
+    ICM_ax = (float)imuData[0];
+    ICM_ay = (float)imuData[1];
+    ICM_az = (float)imuData[2];
+
+    ICM_gx = (float)imuData[3];
+    ICM_gy = (float)imuData[4];
+    ICM_gz = (float)imuData[5];
+
+    ICM_temp = (float)imuData[6] ;
 
 
 
+	BNO055_ReadBytes(0x08, buf, 6);
+	raw[0] = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);  // ax
+	raw[1] = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);  // ay
+	raw[2] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);  // az
 
+	// Gyro: registers 0x14-0x19
+	BNO055_ReadBytes(0x14, buf, 6);
+	raw[3] = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);  // gx
+	raw[4] = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);  // gy
+	raw[5] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);  // gz
 
+	// Accel scale in NDOF is 100 LSB/m/s^2
+	// Gyro scale in NDOF is 16 LSB/dps
+	BNO_ax = raw[0] / 100.0f;
+	BNO_ay = raw[1] / 100.0f;
+	BNO_az = raw[2] / 100.0f;
+
+	BNO_gx = raw[3] / 16.0f;
+	BNO_gy = raw[4] / 16.0f;
+	BNO_gz = raw[5] / 16.0f;
+
+    HAL_Delay(100);
+}
   /* USER CODE END 2 */
 
   /* Init scheduler */

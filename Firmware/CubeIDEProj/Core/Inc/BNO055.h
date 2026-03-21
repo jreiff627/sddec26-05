@@ -66,7 +66,7 @@ extern I2C_HandleTypeDef hi2c1;
 #define PWR_MODE 0x3E
 #define SYS_TRIGGER 0x3F
 
-#define BNO055_I2C_ADDR 0x28 //COM3 gnd 0x28 -- COM3 high 0x29
+#define BNO055_I2C_ADDR 0x29 //COM3 gnd 0x28 -- COM3 high 0x29
 
 //operating modes
 typedef enum {
@@ -110,13 +110,14 @@ typedef struct {
 
 //functions
 int BNO055_checkChipID(void);
-int BNO055_Init(void);
+int BNO055_Quat_Init(void);
 int BNO055_ReadQuaternion(BNO055_Quaternion_t *quat);
 int BNO055_ReadEuler(BNO055_Euler_t *euler);
 
 
 //I2C Functions -- Note that BNO055 only has 1 Byte Registers
 uint8_t BNO055_readByte(uint8_t reg);
+int BNO055_ReadBytes(uint8_t reg, uint8_t *pData, uint16_t len);
 void BNO055_writeByte(uint8_t reg, uint8_t value);
 int I2C_ReadByte(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);
 int I2C_WriteByte(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);

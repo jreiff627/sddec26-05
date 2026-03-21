@@ -68,6 +68,7 @@ extern int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 #define FIFO_COUNTH 0x2E
 #define FIFO_COUNTL 0x2F
 #define FIFO_DATA 0x30
+#define INT_STATUS 0x2D
 
 //Init Functions
 int ICM40609_checkConnectivity(void);
@@ -92,6 +93,7 @@ int ICM40609_readFIFO(uint8_t *buffer, uint16_t length);
 void IMU_ReadData(int16_t *imuData);
 void ICM40609_parsePacket(uint8_t *buf, int16_t *data);
 void IMU_ReadDataDirect(int16_t *imuData);
+void IMU_ScaleData(int16_t *rawData, float *scaledData);
 
 #endif // ICM40609_H
 

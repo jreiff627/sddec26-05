@@ -1,7 +1,7 @@
 #include "BNO055.h"
 
 
-int BNO055_Init(void)
+int BNO055_Quat_Init(void)
 {
 	if (BNO055_checkChipID() != 0) return -1;
 
@@ -39,8 +39,6 @@ int BNO055_Init(void)
 
 	return 0;
 }
-
-
 
 int BNO055_checkChipID(void)
 {	//This function is for verifying the BNO is connected and transmitting data
@@ -82,6 +80,13 @@ uint8_t BNO055_readByte(uint8_t reg)
     }
 
     return buf;
+}
+
+int BNO055_ReadBytes(uint8_t reg, uint8_t *pData, uint16_t len)
+{
+    HAL_StatusTypeDef status = HAL_I2C_Mem_Read(&hi2c1, (uint16_t)(BNO055_I2C_ADDR << 1), reg,
+        I2C_MEMADD_SIZE_8BIT, pData, len, HAL_MAX_DELAY );
+    return (status == HAL_OK) ? 0 : -1;
 }
 
 
@@ -153,4 +158,55 @@ int BNO055_ReadEuler(BNO055_Euler_t *euler)
     return 0;
 }
 
+//void BNO055_GyroAccelRead()
+//{
+//	int16_t imuData[7] = {0};
+//	uint8_t buf[12];
+//	int16_t raw[6];
+//	float ICM_ax, ICM_ay, ICM_az, ICM_gx, ICM_gy, ICM_gz, ICM_temp;
+//	float BNO_ax, BNO_ay, BNO_az, BNO_gx, BNO_gy, BNO_gz;
+//
+//	uint8_t status = ICM40609_readByte(0x2D);  // INT_STATUS
+//	if (status & 0x08)  // DATA_RDY_INT bit
+//	{
+//	    IMU_ReadDataDirect(imuData);
+//	}
+//
+//    ICM_ax = (float)imuData[0] / ACCEL_SCALE;
+//    ICM_ay = (float)imuData[1] / ACCEL_SCALE;
+//    ICM_az = (float)imuData[2] / ACCEL_SCALE;
+//
+//    ICM_ax *= 9.81;
+//    ICM_ay *= 9.81;
+//    ICM_az *= 9.81;
+//
+//    ICM_gx = (float)imuData[3] / GYRO_SCALE;
+//    ICM_gy = (float)imuData[4] / GYRO_SCALE;
+//    ICM_gz = (float)imuData[5] / GYRO_SCALE;
+//
+//    ICM_temp = ((float)imuData[6] / TEMP_SCALE) + TEMP_OFFSET;
+//
+//
+//
+//	BNO055_ReadBytes(0x08, buf, 6);
+//	raw[0] = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);  // ax
+//	raw[1] = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);  // ay
+//	raw[2] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);  // az
+//
+//	// Gyro: registers 0x14-0x19
+//	BNO055_ReadBytes(0x14, buf, 6);
+//	raw[3] = (int16_t)((uint16_t)buf[1] << 8 | buf[0]);  // gx
+//	raw[4] = (int16_t)((uint16_t)buf[3] << 8 | buf[2]);  // gy
+//	raw[5] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]);  // gz
+//
+//	// Accel scale in NDOF is 100 LSB/m/s²
+//	// Gyro scale in NDOF is 16 LSB/dps
+//	BNO_ax = raw[0] / 100.0f;
+//	BNO_ay = raw[1] / 100.0f;
+//	BNO_az = raw[2] / 100.0f;
+//
+//	BNO_gx = raw[3] / 16.0f;
+//	BNO_gy = raw[4] / 16.0f;
+//	BNO_gz = raw[5] / 16.0f;
+//}
 

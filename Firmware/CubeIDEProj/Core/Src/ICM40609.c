@@ -49,10 +49,10 @@ int ICM40609_Init(void)
 	 if(ICM40609_gyroConfig() != 0)
 		 return -1;
 
-	 HAL_Delay(10);
+	 //HAL_Delay(10);
 
-	 if(ICM40609_fifoConfig() != 0)
-		 return -1;
+	 //if(ICM40609_fifoConfig() != 0)
+		 //return -1;
 
 	 return 0;
 
@@ -193,7 +193,7 @@ int ICM40609_deviceConfig(void)
     if (ICM40609_writeByte(PWR_MGMT0, &deviceConfig) != 0)
         return -1;
 
-    HAL_Delay(50); //at least 45ms for gyro
+    HAL_Delay(90); //at least 45ms for gyro
 
 	return 0;
 }
@@ -214,9 +214,9 @@ int ICM40609_accelConfig(void)
 {
 	uint8_t accelConfig = 0;
 
-	//32g and 32kHz
+	//32g and 16kHz
 	accelConfig = ICM40609_readByte(ACC_CONFIG0) & 0x10;
-	accelConfig |= 0x01;
+	accelConfig |= 0x02;
 
     if (ICM40609_writeByte(ACC_CONFIG0, &accelConfig) != 0)
         return -1;
@@ -240,9 +240,9 @@ int ICM40609_gyroConfig(void)
 {
 	uint8_t gyroConfig = 0;
 
-	//2000dps and  32kHz
+	//2000dps and  16kHz
 	gyroConfig = ICM40609_readByte(GYR_CONFIG0) & 0x10;
-	gyroConfig |= 0x01;
+	gyroConfig |= 0x02;
 
     if (ICM40609_writeByte(GYR_CONFIG0, &gyroConfig) != 0)
         return -1;
@@ -265,11 +265,12 @@ int ICM40609_gyroConfig(void)
 ///////////////////////////////////////////////////////////////
 int ICM40609_fifoConfig(void)
 {
-	uint8_t fifoConfig = 0;
+	//FIXME Commented out to disable FIFO
+	uint8_t fifoConfig = 0x00;
 
 	//Set FIFO packets to include temp, gyro, and accel
-	fifoConfig = ICM40609_readByte(FIFO_CONFIG1) & 0xF4;
-	fifoConfig |= 0x0B;
+	//fifoConfig = ICM40609_readByte(FIFO_CONFIG1) & 0xF4;
+	//fifoConfig |= 0x0B;
 
     if (ICM40609_writeByte(FIFO_CONFIG1, &fifoConfig) != 0)
         return -1;
@@ -277,8 +278,8 @@ int ICM40609_fifoConfig(void)
 	 HAL_Delay(10);
 
     //enable SPI, and put FIFO stuff in little Endian
-	fifoConfig = ICM40609_readByte(INTF_CONFIG0) & 0x0C;
-	fifoConfig |= 0x43;
+	//fifoConfig = ICM40609_readByte(INTF_CONFIG0) & 0x0C;
+	//fifoConfig |= 0x43;
 
     if (ICM40609_writeByte(INTF_CONFIG0, &fifoConfig) != 0)
         return -1;
@@ -286,8 +287,8 @@ int ICM40609_fifoConfig(void)
 	 HAL_Delay(10);
 
     //enable FIFO
-    fifoConfig = ICM40609_readByte(FIFO_CONFIG) & 0x3F;
-	fifoConfig |= 0x40;
+    //fifoConfig = ICM40609_readByte(FIFO_CONFIG) & 0x3F;
+	//fifoConfig |= 0x40;
 
     if (ICM40609_writeByte(FIFO_CONFIG, &fifoConfig) != 0)
         return -1;
@@ -528,25 +529,30 @@ void IMU_ReadData(int16_t *imuData)
 ///////////////////////////////////////////////////////////////
 void IMU_ReadDataDirect(int16_t *imuData)
 {
-    uint8_t buf[14];  // 6 accel + 6 gyro + 2 temp bytes
+    uint8_t buf[14];
 
-    // Read all data registers in one burst starting at TEMP_DATA1
-    // Registers are sequential: TEMP, AX, AY, AZ, GX, GY, GZ
+    // Register sequence TEMP, AX, AY, AZ, GX, GY, GZ
     if(SPI_ReadBytes(TEMP_DATA1, buf, 14) != 0)
         return;
 
-    // Temperature
-    imuData[6] = (int16_t)((buf[0] << 8) | buf[1]);
+    imuData[6] = (int16_t)((uint16_t)(buf[0] << 8) | buf[1]);   // temp
+    imuData[0] = (int16_t)((uint16_t)(buf[2] << 8) | buf[3]);   // ax
+    imuData[1] = (int16_t)((uint16_t)(buf[4] << 8) | buf[5]);   // ay
+    imuData[2] = (int16_t)((uint16_t)(buf[6] << 8) | buf[7]);   // az
+    imuData[3] = (int16_t)((uint16_t)(buf[8] << 8) | buf[9]);   // gx
+    imuData[4] = (int16_t)((uint16_t)(buf[10] << 8) | buf[11]); // gy
+    imuData[5] = (int16_t)((uint16_t)(buf[12] << 8) | buf[13]); // gz
+}
 
-    // Accel
-    imuData[0] = (int16_t)((buf[2] << 8)  | buf[3]);   // ax
-    imuData[1] = (int16_t)((buf[4] << 8)  | buf[5]);   // ay
-    imuData[2] = (int16_t)((buf[6] << 8)  | buf[7]);   // az
-
-    // Gyro
-    imuData[3] = (int16_t)((buf[8] << 8)  | buf[9]);   // gx
-    imuData[4] = (int16_t)((buf[10] << 8) | buf[11]);  // gy
-    imuData[5] = (int16_t)((buf[12] << 8) | buf[13]);  // gz
+void IMU_ScaleData(int16_t *rawData, float *scaledData)
+{
+    scaledData[0] = ((float)rawData[0] / ACCEL_SCALE) * 9.81f;  // ax m/s^2
+    scaledData[1] = ((float)rawData[1] / ACCEL_SCALE) * 9.81f;  // ay m/s^2
+    scaledData[2] = ((float)rawData[2] / ACCEL_SCALE) * 9.81f;  // az m/s^2
+    scaledData[3] = (float)rawData[3] / GYRO_SCALE;             // gx dps
+    scaledData[4] = (float)rawData[4] / GYRO_SCALE;             // gy dps
+    scaledData[5] = (float)rawData[5] / GYRO_SCALE;             // gz dps
+    scaledData[6] = ((float)rawData[6] / TEMP_SCALE) + TEMP_OFFSET; // Celcius
 }
 
 ///////////////////////////////////////////////////////////////
