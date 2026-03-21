@@ -27,7 +27,9 @@
         <h1>PID Tuning</h1>
     </div>
 
+    <!-- Entire body container -->
     <div class="pid-tuning-container">
+        <!-- PID Buttons, available from all tabs -->
         <div class="pid-tuning-content">
             <div class="form-row">
                 <select id="Profile" data-setting="Profile">
@@ -57,12 +59,14 @@
                 PIDs</button>
         </div>
 
+        <!-- Tab buttons -->
         <div class="tab">
             <button data-tab="pidProfileSettings">PID Profile Settings</button>
             <button data-tab="rateprofileSettings">Rateprofile Settings</button>
             <button data-tab="filterSettings">Filter Settings</button>
         </div>
 
+        <!-- PID Profile Settings-->
         <div id="pidProfileSettings" class="tabcontent">
             <div class="profile-name-form">
                 <label for="pidProfileName">PID Profile Name</label>
@@ -389,15 +393,110 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <div id="rateprofileSettings" class="tabcontent">
-                    <h3>Rateprofile Settings</h3>
+        <!-- Rateprofile Settings-->
+        <div id="rateprofileSettings" class="tabcontent">
+            <div class="profile-name-form">
+                <label for="rateProfileName">Rateprofile Name</label>
+                <input type="text" id="rateProfileName" data-setting="RateProfileName">
+            </div>
+
+            <div class="pid-inner-container">
+                <div class="pid-left-column">
+                    <div class="config-box">
+                        <div class="config-header">Basic / Acro Rates</div>
+                        <div class="config-content">
+                            <div class="pid-rateprofile-table">
+                                <!-- Table headers (Row 1) -->
+                                <div class="label"></div>
+                                <div class="label">Center Sensitivity</div>
+                                <div class="label">Max Rate</div>
+                                <div class="label">Expo</div>
+                                <div class="label">Max Vel (deg/sec)</div>
+
+                                <!-- Row 2: ROLL -->
+                                <div class="label">Roll</div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetRollProportional" data-setting="RollProportional"
+                                        min="0" max="150" step="1">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetRollIntegral" data-setting="RollIntegral" min="0"
+                                        max="150" step="1">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetRollDMax" data-setting="RollDMax" min="0" max="150"
+                                        step="1">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetRollDerivative" data-setting="RollDerivative" min="0"
+                                        max="150" step="1">
+                                </div>
+
+                                <!-- Row 3: PITCH -->
+                                <div class="label">Pitch</div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetPitchProportional" data-setting="PitchProportional"
+                                        min="0" max="150" step="1" defaultValue="0">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetPitchIntegral" data-setting="PitchIntegral" min="0"
+                                        max="150" step="1" defaultValue="0">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetPitchDMax" data-setting="PitchDMax" min="0" max="150"
+                                        step="1" defaultValue="0">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetPitchDerivative" data-setting="PitchDerivative" min="0"
+                                        max="150" step="1" defaultValue="0">
+                                </div>
+
+                                <!-- Row 4: YAW -->
+                                <div class="label">Yaw</div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetYawProportional" data-setting="YawProportional" min="0"
+                                        max="150" step="1">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetYawIntegral" data-setting="YawIntegral" min="0"
+                                        max="150" step="1">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetYawDMax" data-setting="YawDMax" min="0" max="150"
+                                        step="1">
+                                </div>
+                                <div class="profile-pid-table-container">
+                                    <input type="number" id="SetYawDerivative" data-setting="YawDerivative" min="0"
+                                        max="150" step="1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-
-                <div id="filterSettings" class="tabcontent">
-                    <h3>Filter Settings</h3>
+                <div class="pid-right-column">
+                    <div class="config-box">
+                        <div class="config-header">Rates Preview</div>
+                        <div class="config-content">
+                            <!-- Placeholder for rates preview graph or visualization -->
+                            <p>Rates preview graph will be displayed here. Here's an example:</p>
+                            <div class="gyro-image-container">
+                                <div id="gyro-3d-view">
+                                    <img src="../images/RatesPreview.png" alt="Gyro Preview" id="gyro-preview-image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <!-- Filter Settings-->
+            <div id="filterSettings" class="tabcontent">
+                <h3>Filter Settings</h3>
+            </div>
+        </div>
 
 </body>
 

@@ -629,6 +629,15 @@ input:checked+.slider::before {
     gap: 0px;
 }
 
+.pid-rateprofile-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 5 flexible columns that shrink as small as needed */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    gap: 0px;
+}
+
 .profile-pid-angle-horizon-table {
     background-color: var(--unselectedTab);
     display: grid;
@@ -650,7 +659,8 @@ input:checked+.slider::before {
 .profile-pid-table .label,
 .profile-pid-gains-table .label,
 .profile-pid-angle-horizon-table .label,
-.profile-pid-tpa-table .label {
+.profile-pid-tpa-table .label,
+.pid-rateprofile-table .label {
     font-weight: 600;
     color: var(--fontGrey);
     justify-content: center;
@@ -666,7 +676,9 @@ input:checked+.slider::before {
 .profile-pid-angle-horizon-table input,
 .profile-pid-angle-horizon-table select,
 .profile-pid-tpa-table input,
-.profile-pid-tpa-table select {
+.profile-pid-tpa-table select,
+.pid-rateprofile-table input,
+.pid-rateprofile-table select {
     display: flex;
     flex: 1;
     justify-content: center;
@@ -693,7 +705,9 @@ input:checked+.slider::before {
 .profile-pid-angle-horizon-table input:focus,
 .profile-pid-angle-horizon-table select:focus,
 .profile-pid-tpa-table input:focus,
-.profile-pid-tpa-table select:focus {
+.profile-pid-tpa-table select:focus,
+.pid-rateprofile-table input:focus,
+.pid-rateprofile-table select:focus {
     border-color: var(--accentBlue);
     box-shadow: 0 0 4px var(--accentBlue);
 }
