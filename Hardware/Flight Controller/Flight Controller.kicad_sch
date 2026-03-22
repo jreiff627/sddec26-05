@@ -13,21 +13,6 @@
 		(comment 2 "Matthew Smith")
 	)
 	(lib_symbols)
-	(text "TODO List:\n- GPS & Antenna ( )\n	- UBLOX Module ( )\n	- PATCH ANTENNA ( )\n	- LNA DESIGN ( )\n\n\n"
-		(exclude_from_sim no)
-		(at 13.462 31.496 0)
-		(effects
-			(font
-				(size 1.905 1.905)
-				(thickness 0.381)
-				(bold yes)
-				(italic yes)
-			)
-			(justify left)
-			(href "#1")
-		)
-		(uuid "5ae627b0-33c2-428c-a027-0894c0d2bd0b")
-	)
 	(sheet
 		(at 156.21 19.05)
 		(size 66.04 41.91)

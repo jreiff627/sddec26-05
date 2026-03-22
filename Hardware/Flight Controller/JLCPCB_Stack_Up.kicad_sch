@@ -16,6 +16,32 @@
 		)
 		(uuid "5fc4cf18-1800-4d1c-bfcd-a54ddaa968a2")
 	)
+	(text "Assuming we are using: Axis Flying AE2207 V2 1860KV\nMax Current: 38.65A\nMax Power: 902.48W\nMax Force: 1703g\nInterphase Resistance: 64.46mΩ\nProps: HQProp Ethix S5 Light 5×4×3 tri-blade props\n\nTest Report From Axis Flying:\nThrottle(30%) = 2.35A\nThrottle(50%) = 7.96A\nThrottle(70%) = 17.06A\nThrottle(80%) = 22.04A\nThrottle(90%) = 29.28A\nThrottle(100%) = 38.65A"
+		(exclude_from_sim no)
+		(at 17.272 157.734 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "7f19a16d-ec73-4263-bc6e-dbfd27c0de91")
+	)
+	(text "Need to set a hard Cut off for ESC Pull: arbitrarily setting 100A as MAX.\n\nTheory_max Current Draw = Capacity(mAh)/1000 * C-Rating\nnote will not actually reach this limit"
+		(exclude_from_sim no)
+		(at 17.018 186.944 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "945a09ea-55ed-436b-bec7-cc7d7d592f40")
+	)
 	(text "Useful Links:"
 		(exclude_from_sim no)
 		(at 16.002 17.018 0)
@@ -28,6 +54,33 @@
 			(justify left)
 		)
 		(uuid "b0cae8c3-4abf-4d57-bf9e-d6733ff9bc03")
+	)
+	(text "Context:"
+		(exclude_from_sim no)
+		(at 17.018 141.478 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.254)
+				(bold yes)
+				(italic yes)
+			)
+			(justify left)
+		)
+		(uuid "c9f42060-7e47-41d6-968c-72f3076fcc57")
+	)
+	(text "Current Battery: OVONIC 14.8V 120C 1500mAh 4S Lipo Battery\nAssuming we are in the application of Hover/cruise\nExpected Throttle (30%-50%) -> (2.35A -7.96A) each motor\n"
+		(exclude_from_sim no)
+		(at 17.272 176.276 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "d89ecce0-1c97-457b-b644-217ea6973c82")
 	)
 	(image
 		(at 59.69 86.36)
