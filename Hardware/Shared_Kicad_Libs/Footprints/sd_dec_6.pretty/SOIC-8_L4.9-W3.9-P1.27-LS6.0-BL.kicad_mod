@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "9.0")
 	(layer "F.Cu")
-	(property "Reference" ""
+	(property "Reference" "Ref**"
 		(at -0.1746 -4.4275 0)
 		(layer "F.SilkS")
 		(uuid "c7a36b60-fc20-4216-8df8-a0b29b0bde89")
@@ -158,16 +158,16 @@
 		(layer "User.5")
 		(uuid "3a89e250-a5dd-41cf-b673-66182168a048")
 	)
-	(pad "1" smd oval
+	(pad "1" smd rect
 		(at -1.905 2.57)
 		(size 0.588 2.045)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask" "F.Paste" "Eco1.User")
 		(solder_mask_margin 0.0508)
 		(solder_paste_margin 0)
 		(thermal_bridge_angle 0)
 		(uuid "f685d591-5035-475d-9d5d-078c577dc1d4")
 	)
-	(pad "2" smd oval
+	(pad "2" smd rect
 		(at -0.635 2.57)
 		(size 0.588 2.045)
 		(layers "F.Cu" "F.Mask" "F.Paste")
@@ -176,7 +176,7 @@
 		(thermal_bridge_angle 0)
 		(uuid "6fcdc13f-5e73-4311-a57c-d7ebd2c045e2")
 	)
-	(pad "3" smd oval
+	(pad "3" smd rect
 		(at 0.635 2.57)
 		(size 0.588 2.045)
 		(layers "F.Cu" "F.Mask" "F.Paste")
@@ -185,7 +185,7 @@
 		(thermal_bridge_angle 0)
 		(uuid "38d7c8a2-a3fe-4a7a-b186-da6815676a22")
 	)
-	(pad "4" smd oval
+	(pad "4" smd rect
 		(at 1.905 2.57)
 		(size 0.588 2.045)
 		(layers "F.Cu" "F.Mask" "F.Paste")
@@ -194,7 +194,7 @@
 		(thermal_bridge_angle 0)
 		(uuid "4704e788-7301-4c30-bd19-eac6002695e4")
 	)
-	(pad "5" smd oval
+	(pad "5" smd rect
 		(at 1.905 -2.57)
 		(size 0.588 2.045)
 		(layers "F.Cu" "F.Mask" "F.Paste")
@@ -203,7 +203,7 @@
 		(thermal_bridge_angle 0)
 		(uuid "60842506-1d26-4327-8f3d-2ea3791a5bbf")
 	)
-	(pad "6" smd oval
+	(pad "6" smd rect
 		(at 0.635 -2.57)
 		(size 0.588 2.045)
 		(layers "F.Cu" "F.Mask" "F.Paste")
@@ -212,7 +212,7 @@
 		(thermal_bridge_angle 0)
 		(uuid "71623c8c-7b88-4308-9f66-aa38230e668a")
 	)
-	(pad "7" smd oval
+	(pad "7" smd rect
 		(at -0.635 -2.57)
 		(size 0.588 2.045)
 		(layers "F.Cu" "F.Mask" "F.Paste")
@@ -221,7 +221,7 @@
 		(thermal_bridge_angle 0)
 		(uuid "f80ed8f0-9068-4161-9c70-40c0dd06ac63")
 	)
-	(pad "8" smd oval
+	(pad "8" smd rect
 		(at -1.905 -2.57)
 		(size 0.588 2.045)
 		(layers "F.Cu" "F.Mask" "F.Paste")

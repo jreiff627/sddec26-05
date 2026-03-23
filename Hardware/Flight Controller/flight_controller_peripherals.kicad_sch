@@ -3060,6 +3060,17 @@
 		)
 		(uuid "73f5fbe4-ac68-4d0e-bfed-0aea2511b256")
 	)
+	(text "* WEN?"
+		(exclude_from_sim no)
+		(at 71.374 109.982 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "74213239-b3e2-4813-8c21-32a6b75f46a6")
+	)
 	(text "Standard Voltage rating out of USB-C is 5V @ 1.5A"
 		(exclude_from_sim no)
 		(at 99.568 73.152 0)
@@ -3116,6 +3127,17 @@
 			(justify right)
 		)
 		(uuid "aa15f053-d65c-4212-9fbd-1a59e3a03dc0")
+	)
+	(text "USE HORIZONTAL CONN"
+		(exclude_from_sim no)
+		(at 191.262 24.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d6555234-dbc7-4f02-80f7-b68fb6986188")
 	)
 	(text "USB-C Input (USB 2.0 Standard)"
 		(exclude_from_sim no)
@@ -3301,16 +3323,6 @@
 	)
 	(wire
 		(pts
-			(xy 49.53 113.03) (xy 68.58 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0d3b04ca-4dc8-4150-a39d-bcf40bb7a4cc")
-	)
-	(wire
-		(pts
 			(xy 64.77 33.02) (xy 40.64 33.02)
 		)
 		(stroke
@@ -3328,16 +3340,6 @@
 			(type default)
 		)
 		(uuid "0fe92fc8-0063-4958-bb0e-a07d86e19783")
-	)
-	(wire
-		(pts
-			(xy 199.39 99.06) (xy 195.58 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "12218848-de92-4393-8c28-20b17c39aaab")
 	)
 	(wire
 		(pts
@@ -3731,6 +3733,16 @@
 	)
 	(wire
 		(pts
+			(xy 87.63 115.57) (xy 87.63 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "67a73d72-4b98-4829-b6da-e4b7a6b4302e")
+	)
+	(wire
+		(pts
 			(xy 231.14 100.33) (xy 231.14 102.87)
 		)
 		(stroke
@@ -3758,16 +3770,6 @@
 			(type default)
 		)
 		(uuid "6ce50dec-4500-49b4-b802-f0fb8d2d68c1")
-	)
-	(wire
-		(pts
-			(xy 175.26 96.52) (xy 177.8 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6d155d08-6cd6-49c3-9659-6aedd64a9232")
 	)
 	(wire
 		(pts
@@ -4021,6 +4023,16 @@
 	)
 	(wire
 		(pts
+			(xy 87.63 113.03) (xy 49.53 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8f3730f-fe2f-46f3-820b-f62d57e30a34")
+	)
+	(wire
+		(pts
 			(xy 71.12 40.64) (xy 71.12 38.1)
 		)
 		(stroke
@@ -4241,16 +4253,6 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 101.6) (xy 195.58 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e5992ef8-5002-4c05-84fe-c4980effc22b")
-	)
-	(wire
-		(pts
 			(xy 200.66 121.92) (xy 200.66 120.65)
 		)
 		(stroke
@@ -4318,16 +4320,6 @@
 			(type default)
 		)
 		(uuid "efc4895f-2475-4523-a867-2e215646da9a")
-	)
-	(wire
-		(pts
-			(xy 175.26 99.06) (xy 177.8 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f112fd72-4401-44a1-bd5c-1d482fb6b156")
 	)
 	(wire
 		(pts
@@ -5073,9 +5065,31 @@
 		)
 		(uuid "5ddb98ff-4f12-401a-a291-2766accfad33")
 	)
+	(global_label "PWM_1"
+		(shape input)
+		(at 124.46 49.53 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "02ac1bf6-b6b2-461d-b3d7-ce33f575091c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 133.7951 49.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "PWM_4"
 		(shape input)
-		(at 199.39 99.06 0)
+		(at 238.76 115.57 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5085,7 +5099,29 @@
 		)
 		(uuid "02e7ed9c-719b-49ed-bd22-435bdd1eee9f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 208.7251 99.06 0)
+			(at 248.0951 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "PWM_4"
+		(shape input)
+		(at 124.46 57.15 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0b04fae6-f474-42c2-b762-2f67a8e32c61")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 133.7951 57.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5139,28 +5175,6 @@
 			)
 		)
 	)
-	(global_label "PWM_1"
-		(shape input)
-		(at 124.46 57.15 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "23ff9129-4345-4c86-9578-704b045e7a12")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 133.7951 57.15 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "USB_C_VBUS"
 		(shape input)
 		(at 81.28 27.94 0)
@@ -5207,7 +5221,7 @@
 	)
 	(global_label "PWM_1"
 		(shape input)
-		(at 175.26 96.52 180)
+		(at 227.33 111.76 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5217,7 +5231,7 @@
 		)
 		(uuid "2a553cf1-c74f-4065-89ee-60cf342b1a37")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 165.9249 96.52 0)
+			(at 217.9949 111.76 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5262,28 +5276,6 @@
 		(uuid "34ec0298-bb32-42c0-9233-d27fae12cd0a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 57.9581 43.18 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "WC_ENABLE"
-		(shape input)
-		(at 68.58 113.03 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "3a8e9571-a364-454a-b618-055d884dcaa8")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 82.2694 113.03 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5381,6 +5373,28 @@
 			)
 		)
 	)
+	(global_label "PWM_2"
+		(shape input)
+		(at 124.46 52.07 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "58bdd71f-6462-451e-8603-91976548fb7e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 133.7951 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "FC_RX"
 		(shape input)
 		(at 124.46 46.99 0)
@@ -5425,9 +5439,9 @@
 			)
 		)
 	)
-	(global_label "PWM_4"
+	(global_label "PWM_3"
 		(shape input)
-		(at 124.46 49.53 0)
+		(at 124.46 54.61 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5435,9 +5449,9 @@
 			)
 			(justify left)
 		)
-		(uuid "670ab01c-9462-46a5-8444-e31a8b6f5765")
+		(uuid "66150c94-fbe5-40f6-a7a6-8c2ccf103f4e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 133.7951 49.53 0)
+			(at 133.7951 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5447,7 +5461,7 @@
 			)
 		)
 	)
-	(global_label "EEPROM_SDA"
+	(global_label "EEPROM_SCL"
 		(shape input)
 		(at 68.58 115.57 0)
 		(fields_autoplaced yes)
@@ -5459,7 +5473,7 @@
 		)
 		(uuid "67f30db3-a325-485a-817b-ced269d36e80")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 83.7208 115.57 0)
+			(at 83.6603 115.57 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5471,7 +5485,7 @@
 	)
 	(global_label "PWM_3"
 		(shape input)
-		(at 199.39 101.6 0)
+		(at 238.76 118.11 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5481,7 +5495,7 @@
 		)
 		(uuid "730f03b5-884f-40e9-b80b-0044e6dd4815")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 208.7251 101.6 0)
+			(at 248.0951 118.11 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5531,28 +5545,6 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "PWM_3"
-		(shape input)
-		(at 124.46 52.07 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "8503b87d-feca-4526-bff5-e19eabcd4a00")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 133.7951 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
 				(hide yes)
 			)
 		)
@@ -5689,28 +5681,6 @@
 			)
 		)
 	)
-	(global_label "PWM_2"
-		(shape input)
-		(at 124.46 54.61 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "dce4cfae-5136-4fef-884a-4f78b911dd2a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 133.7951 54.61 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "SWDIO"
 		(shape input)
 		(at 163.83 36.83 180)
@@ -5757,7 +5727,7 @@
 	)
 	(global_label "PWM_2"
 		(shape input)
-		(at 175.26 99.06 180)
+		(at 227.33 114.3 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5767,7 +5737,7 @@
 		)
 		(uuid "e274981c-9d32-4ae6-b468-5dfe6baea9fb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 165.9249 99.06 0)
+			(at 217.9949 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7139,8 +7109,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 71.12 33.02 0)
-		(mirror x)
+		(at 71.12 33.02 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7148,7 +7117,7 @@
 		(dnp no)
 		(uuid "5e544d70-b272-4840-83db-3543417502e9")
 		(property "Reference" "R5"
-			(at 73.152 32.004 0)
+			(at 69.088 32.004 0)
 			(effects
 				(font
 					(size 1.016 1.016)
@@ -7157,7 +7126,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 72.644 34.036 0)
+			(at 69.596 34.036 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8832,6 +8801,72 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 87.63 115.57 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "bb3680cc-51f4-4a27-826a-5117966895f6")
+		(property "Reference" "#PWR098"
+			(at 87.63 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 87.63 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 87.63 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 87.63 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 87.63 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f0da79f3-6318-47c8-b2b7-1e5fec464484")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/28aaad89-5e29-4f61-8be0-8d1f29081aeb"
+					(reference "#PWR098")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_Small")
 		(at 50.8 123.19 0)
 		(unit 1)
@@ -9630,7 +9665,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C79991.html"
 			(at 39.37 114.3 0)
 			(effects
 				(font

@@ -5111,10 +5111,6 @@
 		(uuid "53ab4a4f-1c91-48bc-894f-8652dfe8e5a5")
 	)
 	(no_connect
-		(at 125.73 68.58)
-		(uuid "571abee0-f16b-419e-ae43-0463052a8826")
-	)
-	(no_connect
 		(at 125.73 121.92)
 		(uuid "57c0ec74-414d-4b8a-93ce-3068d513aca8")
 	)
@@ -5205,10 +5201,6 @@
 	(no_connect
 		(at 80.01 91.44)
 		(uuid "c5616efd-0d7e-4b31-ad34-702017aad081")
-	)
-	(no_connect
-		(at 125.73 157.48)
-		(uuid "c6a6b239-f603-48f5-87ba-c4918c80acfc")
 	)
 	(no_connect
 		(at 80.01 142.24)
@@ -5407,6 +5399,16 @@
 			(type default)
 		)
 		(uuid "181a2168-42e4-4f22-89e1-0676e0e3377b")
+	)
+	(wire
+		(pts
+			(xy 129.54 68.58) (xy 125.73 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1bccce77-3efb-4af0-9938-43b42b8368d5")
 	)
 	(wire
 		(pts
@@ -5650,7 +5652,7 @@
 	)
 	(wire
 		(pts
-			(xy 214.63 31.75) (xy 228.6 31.75)
+			(xy 214.63 31.75) (xy 222.25 31.75)
 		)
 		(stroke
 			(width 0)
@@ -6157,6 +6159,16 @@
 			(type default)
 		)
 		(uuid "d692352c-97f4-49d5-9564-1be06d6767b5")
+	)
+	(wire
+		(pts
+			(xy 128.27 157.48) (xy 125.73 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d78749a7-acbd-48ff-aff1-c8836e46e957")
 	)
 	(wire
 		(pts
@@ -6676,6 +6688,28 @@
 			)
 		)
 	)
+	(global_label "EEPROM_SDA"
+		(shape input)
+		(at 128.27 157.48 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "528649a1-7090-4d06-8e9b-b2a4b865a95e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 143.4108 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "HSE_IN"
 		(shape input)
 		(at 76.2 63.5 180)
@@ -6854,7 +6888,7 @@
 	)
 	(global_label "HSE_OUT"
 		(shape input)
-		(at 228.6 31.75 0)
+		(at 222.25 31.75 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6864,7 +6898,7 @@
 		)
 		(uuid "8d6e8b9b-2a68-4514-9125-fde925cf815a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 239.8704 31.75 0)
+			(at 233.5204 31.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7151,6 +7185,28 @@
 		(uuid "e1804a84-5b80-4cfe-aaba-2aaab1d3c4f6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 144.7414 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "EEPROM_SCL"
+		(shape input)
+		(at 129.54 68.58 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e1e5fc1b-3e03-4a53-8d1c-7a90badb99ad")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 144.6203 68.58 0)
 			(effects
 				(font
 					(size 1.27 1.27)
