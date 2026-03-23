@@ -1,4 +1,4 @@
-25656018839284221
+25643685014071109
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -60353,27 +60353,6 @@ heatsink
 0
 0
 0
-Inductor_4_7uH_1A
-IND_MAMK2520T1R0M_TAY
-
-MAMK2520T4R7M 
-0
-2
-2
-Inductor_4_7uH_1A
-IND_MAMK2520T1R0M_TAY-L
-
-MAMK2520T4R7M 
-0
-2
-2
-Inductor_4_7uH_1A
-IND_MAMK2520T1R0M_TAY-M
-
-MAMK2520T4R7M 
-0
-2
-2
 Inductor_SMD
 L_6.3x6.3_H3
 Choke, SMD, 6.3x6.3mm 3mm height
@@ -66667,13 +66646,6 @@ solder jumper open
 0
 3
 3
-LCR_Switch
-SW_TS02-66-70-BK-260-LCR-D
-
-
-0
-4
-4
 LED_SMD
 LED-APA102-2020
 http://www.led-color.com/upload/201604/APA102-2020%20SMD%20LED.pdf
@@ -101884,27 +101856,6 @@ igbt diode module
 0
 25
 25
-UFL_SMD
-COAX2_U.FL-R-SMT-101_HIR
-
-U.FL-R-SMT-101 
-0
-3
-3
-UJ31-CH-G2-SMT-TR
-UJ31-CH-G2-SMT-TR
-USB TYPE C, RA RCPT PCB, Hybrid, https://www.amphenolcanada.com/StockAvailabilityPrice.aspx?From=&PartNum=12401548E4%7e2A
-USB C Type-C Receptacle Hybrid
-0
-28
-25
-UJ31-CH-G2-SMT-TR
-Untitled
-
-
-0
-0
-0
 Valve
 Valve_ECC-83-1
 Valve ECC-83-1 round pins

@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "9.0")
 	(layer "F.Cu")
-	(property "Reference" ""
+	(property "Reference" "Ref**"
 		(at 0 -2.571 0)
 		(layer "F.SilkS")
 		(uuid "9cfa712a-559a-4a57-b212-5a1ddb79ba01")
@@ -74,8 +74,8 @@
 		)
 	)
 	(fp_line
-		(start -0.9659 0.433)
-		(end -0.9659 -0.4508)
+		(start -0.9659 0.35)
+		(end -0.9659 -0.4)
 		(stroke
 			(width 0.254)
 			(type default)
