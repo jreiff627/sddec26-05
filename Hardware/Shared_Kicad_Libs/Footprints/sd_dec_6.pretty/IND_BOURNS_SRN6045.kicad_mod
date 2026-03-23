@@ -193,29 +193,6 @@
 		(layer "F.Fab")
 		(uuid "1b55f75a-b73a-40c1-a72d-57c3a35bd83d")
 	)
-	(fp_text user "*"
-		(at -4.1148 0 0)
-		(layer "F.SilkS")
-		(uuid "bf680c1b-1100-4639-a535-b41b4729e1e7")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(fp_text user "*"
-		(at -4.1148 0 0)
-		(unlocked yes)
-		(layer "F.SilkS")
-		(uuid "efddd376-5b3f-4d92-bc14-b45adda22d66")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
 	(fp_text user "${REFERENCE}"
 		(at 0 0 0)
 		(unlocked yes)
