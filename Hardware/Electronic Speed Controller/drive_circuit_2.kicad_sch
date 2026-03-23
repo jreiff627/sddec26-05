@@ -10432,7 +10432,7 @@
 				)
 			)
 		)
-		(property "Value" "STM32G071KBU6"
+		(property "Value" "STM32G071KBU3"
 			(at 76.2 34.29 0)
 			(effects
 				(font
@@ -10440,7 +10440,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sd_dec_6:STM32G071KBU6"
+		(property "Footprint" "sd_dec_6:STM32G071KBU3"
 			(at 76.2 58.42 0)
 			(effects
 				(font
@@ -10467,7 +10467,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer Part" "STM32G071KBT6N"
+		(property "Manufacturer Part" "STM32G071KBU3"
 			(at 76.2 58.42 0)
 			(effects
 				(font

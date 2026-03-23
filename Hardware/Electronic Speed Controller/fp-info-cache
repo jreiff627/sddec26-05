@@ -1,11 +1,4 @@
-25627720004919125
-7_seg
-Display GS5624AR-G
-http://www.kingbright.com/attachments/file/psearch/000/00/00/KCSC02-136(Ver.6B).pdf
-Single digit 7 segement super bright yellow LED
-0
-20
-20
+25627738929635875
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -102704,13 +102697,6 @@ SRN6045-100M
 2
 2
 sd_dec_6
-IRFH7004TRPBF
-
-
-0
-9
-9
-sd_dec_6
 LED0805-R-RD
 
 
@@ -102725,7 +102711,21 @@ MOLEX_10P_CONN
 10
 10
 sd_dec_6
-STM32G071KBU6
+POWERFLAT_5X6_Type-B_STM
+
+STL165N4F8AG 
+0
+8
+8
+sd_dec_6
+STL165N4F8AG
+
+
+0
+9
+8
+sd_dec_6
+STM32G071KBU3
 
 
 0

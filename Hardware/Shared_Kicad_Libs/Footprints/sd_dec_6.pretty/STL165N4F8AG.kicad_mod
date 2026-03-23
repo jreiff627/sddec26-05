@@ -1,4 +1,4 @@
-(footprint "IRFH7004TRPBF"
+(footprint "STL165N4F8AG"
 	(version 20241229)
 	(generator "pcbnew")
 	(generator_version "9.0")
@@ -6,7 +6,7 @@
 	(property "Reference" "Ref**"
 		(at 0 -4.1832 0)
 		(layer "F.SilkS")
-		(uuid "4f788024-040f-434e-8761-eafb4a0f4f86")
+		(uuid "0c16c0c7-4839-42dc-9c48-c69e75c1c0a8")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -14,10 +14,10 @@
 			)
 		)
 	)
-	(property "Value" "IRFH7004TRPBF"
+	(property "Value" "STL165N4F8AG"
 		(at 0 5.0341 0)
 		(layer "F.Fab")
-		(uuid "72325483-690f-4ccf-8314-89411a34944e")
+		(uuid "5bf76877-e904-4560-b74b-ac9847f97964")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "c9511723-3269-4fd6-8698-6dfe7612a143")
+		(uuid "0e2c6aef-1020-450d-9a74-35468f1cc805")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,7 +41,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "d8781dde-3601-4a4a-a14b-bfb5cff8fc14")
+		(uuid "b19e1faf-d9b6-43fb-a465-91097eacfa9c")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -168,17 +168,13 @@
 		(at -1.905 3.289 90)
 		(size 1.27 0.6096)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
-		(uuid "00949eb9-5d08-4dc8-8ae5-ece3529bd8ab")
+		(uuid "e5feb39b-09bf-4ef8-ad13-933d8b01e1a7")
 	)
 	(pad "2" smd rect
 		(at -0.635 3.289 90)
 		(size 1.27 0.6096)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
 		(uuid "382799cb-1328-4f94-b273-4b5768d448a2")
 	)
@@ -186,8 +182,6 @@
 		(at 0.635 3.289 90)
 		(size 1.27 0.6096)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
 		(uuid "fd1974bf-cd93-413e-852f-106cc98d7ebd")
 	)
@@ -195,8 +189,6 @@
 		(at 1.905 3.289 90)
 		(size 1.27 0.6096)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
 		(uuid "8008ad2f-4752-4cdf-ac4b-d886a18a14d4")
 	)
@@ -204,8 +196,6 @@
 		(at 1.905 -2.4232 90)
 		(size 1.3 0.6096)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
 		(uuid "9e8e838c-d987-4fa4-adfb-fdf8099a66d9")
 	)
@@ -213,8 +203,6 @@
 		(at 0.635 -2.413 90)
 		(size 1.3 0.6096)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
 		(uuid "fbd8d886-645d-4369-b286-a9af2d692ec9")
 	)
@@ -222,8 +210,6 @@
 		(at -0.635 -2.4232 90)
 		(size 1.3 0.6096)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
 		(uuid "6e702d50-46ce-4634-800a-5f946d600f1f")
 	)
@@ -231,170 +217,15 @@
 		(at -1.905 -2.4232 90)
 		(size 1.3 0.6096)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
 		(uuid "04dc6fe3-4a85-4751-8fac-523c6c21c8ed")
 	)
-	(pad "9" smd rect
-		(at 0 0)
-		(size 4.9 4.5)
+	(pad "8" smd rect
+		(at 0 -0.4)
+		(size 4.4196 3.7)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin -100)
 		(thermal_bridge_angle 0)
 		(uuid "ba3326f9-08cc-4df5-b171-c7b011a444fe")
-	)
-	(zone
-		(net 0)
-		(net_name "")
-		(layer "F.Paste")
-		(uuid "f333228a-42bf-45b6-837a-e770d7f12f23")
-		(hatch edge 0.5)
-		(priority 100)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0)
-		(filled_areas_thickness no)
-		(fill yes
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-		)
-		(polygon
-			(pts
-				(xy -2.2096 3.9241) (xy -2.2096 2.6541) (xy -1.6 2.6541) (xy -1.6 3.9241)
-			)
-		)
-		(filled_polygon
-			(layer "F.Paste")
-			(island)
-			(pts
-				(xy -2.2096 3.9241) (xy -2.2096 2.6541) (xy -1.6 2.6541) (xy -1.6 3.9241)
-			)
-		)
-	)
-	(zone
-		(net 0)
-		(net_name "")
-		(layer "F.Paste")
-		(uuid "d87fdfe0-4d11-4e84-bc84-226128107c8e")
-		(hatch edge 0.5)
-		(priority 100)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0)
-		(filled_areas_thickness no)
-		(fill yes
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-		)
-		(polygon
-			(pts
-				(xy -0.9396 3.924) (xy -0.9396 2.654) (xy -0.33 2.654) (xy -0.33 3.924)
-			)
-		)
-		(filled_polygon
-			(layer "F.Paste")
-			(island)
-			(pts
-				(xy -0.9396 3.924) (xy -0.9396 2.654) (xy -0.33 2.654) (xy -0.33 3.924)
-			)
-		)
-	)
-	(zone
-		(net 0)
-		(net_name "")
-		(layer "F.Paste")
-		(uuid "709a8e35-814b-4847-9ddb-c721a568a73a")
-		(hatch edge 0.5)
-		(priority 100)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0)
-		(filled_areas_thickness no)
-		(fill yes
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-		)
-		(polygon
-			(pts
-				(xy 0.3304 3.924) (xy 0.3304 2.654) (xy 0.94 2.654) (xy 0.94 3.924)
-			)
-		)
-		(filled_polygon
-			(layer "F.Paste")
-			(island)
-			(pts
-				(xy 0.3304 3.924) (xy 0.3304 2.654) (xy 0.94 2.654) (xy 0.94 3.924)
-			)
-		)
-	)
-	(zone
-		(net 0)
-		(net_name "")
-		(layer "F.Paste")
-		(uuid "03cd50cc-6cf9-45b5-8825-229a8a3c5dca")
-		(hatch edge 0.5)
-		(priority 100)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0)
-		(filled_areas_thickness no)
-		(fill yes
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-		)
-		(polygon
-			(pts
-				(xy 1.6004 3.924) (xy 1.6004 2.654) (xy 2.21 2.654) (xy 2.21 3.924)
-			)
-		)
-		(filled_polygon
-			(layer "F.Paste")
-			(island)
-			(pts
-				(xy 1.6004 3.924) (xy 1.6004 2.654) (xy 2.21 2.654) (xy 2.21 3.924)
-			)
-		)
-	)
-	(zone
-		(net 0)
-		(net_name "")
-		(layer "F.Paste")
-		(uuid "814cec32-8620-4636-ba24-4155dc6bdbe5")
-		(hatch edge 0.5)
-		(priority 100)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0)
-		(filled_areas_thickness no)
-		(fill yes
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-		)
-		(polygon
-			(pts
-				(xy 2.2098 -2.25) (xy 2.2098 -3.0732) (xy 1.6002 -3.0732) (xy 1.6002 -2.25) (xy 0.9398 -2.25) (xy 0.9398 -3.0732)
-				(xy 0.3302 -3.0732) (xy 0.3302 -2.25) (xy -0.3302 -2.25) (xy -0.3302 -3.0732) (xy -0.9398 -3.0732)
-				(xy -0.9398 -2.25) (xy -1.6002 -2.25) (xy -1.6002 -3.0732) (xy -2.2098 -3.0732) (xy -2.2098 -2.25)
-				(xy -2.45 -2.25) (xy -2.45 2.25) (xy 2.45 2.25) (xy 2.45 -2.25)
-			)
-		)
-		(filled_polygon
-			(layer "F.Paste")
-			(island)
-			(pts
-				(xy 2.2098 -2.25) (xy 2.2098 -3.0732) (xy 1.6002 -3.0732) (xy 1.6002 -2.25) (xy 0.9398 -2.25) (xy 0.9398 -3.0732)
-				(xy 0.3302 -3.0732) (xy 0.3302 -2.25) (xy -0.3302 -2.25) (xy -0.3302 -3.0732) (xy -0.9398 -3.0732)
-				(xy -0.9398 -2.25) (xy -1.6002 -2.25) (xy -1.6002 -3.0732) (xy -2.2098 -3.0732) (xy -2.2098 -2.25)
-				(xy -2.45 -2.25) (xy -2.45 2.25) (xy 2.45 2.25) (xy 2.45 -2.25)
-			)
-		)
 	)
 	(zone
 		(net 0)
@@ -669,22 +500,26 @@
 		)
 		(min_thickness 0)
 		(filled_areas_thickness no)
-		(fill yes
+		(fill
 			(thermal_gap 0.5)
 			(thermal_bridge_width 0.5)
 		)
 		(polygon
 			(pts
-				(xy 2.21 -2.1016) (xy 2.21 1.8984) (xy -2.21 1.8984) (xy -2.21 -2.1016)
-			)
-		)
-		(filled_polygon
-			(layer "User.4")
-			(island)
-			(pts
-				(xy 2.21 -2.1016) (xy 2.21 1.8984) (xy -2.21 1.8984) (xy -2.21 -2.1016)
+				(xy 2.21 -2.1016) (xy 2.21 1.4484) (xy -2.21 1.4484) (xy -2.21 -2.1016)
 			)
 		)
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/../Shared_Kicad_Libs/3dmodels/QFN8_INF.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -0 -0 -90)
+		)
+	)
 )
