@@ -2441,7 +2441,7 @@
 		)
 		(uuid "a2ad6876-dfc5-4ef9-b12c-fa35bcd839b8")
 	)
-	(text "1uF * 10 = 10uF\nAt 25V"
+	(text "0.1uF * 10 = 1uF\nAt 25V"
 		(exclude_from_sim no)
 		(at 139.7 73.152 0)
 		(effects
@@ -12087,7 +12087,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF"
+		(property "Value" "1uF"
 			(at 142.494 62.23 0)
 			(effects
 				(font

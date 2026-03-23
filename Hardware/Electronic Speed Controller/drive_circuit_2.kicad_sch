@@ -2421,6 +2421,16 @@
 		)
 		(uuid "911e94af-1d57-4fdc-b617-b210204c90b1")
 	)
+	(text "0.1uF * 10 = 1uF\nAt 25V"
+		(exclude_from_sim no)
+		(at 139.7 73.66 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "9c685189-d1c2-4e33-bb7a-126c8d09d674")
+	)
 	(text "Place close to ADC pin"
 		(exclude_from_sim no)
 		(at 338.836 149.352 0)
@@ -2430,16 +2440,6 @@
 			)
 		)
 		(uuid "a2ad6876-dfc5-4ef9-b12c-fa35bcd839b8")
-	)
-	(text "1uF * 10 = 10uF\nAt 25V"
-		(exclude_from_sim no)
-		(at 139.7 73.152 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "b927b247-fbb0-4823-89ce-f0e258bef8bd")
 	)
 	(text "f_c = 1/(2piRC)=~ 1.6kHZ"
 		(exclude_from_sim no)
@@ -11368,7 +11368,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF"
+		(property "Value" "1uF"
 			(at 142.494 62.23 0)
 			(effects
 				(font

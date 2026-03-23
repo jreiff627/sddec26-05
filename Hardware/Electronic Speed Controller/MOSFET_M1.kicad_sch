@@ -1275,16 +1275,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Qtot = 194nC + 220uA/24kHz \n= 194nC + 9.16nC = 203.16nC"
-		(exclude_from_sim no)
-		(at 97.282 35.814 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "08603f2b-c13d-4de5-9d1f-79405c187ecc")
-	)
 	(text "A_Low"
 		(exclude_from_sim no)
 		(at 60.198 74.168 0)
@@ -1295,7 +1285,7 @@
 		)
 		(uuid "0a6117a0-f3c7-4b64-a223-c9b1f6e26b52")
 	)
-	(text "Need to be 0603\n"
+	(text "Should be 0603\n"
 		(exclude_from_sim no)
 		(at 39.878 56.642 0)
 		(effects
@@ -1344,26 +1334,6 @@
 			)
 		)
 		(uuid "592ad5a3-ba04-4ab9-84af-31970a20cf40")
-	)
-	(text "Switching time = Qg / I\n= 194nC / (V/R)\n= 194nC / (8.8/ 10 (external R) + 10 (gate driver internal R)\n0.75A max\n830ns - 1250ns is dead time in AM32\nCalculated 44mA\n440ns switch on time\n100mW max"
-		(exclude_from_sim no)
-		(at 86.106 130.81 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "910e94bc-e841-498f-83f4-d3e65cf677e0")
-	)
-	(text "Cbst_min = 203.16nC / 0.5V =~ 0.4uF\nRound up to 1uF\nat 25v"
-		(exclude_from_sim no)
-		(at 92.456 41.402 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "935b2746-f075-40be-b7f5-05dafd68d50e")
 	)
 	(text "TODO:\nSpec bootstrap caps\nSpec gate resistors"
 		(exclude_from_sim no)
@@ -8941,7 +8911,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "100nF"
 			(at 40.64 67.564 90)
 			(effects
 				(font
@@ -9319,7 +9289,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "100nF"
 			(at 201.93 67.564 90)
 			(effects
 				(font
@@ -9473,7 +9443,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "100nF"
 			(at 120.65 67.564 90)
 			(effects
 				(font
