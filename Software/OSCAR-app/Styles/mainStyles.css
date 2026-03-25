@@ -576,275 +576,293 @@ input:checked+.slider::before {
     }
 }
 
-/* --------------------- PID Tuning Page --------------------- */
-.pid-tuning-container {
+
+/**GYRO VIEW STYLING */
+#gyro-3d-view {
+    width: 600px;
+    height: 400px;
+}
+
+.gyro-image-container {
+    display: flex;
+    justify-content: center;
+    /* horizontal centering */
+    align-items: center;
+    /* vertical centering */
+    height: 400px;
+    padding: 8px;
+}
+
+
+/** MOTORS PAGE LAYOUT*/
+.motors-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 24px;
+}
+
+.motors-left,
+.motors-right {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    padding: 30px;
 }
 
-.pid-inner-container {
+/* Arming notice */
+.arming-notice {
+    background-color: #2a2a1a;
+    border: 1px solid #665500;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: #e8d060;
+}
+
+.arming-notice strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+/* Mixer */
+.mixer-layout {
     display: flex;
-    flex-wrap: wrap;
-    gap: 25px;
+    gap: 30px;
+    align-items: center;
 }
 
-.pid-left-column,
-.pid-right-column {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-    flex: 1 1 320px;
+.quad-diagram {
+    flex-shrink: 0;
+    line-height: 0;
 }
 
-@media (max-width: 900px) {
-    .pid-inner-container {
-        flex-direction: column;
-    }
-}
-
-.pid-tuning-content {
-    display: flex;
-    flex-direction: row;
-    gap: 20px;
-    justify-content: center;
-}
-
-.profile-buttons {
-    background-color: var(--accentGreenSoft);
-    margin-bottom: 14px;
-}
-
-.profile-name-form {
-    background-color: var(--backgroundMain);
-    margin-bottom: 20px;
-}
-
-.profile-pid-table {
-    background-color: var(--unselectedTab);
-    display: grid;
-    /* 6 flexible columns that shrink as small as needed */
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: repeat(4, auto);
-    gap: 0px;
-}
-
-.pid-rateprofile-table {
-    background-color: var(--unselectedTab);
-    display: grid;
-    /* 5 flexible columns that shrink as small as needed */
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-template-rows: repeat(4, auto);
-    gap: 0px;
-}
-
-.profile-pid-angle-horizon-table {
-    background-color: var(--unselectedTab);
-    display: grid;
-    /* 4 flexible columns that shrink as small as needed */
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(2, auto);
-    gap: 0px;
-}
-
-.profile-pid-tpa-table {
-    background-color: var(--unselectedTab);
-    display: grid;
-    /* 3 flexible columns that shrink as small as needed */
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(2, auto);
-    gap: 0px;
-}
-
-.profile-pid-table .label,
-.profile-pid-gains-table .label,
-.profile-pid-angle-horizon-table .label,
-.profile-pid-tpa-table .label,
-.pid-rateprofile-table .label {
-    font-weight: 600;
-    color: var(--fontGrey);
-    justify-content: center;
-    display: flex;
-    margin-bottom: 10px;
-    margin-top: 10px;
-}
-
-.profile-pid-table input,
-.profile-pid-table select,
-.profile-pid-gains-table input,
-.profile-pid-gains-table select,
-.profile-pid-angle-horizon-table input,
-.profile-pid-angle-horizon-table select,
-.profile-pid-tpa-table input,
-.profile-pid-tpa-table select,
-.pid-rateprofile-table input,
-.pid-rateprofile-table select {
-    display: flex;
+.mixer-controls {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Motor output sliders */
+.motor-sliders-box .config-content {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 14px 10px;
+}
+
+.motor-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    gap: 6px;
+    padding: 0 4px;
+    border-right: 1px solid var(--backgroundNavBar);
+}
+
+.motor-col:last-child {
+    border-right: none;
+}
+
+.motor-col-label {
+    font-size: 0.8rem;
+    color: var(--fontGrey);
+    font-weight: 600;
+}
+
+.motor-slider-wrap {
+    height: 130px;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    /* Let the grid cell define the width */
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    /* Prevents overflow out of grid cell */
-    height: fit-content;
-    padding: 6px 8px;
-    background-color: var(--unselectedPIDTab);
-    color: var(--fontBlack);
-    border: 1px solid var(--pageOutline);
-    border-radius: 4px;
-    outline: var(--pageOutline);
-    box-sizing: border-box;
-    /* Padding included in width calculation */
 }
 
-.profile-pid-table input:focus,
-.profile-pid-table select:focus,
-.profile-pid-gains-table input:focus,
-.profile-pid-gains-table select:focus,
-.profile-pid-angle-horizon-table input:focus,
-.profile-pid-angle-horizon-table select:focus,
-.profile-pid-tpa-table input:focus,
-.profile-pid-tpa-table select:focus,
-.pid-rateprofile-table input:focus,
-.pid-rateprofile-table select:focus {
-    border-color: var(--accentBlue);
-    box-shadow: 0 0 4px var(--accentBlue);
+input[type="range"].vertical {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 22px;
+    height: 120px;
+    cursor: pointer;
+    accent-color: var(--accentGreen);
+    background: transparent;
 }
 
-.profile-pid-table-container,
-.pid-rateprofile-table-container {
-    padding: 6px 8px;
+.motor-stats {
+    font-size: 0.7rem;
+    color: var(--fontGrey);
+    text-align: center;
+    line-height: 1.6;
+}
+
+.motor-stats .val {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--fontWhite);
+    margin-bottom: 2px;
+}
+
+.master-col {
+    border-left: 1px solid var(--pageOutline);
+}
+
+.master-col .motor-col-label {
+    color: var(--fontWhite);
+}
+
+/* Disabled state */
+.sliders-disabled input[type="range"] {
+    accent-color: #555;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/** TELEMETRY GRAPH PANEL*/
+
+.telemetry-panel {
+    padding: 0 24px 24px;
+}
+
+/* Header row: title left, controls right */
+.telemetry-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.telemetry-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.telemetry-controls select {
+    padding: 4px 8px;
     background-color: var(--backgroundMain);
     color: var(--fontWhite);
-    border: 1px solid var(--fontWhite);
-    border-radius: 4px;
-    outline: none;
-    transition: border 0.2s ease, box-shadow 0.2s ease;
-}
-
-.profile-pid-gains-table {
-    background-color: var(--unselectedTab);
-    display: grid;
-    /* 2 columns (left narrow, right ~75% width) */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    grid-template-rows: repeat(8, auto);
-    gap: 0px;
-}
-
-.profile-controller-settings-table {
-    background-color: var(--unselectedTab);
-    display: grid;
-    /* 2 columns (left narrow, right ~75% width) */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    grid-template-rows: repeat(5, auto);
-    gap: 0px;
-}
-
-.profile-throttle-settings-table {
-    background-color: var(--unselectedTab);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: repeat(5, auto);
-    gap: 0px;
-}
-
-.profile-misc-table {
-    background-color: var(--unselectedTab);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: repeat(4, auto);
-    gap: 0px;
-}
-
-.profile-controller-settings-table .label,
-.profile-throttle-settings-table .label,
-.profile-misc-table .label {
-    font-weight: 600;
-    color: var(--fontGrey);
-    justify-content: center;
-    align-items: center;
-    display: flex;
-    gap: 10px;
-    margin-bottom: 10px;
-    margin-top: 10px;
-}
-
-.profile-controller-settings-table .label--vertical,
-.profile-throttle-settings-table .label--vertical,
-.profile-misc-table .label--vertical {
-    flex-direction: column;
-    gap: 8px;
-}
-
-.profile-controller-settings-table-inputs {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 10px 12px;
-    align-items: center;
-    border: 1px solid var(--fontWhite);
-    padding: 15px;
-    margin-bottom: 14px;
-}
-
-.profile-controller-settings-table input,
-.profile-controller-settings-table select,
-.profile-throttle-settings-table input,
-.profile-throttle-settings-table select,
-.profile-misc-table input,
-.profile-misc-table select {
-    display: flex;
-    flex: 1;
-    justify-content: center;
-    /* Let the grid cell define the width */
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    /* Prevents overflow out of grid cell */
-    height: fit-content;
-    padding: 6px 8px;
-    background-color: var(--unselectedPIDTab);
-    color: var(--fontBlack);
     border: 1px solid var(--pageOutline);
     border-radius: 4px;
-    outline: var(--pageOutline);
-    box-sizing: border-box;
-    /* Padding included in width calculation */
-}
-
-.profile-controller-settings-table input:focus,
-.profile-controller-settings-table select:focus,
-.profile-throttle-settings-table input:focus,
-.profile-throttle-settings-table select:focus,
-.profile-misc-table input:focus,
-.profile-misc-table select:focus {
-    border-color: var(--accentBlue);
-    box-shadow: 0 0 4px var(--accentBlue);
-}
-
-/* Tabs */
-.tab {
-    overflow: hidden;
-    border-bottom: 2px solid var(--pageOutline);
-}
-
-.tab button {
-    background-color: var(--unselectedPIDTab);
-    border: none;
-    padding: 10px 16px;
+    outline: none;
+    font-size: 0.85rem;
     cursor: pointer;
 }
 
-.tab button:hover {
-    background-color: var(--hoverPIDTab);
+.telemetry-controls button {
+    padding: 4px 10px;
+    font-size: 0.85rem;
 }
 
-.tabcontent {
+/* Live indicator pill */
+.live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #555;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #555;
+    transition: background 0.3s;
+}
+
+.live-indicator.active .live-dot {
+    background: var(--accentGreen);
+    box-shadow: 0 0 6px var(--accentGreen);
+    animation: pulse 1.2s infinite;
+}
+
+.live-indicator.active .live-label {
+    color: var(--accentGreen);
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* Content area */
+.telemetry-content {
+    position: relative;
+    padding: 14px 18px 18px;
+}
+
+/* Legend row */
+.telemetry-legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--fontGrey);
+}
+
+.legend-swatch {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+/* Canvas wrapper – holds y-axis + canvas side by side */
+.telemetry-canvas-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.telemetry-y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 44px;
+    flex-shrink: 0;
+    padding: 4px 0;
+    font-size: 0.7rem;
+    color: var(--fontGrey);
+}
+
+canvas#telemetryCanvas {
+    flex: 1;
+    height: 200px;
+    display: block;
+    border-radius: 4px;
+    background-color: var(--backgroundMain);
+}
+
+/* "Waiting" overlay – on top of canvas */
+.telemetry-overlay {
+    position: absolute;
+    /* position relative to .telemetry-content */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #555;
+    font-size: 0.9rem;
+    pointer-events: none;
+    text-align: center;
+}
+
+/* Hide overlay once data arrives */
+.telemetry-overlay.hidden {
     display: none;
-    padding: 20px;
-}
-
-.tab button.active {
-    background-color: var(--selectedPIDTab);
 }
