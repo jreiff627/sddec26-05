@@ -83,7 +83,8 @@
 .profile-pid-gains-table .label,
 .profile-pid-angle-horizon-table .label,
 .profile-pid-tpa-table .label,
-.pid-rateprofile-table .label {
+.pid-rateprofile-table .label,
+.pid-filter-multipliers-table .label {
     font-weight: 600;
     color: var(--fontGrey);
     justify-content: center;
@@ -101,7 +102,9 @@
 .profile-pid-tpa-table input,
 .profile-pid-tpa-table select,
 .pid-rateprofile-table input,
-.pid-rateprofile-table select {
+.pid-rateprofile-table select,
+.pid-filter-multipliers-table input,
+.pid-filter-multipliers-table select {
     display: flex;
     flex: 1;
     justify-content: center;
@@ -130,13 +133,16 @@
 .profile-pid-tpa-table input:focus,
 .profile-pid-tpa-table select:focus,
 .pid-rateprofile-table input:focus,
-.pid-rateprofile-table select:focus {
+.pid-rateprofile-table select:focus,
+.pid-filter-multipliers-table input:focus,
+.pid-filter-multipliers-table select:focus {
     border-color: var(--accentBlue);
     box-shadow: 0 0 4px var(--accentBlue);
 }
 
 .profile-pid-table-container,
-.pid-rateprofile-table-container {
+.pid-rateprofile-table-container,
+.pid-filter-multipliers-table-container {
     padding: 6px 8px;
     background-color: var(--backgroundMain);
     color: var(--fontWhite);
@@ -152,6 +158,15 @@
     /* 2 columns (left narrow, right ~75% width) */
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
     grid-template-rows: repeat(8, auto);
+    gap: 0px;
+}
+
+.pid-filter-multipliers-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 4 columns (left narrow, right ~75% width) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 3fr);
+    grid-template-rows: repeat(1, auto);
     gap: 0px;
 }
 
@@ -208,6 +223,17 @@
     border: 1px solid var(--fontWhite);
     padding: 15px;
     margin-bottom: 14px;
+    margin-left: 10px;
+
+}
+
+.pid-gyro-lowpass-settings-table-inputs {
+    gap: 10px 12px;
+    align-items: center;
+    border: 1px solid var(--fontWhite);
+    padding: 15px;
+    margin-bottom: 14px;
+    margin-left: 10px;
 }
 
 .profile-controller-settings-table input,

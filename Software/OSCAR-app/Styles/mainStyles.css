@@ -414,6 +414,22 @@ button {
     box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.25);
 }
 
+.range-control input[type="range"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--unselectedTab);
+}
+
+.range-control input[type="range"]:disabled::-webkit-slider-thumb {
+    background: var(--fontGrey);
+    cursor: not-allowed;
+}
+
+.range-control input[type="range"]:disabled::-moz-range-thumb {
+    background: var(--fontGrey);
+    cursor: not-allowed;
+}
+
 .range-control input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;

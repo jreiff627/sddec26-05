@@ -57,4 +57,14 @@ window.onload = function () {
             }
         }
     });
+
+    // Disable gyro slider when EnableGyroLowpass1 is unchecked
+    const enableGyroLowpass1 = document.getElementById('enableGyroLowpass1');
+    const gyroSlider = document.querySelector('input[data-setting="GyroFilterMultiplier"]');
+    if (enableGyroLowpass1 && gyroSlider) {
+        gyroSlider.disabled = !enableGyroLowpass1.checked;
+        enableGyroLowpass1.addEventListener('change', () => {
+            gyroSlider.disabled = !enableGyroLowpass1.checked;
+        });
+    }
 };
