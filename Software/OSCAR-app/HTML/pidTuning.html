@@ -649,92 +649,6 @@
                                         data-setting="DynamicNotchFilterMaxFrequency" min="0" max="1000" step="1"
                                         title="Dynamic Notch Filter Max Frequency" value="0">
                                 </div>
-
-
-                                <!-- <div class="label">Feedforward</div>
-                                <div class="profile-controller-settings-table-inputs">
-                                    <label for="SetJitterReduction">Jitter Reduction</label>
-                                    <input type="number" id="SetJitterReduction" data-setting="JitterReduction" min="0"
-                                        max="50" step="1" title="Jitter Reduction" value="0">
-                                    <label for="SetSmoothness">Smoothness</label>
-                                    <input type="number" id="SetSmoothness" data-setting="Smoothness" min="0" max="50"
-                                        step="1" title="Smoothness" value="0">
-                                    <label for="SetAveraging">Averaging</label>
-                                    <select id="averagingSelect" data-setting="averagingSelect">
-                                        <option value="0">OFF</option>
-                                        <option value="1">ON</option>
-                                    </select>
-                                    <label for="SetBoost">Boost</label>
-                                    <input type="number" id="SetBoost" data-setting="Boost" min="0" max="50" step="1"
-                                        title="Boost" value="0">
-                                    <label for="SetMaxRateLimit">Max Rate Limit</label>
-                                    <input type="number" id="SetMaxRateLimit" data-setting="MaxRateLimit" min="0"
-                                        max="50" step="1" title="Max Rate Limit" value="0">
-                                    <label for="SetTransition">Transition</label>
-                                    <input type="number" id="SetTransition" data-setting="Transition" min="0" max="10"
-                                        step="0.01" title="Transition" value="0">
-                                </div>
-                                <div class="label label--vertical">I Term Relax
-                                    <div class="toggle-wrapper">
-                                        <label class="toggle">
-                                            <input type="checkbox" id="myToggle" checked>
-                                            <span class="slider"></span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="profile-controller-settings-table-inputs">
-                                    <label for="SetAxes">Axes</label>
-                                    <select id="axesSelect" data-setting="axesSelect">
-                                        <option value="0">RP</option>
-                                        <option value="1">RPY</option>
-                                    </select>
-                                    <label for="SetType">Type</label>
-                                    <select id="typeSelect" data-setting="typeSelect">
-                                        <option value="0">Setpoint</option>
-                                        <option value="1">Other</option>
-                                    </select>
-                                    <label for="SetCutoff">Cutoff</label>
-                                    <input type="number" id="SetCutoff" data-setting="Cutoff" min="0" max="50" step="1"
-                                        title="Cutoff" value="0">
-                                </div>
-                                <div class="label label--vertical">Anti-Gravity
-                                    <div class="toggle-wrapper">
-                                        <label class="toggle">
-                                            <input type="checkbox" id="myToggle" checked>
-                                            <span class="slider"></span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="profile-controller-settings-table-inputs">
-                                    <label for="SetGain">Permanently Enable</label>
-                                    <div class="toggle-wrapper">
-                                        <label class="toggle">
-                                            <input type="checkbox" id="myToggle" checked>
-                                            <span class="slider"></span>
-                                        </label>
-                                    </div>
-                                    <label for="SetGain">Gain</label>
-                                    <input type="number" id="SetGain" data-setting="Gain" min="0" max="10" step=".1"
-                                        title="Gain" value="0">
-                                </div>
-                                <div class="label label--vertical">I Term Rotation</div>
-                                <div class="profile-controller-settings-table-inputs">
-                                    <div class="toggle-wrapper">
-                                        <label class="toggle">
-                                            <input type="checkbox" id="myToggle" checked>
-                                            <span class="slider"></span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="label label--vertical">Dynamic Damping</div>
-                                <div class="profile-controller-settings-table-inputs">
-                                    <label for="SetGain">Gain</label>
-                                    <input type="number" id="SetGain" data-setting="Gain" min="0" max="10" step=".1"
-                                        title="Gain" value="0">
-                                    <label for="SetAdvance">Advance</label>
-                                    <input type="number" id="SetAdvance" data-setting="Advance" min="0" max="10"
-                                        step=".1" title="Advance" value="0">
-                                </div> -->
                             </div>
                         </div>
                     </div>
@@ -744,96 +658,103 @@
                         <div class="config-header">Profile Dependent Filter Settings</div>
                         <div class="config-content">
                             <div class="profile-controller-settings-table">
-                                <!-- <div class="label">Feedforward</div>
+                                <div class="label label--vertical">Use D Term Slider</div>
                                 <div class="profile-controller-settings-table-inputs">
-                                    <label for="SetJitterReduction">Jitter Reduction</label>
-                                    <input type="number" id="SetJitterReduction" data-setting="JitterReduction" min="0"
-                                        max="50" step="1" title="Jitter Reduction" value="0">
-                                    <label for="SetSmoothness">Smoothness</label>
-                                    <input type="number" id="SetSmoothness" data-setting="Smoothness" min="0" max="50"
-                                        step="1" title="Smoothness" value="0">
-                                    <label for="SetAveraging">Averaging</label>
-                                    <select id="averagingSelect" data-setting="averagingSelect">
-                                        <option value="0">OFF</option>
-                                        <option value="1">ON</option>
-                                    </select>
-                                    <label for="SetBoost">Boost</label>
-                                    <input type="number" id="SetBoost" data-setting="Boost" min="0" max="50" step="1"
-                                        title="Boost" value="0">
-                                    <label for="SetMaxRateLimit">Max Rate Limit</label>
-                                    <input type="number" id="SetMaxRateLimit" data-setting="MaxRateLimit" min="0"
-                                        max="50" step="1" title="Max Rate Limit" value="0">
-                                    <label for="SetTransition">Transition</label>
-                                    <input type="number" id="SetTransition" data-setting="Transition" min="0" max="10"
-                                        step="0.01" title="Transition" value="0">
-                                </div>
-                                <div class="label label--vertical">I Term Relax
                                     <div class="toggle-wrapper">
                                         <label class="toggle">
-                                            <input type="checkbox" id="myToggle" checked>
+                                            <input type="checkbox" id="useDTermSlider" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="label">D Term Lowpass Filters</div>
+                                <div class="pid-gyro-lowpass-settings-table-inputs">
+                                    <div class="profile-controller-settings-table-inputs">
+                                        <label for="EnableDTermLowpass1">D Term Lowpass 1</label>
+                                        <div class="toggle-wrapper">
+                                            <label class="toggle">
+                                                <input type="checkbox" id="enableDTermLowpass1" checked>
+                                                <span class="slider"></span>
+                                            </label>
+                                        </div>
+                                        <label for="SetDTermLowpass1FilterMode">Mode</label>
+                                        <select id="SetDTermLowpass1FilterMode" data-setting="DTermLowpass1FilterMode">
+                                            <option value="0">DYNAMIC</option>
+                                            <option value="1">Other</option>
+                                        </select>
+                                        <label for="SetDTermLowpass1MinCutoffFrequency">Min Cutoff
+                                            Frequency (Hz)</label>
+                                        <input type="number" id="SetDTermLowpass1MinCutoffFrequency"
+                                            data-setting="DTermLowpass1MinCutoffFrequency" min="0" max="1000" step="1"
+                                            title="D Term Lowpass 1 Min Cutoff Frequency" value="0">
+                                        <label for="SetDTermLowpass1MaxCutoffFrequency">Max Cutoff
+                                            Frequency (Hz)</label>
+                                        <input type="number" id="SetDTermLowpass1MaxCutoffFrequency"
+                                            data-setting="DTermLowpass1MaxCutoffFrequency" min="0" max="1000" step="1"
+                                            title="D Term Lowpass 1 Max Cutoff Frequency" value="0">
+                                        <label for="SetDTermLowpass1DynamicCurveExpo">Dynamic Curve Expo</label>
+                                        <input type="number" id="SetDTermLowpass1DynamicCurveExpo"
+                                            data-setting="DTermLowpass1DynamicCurveExpo" min="0" max="1000" step="1"
+                                            title="D Term Lowpass 1 Dynamic Curve Expo" value="0">
+                                        <label for="SetDTermLowpass1FilterType">Filter Type</label>
+                                        <select id="SetDTermLowpass1FilterType" data-setting="DTermLowpass1FilterType">
+                                            <option value="0">PT1</option>
+                                            <option value="1">Other</option>
+                                        </select>
+                                    </div>
+                                    <div></div>
+                                    <div class="profile-controller-settings-table-inputs">
+                                        <label for="EnableDTermLowpass2">D Term Lowpass 2</label>
+                                        <div class="toggle-wrapper">
+                                            <label class="toggle">
+                                                <input type="checkbox" id="enableDTermLowpass2" checked>
+                                                <span class="slider"></span>
+                                            </label>
+                                        </div>
+                                        <label for="SetDTermLowpass2StaticCutoffFrequency">Static Cutoff
+                                            Frequency (Hz)</label>
+                                        <input type="number" id="SetDTermLowpass2StaticCutoffFrequency"
+                                            data-setting="DTermLowpass2StaticCutoffFrequency" min="0" max="1000"
+                                            step="1" title="D Term Lowpass 2 Static Cutoff Frequency" value="0">
+                                        <label for="SetDTermLowpass2FilterType">Filter Type</label>
+                                        <select id="SetDTermLowpass2FilterType" data-setting="DTermLowpass2FilterType">
+                                            <option value="0">PT1</option>
+                                            <option value="1">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="label">D Term Notch Filter</div>
+                                <div class="profile-controller-settings-table-inputs">
+                                    <!-- <label for="EnableDTermNotchFilter">D Term Notch Filter</label> -->
+                                    <div class="toggle-wrapper">
+                                        <label class="toggle">
+                                            <input type="checkbox" id="enableDTermNotchFilter" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="label label--vertical">Yaw Lowpass Filter
+                                    <div class="toggle-wrapper">
+                                        <label class="toggle">
+                                            <input type="checkbox" id="enableYawLowpassFilter" checked>
                                             <span class="slider"></span>
                                         </label>
                                     </div>
                                 </div>
                                 <div class="profile-controller-settings-table-inputs">
-                                    <label for="SetAxes">Axes</label>
-                                    <select id="axesSelect" data-setting="axesSelect">
-                                        <option value="0">RP</option>
-                                        <option value="1">RPY</option>
-                                    </select>
-                                    <label for="SetType">Type</label>
-                                    <select id="typeSelect" data-setting="typeSelect">
-                                        <option value="0">Setpoint</option>
-                                        <option value="1">Other</option>
-                                    </select>
-                                    <label for="SetCutoff">Cutoff</label>
-                                    <input type="number" id="SetCutoff" data-setting="Cutoff" min="0" max="50" step="1"
-                                        title="Cutoff" value="0">
+                                    <label for="SetYawLowpassFilterStaticCutoffFrequency">Static Cutoff
+                                        Frequency (Hz)</label>
+                                    <input type="number" id="SetYawLowpassFilterStaticCutoffFrequency"
+                                        data-setting="YawLowpassFilterStaticCutoffFrequency" min="0" max="1000" step="1"
+                                        title="Yaw Lowpass Filter Static Cutoff Frequency" value="0">
                                 </div>
-                                <div class="label label--vertical">Anti-Gravity
-                                    <div class="toggle-wrapper">
-                                        <label class="toggle">
-                                            <input type="checkbox" id="myToggle" checked>
-                                            <span class="slider"></span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="profile-controller-settings-table-inputs">
-                                    <label for="SetGain">Permanently Enable</label>
-                                    <div class="toggle-wrapper">
-                                        <label class="toggle">
-                                            <input type="checkbox" id="myToggle" checked>
-                                            <span class="slider"></span>
-                                        </label>
-                                    </div>
-                                    <label for="SetGain">Gain</label>
-                                    <input type="number" id="SetGain" data-setting="Gain" min="0" max="10" step=".1"
-                                        title="Gain" value="0">
-                                </div>
-                                <div class="label label--vertical">I Term Rotation</div>
-                                <div class="profile-controller-settings-table-inputs">
-                                    <div class="toggle-wrapper">
-                                        <label class="toggle">
-                                            <input type="checkbox" id="myToggle" checked>
-                                            <span class="slider"></span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="label label--vertical">Dynamic Damping</div>
-                                <div class="profile-controller-settings-table-inputs">
-                                    <label for="SetGain">Gain</label>
-                                    <input type="number" id="SetGain" data-setting="Gain" min="0" max="10" step=".1"
-                                        title="Gain" value="0">
-                                    <label for="SetAdvance">Advance</label>
-                                    <input type="number" id="SetAdvance" data-setting="Advance" min="0" max="10"
-                                        step=".1" title="Advance" value="0">
-                                </div> -->
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
     </div>
 
 </body>
