@@ -30,29 +30,14 @@ typedef enum
     CRSF_FRAMETYPE_RC_CHANNELS_PACKED = 0x16,
     CRSF_FRAMETYPE_ATTITUDE = 0x1E,
     CRSF_FRAMETYPE_FLIGHT_MODE = 0x21,
-
-    // Extended Header Frames, range: 0x28 to 0x96
     CRSF_FRAMETYPE_DEVICE_PING = 0x28,
     CRSF_FRAMETYPE_DEVICE_INFO = 0x29,
     CRSF_FRAMETYPE_PARAMETER_SETTINGS_ENTRY = 0x2B,
     CRSF_FRAMETYPE_PARAMETER_READ = 0x2C,
     CRSF_FRAMETYPE_PARAMETER_WRITE = 0x2D,
-    CRSF_FRAMETYPE_ELRS_STATUS = 0x2E, // ELRS good/bad packet count and status flags
-
+    CRSF_FRAMETYPE_ELRS_STATUS = 0x2E,
     CRSF_FRAMETYPE_COMMAND = 0x32,
     CRSF_FRAMETYPE_HANDSET = 0x3A,
-
-    // KISS frames
-    CRSF_FRAMETYPE_KISS_REQ  = 0x78,
-    CRSF_FRAMETYPE_KISS_RESP = 0x79,
-
-    // MSP commands
-    CRSF_FRAMETYPE_MSP_REQ = 0x7A,   // response request using msp sequence as command
-    CRSF_FRAMETYPE_MSP_RESP = 0x7B,  // reply with 58 byte chunked binary
-    CRSF_FRAMETYPE_MSP_WRITE = 0x7C, // write with 8 byte chunked binary (OpenTX outbound telemetry buffer limit)
-
-    // Ardupilot frames
-    CRSF_FRAMETYPE_ARDUPILOT_RESP = 0x80,
 } crsf_frame_type_e;
 
 //this struct maps the data into the CRSF Channels
@@ -76,7 +61,13 @@ typedef struct
     unsigned ch13 : 11;
     unsigned ch14 : 11;
     unsigned ch15 : 11;
-} __attribute__((packed)) crsf_channels_t;
+} __attribute__((packed)) crsf_channels_packed_t;
+
+typedef struct
+{
+	uint16_t ch[16];
+	uint8_t updated;
+} crsf_channels_t;
 
 typedef struct
 {
@@ -84,7 +75,6 @@ typedef struct
     uint8_t  len;
     uint8_t  type;
     uint8_t  payload[CRSF_MAX_PACKET_LEN];
-    uint8_t  crc;
 } crsf_frame_t;
 
 
@@ -124,5 +114,6 @@ void crsf_parse_byte(uint8_t byte);
 void crsf_handle_frame(const crsf_frame_t *frame, uint8_t payload_len);
 uint16_t crsf_to_us(uint16_t raw);
 void crsf_process_link_stats(const uint8_t *payload, uint8_t payload_len);
+void crsf_process_battery(const uint8_t *payload, uint8_t payload_len);
 
 #endif

@@ -1,8 +1,11 @@
 #include "CRSF_Comm.h"
 
-extern crsf_channels_t   crsf_channels;
-extern crsf_link_stats_t crsf_link_stats;
-extern crsf_battery_t    crsf_battery;
+
+
+//-------------------------- Processing Data/Packets Functions --------------------------
+ crsf_channels_t   crsf_channels;
+ crsf_link_stats_t crsf_link_stats;
+ crsf_battery_t    crsf_battery;
 
 //////////////////////////////////////////////////////////////
 /// Function: crsf_crc8
@@ -73,10 +76,11 @@ void crsf_parse_byte(uint8_t byte)
         case CRSF_STATE_READ_LEN:
             if (byte < 2 || byte > CRSF_MAX_PACKET_LEN + 2)
             {
-                /* Invalid length — reset and re-sync */
+                // Invalid length
                 state = CRSF_STATE_WAIT_SYNC;
                 break;
             }
+
             frame.len    = byte;
             expected_len = byte;
             buf_idx      = 0;
@@ -88,10 +92,9 @@ void crsf_parse_byte(uint8_t byte)
 
             if (buf_idx >= expected_len)
             {
-                /* Last accumulated byte is the CRC */
+                // Last byte is the CRC
                 uint8_t rx_crc   = ((uint8_t *)&frame.type)[expected_len - 1];
-                uint8_t calc_crc = crsf_crc8((uint8_t *)&frame.type,
-                                              expected_len - 1);
+                uint8_t calc_crc = crsf_crc8((uint8_t *)&frame.type, expected_len - 1);
 
                 if (rx_crc == calc_crc)
                 {
@@ -119,7 +122,6 @@ void crsf_parse_byte(uint8_t byte)
 ///
 /// Inputs:
 /// raw - 11-bit raw channel value from the packed payload
-///       Valid range: 172 (min) to 1811 (max)
 ///
 /// Outputs:
 /// uint16_t - Pulse width in microseconds (1000–2000 us)
@@ -146,32 +148,31 @@ uint16_t crsf_to_us(uint16_t raw)
 /// Outputs:
 /// None - Results written to the global crsf_channels struct
 ///////////////////////////////////////////////////////////////
-//void crsf_process_rc_channels(const uint8_t *payload, uint8_t payload_len)
-//{
-//    if (payload_len < 22) return;
-//
-//    const crsf_channels_packed_t *packed = (const crsf_channels_packed_t *)payload;
-//
-//    crsf_channels.ch[0]  = crsf_to_us(packed->ch0);
-//    crsf_channels.ch[1]  = crsf_to_us(packed->ch1);
-//    crsf_channels.ch[2]  = crsf_to_us(packed->ch2);
-//    crsf_channels.ch[3]  = crsf_to_us(packed->ch3);
-//    crsf_channels.ch[4]  = crsf_to_us(packed->ch4);
-//    crsf_channels.ch[5]  = crsf_to_us(packed->ch5);
-//    crsf_channels.ch[6]  = crsf_to_us(packed->ch6);
-//    crsf_channels.ch[7]  = crsf_to_us(packed->ch7);
-//    crsf_channels.ch[8]  = crsf_to_us(packed->ch8);
-//    crsf_channels.ch[9]  = crsf_to_us(packed->ch9);
-//    crsf_channels.ch[10] = crsf_to_us(packed->ch10);
-//    crsf_channels.ch[11] = crsf_to_us(packed->ch11);
-//    crsf_channels.ch[12] = crsf_to_us(packed->ch12);
-//    crsf_channels.ch[13] = crsf_to_us(packed->ch13);
-//    crsf_channels.ch[14] = crsf_to_us(packed->ch14);
-//    crsf_channels.ch[15] = crsf_to_us(packed->ch15);
-//
-//    crsf_channels.updated = 1;
-//}
+void crsf_process_rc_channels(const uint8_t *payload, uint8_t payload_len)
+{
+    if (payload_len < 22) return;
 
+    const crsf_channels_packed_t *packed = (const crsf_channels_packed_t *)payload;
+
+    crsf_channels.ch[0]  = crsf_to_us(packed->ch0);
+    crsf_channels.ch[1]  = crsf_to_us(packed->ch1);
+    crsf_channels.ch[2]  = crsf_to_us(packed->ch2);
+    crsf_channels.ch[3]  = crsf_to_us(packed->ch3);
+    crsf_channels.ch[4]  = crsf_to_us(packed->ch4);
+    crsf_channels.ch[5]  = crsf_to_us(packed->ch5);
+    crsf_channels.ch[6]  = crsf_to_us(packed->ch6);
+    crsf_channels.ch[7]  = crsf_to_us(packed->ch7);
+    crsf_channels.ch[8]  = crsf_to_us(packed->ch8);
+    crsf_channels.ch[9]  = crsf_to_us(packed->ch9);
+    crsf_channels.ch[10] = crsf_to_us(packed->ch10);
+    crsf_channels.ch[11] = crsf_to_us(packed->ch11);
+    crsf_channels.ch[12] = crsf_to_us(packed->ch12);
+    crsf_channels.ch[13] = crsf_to_us(packed->ch13);
+    crsf_channels.ch[14] = crsf_to_us(packed->ch14);
+    crsf_channels.ch[15] = crsf_to_us(packed->ch15);
+
+    crsf_channels.updated = 1;
+}
 
 //////////////////////////////////////////////////////////////
 /// Function: crsf_handle_frame
@@ -195,19 +196,19 @@ void crsf_handle_frame(const crsf_frame_t *frame, uint8_t payload_len)
     switch (frame->type)
     {
         case CRSF_FRAMETYPE_RC_CHANNELS_PACKED:
-           // crsf_process_rc_channels(frame->payload, payload_len);
+            crsf_process_rc_channels(frame->payload, payload_len);
             break;
 
         case CRSF_FRAMETYPE_LINK_STATISTICS:
-            //crsf_process_link_stats(frame->payload, payload_len);
+            crsf_process_link_stats(frame->payload, payload_len);
             break;
 
         case CRSF_FRAMETYPE_BATTERY_SENSOR:
-           //crsf_process_battery(frame->payload, payload_len);
+           crsf_process_battery(frame->payload, payload_len);
             break;
 
         default:
-            // Unknown or unhandled frame type — ignore
+            //unhandled frame type
             break;
     }
 }
@@ -243,3 +244,19 @@ void crsf_process_link_stats(const uint8_t *payload, uint8_t payload_len)
     crsf_link_stats.downlink_lq       = payload[8];
     crsf_link_stats.downlink_snr      = (int8_t)payload[9];
 }
+
+void crsf_process_battery(const uint8_t *payload, uint8_t payload_len)
+{
+    if (payload_len < 8) return;
+
+    crsf_battery.voltage  = (uint16_t)((payload[0] << 8) | payload[1]);
+    crsf_battery.current  = (uint16_t)((payload[2] << 8) | payload[3]);
+
+    // 24-bit big-endian
+    crsf_battery.capacity = (uint32_t)((payload[4] << 16) |(payload[5] << 8) | payload[6]);
+
+    crsf_battery.remaining = payload[7];
+}
+
+//-------------------------- USB Functions --------------------------
+
