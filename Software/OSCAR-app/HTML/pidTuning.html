@@ -91,69 +91,69 @@
                                 <div class="label">Roll</div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetRollProportional" data-setting="RollProportional"
-                                        min="0" max="150" step="1">
+                                        min="0" max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetRollIntegral" data-setting="RollIntegral" min="0"
-                                        max="150" step="1">
+                                        max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetRollDMax" data-setting="RollDMax" min="0" max="150"
-                                        step="1">
+                                        step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetRollDerivative" data-setting="RollDerivative" min="0"
-                                        max="150" step="1">
+                                        max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetRollFeedforward" data-setting="RollFeedforward" min="0"
-                                        max="150" step="1">
+                                        max="150" step="1" value="0">
                                 </div>
 
                                 <!-- Row 3: PITCH -->
                                 <div class="label">Pitch</div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetPitchProportional" data-setting="PitchProportional"
-                                        min="0" max="150" step="1" defaultValue="0">
+                                        min="0" max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetPitchIntegral" data-setting="PitchIntegral" min="0"
-                                        max="150" step="1" defaultValue="0">
+                                        max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetPitchDMax" data-setting="PitchDMax" min="0" max="150"
-                                        step="1" defaultValue="0">
+                                        step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetPitchDerivative" data-setting="PitchDerivative" min="0"
-                                        max="150" step="1" defaultValue="0">
+                                        max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetPitchFeedforward" data-setting="PitchFeedforward"
-                                        min="0" max="150" step="1" defaultValue="0">
+                                        min="0" max="150" step="1" value="0">
                                 </div>
 
                                 <!-- Row 4: YAW -->
                                 <div class="label">Yaw</div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetYawProportional" data-setting="YawProportional" min="0"
-                                        max="150" step="1">
+                                        max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetYawIntegral" data-setting="YawIntegral" min="0"
-                                        max="150" step="1">
+                                        max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetYawDMax" data-setting="YawDMax" min="0" max="150"
-                                        step="1">
+                                        step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetYawDerivative" data-setting="YawDerivative" min="0"
-                                        max="150" step="1">
+                                        max="150" step="1" value="0">
                                 </div>
                                 <div class="profile-pid-table-container">
                                     <input type="number" id="SetYawFeedforward" data-setting="YawFeedforward" min="0"
-                                        max="150" step="1">
+                                        max="150" step="1" value="0">
                                 </div>
                             </div>
                             <div class="profile-pid-gains-table">
@@ -214,16 +214,16 @@
                             <div class="profile-pid-angle-horizon-table">
                                 <div class="label" for="SetAngleStrength">Angle Strength</div>
                                 <input type="number" id="SetAngleStrength" data-setting="AngleStrength" min="0" max="50"
-                                    step="1" title="Angle Strength">
+                                    step="1" title="Angle Strength" value="0">
                                 <div class="label" for="SetAngleLimit">Angle Limit</div>
                                 <input type="number" id="SetAngleLimit" data-setting="AngleLimit" min="0" max="50"
-                                    step="1" title="Angle Limit">
+                                    step="1" title="Angle Limit" value="0">
                                 <div class="label" for="SetHorizonStrength">Horizon Strength</div>
                                 <input type="number" id="SetHorizonStrength" data-setting="HorizonStrength" min="0"
-                                    max="50" step="1" title="Horizon Strength">
+                                    max="50" step="1" title="Horizon Strength" value="0">
                                 <div class="label" for="SetHorizonTransition">Horizon Transition</div>
                                 <input type="number" id="SetHorizonTransition" data-setting="HorizonTransition" min="0"
-                                    max="10" step="0.01" title="Horizon Transition">
+                                    max="10" step="0.01" title="Horizon Transition" value="0">
                             </div>
                         </div>
                     </div>
@@ -235,11 +235,11 @@
                                 <div class="label" for="SetTPARate">TPA Rate (%)</div>
                                 <div class="label" for="SetTPABreakpoint">TPA Breakpoint (µs)</div>
                                 <input type="number" id="SetTPAMode" data-setting="TPAMode" min="0" max="50" step="1"
-                                    title="TPA Mode">
+                                    value="0" title="TPA Mode">
                                 <input type="number" id="SetTPARate" data-setting="TPARate" min="0" max="50" step="1"
-                                    title="TPA Rate">
+                                    value="0" title="TPA Rate">
                                 <input type="number" id="SetTPABreakpoint" data-setting="TPABreakpoint" min="0" max="50"
-                                    step="1" title="TPA Breakpoint (µs)">
+                                    step="1" value="0" title="TPA Breakpoint (µs)">
                             </div>
                         </div>
                     </div>
@@ -254,7 +254,7 @@
                                 </select>
                                 <div class="label" for="SetAcroTrainerAngleLimit">Acro Trainer Angle Limit</div>
                                 <input type="number" id="SetAcroTrainerAngleLimit" data-setting="AcroTrainerAngleLimit"
-                                    min="0" max="50" step="1" title="Acro Trainer Angle Limit">
+                                    min="0" max="50" step="1" title="Acro Trainer Angle Limit" value="0">
                                 <div class="label" for="SetIntegratedYaw">Integrated Yaw</div>
                                 <div class="toggle-wrapper">
                                     <label class="toggle">
@@ -264,7 +264,7 @@
                                 </div>
                                 <div class="label" for="SetAbsoluteControl">Absolute Control</div>
                                 <input type="number" id="SetAbsoluteControl" data-setting="AbsoluteControl" min="0"
-                                    max="50" step="1" title="Absolute Control">
+                                    max="50" step="1" title="Absolute Control" value="0">
                             </div>
                         </div>
                     </div>
@@ -279,10 +279,10 @@
                                 <div class="profile-controller-settings-table-inputs">
                                     <label for="SetJitterReduction">Jitter Reduction</label>
                                     <input type="number" id="SetJitterReduction" data-setting="JitterReduction" min="0"
-                                        max="50" step="1" title="Jitter Reduction">
+                                        max="50" step="1" title="Jitter Reduction" value="0">
                                     <label for="SetSmoothness">Smoothness</label>
                                     <input type="number" id="SetSmoothness" data-setting="Smoothness" min="0" max="50"
-                                        step="1" title="Smoothness">
+                                        step="1" title="Smoothness" value="0">
                                     <label for="SetAveraging">Averaging</label>
                                     <select id="averagingSelect" data-setting="averagingSelect">
                                         <option value="0">OFF</option>
@@ -290,13 +290,13 @@
                                     </select>
                                     <label for="SetBoost">Boost</label>
                                     <input type="number" id="SetBoost" data-setting="Boost" min="0" max="50" step="1"
-                                        title="Boost">
+                                        title="Boost" value="0">
                                     <label for="SetMaxRateLimit">Max Rate Limit</label>
                                     <input type="number" id="SetMaxRateLimit" data-setting="MaxRateLimit" min="0"
-                                        max="50" step="1" title="Max Rate Limit">
+                                        max="50" step="1" title="Max Rate Limit" value="0">
                                     <label for="SetTransition">Transition</label>
                                     <input type="number" id="SetTransition" data-setting="Transition" min="0" max="10"
-                                        step="0.01" title="Transition">
+                                        step="0.01" title="Transition" value="0">
                                 </div>
                                 <div class="label label--vertical">I Term Relax
                                     <div class="toggle-wrapper">
@@ -319,7 +319,7 @@
                                     </select>
                                     <label for="SetCutoff">Cutoff</label>
                                     <input type="number" id="SetCutoff" data-setting="Cutoff" min="0" max="50" step="1"
-                                        title="Cutoff">
+                                        title="Cutoff" value="0">
                                 </div>
                                 <div class="label label--vertical">Anti-Gravity
                                     <div class="toggle-wrapper">
@@ -339,7 +339,7 @@
                                     </div>
                                     <label for="SetGain">Gain</label>
                                     <input type="number" id="SetGain" data-setting="Gain" min="0" max="10" step=".1"
-                                        title="Gain">
+                                        title="Gain" value="0">
                                 </div>
                                 <div class="label label--vertical">I Term Rotation</div>
                                 <div class="profile-controller-settings-table-inputs">
@@ -354,10 +354,10 @@
                                 <div class="profile-controller-settings-table-inputs">
                                     <label for="SetGain">Gain</label>
                                     <input type="number" id="SetGain" data-setting="Gain" min="0" max="10" step=".1"
-                                        title="Gain">
+                                        title="Gain" value="0">
                                     <label for="SetAdvance">Advance</label>
                                     <input type="number" id="SetAdvance" data-setting="Advance" min="0" max="10"
-                                        step=".1" title="Advance">
+                                        step=".1" title="Advance" value="0">
                                 </div>
                             </div>
                         </div>
@@ -368,13 +368,13 @@
                             <div class="profile-throttle-settings-table">
                                 <div class="label" for="SetThrottleBoost">Throttle Boost</div>
                                 <input type="number" id="SetThrottleBoost" data-setting="ThrottleBoost" min="0" max="50"
-                                    step="1" title="Throttle Boost">
+                                    step="1" title="Throttle Boost" value="0">
                                 <div class="label" for="SetMotorOutputLimit">Motor Output Limit</div>
                                 <input type="number" id="SetMotorOutputLimit" data-setting="MotorOutputLimit" min="0"
-                                    max="50" step="1" title="Motor Output Limit">
+                                    max="50" step="1" title="Motor Output Limit" value="0">
                                 <div class="label" for="SetDynamicIdleValue">Dynamic Idle Value (x100 RPM)</div>
                                 <input type="number" id="SetDynamicIdleValue" data-setting="DynamicIdleValue" min="0"
-                                    max="50" step="1" title="Dynamic Idle Value">
+                                    max="50" step="1" title="Dynamic Idle Value" value="0">
                                 <div class="label" for="SetVbatSagCompensation">Vbat Sag Compensation</div>
                                 <div class="toggle-wrapper">
                                     <label class="toggle">
@@ -418,59 +418,79 @@
 
                                 <!-- Row 2: ROLL -->
                                 <div class="label">Roll</div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetRollProportional" data-setting="RollProportional"
-                                        min="0" max="150" step="1">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetRollCenterSensitivity"
+                                        data-setting="RollCenterSensitivity" min="0" max="100" step="1" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetRollIntegral" data-setting="RollIntegral" min="0"
-                                        max="150" step="1">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetRollMaxRate" data-setting="RollMaxRate" min="0"
+                                        max="150" step="1" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetRollDMax" data-setting="RollDMax" min="0" max="150"
-                                        step="1">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetRollExpo" data-setting="RollExpo" min="0" max="0.5"
+                                        step="0.01" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetRollDerivative" data-setting="RollDerivative" min="0"
-                                        max="150" step="1">
+                                <div class="pid-rateprofile-table-container">
+                                    <span class="maxVelValue"></span>
                                 </div>
 
                                 <!-- Row 3: PITCH -->
                                 <div class="label">Pitch</div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetPitchProportional" data-setting="PitchProportional"
-                                        min="0" max="150" step="1" defaultValue="0">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetPitchCenterSensitivity"
+                                        data-setting="PitchCenterSensitivity" min="0" max="100" step="1" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetPitchIntegral" data-setting="PitchIntegral" min="0"
-                                        max="150" step="1" defaultValue="0">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetPitchMaxRate" data-setting="PitchMaxRate" min="0"
+                                        max="150" step="1" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetPitchDMax" data-setting="PitchDMax" min="0" max="150"
-                                        step="1" defaultValue="0">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetPitchExpo" data-setting="PitchExpo" min="0" max="0.5"
+                                        step="0.01" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetPitchDerivative" data-setting="PitchDerivative" min="0"
-                                        max="150" step="1" defaultValue="0">
+                                <div class="pid-rateprofile-table-container">
+                                    <span class="maxVelValue"></span>
                                 </div>
 
                                 <!-- Row 4: YAW -->
                                 <div class="label">Yaw</div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetYawProportional" data-setting="YawProportional" min="0"
-                                        max="150" step="1">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetYawCenterSensitivity"
+                                        data-setting="YawCenterSensitivity" min="0" max="100" step="1" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetYawIntegral" data-setting="YawIntegral" min="0"
-                                        max="150" step="1">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetYawMaxRate" data-setting="YawMaxRate" min="0" max="150"
+                                        step="1" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetYawDMax" data-setting="YawDMax" min="0" max="150"
-                                        step="1">
+                                <div class="pid-rateprofile-table-container">
+                                    <input type="number" id="SetYawExpo" data-setting="YawExpo" min="0" max="0.5"
+                                        step="0.01" value="0">
                                 </div>
-                                <div class="profile-pid-table-container">
-                                    <input type="number" id="SetYawDerivative" data-setting="YawDerivative" min="0"
-                                        max="150" step="1">
+                                <div class="pid-rateprofile-table-container">
+                                    <span class="maxVelValue"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="config-box">
+                        <div class="config-header">Throttle</div>
+                        <div class="config-content">
+                            <div class="config-content">
+                                <div class="profile-throttle-settings-table">
+                                    <div class="label" for="SetThrottleLimit">Throttle Limit</div>
+                                    <select id="throttleLimitSelect" data-setting="throttleLimitSelect">
+                                        <option value="0">OFF</option>
+                                        <option value="1">ON</option>
+                                    </select>
+                                    <div class="label" for="SetThrottleLimitPct">Throttle Limit %</div>
+                                    <input type="number" id="SetThrottleLimitPct" data-setting="ThrottleLimitPct"
+                                        min="0" max="100" step="1" title="Throttle Limit %" value="0">
+                                    <div class="label" for="SetThrottleMID">Throttle MID</div>
+                                    <input type="number" id="SetThrottleMID" data-setting="ThrottleMID" min="0"
+                                        max="100" step="0.01" title="Throttle MID" value="0.00">
+                                    <div class="label" for="SetThrottleEXPO">Throttle EXPO</div>
+                                    <input type="number" id="SetThrottleEXPO" data-setting="ThrottleEXPO" min="0"
+                                        max="100" step="0.01" title="Throttle EXPO" value="0.00">
                                 </div>
                             </div>
                         </div>
@@ -478,13 +498,18 @@
                 </div>
                 <div class="pid-right-column">
                     <div class="config-box">
-                        <div class="config-header">Rates Preview</div>
+                        <div class="config-header">Rates Previews</div>
                         <div class="config-content">
                             <!-- Placeholder for rates preview graph or visualization -->
-                            <p>Rates preview graph will be displayed here. Here's an example:</p>
+                            <p>Rates preview graph and 3D gyro view will be displayed here. Here's an example:</p>
                             <div class="gyro-image-container">
                                 <div id="gyro-3d-view">
-                                    <img src="../images/RatesPreview.png" alt="Gyro Preview" id="gyro-preview-image">
+                                    <img src="../images/RatesPreview.png" alt="Gyro Preview" id="gyro-preview-image"
+                                        width="400">
+                                </div>
+                                <div id="gyro-3d-view">
+                                    <img src="../images/ratesPreview2.png" alt="Gyro Preview 2" id="gyro-preview-image"
+                                        width="400">
                                 </div>
                             </div>
                         </div>

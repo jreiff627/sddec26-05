@@ -26,6 +26,7 @@ window.onload = function () {
         openTab(buttons[0].dataset.tab, buttons[0]);
     }
 
+    // Add event listeners to all range sliders to update their value display
     const sliders = document.querySelectorAll('.range-control input[type="range"]');
 
     sliders.forEach(slider => {
@@ -36,5 +37,24 @@ window.onload = function () {
         slider.addEventListener('input', () => {
             valueEl.textContent = slider.value;
         });
+    });
+
+    // Add event listeners to MaxRate inputs to update their Max Vel display
+    const maxRateInputs = document.querySelectorAll('input[id*="MaxRate"]');
+    maxRateInputs.forEach(input => {
+        const container = input.parentElement;
+        const table = container.parentElement;
+        const containers = table.querySelectorAll('.pid-rateprofile-table-container');
+        const index = Array.from(containers).indexOf(container);
+        if (index % 4 === 1) { // MaxRate is the second container in each row (index 1, 5, 9)
+            const maxVelContainer = containers[index + 2];
+            const span = maxVelContainer.querySelector('.maxVelValue');
+            if (span) {
+                span.textContent = input.value;
+                input.addEventListener('input', () => {
+                    span.textContent = input.value;
+                });
+            }
+        }
     });
 };
