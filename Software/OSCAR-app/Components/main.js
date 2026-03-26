@@ -35,6 +35,8 @@ const { Worker } = require('worker_threads');
 const addonPath = path.join(__dirname, '../build/Release/serial_addon.node');
 const workerPath = path.join(__dirname, 'addonWorker.js');
 
+if (require('electron-squirrel-startup')) app.quit();
+
 let addonWorker = null;
 let pendingRequests = new Map();
 let requestId = 0;
