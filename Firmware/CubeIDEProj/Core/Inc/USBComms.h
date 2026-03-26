@@ -15,6 +15,7 @@
 #include "cJSON.h"
 #include "usbd_cdc_if.h"
 #include "CRC.h"
+#include "dshot.h"
 
 
 //Variables/////////////
@@ -31,24 +32,43 @@ typedef enum
 	e_GetConnection =				0x8000u,
 
 	//Power and Battery Section
-	e_SetVoltMeterSource =			0x8001u,
-	e_SetCurrentMeterSource =		0x8002u,
-	e_SetMinCellVoltage =			0x8003u,
-	e_SetWarningCellVoltage =		0x8004u,
-	e_SetBatteryCapacity =			0x8005u,
-	e_SetVoltageCalibrationOffset =	0x8006u,
-	e_SetCurrentScale =				0x8007u,
-	e_SetCurrentOffset =			0x8008u,
+	e_SetVoltMeterSource =				0x8001u,
+	e_SetCurrentMeterSource =			0x8002u,
+	e_SetMinCellVoltage =				0x8003u,
+	e_SetWarningCellVoltage =			0x8004u,
+	e_SetBatteryCapacity =				0x8005u,
+	e_SetVoltageCalibrationOffset =		0x8006u,
+	e_SetCurrentScale =					0x8007u,
+	e_SetCurrentOffset =				0x8008u,
 
-	e_GetInitalValuesVolt =			0x8009u,
+	e_GetInitalValuesVolt =				0x8009u,
 
 	//Power and Battery Section - Power State info
-	e_GetPowerStateConnection =		0x800Au,
-	e_GetPowerStateBatVolt = 		0x800Bu,
-	e_GetPowerStatemAhUsed =  		0x800Cu,
-	e_GetPowerStateCurrentDraw =	0x800Du,
+	e_GetPowerStateConnection =			0x800Au,
+	e_GetPowerStateBatVolt = 			0x800Bu,
+	e_GetPowerStatemAhUsed =  			0x800Cu,
+	e_GetPowerStateCurrentDraw =		0x800Du,
 
+	//Motor Section - ESC / Motor Features
+	e_SetDShotSpeed =					0x8400u,
+	e_SetMotorStop =					0x8401u,
+	e_ReleaseMotorStop =				0x8402u,
+	e_SetUARTTelemetryLineEnabled =		0x8403u,
+	e_SetUARTTelemetryLineDisabled =	0x8404u,
 
+	//Motor Section - Motor Direction
+	e_SetMotorsReversed = 				0x8405u,
+	e_SetMotorsDefault = 				0x8406u,
+
+	//Motor Section - Motor Outputs
+	e_SetMotorOneThrottle =				0x8407u,
+	e_SetMotorTwoThrottle =				0x8408u,
+	e_SetMotorThreeThrottle =			0x8409u,
+	e_SetMotorFourThrottle =			0x840Au,
+
+	//Motor Section - Motor Control
+	e_SetMotorControlEnable =			0x840Bu,
+	e_SetMotorControlDisable =			0x840Cu,
 
 } RecieveMessageType;
 
@@ -76,6 +96,27 @@ typedef enum
 	e_ResGetPowerStateBatVolt = 		0x500Bu,
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
+
+	//Motor Section
+	e_ResSetDShotSpeed =				0x5400u,
+	e_ResSetMotorStop =					0x5401u,
+	e_ResReleaseMotorStop =				0x5402u,
+	e_ResSetUARTTelemetryLineEnabled =	0x5403u,
+	e_ResSetUARTTelemetryLineDisabled =	0x5404u,
+
+	//Motor Section - Motor Direction
+	e_ResSetMotorsReversed = 			0x5405u,
+	e_ResSetMotorsDefault = 			0x5406u,
+
+	//Motor Section - Motor Outputs
+	e_ResSetMotorOneThrottle =			0x5407u,
+	e_ResSetMotorTwoThrottle =			0x5408u,
+	e_ResSetMotorThreeThrottle =		0x5409u,
+	e_ResSetMotorFourThrottle =			0x540Au,
+
+	//Motor Section - Motor Control
+	e_ResSetMotorControlEnable =		0x540Bu,
+	e_ResSetMotorControlDisable =		0x540Cu,
 
 } ResponseMessageType;
 

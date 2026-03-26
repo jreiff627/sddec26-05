@@ -40,6 +40,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
 
+
 	CRC_Check = CRC_crc16_ccitt(Buf, *Len - 2);
 
 	if(CRC_Check == (((uint16_t)Buf[*Len -2] << 8) | Buf[*Len - 1]))
@@ -232,6 +233,151 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				break;
 			}
 
+			case(e_SetDShotSpeed):
+			{
+				//Process Data
+				uint8_t* data = &Buf[6];
+				dshot_type_e DShotSpeed = (dshot_type_e)data[0];
+				dshot_init(DShotSpeed);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetDShotSpeed", "Done");
+				ResponseCmd = e_ResSetDShotSpeed;
+				break;
+			}
+
+			case(e_SetMotorStop):
+			{
+				zero_throttle();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorStop", "Done");
+				ResponseCmd = e_ResSetMotorStop;
+				break;
+			}
+
+			case(e_ReleaseMotorStop):
+			{
+				// TODO:
+				// spin at idle speed
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ReleaseMotorStop", "Done");
+				ResponseCmd = e_ResSetMotorStop;
+				break;
+			}
+
+			case(e_SetUARTTelemetryLineEnabled):
+			{
+				enable_UART_telemetry();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetUARTTelemetryLineEnabled", "Done");
+				ResponseCmd = e_ResSetUARTTelemetryLineEnabled;
+				break;
+			}
+
+			case(e_SetUARTTelemetryLineDisabled):
+			{
+				enable_UART_telemetry();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetUARTTelemetryLineDisabled", "Done");
+				ResponseCmd = e_ResSetUARTTelemetryLineDisabled;
+				break;
+			}
+
+			case(e_SetMotorsReversed):
+			{
+				switch_motor_direction_reverse();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorsReversed", "Done");
+				ResponseCmd = e_ResSetMotorsReversed;
+				break;
+			}
+
+			case(e_SetMotorsDefault):
+			{
+				switch_motor_direction_default();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorsDefault", "Done");
+				ResponseCmd = e_ResSetMotorsDefault;
+				break;
+			}
+
+			case(e_SetMotorOneThrottle):
+			{
+				//Process Data
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = (uint16_t)data[0];
+				dshot_write_motor_one(motor_value);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorOneThrottle", "Done");
+				ResponseCmd = e_ResSetMotorOneThrottle;
+				break;
+			}
+
+			case(e_SetMotorTwoThrottle):
+			{
+				//Process Data
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = (uint16_t)data[0];
+				dshot_write_motor_two(motor_value);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorTwoThrottle", "Done");
+				ResponseCmd = e_ResSetMotorTwoThrottle;
+				break;
+			}
+
+			case(e_SetMotorThreeThrottle):
+			{
+				//Process Data
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = (uint16_t)data[0];
+				dshot_write_motor_three(motor_value);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorThreeThrottle", "Done");
+				ResponseCmd = e_ResSetMotorThreeThrottle;
+				break;
+			}
+
+			case(e_SetMotorFourThrottle):
+			{
+				//Process Data
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = (uint16_t)data[0];
+				dshot_write_motor_four(motor_value);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorFourThrottle", "Done");
+				ResponseCmd = e_ResSetMotorFourThrottle;
+				break;
+			}
+
+			case(e_SetMotorControlEnable):
+			{
+				arm();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorControlEnable", "Done");
+				ResponseCmd = e_ResSetMotorControlEnable;
+				break;
+			}
+
+			case(e_SetMotorControlDisable):
+			{
+				zero_throttle();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorControlDisable", "Done");
+				ResponseCmd = e_ResSetMotorControlDisable;
+				break;
+			}
 
 			default:
 			{

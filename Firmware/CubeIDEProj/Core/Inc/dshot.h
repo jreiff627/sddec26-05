@@ -97,10 +97,25 @@ typedef enum
     DSHOT600
 } dshot_type_e;
 
+// Enable telemetry bit
+typedef enum
+{
+	TELEM_DISABLE,
+	TELEM_ENABLE,
+} telemetry_enabled_e;
+
 /* Functions */
 void dshot_init(dshot_type_e dshot_type);
 void dshot_write(uint16_t* motor_value);
+void dshot_write_motor_one(uint16_t motor_value);
+void dshot_write_motor_two(uint16_t motor_value);
+void dshot_write_motor_three(uint16_t motor_value);
+void dshot_write_motor_four(uint16_t motor_value);
 void arm();
-
+void zero_throttle();
+void enable_UART_telemetry();
+void disable_UART_telemetry();
+void switch_motor_direction_reverse();
+void switch_motor_direction_default();
 
 #endif /* DSHOT_H */

@@ -13,6 +13,8 @@ static uint32_t motor2_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor3_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor4_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 
+static telemetry_enabled_e telemetry_enabled;
+
 
 /* Static functions */
 // dshot init
@@ -27,18 +29,25 @@ static uint16_t dshot_prepare_packet(uint16_t value);
 static void dshot_prepare_dmabuffer(uint32_t* motor_dmabuffer, uint16_t value);
 static void dshot_prepare_dmabuffer_all();
 static void dshot_dma_start();
+static void dshot_dma_start_motor_one();
+static void dshot_dma_start_motor_two();
+static void dshot_dma_start_motor_three();
+static void dshot_dma_start_motor_four();
 static void dshot_enable_dma_request();
+static void dshot_enable_dma_request_motor_one();
+static void dshot_enable_dma_request_motor_two();
+static void dshot_enable_dma_request_motor_three();
+static void dshot_enable_dma_request_motor_four();
 
 // dshot special functions
- void beep_one();
+static void beep_one();
 static void beep_two();
 static void beep_three();
-static void zero_throttle();
-
 
 /* Functions */
 void dshot_init(dshot_type_e dshot_type)
 {
+	telemetry_enabled = TELEM_DISABLE;
 	dshot_set_timer(dshot_type);
 	dshot_put_tc_callback_function();
 	dshot_start_pwm();
@@ -51,6 +60,80 @@ void dshot_write(uint16_t* motor_value)
 	dshot_enable_dma_request();
 
 
+}
+
+void dshot_write_motor_one(uint16_t motor_value)
+{
+	dshot_prepare_dmabuffer(motor1_dmabuffer, motor_value);
+	dshot_dma_start_motor_one();
+	dshot_enable_dma_request_motor_one();
+}
+
+void dshot_write_motor_two(uint16_t motor_value)
+{
+	dshot_prepare_dmabuffer(motor2_dmabuffer, motor_value);
+	dshot_dma_start_motor_two();
+	dshot_enable_dma_request_motor_two();
+}
+
+void dshot_write_motor_three(uint16_t motor_value)
+{
+	dshot_prepare_dmabuffer(motor3_dmabuffer, motor_value);
+	dshot_dma_start_motor_three();
+	dshot_enable_dma_request_motor_three();
+}
+
+void dshot_write_motor_four(uint16_t motor_value)
+{
+	dshot_prepare_dmabuffer(motor4_dmabuffer, motor_value);
+	dshot_dma_start_motor_four();
+	dshot_enable_dma_request_motor_four();
+}
+
+void arm()
+{
+	beep_one();
+	//260 ms ?
+	osDelay(260);
+	beep_two();
+	//260 ms ?
+	osDelay(260);
+	beep_three();
+	//260 ms ?
+	osDelay(260);
+
+	zero_throttle();
+	//520 ms ? for the low beep and high beep
+	osDelay(520);
+}
+
+void zero_throttle()
+{
+	uint16_t motor_values[] = {DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP};
+	dshot_write(motor_values);
+}
+
+void enable_UART_telemetry()
+{
+	telemetry_enabled = TELEM_ENABLE;
+}
+
+
+void disable_UART_telemetry()
+{
+	telemetry_enabled = TELEM_DISABLE;
+}
+
+void switch_motor_direction_reverse()
+{
+	uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2};
+	dshot_write(motor_values);
+}
+
+void switch_motor_direction_default()
+{
+	uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1};
+	dshot_write(motor_values);
 }
 
 
@@ -132,9 +215,8 @@ static void dshot_start_pwm()
 static uint16_t dshot_prepare_packet(uint16_t value)
 {
 	uint16_t packet;
-	bool dshot_telemetry = false;
 
-	packet = (value << 1) | (dshot_telemetry ? 1 : 0);
+	packet = (value << 1) | (telemetry_enabled);
 
 	// compute checksum
 	unsigned csum = packet;
@@ -195,8 +277,38 @@ static void dshot_dma_start()
 	  {
 		Error_Handler();
 	  }
+}
 
+static void dshot_dma_start_motor_one()
+{
+	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
+	  {
+		Error_Handler();
+	  }
+}
 
+static void dshot_dma_start_motor_two()
+{
+	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC2], (uint32_t)motor2_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR2, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
+	  {
+		Error_Handler();
+	  }
+}
+
+static void dshot_dma_start_motor_three()
+{
+	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC3], (uint32_t)motor3_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR3, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
+	  {
+		Error_Handler();
+	  }
+}
+
+static void dshot_dma_start_motor_four()
+{
+	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC4], (uint32_t)motor4_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR4, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
+	  {
+		Error_Handler();
+	  }
 }
 
 static void dshot_enable_dma_request()
@@ -207,24 +319,27 @@ static void dshot_enable_dma_request()
 	__HAL_TIM_ENABLE_DMA(MOTOR_TIM, TIM_DMA_CC4);
 }
 
-void arm()
+static void dshot_enable_dma_request_motor_one()
 {
-	beep_one();
-	//260 ms ?
-	osDelay(260);
-	beep_two();
-	//260 ms ?
-	osDelay(260);
-	beep_three();
-	//260 ms ?
-	osDelay(260);
-
-	zero_throttle();
-	//520 ms ? for the low beep and high beep
-	osDelay(520);
+	__HAL_TIM_ENABLE_DMA(MOTOR_TIM, TIM_DMA_CC1);
 }
 
-void beep_one()
+static void dshot_enable_dma_request_motor_two()
+{
+	__HAL_TIM_ENABLE_DMA(MOTOR_TIM, TIM_DMA_CC2);
+}
+
+static void dshot_enable_dma_request_motor_three()
+{
+	__HAL_TIM_ENABLE_DMA(MOTOR_TIM, TIM_DMA_CC3);
+}
+
+static void dshot_enable_dma_request_motor_four()
+{
+	__HAL_TIM_ENABLE_DMA(MOTOR_TIM, TIM_DMA_CC4);
+}
+
+static void beep_one()
 {
 	uint16_t motor_values[] = {DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1, DSHOT_CMD_BEEP1};
 	dshot_write(motor_values);
@@ -239,11 +354,5 @@ static void beep_two()
 static void beep_three()
 {
 	uint16_t motor_values[] = {DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3};
-	dshot_write(motor_values);
-}
-
-static void zero_throttle()
-{
-	uint16_t motor_values[] = {DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP, DSHOT_CMD_MOTOR_STOP};
 	dshot_write(motor_values);
 }
