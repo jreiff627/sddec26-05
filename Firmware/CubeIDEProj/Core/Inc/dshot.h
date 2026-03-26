@@ -88,6 +88,9 @@ extern TIM_HandleTypeDef htim3;
 #define DSHOT_CMD_SIGNAL_LINE_ERPM_TELEMETRY					46	// 100erpm per LSB, 409500erpm max
 #define DSHOT_CMD_SIGNAL_LINE_ERPM_PERIOD_TELEMETRY				47	// 16µs per LSB, 65520µs max
 
+// Idle throttle value
+#define DSHOT_STATIC_IDLE_THROTTLE_VALUE						158 // 5.5% of the throttle range
+
 
 /* Enumeration */
 typedef enum
@@ -117,5 +120,6 @@ void enable_UART_telemetry();
 void disable_UART_telemetry();
 void switch_motor_direction_reverse();
 void switch_motor_direction_default();
+void dshot_idle_motor();
 
 #endif /* DSHOT_H */

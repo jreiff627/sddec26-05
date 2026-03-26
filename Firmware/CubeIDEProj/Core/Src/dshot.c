@@ -137,6 +137,13 @@ void switch_motor_direction_default()
 }
 
 
+void dshot_idle_motor()
+{
+	uint16_t motor_values[] = {DSHOT_STATIC_IDLE_THROTTLE_VALUE, DSHOT_STATIC_IDLE_THROTTLE_VALUE, DSHOT_STATIC_IDLE_THROTTLE_VALUE, DSHOT_STATIC_IDLE_THROTTLE_VALUE};
+	dshot_write(motor_values);
+}
+
+
 /* Static functions */
 static uint32_t dshot_choose_type(dshot_type_e dshot_type)
 {
