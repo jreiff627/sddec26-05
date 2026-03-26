@@ -29,6 +29,7 @@
 #include "usbd_cdc_if.h"
 #include "String.h"
 #include "CRC.h"
+#include "CRSF_Comm.h"
 
 
 /* USER CODE END Includes */
@@ -60,6 +61,7 @@ SPI_HandleTypeDef hspi1;
 TIM_HandleTypeDef htim12;
 
 UART_HandleTypeDef huart8;
+UART_HandleTypeDef huart2;
 
 /* Definitions for LEDTask1 */
 osThreadId_t LEDTask1Handle;
@@ -98,6 +100,7 @@ static void MX_I2C3_Init(void);
 static void MX_TIM12_Init(void);
 static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
+static void MX_USART2_UART_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
@@ -156,38 +159,27 @@ int main(void)
   MX_TIM12_Init();
   MX_UART8_Init();
   MX_SPI1_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
 
   MX_USB_DEVICE_Init();
-  /*
-  printf("Scanning I2C bus...");
-  HAL_StatusTypeDef result;
-  uint8_t i;
-  for (i=1; i<128; i++)
+
+  crsf_uart_init();
+  extern crsf_channels_t   crsf_channels;
+  uint16_t throttle, roll, pitch, yaw = 0;
+
+  while (1)
   {
-	 HAL_Delay(5);
-    result = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 2);
+      if (crsf_channels.updated)
+      {
+          crsf_channels.updated = 0;
 
-    if (result == HAL_OK) // Sensor responded with ACK!
-    {
-        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-    }
+           throttle = crsf_channels.ch[2];
+           roll     = crsf_channels.ch[0];
+           pitch    = crsf_channels.ch[1];
+           yaw      = crsf_channels.ch[3];
+      }
   }
-  printf("Scan complete.\r\n");
-  */
-  	 //INA219_init();
-
-//     if (ENS220_init() != 0 ) { printf("ENS220 init failed!\n");}
-//
-//  	  HAL_Delay(10);
-//
-//      printf("Initializing BMI323...\n");
-//      if (BMI323_fullConfig() != 0) {
-//          printf("BMI323 init failed!\n");
-//          Error_Handler();
-//      }
-
-
 
 
   /* USER CODE END 2 */
@@ -671,6 +663,54 @@ static void MX_UART8_Init(void)
 }
 
 /**
+  * @brief USART2 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART2_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART2_Init 0 */
+
+  /* USER CODE END USART2_Init 0 */
+
+  /* USER CODE BEGIN USART2_Init 1 */
+
+  /* USER CODE END USART2_Init 1 */
+  huart2.Instance = USART2;
+  huart2.Init.BaudRate = 420000;
+  huart2.Init.WordLength = UART_WORDLENGTH_8B;
+  huart2.Init.StopBits = UART_STOPBITS_1;
+  huart2.Init.Parity = UART_PARITY_NONE;
+  huart2.Init.Mode = UART_MODE_TX_RX;
+  huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart2.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart2.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart2.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  if (HAL_UART_Init(&huart2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&huart2, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&huart2, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&huart2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART2_Init 2 */
+
+  /* USER CODE END USART2_Init 2 */
+
+}
+
+/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
@@ -687,6 +727,7 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOE_CLK_ENABLE();
+  __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOA, GPS_NRST_Pin|GPS_LNEn_Pin, GPIO_PIN_RESET);
@@ -702,14 +743,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PA5 PA6 PA7 */
-  GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB0 */

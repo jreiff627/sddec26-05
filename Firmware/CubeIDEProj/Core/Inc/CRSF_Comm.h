@@ -6,12 +6,11 @@
 #include <string.h>
 #include "stm32h7xx_hal.h"
 
-extern UART_HandleTypeDef huart2;
+
 
 #define CRSF_SYNC_BYTE 0xC8
 #define CRSF_MIN_PACKET_LEN 4
 #define CRSF_MAX_PACKET_LEN 64
-
 #define PACKED __attribute__((packed))
 
 
@@ -115,5 +114,6 @@ void crsf_handle_frame(const crsf_frame_t *frame, uint8_t payload_len);
 uint16_t crsf_to_us(uint16_t raw);
 void crsf_process_link_stats(const uint8_t *payload, uint8_t payload_len);
 void crsf_process_battery(const uint8_t *payload, uint8_t payload_len);
+void crsf_uart_init(void);
 
 #endif

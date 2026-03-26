@@ -1,11 +1,35 @@
 #include "CRSF_Comm.h"
 
+extern UART_HandleTypeDef huart2;
 
 
 //-------------------------- Processing Data/Packets Functions --------------------------
  crsf_channels_t   crsf_channels;
  crsf_link_stats_t crsf_link_stats;
  crsf_battery_t    crsf_battery;
+ static uint8_t rx_byte;
+
+
+ //////////////////////////////////////////////////////////////
+ /// Function: crsf_uart_init
+ ///
+ /// Description:
+ /// Primes the first UART interrupt-driven single-byte receive.
+ /// Call once from main() after MX_USART2_UART_Init() has
+ /// completed. Each received byte will trigger
+ /// HAL_UART_RxCpltCallback() which immediately re-arms for
+ /// the next byte, creating a continuous receive chain.
+ ///
+ /// Inputs:
+ /// None
+ ///
+ /// Outputs:
+ /// None
+ ///////////////////////////////////////////////////////////////
+ void crsf_uart_init(void)
+ {
+     HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+ }
 
 //////////////////////////////////////////////////////////////
 /// Function: crsf_crc8
@@ -257,6 +281,32 @@ void crsf_process_battery(const uint8_t *payload, uint8_t payload_len)
 
     crsf_battery.remaining = payload[7];
 }
+
+//////////////////////////////////////////////////////////////
+/// Function: HAL_UART_RxCpltCallback
+///
+/// Description:
+/// Called automatically by HAL each time a byte is received.
+/// Feeds the byte directly into the CRSF parser then
+/// immediately re-arms the interrupt for the next byte.
+/// This function executes in interrupt context — keep it
+/// short and do not call any blocking HAL functions here.
+///
+/// Inputs:
+/// *huart - Pointer to the UART handle that fired
+///
+/// Outputs:
+/// None
+///////////////////////////////////////////////////////////////
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART2)
+    {
+        crsf_parse_byte(rx_byte);
+        HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+    }
+}
+
 
 //-------------------------- USB Functions --------------------------
 
