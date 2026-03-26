@@ -71,9 +71,9 @@ DMA_HandleTypeDef hdma_tim3_ch4;
 UART_HandleTypeDef huart8;
 
 /* Definitions for LEDTask1 */
-osThreadId_t LEDTask1Handle;
-const osThreadAttr_t LEDTask1_attributes = {
-  .name = "LEDTask1",
+osThreadId_t DShot_TaskHandle;
+const osThreadAttr_t DShot_Task_attributes = {
+  .name = "DShot_Task",
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityAboveNormal,
 };
@@ -109,7 +109,7 @@ static void MX_TIM12_Init(void);
 static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_TIM3_Init(void);
-void StartLEDTask(void *argument);
+void Start_DShot_Task(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
 
@@ -196,7 +196,7 @@ int main(void)
 
   /* Create the thread(s) */
   /* creation of LEDTask1 */
-  LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
+  DShot_TaskHandle = osThreadNew(Start_DShot_Task, NULL, &DShot_Task_attributes);
 
   /* creation of BMI_Task */
   BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
@@ -832,14 +832,14 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE END 4 */
 
-/* USER CODE BEGIN Header_StartLEDTask */
+/* USER CODE BEGIN Header_Start_DShot_Task */
 /**
-  * @brief  Function implementing the LEDTask1 thread.
+  * @brief  Function implementing the DShot_Task thread.
   * @param  argument: Not used
   * @retval None
   */
-/* USER CODE END Header_StartLEDTask */
-void StartLEDTask(void *argument)
+/* USER CODE END Header_Start_DShot_Task */
+void Start_DShot_Task(void *argument)
 {
   /* init code for USB_DEVICE */
   //MX_USB_DEVICE_Init();
