@@ -35,18 +35,19 @@
         <a href="configuration.html">Configuration</a>
         <a href="powerBattery.html" class="active">Power & Battery</a>
         <a href="motors.html">Motors</a>
+        <a href="pidTuning.html">PID Tuning</a>
       </nav>
     </div>
     <h1>Power & Battery</h1>
   </div>
 
-    <!-- Power & Battery Content Wrapper -->
-    <div class="pb-container">
+  <!-- Power & Battery Content Wrapper -->
+  <div class="pb-container">
 
-      <!-- Battery -->
-      <div class="config-box">
-        <div class="config-header">Battery</div>
-        <div class="config-content">
+    <!-- Battery -->
+    <div class="config-box">
+      <div class="config-header">Battery</div>
+      <div class="config-content">
 
         <div class="form-row">
           <label for="SetVoltMeter">Voltage Meter Source</label>
@@ -73,7 +74,8 @@
 
         <div class="form-row">
           <label for="SetWarningCellVoltage">Warning Cell Voltage (V)</label>
-          <input type="number" id="SetWarningCellVoltage" data-setting="WarningCellVoltage" min="2.5" max="4.2" step="0.1">
+          <input type="number" id="SetWarningCellVoltage" data-setting="WarningCellVoltage" min="2.5" max="4.2"
+            step="0.1">
         </div>
 
         <div class="form-row">
@@ -81,13 +83,13 @@
           <input type="number" id="SetBatteryCapacity" data-setting="BatteryCapacity" min="100" max="10000" step="100">
         </div>
 
-        </div>
       </div>
+    </div>
 
-      <!-- Voltage -->
-      <div class="config-box">
-        <div class="config-header">Voltage</div>
-        <div class="config-content">
+    <!-- Voltage -->
+    <div class="config-box">
+      <div class="config-header">Voltage</div>
+      <div class="config-content">
 
         <div class="form-row">
           <label for="SetVoltageOffset">Voltage Calibration Offset</label>
@@ -95,13 +97,13 @@
             step="0.01">
         </div>
 
-        </div>
       </div>
+    </div>
 
-      <!-- Amperage Meter -->
-      <div class="config-box">
-        <div class="config-header">Amperage Meter</div>
-        <div class="config-content">
+    <!-- Amperage Meter -->
+    <div class="config-box">
+      <div class="config-header">Amperage Meter</div>
+      <div class="config-content">
 
         <div class="form-row">
           <label for="SetCurrentScale">Current Scale</label>
@@ -113,13 +115,13 @@
           <input type="number" id="SetCurrentOffset" data-setting="CurrentOffset" min="-50" max="50" step="1">
         </div>
 
-        </div>
       </div>
+    </div>
 
-      <!-- Power State (Live Telemetry) -->
-      <div class="config-box">
-        <div class="config-header">Power State</div>
-        <div class="config-content">
+    <!-- Power State (Live Telemetry) -->
+    <div class="config-box">
+      <div class="config-header">Power State</div>
+      <div class="config-content">
 
         <div class="status-row">
           <span>Connected:</span>
@@ -128,34 +130,34 @@
           </span>
         </div>
 
-          <div class="status-row">
-            <span>Battery Voltage (V):</span>
-            <span data-telemetry="PowerStateBatteryVoltage">
-              --
-            </span>
-          </div>
-
-          <div class="status-row">
-            <span>mAh Used (mAh):</span>
-            <span data-telemetry="PowerStatemAHUsed">
-              --
-            </span>
-          </div>
-
-          <div class="status-row">
-            <span>Current Draw (mA):</span>
-            <span data-telemetry="PowerStateCurrentDraw">
-              --
-            </span>
-          </div>
-
+        <div class="status-row">
+          <span>Battery Voltage (V):</span>
+          <span data-telemetry="PowerStateBatteryVoltage">
+            --
+          </span>
         </div>
+
+        <div class="status-row">
+          <span>mAh Used (mAh):</span>
+          <span data-telemetry="PowerStatemAHUsed">
+            --
+          </span>
+        </div>
+
+        <div class="status-row">
+          <span>Current Draw (mA):</span>
+          <span data-telemetry="PowerStateCurrentDraw">
+            --
+          </span>
+        </div>
+
       </div>
+    </div>
 
-    </div><!-- end pb-container -->
+  </div><!-- end pb-container -->
 
-    <script src="../Components/errorHandler.js"></script>
-    <script src="../Components/powerBattery.js"></script>
+  <script src="../Components/errorHandler.js"></script>
+  <script src="../Components/powerBattery.js"></script>
 
 </body>
 
