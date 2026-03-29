@@ -1300,16 +1300,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "PLACEHOLDER"
-		(exclude_from_sim no)
-		(at 38.608 164.846 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "0cfce988-66b7-4c4d-8be2-fbed598daccd")
-	)
 	(text "2x3 connection for motor phases\n\n1 gnd\n1 8.8\n2 dshot\n1 telem\n\n2 battery pads\n"
 		(exclude_from_sim no)
 		(at 39.116 125.73 0)
@@ -1340,36 +1330,6 @@
 			)
 		)
 		(uuid "52d3e646-3317-4f56-a15d-5612dbfc0a64")
-	)
-	(text "PLACEHOLDER"
-		(exclude_from_sim no)
-		(at 94.234 146.304 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "7913df3c-d3b0-4441-90f4-c3ae0dd00d4d")
-	)
-	(text "Interogate this"
-		(exclude_from_sim no)
-		(at 89.916 77.47 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "7a65c101-2c17-46a1-aea1-125cc97eb244")
-	)
-	(text "PLACEHOLDER"
-		(exclude_from_sim no)
-		(at 95.504 162.56 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "827d9070-e346-4916-a74c-f8010ecd05de")
 	)
 	(junction
 		(at 35.56 73.66)
@@ -1789,7 +1749,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_1.00mm:PinHeader_1x02_P1.00mm_Horizontal"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Horizontal"
 			(at 99.06 144.78 0)
 			(effects
 				(font
@@ -2125,7 +2085,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_1.00mm:PinHeader_1x02_P1.00mm_Horizontal"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Horizontal"
 			(at 99.06 161.29 0)
 			(effects
 				(font
@@ -2523,7 +2483,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_1.00mm:PinHeader_1x05_P1.00mm_Horizontal"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Horizontal"
 			(at 43.18 165.1 0)
 			(effects
 				(font
@@ -2738,7 +2698,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "330"
 			(at 80.01 82.5499 0)
 			(effects
 				(font

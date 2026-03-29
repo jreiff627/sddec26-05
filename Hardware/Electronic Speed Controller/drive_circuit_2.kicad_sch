@@ -2390,16 +2390,6 @@
 		)
 		(uuid "721c826b-59da-4400-9b09-30f430e3a7f6")
 	)
-	(text "Interogate this"
-		(exclude_from_sim no)
-		(at 130.556 113.538 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "8c676024-e846-4aa8-a239-69f453e71b24")
-	)
 	(text "https://wiki.am32.ca/development/Hardware-Design.html"
 		(exclude_from_sim no)
 		(at 158.496 278.892 0)
@@ -10058,6 +10048,15 @@
 				(hide yes)
 			)
 		)
+		(property "Voltage" "X"
+			(at 26.67 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "4120fdf9-b28e-4ca8-805c-ff633236fabc")
 		)
@@ -10391,6 +10390,15 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 33.02 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Voltage" "X"
 			(at 33.02 50.8 0)
 			(effects
 				(font
@@ -11195,6 +11203,15 @@
 				(hide yes)
 			)
 		)
+		(property "Voltage" "X"
+			(at 273.05 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "d3f0655a-550e-4e4b-a6fd-fd9887fdcb31")
 		)
@@ -11404,6 +11421,15 @@
 				(hide yes)
 			)
 		)
+		(property "Voltage" "25V"
+			(at 151.13 62.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "100f8a6b-9998-42e5-ae3e-1ce60ea1ccbe")
 		)
@@ -11574,7 +11600,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "330"
 			(at 143.51 115.5699 0)
 			(effects
 				(font
@@ -11737,6 +11763,15 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 27.94 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Voltage" "X"
 			(at 27.94 50.8 0)
 			(effects
 				(font
@@ -12213,6 +12248,15 @@
 				(hide yes)
 			)
 		)
+		(property "Power" "2.5W"
+			(at 292.1 116.84 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "28907a05-710f-42d2-a348-64d3e8a366ec")
 		)
@@ -12586,6 +12630,15 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 335.28 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Voltage" "X"
 			(at 335.28 144.78 0)
 			(effects
 				(font
