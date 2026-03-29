@@ -2923,7 +2923,7 @@
 	)
 	(text "USE HORIZONTAL CONN"
 		(exclude_from_sim no)
-		(at 191.262 17.272 0)
+		(at 153.67 21.844 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5975,7 +5975,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder"
+		(property "Footprint" "Diode_SMD:D_0402_1005Metric_Pad0.77x0.64mm_HandSolder"
 			(at 194.31 120.65 0)
 			(effects
 				(font

@@ -48,7 +48,7 @@
         "silk_text_thickness": 0.1,
         "silk_text_upright": false,
         "zones": {
-          "min_clearance": 0.2
+          "min_clearance": 0.15
         }
       },
       "diff_pair_dimensions": [
@@ -63,12 +63,7 @@
           "width": 0.1554
         }
       ],
-      "drc_exclusions": [
-        [
-          "track_dangling|227372404|142452399|1e5e5e27-3179-401b-aa10-b23c4d54038b|00000000-0000-0000-0000-000000000000",
-          "Taper here"
-        ]
-      ],
+      "drc_exclusions": [],
       "meta": {
         "version": 2
       },
@@ -203,7 +198,8 @@
         0.3,
         0.38,
         0.5,
-        1.0
+        1.0,
+        3.0
       ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
@@ -263,7 +259,20 @@
     "equivalence_files": []
   },
   "erc": {
-    "erc_exclusions": [],
+    "erc_exclusions": [
+      [
+        "power_pin_not_driven|1130300|381000|65688f75-1845-4a70-9b61-17175d2462ae|00000000-0000-0000-0000-000000000000|/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/28aaad89-5e29-4f61-8be0-8d1f29081aeb|/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/28aaad89-5e29-4f61-8be0-8d1f29081aeb|",
+        ""
+      ],
+      [
+        "power_pin_not_driven|1981200|342900|ca36b2ff-f841-40dc-8183-e71d3c218d00|00000000-0000-0000-0000-000000000000|/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/28aaad89-5e29-4f61-8be0-8d1f29081aeb|/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/28aaad89-5e29-4f61-8be0-8d1f29081aeb|",
+        ""
+      ],
+      [
+        "power_pin_not_driven|254000|660400|1bda4589-5dc0-4e18-bc81-4b26364c5970|00000000-0000-0000-0000-000000000000|/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/28aaad89-5e29-4f61-8be0-8d1f29081aeb|/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/28aaad89-5e29-4f61-8be0-8d1f29081aeb|",
+        ""
+      ]
+    ],
     "meta": {
       "version": 0
     },
@@ -505,7 +514,7 @@
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
-        "microvia_diameter": 0.3,
+        "microvia_diameter": 0.6,
         "microvia_drill": 0.1,
         "name": "Default",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
@@ -794,12 +803,8 @@
       "Flight Controller Peripherals"
     ],
     [
-      "bf204dc7-188d-4566-8e6d-09cb3806a400",
-      "Flight Controller RF"
-    ],
-    [
-      "95235260-08ef-45be-8264-d12353200db1",
-      "External Oscillator Documentation"
+      "3badd8cc-95ba-4824-a6a7-4fcf1a521d01",
+      "JLCPCB Stack-UP"
     ],
     [
       "2436aa9c-8db0-414a-b284-72281ab10215",
@@ -814,8 +819,8 @@
       "Flight Controller Sensors"
     ],
     [
-      "53da5d93-d48a-4f65-9c9d-9f747e87b9ab",
-      "JLCPCB Stack-UP"
+      "778da19a-1e1b-46e4-b87b-e377f7ccaafd",
+      "6_layer_information"
     ],
     [
       "80684796-2ae9-4a11-9d1d-eeda64acd924",
@@ -824,14 +829,6 @@
     [
       "afaf6e95-1471-4dbc-b4bb-b2d75db34c9b",
       "Impedance_Calc"
-    ],
-    [
-      "778da19a-1e1b-46e4-b87b-e377f7ccaafd",
-      "6_layer_information"
-    ],
-    [
-      "c43d7c6e-b964-480b-95b2-2cf8d1b390da",
-      "RF_Trace_Calculations"
     ]
   ],
   "text_variables": {}
