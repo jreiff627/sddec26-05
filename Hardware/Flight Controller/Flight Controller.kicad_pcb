@@ -28685,7 +28685,7 @@
 			(justify left)
 		)
 	)
-	(gr_text "Rev 1.0\nMarch 2026\nM. Smith\nC. Van Weelden\n"
+	(gr_text "Rev 1.0\nApril 2026\nM. Smith\nC. Van Weelden\n"
 		(at 112.575 26.896299 0)
 		(layer "F.SilkS")
 		(uuid "4f79ba29-d130-46fd-907b-b7560315a3aa")
