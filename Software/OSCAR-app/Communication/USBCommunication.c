@@ -247,6 +247,7 @@ unsigned short map_command(const char* command){
     return 0xFFFF;  //unknown value
 }
 
+
 /**
     Helper function for error handling. This example was taken from the libserialport
         git repository. Used for error handling
