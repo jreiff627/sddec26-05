@@ -1,5 +1,5 @@
 {
-  "name": "oscar-app",
+  "name": "oscarapp",
   "version": "1.0.0",
   "description": "Desktop Application for Oscar",
   "license": "ISC",
@@ -28,12 +28,16 @@
   },
   "config": {
     "forge": {
-      "packagerConfig": {},
+      "packagerConfig": {
+        "asar": {
+          "unpack": "**/.node"
+        }
+      },
       "makers": [
         {
           "name": "@electron-forge/maker-squirrel",
           "config": {
-            "name": "electron_quick_start"
+            "name": "oscarapp"
           }
         },
         {

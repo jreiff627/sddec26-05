@@ -32,10 +32,34 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const { Worker } = require('worker_threads');
 
-const addonPath = path.join(__dirname, '../build/Release/serial_addon.node');
+const isDev = !app.isPackaged;
+
+//Updated so it will work after the app is installed
+const addonPath = isDev
+  ? path.join(__dirname, '../build/Release/serial_addon.node')
+  : path.join(process.resourcesPath, 'app.asar.unpacked/build/Release/serial_addon.node');
+
+  console.log("Addon path:", addonPath);
+
 const workerPath = path.join(__dirname, 'addonWorker.js');
 
-if (require('electron-squirrel-startup')) app.quit();
+//To handle app install and uninstalled
+if (process.argv.length > 1) {
+  const squirrelEvent = process.argv[1];
+
+  switch (squirrelEvent) {
+    case '--squirrel-install':
+    case '--squirrel-updated':
+      // do nothing, allow app to exit after install
+      setTimeout(() => app.quit(), 1000);
+      return;
+
+    case '--squirrel-uninstall':
+    case '--squirrel-obsolete':
+      app.quit();
+      return;
+  }
+}
 
 let addonWorker = null;
 let pendingRequests = new Map();
