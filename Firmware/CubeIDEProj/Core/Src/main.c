@@ -30,7 +30,7 @@
 #include <stdio.h>
 #include "String.h"
 #include "CRC.h"
-
+#include "tusb.h"
 
 /* USER CODE END Includes */
 
@@ -41,7 +41,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define BOARD_TUD_RHPORT 0
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -83,7 +83,7 @@ osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityAboveNormal,
+  .priority = (osPriority_t) osPriorityLow,
 };
 /* USER CODE BEGIN PV */
 
@@ -819,14 +819,15 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
-  char *data = "Initial Test!! :)\r\n";
-  //CDC_Transmit_FS((uint8_t *) data, strlen(data));
+  tusb_rhport_init_t dev_init = {
+	.role = TUSB_ROLE_DEVICE,
+	.speed = TUSB_SPEED_FULL
+  };
 
-
+  tusb_init(BOARD_TUD_RHPORT, &dev_init);
   for(;;)
   {
-	//CDC_Transmit_FS((uint8_t *) data, strlen(data));
-    osDelay(1000);
+	tud_task(); //required to be called periodically for TinyUSB
   }
   /* USER CODE END Start_Send_Comms */
 }
