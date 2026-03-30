@@ -15,6 +15,7 @@
 #define SIZE_OF_COMMAND_IN_BYTES 2
 #define SIZE_OF_CRC_IN_BYTES 2
 #define SIZE_OF_LEN_DATA_IN_BYTES 4
+#define APP_TX_DATA_SIZE 2048
 
 //variables////////////
 uint8_t TxBuf[APP_TX_DATA_SIZE]; //size defined from ST driver
@@ -271,10 +272,10 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
 
 	//Transmit the response
-	while(CDC_Transmit_FS(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_CRC_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES) == USBD_BUSY)
-	{
-		//wait...
-	}
+//	while(CDC_Transmit_FS(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_CRC_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES) == USBD_BUSY)
+//	{
+//		//wait...
+//	}
 
 	//Clean up memory
 	cJSON_Delete(ResponseJSON);
