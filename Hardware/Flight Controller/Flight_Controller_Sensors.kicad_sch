@@ -5,6 +5,113 @@
 	(uuid "be9228a2-36df-44a9-a714-4347261144fc")
 	(paper "A4")
 	(lib_symbols
+		(symbol "Connector:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:C_Small"
 			(pin_numbers
 				(hide yes)
@@ -2265,7 +2372,13 @@
 		(uuid "b4abb64c-6810-4c27-a6f6-0c7ed9a21819")
 	)
 	(junction
-		(at 255.27 46.99)
+		(at 132.08 33.02)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "07d31faa-1012-4944-9ee1-fb89c7b6bae2")
+	)
+	(junction
+		(at 256.54 46.99)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0a3a5c4f-2215-4a64-9256-02aed22794d6")
@@ -2319,6 +2432,18 @@
 		(uuid "80379b2d-3bbe-47c0-a092-86380eaa1bad")
 	)
 	(junction
+		(at 142.24 30.48)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8c6de6b5-4751-4354-b4d3-187fd44b67d8")
+	)
+	(junction
+		(at 64.77 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8cf72327-3d25-481f-ade0-d564cfa7b788")
+	)
+	(junction
 		(at 248.92 57.15)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2331,7 +2456,7 @@
 		(uuid "9c5c4132-ffa5-4166-a965-277457a35cae")
 	)
 	(junction
-		(at 45.72 48.26)
+		(at 36.83 48.26)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b4ded0aa-1179-480d-a265-d0be8e8edc5f")
@@ -2359,6 +2484,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d109fae6-836f-454d-907e-1684613ca800")
+	)
+	(junction
+		(at 121.92 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e0cd7f70-2f48-4420-908c-c51d761e66f4")
 	)
 	(junction
 		(at 248.92 41.91)
@@ -2514,17 +2645,17 @@
 	)
 	(wire
 		(pts
-			(xy 246.38 46.99) (xy 255.27 46.99)
+			(xy 64.77 50.8) (xy 76.2 50.8)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "02395971-1706-4161-9563-135e65f8efc4")
+		(uuid "005f3965-ea58-430c-bf4d-a198a35ea081")
 	)
 	(wire
 		(pts
-			(xy 255.27 38.1) (xy 255.27 39.37)
+			(xy 256.54 38.1) (xy 256.54 39.37)
 		)
 		(stroke
 			(width 0)
@@ -2544,7 +2675,7 @@
 	)
 	(wire
 		(pts
-			(xy 71.12 50.8) (xy 76.2 50.8)
+			(xy 62.23 50.8) (xy 64.77 50.8)
 		)
 		(stroke
 			(width 0)
@@ -2634,6 +2765,16 @@
 	)
 	(wire
 		(pts
+			(xy 246.38 46.99) (xy 256.54 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "260409d0-0ef3-4012-b448-c07f722072d6")
+	)
+	(wire
+		(pts
 			(xy 36.83 128.27) (xy 36.83 129.54)
 		)
 		(stroke
@@ -2644,7 +2785,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 30.48) (xy 119.38 30.48)
+			(xy 143.51 30.48) (xy 142.24 30.48)
 		)
 		(stroke
 			(width 0)
@@ -2714,6 +2855,16 @@
 	)
 	(wire
 		(pts
+			(xy 121.92 35.56) (xy 119.38 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "41dc4502-c276-447d-b70a-ad6f105ce3bf")
+	)
+	(wire
+		(pts
 			(xy 132.08 107.95) (xy 142.24 107.95)
 		)
 		(stroke
@@ -2764,7 +2915,7 @@
 	)
 	(wire
 		(pts
-			(xy 255.27 44.45) (xy 255.27 46.99)
+			(xy 256.54 44.45) (xy 256.54 46.99)
 		)
 		(stroke
 			(width 0)
@@ -2794,7 +2945,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 54.61) (xy 45.72 62.23)
+			(xy 36.83 54.61) (xy 36.83 62.23)
 		)
 		(stroke
 			(width 0)
@@ -2834,13 +2985,23 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 35.56) (xy 119.38 35.56)
+			(xy 143.51 35.56) (xy 121.92 35.56)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "640d661f-85dd-4d9b-b627-d21254bb5391")
+	)
+	(wire
+		(pts
+			(xy 64.77 53.34) (xy 64.77 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "66afb9d8-d450-47f7-960b-1457cea6bd35")
 	)
 	(wire
 		(pts
@@ -2874,7 +3035,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 48.26) (xy 76.2 48.26)
+			(xy 36.83 48.26) (xy 76.2 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2901,6 +3062,16 @@
 			(type default)
 		)
 		(uuid "6a535e39-f17a-474a-8df0-053ad4ad5bce")
+	)
+	(wire
+		(pts
+			(xy 121.92 27.94) (xy 121.92 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7a5d8072-f619-4bf7-8673-87014004c927")
 	)
 	(wire
 		(pts
@@ -2934,13 +3105,33 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 48.26) (xy 45.72 49.53)
+			(xy 36.83 48.26) (xy 36.83 49.53)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "82752430-3523-4de2-926d-34fc55931383")
+	)
+	(wire
+		(pts
+			(xy 132.08 27.94) (xy 132.08 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "851d559b-180d-4602-960b-258d559104fa")
+	)
+	(wire
+		(pts
+			(xy 119.38 33.02) (xy 132.08 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "858b5374-011d-42df-8014-05733bc1a23f")
 	)
 	(wire
 		(pts
@@ -2954,6 +3145,16 @@
 	)
 	(wire
 		(pts
+			(xy 119.38 30.48) (xy 142.24 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "871aa9b0-a2aa-4198-8aad-3c106c017334")
+	)
+	(wire
+		(pts
 			(xy 138.43 58.42) (xy 125.73 58.42)
 		)
 		(stroke
@@ -2964,7 +3165,7 @@
 	)
 	(wire
 		(pts
-			(xy 255.27 46.99) (xy 260.35 46.99)
+			(xy 256.54 46.99) (xy 261.62 46.99)
 		)
 		(stroke
 			(width 0)
@@ -3024,6 +3225,16 @@
 	)
 	(wire
 		(pts
+			(xy 132.08 133.35) (xy 132.08 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "af8ddd03-bb26-4779-ba22-23fe8bcd56a2")
+	)
+	(wire
+		(pts
 			(xy 153.67 107.95) (xy 142.24 107.95)
 		)
 		(stroke
@@ -3054,7 +3265,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 45.72) (xy 45.72 48.26)
+			(xy 36.83 45.72) (xy 36.83 48.26)
 		)
 		(stroke
 			(width 0)
@@ -3074,6 +3285,16 @@
 	)
 	(wire
 		(pts
+			(xy 142.24 27.94) (xy 142.24 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bc9f94b9-f849-4399-8036-b22399b23677")
+	)
+	(wire
+		(pts
 			(xy 59.69 113.03) (xy 44.45 113.03)
 		)
 		(stroke
@@ -3081,6 +3302,16 @@
 			(type default)
 		)
 		(uuid "c4d3f54a-65fd-4442-b820-31696161b9f3")
+	)
+	(wire
+		(pts
+			(xy 128.27 138.43) (xy 128.27 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c6052a6d-e089-4b38-b371-a8c0898583c4")
 	)
 	(wire
 		(pts
@@ -3134,7 +3365,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 33.02) (xy 119.38 33.02)
+			(xy 143.51 33.02) (xy 132.08 33.02)
 		)
 		(stroke
 			(width 0)
@@ -3254,7 +3485,7 @@
 	)
 	(global_label "BAR_SDA"
 		(shape bidirectional)
-		(at 260.35 46.99 0)
+		(at 261.62 46.99 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3264,7 +3495,7 @@
 		)
 		(uuid "0f7ea914-56a1-4fd3-9a3a-09e9f6430213")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 272.6108 46.99 0)
+			(at 273.8808 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3320,7 +3551,7 @@
 	)
 	(global_label "IMU_ICM_MISO"
 		(shape bidirectional)
-		(at 71.12 50.8 180)
+		(at 62.23 50.8 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3330,7 +3561,7 @@
 		)
 		(uuid "54b9dd59-ee73-4ca2-b696-01e730189872")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 53.7792 50.8 0)
+			(at 44.8892 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3342,7 +3573,7 @@
 	)
 	(global_label "IMU_ICM_MOSI"
 		(shape bidirectional)
-		(at 129.54 30.48 0)
+		(at 143.51 30.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3352,7 +3583,7 @@
 		)
 		(uuid "64060eea-e366-4044-a3ad-8756a1e1249e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 146.8808 30.48 0)
+			(at 160.8508 30.48 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3386,7 +3617,7 @@
 	)
 	(global_label "IMU_ICM_CS"
 		(shape bidirectional)
-		(at 129.54 35.56 0)
+		(at 143.51 35.56 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3396,7 +3627,7 @@
 		)
 		(uuid "b3a7758e-0501-460d-b793-672a5de97c11")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 144.7641 35.56 0)
+			(at 158.7341 35.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3408,7 +3639,7 @@
 	)
 	(global_label "IMU_ICM_SCK"
 		(shape bidirectional)
-		(at 129.54 33.02 0)
+		(at 143.51 33.02 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3418,7 +3649,7 @@
 		)
 		(uuid "cee2a412-7516-4f67-875a-741ba4247f05")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 146.0341 33.02 0)
+			(at 160.0041 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3558,6 +3789,140 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
 					(reference "#PWR0121")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 121.92 27.94 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0f61b0a0-7762-4289-a1d0-bc57fe562cbb")
+		(property "Reference" "TP8"
+			(at 121.92 22.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 121.92 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:Testpoint_Oscilliscope"
+			(at 116.84 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D"
+			(at 116.84 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 121.92 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "1b42ebc1-c82c-4581-a817-f499a4dd4813")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
+					(reference "TP8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 64.77 53.34 0)
+		(mirror x)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "124fc9eb-09dc-48df-922a-3c8355826d48")
+		(property "Reference" "TP5"
+			(at 62.23 55.3719 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 62.23 57.9119 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:Testpoint_Oscilliscope"
+			(at 69.85 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D"
+			(at 69.85 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 64.77 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "cccd63f8-0f29-4d9b-86a6-14eb4d220973")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
+					(reference "TP5")
 					(unit 1)
 				)
 			)
@@ -3868,6 +4233,73 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 142.24 27.94 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "273e8176-94be-4ea2-8c44-18e48102618a")
+		(property "Reference" "TP6"
+			(at 142.24 22.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 142.24 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:Testpoint_Oscilliscope"
+			(at 137.16 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D"
+			(at 137.16 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 142.24 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "26c11f49-73fb-44e5-bdcb-08887b9fddb1")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
+					(reference "TP6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 107.95 134.62 0)
 		(unit 1)
@@ -3927,6 +4359,73 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
 					(reference "#PWR0105")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 132.08 133.35 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "32d2bc7e-f06b-48f6-a7e6-616b7cf61eb1")
+		(property "Reference" "TP1"
+			(at 134.62 135.3819 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 134.62 137.9219 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:Testpoint_Oscilliscope"
+			(at 127 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D"
+			(at 127 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 132.08 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e44e0675-f528-4b19-b28c-ce1f4b2a8c38")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
+					(reference "TP1")
 					(unit 1)
 				)
 			)
@@ -4613,7 +5112,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 45.72 62.23 0)
+		(at 36.83 62.23 0)
 		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4623,7 +5122,7 @@
 		(fields_autoplaced yes)
 		(uuid "6951f499-76fe-44a9-936e-b4fb8b3d14e2")
 		(property "Reference" "#PWR0100"
-			(at 45.72 68.58 0)
+			(at 36.83 68.58 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4632,7 +5131,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 45.72 67.31 0)
+			(at 36.83 67.31 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4640,7 +5139,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 45.72 62.23 0)
+			(at 36.83 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4649,7 +5148,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 45.72 62.23 0)
+			(at 36.83 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4658,7 +5157,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 45.72 62.23 0)
+			(at 36.83 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4746,7 +5245,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 45.72 52.07 0)
+		(at 36.83 52.07 0)
 		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4756,7 +5255,7 @@
 		(fields_autoplaced yes)
 		(uuid "6d8169b3-a1a6-4bfe-817e-9ba660fa8b8a")
 		(property "Reference" "C33"
-			(at 48.26 50.8062 0)
+			(at 39.37 50.8062 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4765,7 +5264,7 @@
 			)
 		)
 		(property "Value" "10nF"
-			(at 48.26 53.3462 0)
+			(at 39.37 53.3462 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4774,7 +5273,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 45.72 52.07 0)
+			(at 36.83 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4783,7 +5282,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 45.72 52.07 0)
+			(at 36.83 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4792,7 +5291,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 45.72 52.07 0)
+			(at 36.83 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5015,8 +5514,141 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 128.27 138.43 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7ed6a8d0-83b0-447d-aad8-bf0bada2b6d6")
+		(property "Reference" "TP2"
+			(at 130.81 140.4619 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 130.81 143.0019 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:Testpoint_Oscilliscope"
+			(at 123.19 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D"
+			(at 123.19 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 128.27 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b030938b-6b51-4cd7-a184-923c4cf6ae31")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
+					(reference "TP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 196.85 49.53 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7f6ab000-e386-48d9-8ca4-3537d76fa836")
+		(property "Reference" "TP4"
+			(at 191.262 52.832 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 191.262 55.372 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:Testpoint_Oscilliscope"
+			(at 191.77 49.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D"
+			(at 191.77 49.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 196.85 49.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "65ccc3eb-fa5f-4dde-99ed-1dfd7c6dba5e")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
+					(reference "TP4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R_Small")
-		(at 255.27 41.91 0)
+		(at 256.54 41.91 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5024,7 +5656,7 @@
 		(dnp no)
 		(uuid "89ab8c12-115c-4cb9-8012-14f06f398aaf")
 		(property "Reference" "R20"
-			(at 256.286 40.894 0)
+			(at 257.556 40.894 0)
 			(effects
 				(font
 					(size 1.016 1.016)
@@ -5033,7 +5665,7 @@
 			)
 		)
 		(property "Value" "2k7"
-			(at 256.286 42.672 0)
+			(at 257.556 42.672 0)
 			(effects
 				(font
 					(size 1.016 1.016)
@@ -5042,7 +5674,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 255.27 41.91 0)
+			(at 256.54 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5051,7 +5683,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 255.27 41.91 0)
+			(at 256.54 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5060,7 +5692,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 255.27 41.91 0)
+			(at 256.54 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5213,6 +5845,73 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
 					(reference "C32")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 132.08 27.94 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "93be75b0-5b2b-4820-acba-a0ae9d673d0f")
+		(property "Reference" "TP7"
+			(at 132.08 22.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 132.08 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:Testpoint_Oscilliscope"
+			(at 127 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D"
+			(at 127 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 132.08 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "0e3f6598-7bac-4400-b58d-cb767cbfecad")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
+					(reference "TP7")
 					(unit 1)
 				)
 			)
@@ -5600,7 +6299,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 45.72 45.72 0)
+		(at 36.83 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5609,7 +6308,7 @@
 		(fields_autoplaced yes)
 		(uuid "b37642b7-3419-4d83-b414-36ad594e52ac")
 		(property "Reference" "#PWR099"
-			(at 45.72 49.53 0)
+			(at 36.83 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5618,7 +6317,7 @@
 			)
 		)
 		(property "Value" "+3.3V"
-			(at 45.72 40.64 0)
+			(at 36.83 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5626,7 +6325,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 45.72 45.72 0)
+			(at 36.83 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5635,7 +6334,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 45.72 45.72 0)
+			(at 36.83 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5644,7 +6343,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 45.72 45.72 0)
+			(at 36.83 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5735,7 +6434,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 255.27 38.1 0)
+		(at 256.54 38.1 0)
 		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5744,7 +6443,7 @@
 		(dnp no)
 		(uuid "c6e50bad-d639-4a90-bc01-591a44db9956")
 		(property "Reference" "#PWR0123"
-			(at 255.27 41.91 0)
+			(at 256.54 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5753,7 +6452,7 @@
 			)
 		)
 		(property "Value" "+3.3V"
-			(at 255.27 34.036 0)
+			(at 256.54 34.036 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5761,7 +6460,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 255.27 38.1 0)
+			(at 256.54 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5770,7 +6469,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 255.27 38.1 0)
+			(at 256.54 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5779,7 +6478,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 255.27 38.1 0)
+			(at 256.54 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5860,6 +6559,72 @@
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
 					(reference "#PWR0113")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 256.54 46.99 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d173edc0-3462-4267-b6d2-849028d1fc96")
+		(property "Reference" "TP3"
+			(at 258.572 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 258.572 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "sd_dec_6:Testpoint_Oscilliscope"
+			(at 251.46 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D"
+			(at 251.46 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 256.54 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "8916794b-67d1-4ab6-875a-8d2cc5d3a8e9")
+		)
+		(instances
+			(project "Flight Controller"
+				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0/c298c126-3f19-414a-8ca4-f3fd2ae01a5a"
+					(reference "TP3")
 					(unit 1)
 				)
 			)

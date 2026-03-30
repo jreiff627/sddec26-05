@@ -1,4 +1,4 @@
-25657800265359703
+25663124676001861
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -102844,12 +102844,26 @@ SW-SMD_MST-12D18G4-SPDT-SLIDE-SWITCH
 3
 3
 sd_dec_6
+SW_NRST
+
+
+0
+4
+2
+sd_dec_6
 TVS_USBLC_6
 
 
 0
 6
 6
+sd_dec_6
+Testpoint_Oscilliscope
+5000
+Test Point
+0
+1
+1
 sd_dec_6
 U-BLOX MAX
 
@@ -102885,3 +102899,10 @@ diode_array
 0
 5
 5
+sd_dec_6
+smithchart_logo
+
+
+0
+0
+0

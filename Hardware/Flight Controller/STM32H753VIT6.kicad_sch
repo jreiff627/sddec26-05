@@ -5140,16 +5140,6 @@
 	)
 	(wire
 		(pts
-			(xy 241.3 86.36) (xy 240.03 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "17eb8ff9-5814-44e4-9c8d-82d56e0ecd0c")
-	)
-	(wire
-		(pts
 			(xy 227.33 143.51) (xy 227.33 146.05)
 		)
 		(stroke
@@ -5660,6 +5650,16 @@
 	)
 	(wire
 		(pts
+			(xy 195.58 86.36) (xy 207.01 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a26a4e1d-dafe-496f-8683-5dc15f62cd8e")
+	)
+	(wire
+		(pts
 			(xy 129.54 27.94) (xy 118.11 27.94)
 		)
 		(stroke
@@ -5770,7 +5770,7 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 71.12) (xy 207.01 71.12)
+			(xy 195.58 71.12) (xy 207.01 71.12)
 		)
 		(stroke
 			(width 0)
@@ -6010,17 +6010,7 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 86.36) (xy 207.01 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ee419e95-147c-4412-9e76-c8dc15821b20")
-	)
-	(wire
-		(pts
-			(xy 242.57 71.12) (xy 240.03 71.12)
+			(xy 243.84 71.12) (xy 240.03 71.12)
 		)
 		(stroke
 			(width 0)
@@ -6258,7 +6248,7 @@
 	)
 	(global_label "USB_OUT_D-"
 		(shape input)
-		(at 204.47 86.36 180)
+		(at 195.58 86.36 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6268,7 +6258,7 @@
 		)
 		(uuid "447ebcbb-2eab-4ada-bd38-8c49c1ec7929")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.2686 86.36 0)
+			(at 180.3786 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6390,7 +6380,7 @@
 	)
 	(global_label "USB_OUT_D+"
 		(shape input)
-		(at 204.47 71.12 180)
+		(at 195.58 71.12 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6400,7 +6390,7 @@
 		)
 		(uuid "64239922-d7c4-4822-b23c-2e5794e6deaa")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.2686 71.12 0)
+			(at 180.3786 71.12 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6500,7 +6490,7 @@
 	)
 	(global_label "USB_IN_D-"
 		(shape input)
-		(at 241.3 86.36 0)
+		(at 240.03 86.36 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6510,7 +6500,7 @@
 		)
 		(uuid "95cd08c3-6fca-4b8a-a67a-6da5b636f7e8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 254.8081 86.36 0)
+			(at 253.5381 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6808,7 +6798,7 @@
 	)
 	(global_label "USB_IN_D+"
 		(shape input)
-		(at 242.57 71.12 0)
+		(at 243.84 71.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6818,7 +6808,7 @@
 		)
 		(uuid "e77a2a97-1e69-445e-8d93-c2877aa70181")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 256.0781 71.12 0)
+			(at 257.3481 71.12 0)
 			(effects
 				(font
 					(size 1.27 1.27)
