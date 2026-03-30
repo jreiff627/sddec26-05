@@ -9752,7 +9752,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C84260.html?s_z=n_LED%2520GREEN"
 			(at 140.97 104.14 0)
 			(effects
 				(font
@@ -9961,7 +9961,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/delta-electronics-cyntec/PFR05S-221-FNH/9761550"
 			(at 113.03 49.53 0)
 			(effects
 				(font
@@ -10012,7 +10012,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 29.21 79.502 0)
 			(effects
 				(font
@@ -10030,7 +10030,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 26.67 78.74 0)
 			(effects
 				(font
@@ -10173,7 +10173,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 209.55 198.12 0)
 			(effects
 				(font
@@ -10241,7 +10241,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 245.11 198.12 0)
 			(effects
 				(font
@@ -10311,7 +10311,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 199.39 204.47 0)
 			(effects
 				(font
@@ -10380,7 +10380,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R61A475MEAAD/6234735"
 			(at 33.02 50.8 0)
 			(effects
 				(font
@@ -10775,7 +10775,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 312.42 140.97 0)
 			(effects
 				(font
@@ -10803,6 +10803,72 @@
 			(project "Electronic Speed Controller"
 				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
 					(reference "R47")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+BATT")
+		(at 151.13 39.37 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "5a9cd929-bb32-4475-9df2-b90745944832")
+		(property "Reference" "#PWR013"
+			(at 151.13 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+10V"
+			(at 151.13 34.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 151.13 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 151.13 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+BATT\""
+			(at 151.13 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6bf3d282-7963-4938-a72a-198a81eb6666")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
+					(reference "#PWR013")
 					(unit 1)
 				)
 			)
@@ -10845,7 +10911,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 166.37 191.77 0)
 			(effects
 				(font
@@ -10981,7 +11047,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 234.95 204.47 0)
 			(effects
 				(font
@@ -11049,7 +11115,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 176.53 198.12 0)
 			(effects
 				(font
@@ -11077,72 +11143,6 @@
 			(project "Electronic Speed Controller"
 				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
 					(reference "R39")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+BATT")
-		(at 151.13 39.37 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "71e2d341-9c38-4882-afce-dd5b519f1a59")
-		(property "Reference" "#PWR026"
-			(at 151.13 43.18 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+8V8"
-			(at 151.13 34.29 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 151.13 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 151.13 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+BATT\""
-			(at 151.13 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "cb9d45ee-94c5-444c-b092-93614d44e44e")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/2eccf064-b267-49ef-ba18-ed65aaab31f4/2327df53-2ce9-4b50-bb11-95eb8ef9316b"
-					(reference "#PWR026")
 					(unit 1)
 				)
 			)
@@ -11185,7 +11185,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 273.05 144.78 0)
 			(effects
 				(font
@@ -11264,7 +11264,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-072K2L/726553"
 			(at 123.19 45.72 0)
 			(effects
 				(font
@@ -11334,7 +11334,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 234.95 191.77 0)
 			(effects
 				(font
@@ -11403,7 +11403,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61E475KE11D/3900465"
 			(at 151.13 62.23 0)
 			(effects
 				(font
@@ -11548,7 +11548,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 199.39 191.77 0)
 			(effects
 				(font
@@ -11618,7 +11618,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07330RL/726594"
 			(at 140.97 114.3 0)
 			(effects
 				(font
@@ -11753,7 +11753,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 27.94 50.8 0)
 			(effects
 				(font
@@ -12096,7 +12096,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 166.37 204.47 0)
 			(effects
 				(font
@@ -12230,7 +12230,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CSNL2512FT1L00/1646111"
 			(at 292.1 116.84 0)
 			(effects
 				(font
@@ -12620,7 +12620,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 335.28 144.78 0)
 			(effects
 				(font

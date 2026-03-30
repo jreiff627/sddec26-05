@@ -152,7 +152,7 @@
 	(net 9 "BSTC1")
 	(net 10 "SHC1")
 	(net 11 "/Drive Circuit 1/NRST")
-	(net 12 "+8V8")
+	(net 12 "+10V")
 	(net 13 "Net-(U5-SW)")
 	(net 14 "Net-(U5-BST)")
 	(net 15 "Net-(U5-FB)")
@@ -507,7 +507,7 @@
 			(at -1.951246 0.25 270)
 			(size 0.242473 1.009637)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(net 12 "+8V8")
+			(net 12 "+10V")
 			(pinfunction "GVDD")
 			(pintype "power_in")
 			(uuid "1749cfd3-6f7c-4d63-b129-35879adcb912")
@@ -732,7 +732,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/delta-electronics-cyntec/PFR05S-221-FNH/9761550"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -932,7 +932,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1132,7 +1132,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1172,7 +1172,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "b6541c95-4806-46f1-b9a8-857525b3cfc6")
+			(uuid "016c3e3d-17ae-4ff8-8409-2f654c37dd54")
 		)
 		(fp_circle
 			(center 0 0)
@@ -1183,7 +1183,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "8296829e-8f49-439e-b17a-831986ff4ea7")
+			(uuid "e0b998b7-a9ee-47b7-ae97-230682499fbe")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -1.45 0)
@@ -1236,7 +1236,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1276,7 +1276,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "c488a918-383e-44ea-a20c-1cd2f7e4dcc2")
+			(uuid "0b0e90a2-544a-4f33-bed1-075474f6f23c")
 		)
 		(fp_circle
 			(center 0 0)
@@ -1287,7 +1287,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "9f913c66-f0c7-468c-9a01-cce26f214a7a")
+			(uuid "184a4355-522d-40f3-a814-c853f94a580b")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -1.45 0)
@@ -1329,7 +1329,7 @@
 				)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 0 1.16 90)
 			(layer "F.Fab")
 			(uuid "f5024ecc-0b53-4b6a-aacd-10e323975aac")
@@ -1340,7 +1340,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1360,6 +1360,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c7799ce8-274d-4bfd-b501-62acec02b722")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -1540,7 +1553,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1740,7 +1753,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1940,7 +1953,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -2042,7 +2055,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -2082,7 +2095,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "c2793ffb-ef0a-454a-9062-8d705c5b3e17")
+			(uuid "906212a4-eca9-4295-beaf-ff4c8ae326f7")
 		)
 		(fp_circle
 			(center 0 0)
@@ -2093,7 +2106,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "c660b197-aaf9-4b7c-b9b0-1fbdced5853d")
+			(uuid "143fb09b-4927-41a2-9646-a2c37ed97757")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -1.45 0)
@@ -2146,7 +2159,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/kemet/C0603C104K3RACTU/416044"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -2346,7 +2359,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -2366,6 +2379,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "174e86bf-d2fe-4fc6-88ec-153497ef318b")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -2547,7 +2573,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/bourns-inc/SRN6045-100M/2756120"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -2799,7 +2825,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -2999,7 +3025,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3019,6 +3045,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "25aa9d9a-df11-4acb-82ed-85ac53999e30")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -3199,7 +3238,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07100KL/726526"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3399,7 +3438,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/taiyo-yuden/GMK316BJ106KL-T/2217972"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -3419,6 +3458,32 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "35V"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0c0a3b5e-c2cf-4adb-99c9-44284800e2aa")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Rating" "Low esr"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "05cae141-939c-4b43-a9f6-10426b0e0126")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -4155,7 +4220,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 2.5 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4241,7 +4306,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4441,7 +4506,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -4906,7 +4971,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -5190,7 +5255,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5230,7 +5295,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "9c11475e-5a7e-4163-b0e7-c18c495de316")
+			(uuid "1e75f595-cd4a-4772-bac0-ca4cc80682a8")
 		)
 		(fp_circle
 			(center 0 0)
@@ -5241,7 +5306,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "501fad8e-cea5-43bf-a2e4-1ba3891a52b4")
+			(uuid "058d9367-e035-4cdc-bf58-c5e00e73ac46")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -1.45 0)
@@ -5294,7 +5359,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C84256.html"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5529,7 +5594,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -5549,6 +5614,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ef27b0aa-34e4-40c7-aea3-36b9dcdc0fe9")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -5729,7 +5807,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5929,7 +6007,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -6129,7 +6207,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/taiyo-yuden/GMK107B7104KAHT/4157324"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -6885,7 +6963,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7085,7 +7163,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07330RL/726594"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7285,7 +7363,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -7305,6 +7383,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e1458ce3-7e4d-4c89-981d-31deb6d45479")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -7485,7 +7576,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CSNL2512FT1L00/1646111"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -7505,6 +7596,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Power" "2.5W"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "977ddcd6-928f-456e-83b9-86d388730f79")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -8241,7 +8345,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -9008,7 +9112,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 12 "+8V8")
+			(net 12 "+10V")
 			(pinfunction "Pin_1")
 			(pintype "passive")
 			(uuid "a5f8722c-6460-4788-b86e-d2c49b5d0bb6")
@@ -9099,7 +9203,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 2.5 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -9835,7 +9939,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -10950,7 +11054,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C84260.html?s_z=n_LED%2520GREEN"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11185,7 +11289,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/taiyo-yuden/GMK107B7104KAHT/4157324"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -11385,7 +11489,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/CC0402JRNPO9BN101/302758"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11405,6 +11509,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2d4fdfaa-e821-4d67-b9c6-75fbb2a73ee8")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -11585,7 +11702,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11785,7 +11902,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61E475KE11D/3900465"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -11805,6 +11922,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "25V"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "877cfb69-44a3-45b8-9ae7-51100c89c4a3")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -11930,7 +12060,7 @@
 			(size 1.075 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 12 "+8V8")
+			(net 12 "+10V")
 			(pintype "passive")
 			(uuid "f2954f0d-9049-4b69-a96b-d5637c62d39f")
 		)
@@ -11985,7 +12115,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-072K2L/726553"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12185,7 +12315,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12205,6 +12335,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "149f6671-59a7-42f3-8553-0a9ef12b7db0")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -12385,7 +12528,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -12585,7 +12728,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/delta-electronics-cyntec/PFR05S-221-FNH/9761550"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -12605,6 +12748,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "dbb660fa-1130-4bb4-8aba-2ce075857e25")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -12785,7 +12941,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 2.5 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -13416,7 +13572,7 @@
 				)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 0 1.16 0)
 			(layer "F.Fab")
 			(uuid "5019d044-4d97-46c1-9678-19a6368c4ae4")
@@ -13427,7 +13583,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13447,6 +13603,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4e14d5c8-671f-4d0f-a748-1c58733885e1")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -13627,7 +13796,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/taiyo-yuden/GMK107B7104KAHT/4157324"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13827,7 +13996,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -14583,7 +14752,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07330RL/726594"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14783,7 +14952,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -15539,7 +15708,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -15739,7 +15908,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61E475KE11D/3900465"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -15759,6 +15928,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "25V"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "430dfd8a-139a-448d-9730-0c82a772b789")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -15884,7 +16066,7 @@
 			(size 1.075 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 12 "+8V8")
+			(net 12 "+10V")
 			(pintype "passive")
 			(uuid "e4ee5e9d-ebe7-44f8-89a4-88aeb7eeced8")
 		)
@@ -15939,7 +16121,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -16597,7 +16779,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -16797,7 +16979,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -16837,7 +17019,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "30920113-f281-4e34-a0c3-eb58c4028d87")
+			(uuid "041fe346-1a40-42be-82dd-d2f7784eb339")
 		)
 		(fp_circle
 			(center 0 0)
@@ -16848,7 +17030,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "928e59ca-88b7-455f-92ab-b933dc5412ea")
+			(uuid "81de2fc2-9269-4973-9554-7b14cc6b629f")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -1.45 0)
@@ -16901,7 +17083,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -17101,7 +17283,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -17301,7 +17483,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/taiyo-yuden/GMK107B7104KAHT/4157324"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17501,7 +17683,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17701,7 +17883,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17901,7 +18083,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R61A475MEAAD/6234735"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -17921,6 +18103,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "80835246-7de4-4daa-aadd-c6d03aac2b27")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -18101,7 +18296,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -18301,7 +18496,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -18501,7 +18696,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -18701,7 +18896,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -20428,7 +20623,7 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP4"
-			(at 2.25 -0.45 0)
+			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "7c65364b-dc10-47e4-b72c-f41c14b15e2c")
@@ -20450,7 +20645,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -20490,7 +20685,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "61015be8-d764-4f06-ae2b-1a5e1b71df16")
+			(uuid "36b8249f-4de8-41ea-8f31-0df1db3b1f6d")
 		)
 		(fp_circle
 			(center 0 0)
@@ -20501,7 +20696,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "e6abcedc-a220-4663-be06-d8d432e95aaf")
+			(uuid "a0973d3d-e067-4de9-923c-6a4c4f61087a")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -1.45 0)
@@ -21546,7 +21741,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/littelfuse-inc/SMDJ20A/1835317"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -21846,7 +22041,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22046,7 +22241,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -22086,7 +22281,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "665cf149-03a7-499f-8d9f-72ab2ae64200")
+			(uuid "a3bcb7f8-43e6-47a3-9476-324ce80366aa")
 		)
 		(fp_circle
 			(center 0 0)
@@ -22097,7 +22292,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "dfe38708-0193-45b0-98f1-4b9796a99ba8")
+			(uuid "d2b1bd41-2242-4c67-8f6d-47a895ac6f70")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -1.45 0)
@@ -22150,7 +22345,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CSNL2512FT1L00/1646111"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -22170,6 +22365,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Power" "2.5W"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5a3f2ecd-0693-41d8-ae9a-b3ff4f9a98b8")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -22350,7 +22558,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/taiyo-yuden/GMK107B7104KAHT/4157324"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22548,7 +22756,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -23311,7 +23519,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 2.5 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23397,7 +23605,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-072K2L/726553"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -23417,6 +23625,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7c17f800-93ec-451a-a033-4382b2c1b5f7")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -23597,7 +23818,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -23797,7 +24018,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61E226ME44L/4905535"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -23817,6 +24038,32 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "25V"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "feafcba1-45cc-4c23-bb3c-acbac840caf2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Rating" "Low esr"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2f3dfa42-c7a5-4c1e-b9f1-e1c1da5a1c1a")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -23997,7 +24244,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -24197,7 +24444,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -24217,6 +24464,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ed019356-e3fd-495a-bea3-186a424c5891")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -24397,7 +24657,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07330RL/726594"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -24597,7 +24857,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -24797,7 +25057,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -24899,7 +25159,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -25099,7 +25359,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -25299,7 +25559,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61E226ME44L/4905535"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -25319,6 +25579,32 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "25V"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d9f0c286-9247-420f-ac63-bb90e00a06da")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Rating" "Low esr"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2254c2e5-5648-4e0b-aead-fd7ac8c3d440")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -26055,7 +26341,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -26255,7 +26541,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -26574,7 +26860,7 @@
 			(at -1.951246 0.25 90)
 			(size 0.242473 1.009637)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(net 12 "+8V8")
+			(net 12 "+10V")
 			(pinfunction "GVDD")
 			(pintype "power_in")
 			(uuid "234a9090-273b-432d-84aa-a365bd9e3715")
@@ -26799,7 +27085,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -26999,7 +27285,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -27199,7 +27485,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -27399,7 +27685,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28155,7 +28441,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 2.5 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -28241,7 +28527,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28997,7 +29283,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -29186,7 +29472,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "115k"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "7d1f38d7-6598-4d55-8dff-530ad301346e")
@@ -29197,7 +29483,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07115KL/5280816"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -29397,7 +29683,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/taiyo-yuden/GMK107B7104KAHT/4157324"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -29681,7 +29967,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -29721,7 +30007,7 @@
 			)
 			(fill no)
 			(layer "F.SilkS")
-			(uuid "965fcaac-cf4a-4331-90b9-97840df63520")
+			(uuid "a6a7df27-cb16-4d66-b49f-3fad062ac252")
 		)
 		(fp_circle
 			(center 0 0)
@@ -29732,7 +30018,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "54c260a8-248d-45ef-8651-9691feb07e14")
+			(uuid "a0775e7b-fc08-4558-9339-f85ee55ab706")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -1.45 0)
@@ -29785,7 +30071,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C84260.html?s_z=n_LED%2520GREEN"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -30020,7 +30306,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -30220,7 +30506,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R61A475MEAAD/6234735"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -30240,6 +30526,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Voltage" "X"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "80de9ab7-19a6-4e29-b9b9-526e360a661a")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -30420,7 +30719,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -30620,7 +30919,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -30747,7 +31046,7 @@
 			(at -0.725 0 270)
 			(size 0.3 0.3)
 			(layers "F.Cu" "F.Mask")
-			(net 12 "+8V8")
+			(net 12 "+10V")
 			(pinfunction "A")
 			(pintype "passive")
 			(zone_connect 2)
@@ -30822,7 +31121,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/vishay-dale/CRCW060310R0FKEA/1174440"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -31022,7 +31321,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -31222,7 +31521,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -31424,7 +31723,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "~"
 			(at 0 2.5 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -32067,7 +32366,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61A226ME15D/5027561"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -32444,7 +32743,7 @@
 			(at 2.9698 2.3)
 			(size 2.5 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
-			(net 12 "+8V8")
+			(net 12 "+10V")
 			(pinfunction "Vin")
 			(pintype "power_in")
 			(solder_mask_margin 0.0508)
@@ -32784,7 +33083,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -32988,7 +33287,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -33192,7 +33491,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61A106ME69D/5027560"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -33340,7 +33639,7 @@
 			(size 1.075 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net 12 "+8V8")
+			(net 12 "+10V")
 			(pintype "passive")
 			(uuid "84defea9-c29e-4dad-8899-a67d8be2d68e")
 		)
@@ -33396,7 +33695,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -33600,7 +33899,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -33804,7 +34103,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -34008,7 +34307,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -34212,7 +34511,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -34416,7 +34715,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -34620,7 +34919,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -34641,6 +34940,20 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Voltage" "50V"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ce72a20e-3105-457d-8ee9-ed89953b63f0")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -34824,7 +35137,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -35028,7 +35341,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -35232,7 +35545,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -54139,7 +54452,7 @@
 	)
 	(zone
 		(net 12)
-		(net_name "+8V8")
+		(net_name "+10V")
 		(layer "F.Cu")
 		(uuid "752f076b-e538-416f-b535-ea5b915944e1")
 		(hatch edge 0.5)
@@ -54518,7 +54831,7 @@
 	)
 	(zone
 		(net 12)
-		(net_name "+8V8")
+		(net_name "+10V")
 		(layer "F.Cu")
 		(uuid "c7ceea7b-89ef-4b76-bcf2-f88d2b6946cc")
 		(hatch edge 0.5)
@@ -58843,46 +59156,46 @@
 				(xy 105.466941 101.070184) (xy 105.487583 101.086818) (xy 106.315139 101.914374) (xy 106.315149 101.914385)
 				(xy 106.319479 101.918715) (xy 106.31948 101.918716) (xy 106.431284 102.03052) (xy 106.518095 102.080639)
 				(xy 106.518097 102.080641) (xy 106.556151 102.102611) (xy 106.568215 102.109577) (xy 106.720943 102.1505)
-				(xy 107.549903 102.1505) (xy 107.616942 102.170185) (xy 107.637584 102.186819) (xy 108.833584 103.382819)
-				(xy 108.867069 103.444142) (xy 108.862085 103.513834) (xy 108.820213 103.569767) (xy 108.754749 103.594184)
-				(xy 108.745903 103.5945) (xy 105.4295 103.5945) (xy 105.429491 103.5945) (xy 105.42949 103.594501)
-				(xy 105.322049 103.606052) (xy 105.322037 103.606054) (xy 105.270535 103.617258) (xy 105.177077 103.648364)
-				(xy 105.107251 103.650857) (xy 105.056715 103.624422) (xy 105.035515 103.606052) (xy 105.016336 103.589433)
-				(xy 105.016333 103.589431) (xy 105.016331 103.58943) (xy 104.885465 103.529664) (xy 104.88546 103.529662)
-				(xy 104.885459 103.529662) (xy 104.840766 103.516538) (xy 104.818417 103.509976) (xy 104.756354 103.501053)
-				(xy 104.676 103.4895) (xy 95.6245 103.4895) (xy 95.557461 103.469815) (xy 95.511706 103.417011)
-				(xy 95.5005 103.3655) (xy 95.5005 100.002706) (xy 95.500618 99.997297) (xy 95.506386 99.865186)
-				(xy 97.5995 99.865186) (xy 97.5995 100.134813) (xy 97.629686 100.402719) (xy 97.629687 100.402728)
-				(xy 97.629688 100.402732) (xy 97.644242 100.466498) (xy 97.689684 100.665594) (xy 97.689687 100.665602)
-				(xy 97.778734 100.920082) (xy 97.895714 101.162994) (xy 97.895716 101.162997) (xy 98.039162 101.391289)
-				(xy 98.207266 101.602085) (xy 98.397915 101.792734) (xy 98.608711 101.960838) (xy 98.837003 102.104284)
-				(xy 99.079921 102.221267) (xy 99.271049 102.288145) (xy 99.334397 102.310312) (xy 99.334405 102.310315)
-				(xy 99.334408 102.310315) (xy 99.334409 102.310316) (xy 99.597268 102.370312) (xy 99.865187 102.400499)
-				(xy 99.865188 102.4005) (xy 99.865191 102.4005) (xy 100.134812 102.4005) (xy 100.134812 102.400499)
-				(xy 100.402732 102.370312) (xy 100.665591 102.310316) (xy 100.920079 102.221267) (xy 101.162997 102.104284)
-				(xy 101.391289 101.960838) (xy 101.602085 101.792734) (xy 101.792734 101.602085) (xy 101.960838 101.391289)
-				(xy 102.104284 101.162997) (xy 102.221267 100.920079) (xy 102.310316 100.665591) (xy 102.370312 100.402732)
-				(xy 102.4005 100.134809) (xy 102.4005 99.865191) (xy 102.370312 99.597268) (xy 102.310316 99.334409)
-				(xy 102.221267 99.079921) (xy 102.104284 98.837003) (xy 101.960838 98.608711) (xy 101.792734 98.397915)
-				(xy 101.602085 98.207266) (xy 101.391289 98.039162) (xy 101.162997 97.895716) (xy 101.162994 97.895714)
-				(xy 100.920082 97.778734) (xy 100.665602 97.689687) (xy 100.665594 97.689684) (xy 100.468446 97.644687)
-				(xy 100.402732 97.629688) (xy 100.402728 97.629687) (xy 100.402719 97.629686) (xy 100.134813 97.5995)
-				(xy 100.134809 97.5995) (xy 99.865191 97.5995) (xy 99.865186 97.5995) (xy 99.59728 97.629686) (xy 99.597268 97.629688)
-				(xy 99.334405 97.689684) (xy 99.334397 97.689687) (xy 99.079917 97.778734) (xy 98.837005 97.895714)
-				(xy 98.608712 98.039161) (xy 98.397915 98.207265) (xy 98.207265 98.397915) (xy 98.039161 98.608712)
-				(xy 97.895714 98.837005) (xy 97.778734 99.079917) (xy 97.689687 99.334397) (xy 97.689684 99.334405)
-				(xy 97.629688 99.597268) (xy 97.629686 99.59728) (xy 97.5995 99.865186) (xy 95.506386 99.865186)
-				(xy 95.506774 99.856303) (xy 95.506774 99.856302) (xy 95.510433 99.772498) (xy 95.517386 99.613228)
-				(xy 95.518326 99.602495) (xy 95.568152 99.224025) (xy 95.570025 99.213405) (xy 95.652649 98.840709)
-				(xy 95.65544 98.830295) (xy 95.77023 98.466227) (xy 95.773917 98.456095) (xy 95.920003 98.103412)
-				(xy 95.924561 98.093638) (xy 96.100822 97.755045) (xy 96.106217 97.7457) (xy 96.311325 97.423744)
-				(xy 96.317515 97.414905) (xy 96.549896 97.11206) (xy 96.556834 97.103791) (xy 96.814726 96.822352)
-				(xy 96.822352 96.814726) (xy 97.103791 96.556834) (xy 97.11206 96.549896) (xy 97.414905 96.317515)
-				(xy 97.423744 96.311325) (xy 97.7457 96.106217) (xy 97.755045 96.100822) (xy 98.093638 95.924561)
-				(xy 98.103412 95.920003) (xy 98.456095 95.773917) (xy 98.466227 95.77023) (xy 98.830295 95.65544)
-				(xy 98.840709 95.652649) (xy 99.213405 95.570025) (xy 99.224025 95.568152) (xy 99.602495 95.518326)
-				(xy 99.613226 95.517386) (xy 99.997297 95.500617) (xy 100.002706 95.5005) (xy 100.065892 95.5005)
-				(xy 149.934108 95.5005) (xy 149.997294 95.5005)
+				(xy 106.879057 102.1505) (xy 107.549903 102.1505) (xy 107.616942 102.170185) (xy 107.637584 102.186819)
+				(xy 108.833584 103.382819) (xy 108.867069 103.444142) (xy 108.862085 103.513834) (xy 108.820213 103.569767)
+				(xy 108.754749 103.594184) (xy 108.745903 103.5945) (xy 105.4295 103.5945) (xy 105.429491 103.5945)
+				(xy 105.42949 103.594501) (xy 105.322049 103.606052) (xy 105.322037 103.606054) (xy 105.270535 103.617258)
+				(xy 105.177077 103.648364) (xy 105.107251 103.650857) (xy 105.056715 103.624422) (xy 105.035515 103.606052)
+				(xy 105.016336 103.589433) (xy 105.016333 103.589431) (xy 105.016331 103.58943) (xy 104.885465 103.529664)
+				(xy 104.88546 103.529662) (xy 104.885459 103.529662) (xy 104.840766 103.516538) (xy 104.818417 103.509976)
+				(xy 104.756354 103.501053) (xy 104.676 103.4895) (xy 95.6245 103.4895) (xy 95.557461 103.469815)
+				(xy 95.511706 103.417011) (xy 95.5005 103.3655) (xy 95.5005 100.002706) (xy 95.500618 99.997297)
+				(xy 95.506386 99.865186) (xy 97.5995 99.865186) (xy 97.5995 100.134813) (xy 97.629686 100.402719)
+				(xy 97.629687 100.402728) (xy 97.629688 100.402732) (xy 97.644242 100.466498) (xy 97.689684 100.665594)
+				(xy 97.689687 100.665602) (xy 97.778734 100.920082) (xy 97.895714 101.162994) (xy 97.895716 101.162997)
+				(xy 98.039162 101.391289) (xy 98.207266 101.602085) (xy 98.397915 101.792734) (xy 98.608711 101.960838)
+				(xy 98.837003 102.104284) (xy 99.079921 102.221267) (xy 99.271049 102.288145) (xy 99.334397 102.310312)
+				(xy 99.334405 102.310315) (xy 99.334408 102.310315) (xy 99.334409 102.310316) (xy 99.597268 102.370312)
+				(xy 99.865187 102.400499) (xy 99.865188 102.4005) (xy 99.865191 102.4005) (xy 100.134812 102.4005)
+				(xy 100.134812 102.400499) (xy 100.402732 102.370312) (xy 100.665591 102.310316) (xy 100.920079 102.221267)
+				(xy 101.162997 102.104284) (xy 101.391289 101.960838) (xy 101.602085 101.792734) (xy 101.792734 101.602085)
+				(xy 101.960838 101.391289) (xy 102.104284 101.162997) (xy 102.221267 100.920079) (xy 102.310316 100.665591)
+				(xy 102.370312 100.402732) (xy 102.4005 100.134809) (xy 102.4005 99.865191) (xy 102.370312 99.597268)
+				(xy 102.310316 99.334409) (xy 102.221267 99.079921) (xy 102.104284 98.837003) (xy 101.960838 98.608711)
+				(xy 101.792734 98.397915) (xy 101.602085 98.207266) (xy 101.391289 98.039162) (xy 101.162997 97.895716)
+				(xy 101.162994 97.895714) (xy 100.920082 97.778734) (xy 100.665602 97.689687) (xy 100.665594 97.689684)
+				(xy 100.468446 97.644687) (xy 100.402732 97.629688) (xy 100.402728 97.629687) (xy 100.402719 97.629686)
+				(xy 100.134813 97.5995) (xy 100.134809 97.5995) (xy 99.865191 97.5995) (xy 99.865186 97.5995) (xy 99.59728 97.629686)
+				(xy 99.597268 97.629688) (xy 99.334405 97.689684) (xy 99.334397 97.689687) (xy 99.079917 97.778734)
+				(xy 98.837005 97.895714) (xy 98.608712 98.039161) (xy 98.397915 98.207265) (xy 98.207265 98.397915)
+				(xy 98.039161 98.608712) (xy 97.895714 98.837005) (xy 97.778734 99.079917) (xy 97.689687 99.334397)
+				(xy 97.689684 99.334405) (xy 97.629688 99.597268) (xy 97.629686 99.59728) (xy 97.5995 99.865186)
+				(xy 95.506386 99.865186) (xy 95.506774 99.856303) (xy 95.506774 99.856302) (xy 95.510433 99.772498)
+				(xy 95.517386 99.613228) (xy 95.518326 99.602495) (xy 95.568152 99.224025) (xy 95.570025 99.213405)
+				(xy 95.652649 98.840709) (xy 95.65544 98.830295) (xy 95.77023 98.466227) (xy 95.773917 98.456095)
+				(xy 95.920003 98.103412) (xy 95.924561 98.093638) (xy 96.100822 97.755045) (xy 96.106217 97.7457)
+				(xy 96.311325 97.423744) (xy 96.317515 97.414905) (xy 96.549896 97.11206) (xy 96.556834 97.103791)
+				(xy 96.814726 96.822352) (xy 96.822352 96.814726) (xy 97.103791 96.556834) (xy 97.11206 96.549896)
+				(xy 97.414905 96.317515) (xy 97.423744 96.311325) (xy 97.7457 96.106217) (xy 97.755045 96.100822)
+				(xy 98.093638 95.924561) (xy 98.103412 95.920003) (xy 98.456095 95.773917) (xy 98.466227 95.77023)
+				(xy 98.830295 95.65544) (xy 98.840709 95.652649) (xy 99.213405 95.570025) (xy 99.224025 95.568152)
+				(xy 99.602495 95.518326) (xy 99.613226 95.517386) (xy 99.997297 95.500617) (xy 100.002706 95.5005)
+				(xy 100.065892 95.5005) (xy 149.934108 95.5005) (xy 149.997294 95.5005)
 			)
 		)
 		(filled_polygon

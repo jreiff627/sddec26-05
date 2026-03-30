@@ -10448,7 +10448,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 166.37 204.47 0)
 			(effects
 				(font
@@ -10584,7 +10584,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 273.05 144.78 0)
 			(effects
 				(font
@@ -10991,7 +10991,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 27.94 50.8 0)
 			(effects
 				(font
@@ -11134,7 +11134,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R61A475MEAAD/6234735"
 			(at 33.02 50.8 0)
 			(effects
 				(font
@@ -11277,7 +11277,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 176.53 198.12 0)
 			(effects
 				(font
@@ -11412,7 +11412,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 199.39 204.47 0)
 			(effects
 				(font
@@ -11464,7 +11464,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+8V8"
+		(property "Value" "+10V"
 			(at 151.13 34.29 0)
 			(effects
 				(font
@@ -11679,7 +11679,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-072K2L/726553"
 			(at 119.38 45.72 0)
 			(effects
 				(font
@@ -11823,7 +11823,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 199.39 191.77 0)
 			(effects
 				(font
@@ -11893,7 +11893,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C84260.html?s_z=n_LED%2520GREEN"
 			(at 135.89 102.87 0)
 			(effects
 				(font
@@ -11972,7 +11972,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 234.95 191.77 0)
 			(effects
 				(font
@@ -12153,7 +12153,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/delta-electronics-cyntec/PFR05S-221-FNH/9761550"
 			(at 113.03 49.53 0)
 			(effects
 				(font
@@ -12343,7 +12343,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 29.21 79.502 0)
 			(effects
 				(font
@@ -12361,7 +12361,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 26.67 78.74 0)
 			(effects
 				(font
@@ -12440,7 +12440,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 234.95 204.47 0)
 			(effects
 				(font
@@ -12772,7 +12772,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07330RL/726594"
 			(at 135.89 113.03 0)
 			(effects
 				(font
@@ -12840,7 +12840,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513"
 			(at 312.42 140.97 0)
 			(effects
 				(font
@@ -12908,7 +12908,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 245.11 198.12 0)
 			(effects
 				(font
@@ -12977,7 +12977,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61E475KE11D/3900465"
 			(at 151.13 62.23 0)
 			(effects
 				(font
@@ -13054,7 +13054,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 209.55 198.12 0)
 			(effects
 				(font
@@ -13188,7 +13188,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CSNL2512FT1L00/1646111"
 			(at 292.1 116.84 0)
 			(effects
 				(font
@@ -13267,7 +13267,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 166.37 191.77 0)
 			(effects
 				(font
@@ -13337,7 +13337,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/walsin-technology-corporation/0402B104K160CT/6707534"
 			(at 335.28 144.78 0)
 			(effects
 				(font

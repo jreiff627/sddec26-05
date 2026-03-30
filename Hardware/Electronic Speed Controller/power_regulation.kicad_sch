@@ -6169,7 +6169,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/bourns-inc/SRN6045-100M/2756120"
 			(at 92.71 128.27 0)
 			(effects
 				(font
@@ -6327,7 +6327,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/kemet/C0603C104K3RACTU/416044"
 			(at 78.74 124.46 0)
 			(effects
 				(font
@@ -6377,7 +6377,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "115k"
 			(at 87.63 113.284 90)
 			(effects
 				(font
@@ -6394,7 +6394,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07115KL/5280816"
 			(at 87.63 115.57 0)
 			(effects
 				(font
@@ -6673,7 +6673,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61A226ME15D/5027561"
 			(at 311.15 50.8 0)
 			(effects
 				(font
@@ -6860,7 +6860,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+8V8"
+		(property "Value" "+10V"
 			(at 279.4 34.29 0)
 			(effects
 				(font
@@ -7119,7 +7119,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61E226ME44L/4905535"
 			(at 99.06 133.35 0)
 			(effects
 				(font
@@ -7204,7 +7204,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523"
 			(at 26.67 124.46 0)
 			(effects
 				(font
@@ -7389,7 +7389,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+8V8"
+		(property "Value" "+10V"
 			(at 138.43 119.38 0)
 			(effects
 				(font
@@ -7473,7 +7473,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/taiyo-yuden/GMK316BJ106KL-T/2217972"
 			(at 39.37 132.08 0)
 			(effects
 				(font
@@ -7691,7 +7691,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/yageo/CC0402JRNPO9BN101/302758"
 			(at 87.63 107.95 0)
 			(effects
 				(font
@@ -7702,6 +7702,15 @@
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
 			(at 87.63 107.95 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Voltage" "X"
+			(at 87.63 107.95 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8083,7 +8092,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61E226ME44L/4905535"
 			(at 104.14 133.35 0)
 			(effects
 				(font
@@ -8730,7 +8739,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61A106ME69D/5027560"
 			(at 281.94 49.53 0)
 			(effects
 				(font
