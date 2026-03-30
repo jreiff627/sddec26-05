@@ -1678,7 +1678,7 @@
 	)
 	(text "9v switching regulator.\n16.8v down to 9v\n(current/1.87) * 0.2 = 0.1 * current\n\n\nFor 9v buck, it will connect output to switching \ncircuits which will have noise. \nif we use this buck for the vtx, \nthe power line will need an LC filter"
 		(exclude_from_sim no)
-		(at 116.078 102.108 0)
+		(at 123.952 100.076 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7119,7 +7119,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61E226ME44L/4905535"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 99.06 133.35 0)
 			(effects
 				(font
@@ -8092,7 +8092,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61E226ME44L/4905535"
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/tdk/C2012X5R1V226M125AC/3951664"
 			(at 104.14 133.35 0)
 			(effects
 				(font
