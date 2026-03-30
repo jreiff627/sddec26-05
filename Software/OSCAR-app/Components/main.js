@@ -44,26 +44,52 @@ const addonPath = isDev
 const workerPath = path.join(__dirname, 'addonWorker.js');
 
 //To handle app install and uninstalled
-if (process.argv.length > 1) {
+const { spawn } = require('child_process');
+
+function handleSquirrelEvent() {
+  if (process.argv.length === 1) return false;
+
   const squirrelEvent = process.argv[1];
+  const exeName = path.basename(process.execPath);
+  const updateExe = path.resolve(path.dirname(process.execPath), '..', 'Update.exe');
+
+  const spawnUpdate = (args) => {
+    try {
+      return spawn(updateExe, args, { detached: true });
+    } catch (error) {
+      console.error("Failed to spawn Update.exe", error);
+    }
+  };
 
   switch (squirrelEvent) {
     case '--squirrel-install':
     case '--squirrel-updated':
-      // do nothing, allow app to exit after install
-      setTimeout(() => app.quit(), 1000);
-      return;
+      spawnUpdate(['--createShortcut', exeName]);
+      setTimeout(app.quit, 1000);
+      return true;
 
     case '--squirrel-uninstall':
+      spawnUpdate(['--removeShortcut', exeName]);
+      setTimeout(app.quit, 1000);
+      return true;
+
     case '--squirrel-obsolete':
       app.quit();
-      return;
+      return true;
   }
+
+  return false;
+}
+
+if (handleSquirrelEvent()) {
+  return;
 }
 
 let addonWorker = null;
 let pendingRequests = new Map();
 let requestId = 0;
+
+
 
 function getWorker() {
   if (addonWorker) return addonWorker;
@@ -82,7 +108,11 @@ function getWorker() {
 
   addonWorker.on('error', (err) => {
     console.error("Worker error:", err);
-    addonWorker = null; // reset so it gets recreated next time
+    for (const [id, resolve] of pendingRequests) {
+      resolve({ error: err.message });
+    }
+    pendingRequests.clear();
+    addonWorker = null;
   });
 
   return addonWorker;
@@ -120,7 +150,15 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  getWorker(); // spin up worker immediately on app load
+  // Inject DLL directory into PATH so libserialport can be found
+  process.env.PATH = path.dirname(addonPath) + ';' + process.env.PATH;
+  
+  try {
+    getWorker();
+  } catch (err) {
+    console.error("Failed to start worker:", err);
+  }
+  
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

@@ -30,7 +30,7 @@
     "forge": {
       "packagerConfig": {
         "asar": {
-          "unpack": "**/.node"
+          "unpack": "**/*.{node,dll}"
         }
       },
       "makers": [
