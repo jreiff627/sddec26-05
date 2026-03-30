@@ -183,6 +183,7 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "CurrentScale") == 0) return 0x8007;
     if(strcmp(command, "CurrentOffset") == 0) return 0x8008;
     
+    //Initial Page Values for Power & Battery Page
     if(strcmp(command, "GetInitialValuesVolt") == 0) return 0x8009;
 
     //Power & Battery Power State Info:
@@ -192,10 +193,54 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "GetPowerStateCurrentDraw") == 0) return 0x800D;
 
     //IMU & Mag Info (Gyroscope)
-    if(strcmp(command, "CallGyroCalibration") == 0) return 0x8018;
-    if(strcmp(command, "CallAccelCalibration") == 0) return 0x8019;
-    if(strcmp(command, "CallMagCalibration") == 0) return 0x801A;
-    if(strcmp(command, "GyroPageData") == 0) return 0x801B;
+    if(strcmp(command, "GetSeuptPortPageData") == 0) return 0x8100;
+    if(strcmp(command, "CallAccelCalibration") == 0) return 0x8101;
+    if(strcmp(command, "CallGyroCalibration") == 0) return 0x8102;
+    if(strcmp(command, "CallMagCalibration") == 0) return 0x8103;
+
+    //Configuration Page Commands
+    //Populate configuration page
+    if(strcmp(command, "GetConfigPageData") == 0) return 0x8200;
+
+    //All these includes in get page data. Only need the ones we will
+        //be calling updates for. The rest will be removed after talking 
+        //with FW abouot what they actaully want to be able to be updated
+    if(strcmp(command, "GetGyroUpdateFreq") == 0) return 0x8201;
+    if(strcmp(command, "GetPIDLoopUpdateFreq") == 0) return 0x8202;
+    if(strcmp(command, "GetAccelEnable") == 0) return 0x8203;
+    if(strcmp(command, "GetBarometerEnable") == 0) return 0x8204;
+    if(strcmp(command, "GetMagEnable") == 0) return 0x8205;
+    if(strcmp(command, "GetRollDeg") == 0) return 0x8206;
+    if(strcmp(command, "GetPitchDeg") == 0) return 0x8207;
+    if(strcmp(command, "GetYawDeg") == 0) return 0x8208;
+    if(strcmp(command, "GetMageAlign") == 0) return 0x8209;
+
+    //PID Page
+    //No populate whole page yet. Need to talk to FW about it
+
+    //Motor Features
+    if(strcmp(command, "GetDShotSpeed") == 0) return 0x8400;
+    if(strcmp(command, "SetMotorStop") == 0) return 0x8401;
+    if(strcmp(command, "ReleaseMotorStop") == 0) return 0x8402;
+    if(strcmp(command, "SetUARTTelemetryLineEnabled") == 0) return 0x8403;
+    if(strcmp(command, "SetUARTTelemetryLineDisabled") == 0) return 0x8404;
+
+    //Motor Direction
+    if(strcmp(command, "SetMotorsRevered") == 0) return 0x8405;
+    if(strcmp(command, "SetMotorsDefault") == 0) return 0x8406;
+
+    //Motor Outputs
+    if(strcmp(command, "SetMotorOneThrottle") == 0) return 0x8407;
+    if(strcmp(command, "SetMotorTwoThrottle") == 0) return 0x8408;
+    if(strcmp(command, "SetMotorThreeThrottle") == 0) return 0x8409;
+    if(strcmp(command, "SetMotorFourThrottle") == 0) return 0x840A;
+
+    //Motor Control
+    if(strcmp(command, "SetMotorControlEnable") == 0) return 0x840B;
+    if(strcmp(command, "SetMotorControlDisable") == 0) return 0x840C;
+
+
+
 
     // Configuration Info - Configuration Page 0x82xx series
     if(strcmp(command, "GetGyroUpdateFreq") == 0) return 0x8201u;
@@ -212,6 +257,7 @@ unsigned short map_command(const char* command){
 
     return 0xFFFF;  //unknown value
 }
+
 
 /**
     Helper function for error handling. This example was taken from the libserialport
