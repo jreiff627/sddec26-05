@@ -164,23 +164,37 @@ int main(void)
 
   MX_USB_DEVICE_Init();
 
+//  //-------Fixme checking connections---------
+//  uint8_t tx_data = 0xAB;
+//  uint8_t rx_data = 0x00;
+//
+//  HAL_UART_Transmit(&huart2, &tx_data, 1, 100);
+//  HAL_UART_Receive(&huart2, &rx_data, 1, 100);
+//
+//  if (rx_data == 0xAB)
+//  {
+//      // UART is working
+//	  rx_data = 0xAB;
+//  }
+//  //------------------------------------------
+
+
   crsf_uart_init();
-  extern crsf_channels_t   crsf_channels;
-  uint16_t throttle, roll, pitch, yaw = 0;
+  HAL_Delay(2000);
 
-  while (1)
+  uint8_t byte;
+  char buf[10];
+
+  while(1)
   {
-      if (crsf_channels.updated)
+      if (HAL_UART_Receive(&huart2, &byte, 1, 100) == HAL_OK)
       {
-          crsf_channels.updated = 0;
-
-           throttle = crsf_channels.ch[2];
-           roll     = crsf_channels.ch[0];
-           pitch    = crsf_channels.ch[1];
-           yaw      = crsf_channels.ch[3];
+    	  byte = byte;
       }
-  }
 
+      HAL_Delay(10);
+
+  }
 
   /* USER CODE END 2 */
 
@@ -826,8 +840,8 @@ void Start_BMI_Task(void *argument)
 {
   /* USER CODE BEGIN Start_BMI_Task */
   /* Infinite loop */
-  for(;;)
-  {
+  //for(;;)
+//  {
 
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
 //	osDelay(1000);
@@ -837,7 +851,7 @@ void Start_BMI_Task(void *argument)
 	//BMI323_readAll();
 	//HAL_Delay(100);
     //osDelay(100);
-  }
+//  }
   /* USER CODE END Start_BMI_Task */
 }
 
@@ -852,15 +866,32 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
-  char *data = "Initial Test!! :)\r\n";
-  CDC_Transmit_FS((uint8_t *) data, strlen(data));
+//  char *data = "Initial Test!! :)\r\n";
+//  CDC_Transmit_FS((uint8_t *) data, strlen(data));
+//
+//
+//  for(;;)
+//  {
+//	//CDC_Transmit_FS((uint8_t *) data, strlen(data));
+//    osDelay(1000);
+//  }
+	  extern crsf_channels_t crsf_channels;
 
+    uint16_t throttle = 0, roll = 0, pitch = 0, yaw = 0;
 
-  for(;;)
-  {
-	//CDC_Transmit_FS((uint8_t *) data, strlen(data));
-    osDelay(1000);
-  }
+    for(;;)
+    {
+        if (crsf_channels.updated)
+        {
+            crsf_channels.updated = 0;
+
+            throttle = crsf_channels.ch[2];
+            roll     = crsf_channels.ch[0];
+            pitch    = crsf_channels.ch[1];
+            yaw      = crsf_channels.ch[3];
+        }
+        osDelay(1);
+    }
   /* USER CODE END Start_Send_Comms */
 }
 
