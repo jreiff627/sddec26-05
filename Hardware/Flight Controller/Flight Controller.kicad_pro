@@ -198,8 +198,7 @@
         0.3,
         0.38,
         0.5,
-        1.0,
-        3.0
+        1.0
       ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
@@ -555,7 +554,7 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "FC_Gerber_Files/",
       "pos_files": "",
       "specctra_dsn": "",
       "step": "",
