@@ -16,6 +16,7 @@
 #include "CRC.h"
 #include <string.h>
 #include <stdlib.h>
+#include "tusb.h"
 
 
 //Variables/////////////

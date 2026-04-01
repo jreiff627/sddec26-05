@@ -16,9 +16,21 @@
 #define SIZE_OF_CRC_IN_BYTES 2
 #define SIZE_OF_LEN_DATA_IN_BYTES 4
 #define APP_TX_DATA_SIZE 2048
+#define APP_RX_DATA_SIZE 2048
 
 //variables////////////
-uint8_t TxBuf[APP_TX_DATA_SIZE]; //size defined from ST driver
+uint8_t TxBuf[APP_TX_DATA_SIZE];
+uint8_t RxBuf[APP_RX_DATA_SIZE];
+
+
+
+
+
+void tud_cdc_rx_cb(uint8_t itf)
+{
+	tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
+	USBComms_MessageHandler(RxBuf, sizeof(RxBuf));
+}
 
 
 //////////////////////////////
@@ -40,11 +52,13 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
+	uint32_t Length = ((uint32_t)Buf[2] >> 8) | Buf[3];
+	Length |= ((uint32_t)Buf[4] << 8) | Buf[5];
 
-	CRC_Check = CRC_crc16_ccitt(Buf, *Len - 2);
+	//CRC_Check = CRC_crc16_ccitt(Buf, *Len - 2);
 
-	if(CRC_Check == (((uint16_t)Buf[*Len -2] << 8) | Buf[*Len - 1]))
-	{
+	//if(CRC_Check == (((uint16_t)Buf[*Len -2] << 8) | Buf[*Len - 1]))
+	//{
 
 		switch(cmd)
 		{
@@ -239,11 +253,11 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				ResponseCmd = e_ErrorUknownCommand;
 			}
 		}
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+	//}
+	//else
+	//{
+	//	ResponseCmd = e_CRCFailure;
+	//}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -276,6 +290,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 //	{
 //		//wait...
 //	}
+
+	//uint32_t tud_cdc_n_write(uint8_t itf, const void* buffer, uint32_t bufsize)
+	tud_cdc_n_write(0, TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
 
 	//Clean up memory
 	cJSON_Delete(ResponseJSON);
