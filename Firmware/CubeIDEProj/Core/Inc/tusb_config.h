@@ -50,7 +50,7 @@
 
 // defined by board.mk
 #define CFG_TUSB_MCU		  OPT_MCU_STM32H7
-#define CFG_TUSB_RHPORT0_MODE (OPT_MODE_DEVICE | OPT_MODE_FULL_SPEED) //port is a device running at full speed
+//#define CFG_TUSB_RHPORT0_MODE (OPT_MODE_DEVICE | OPT_MODE_FULL_SPEED) //port is a device running at full speed
 
 #ifndef CFG_TUSB_OS
 #define CFG_TUSB_OS           OPT_OS_FREERTOS

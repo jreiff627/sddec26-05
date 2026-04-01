@@ -41,7 +41,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define BOARD_TUD_RHPORT 0
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -68,22 +68,22 @@ PCD_HandleTypeDef hpcd_USB_OTG_FS;
 osThreadId_t LEDTask1Handle;
 const osThreadAttr_t LEDTask1_attributes = {
   .name = "LEDTask1",
-  .stack_size = 128 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for BMI_Task */
 osThreadId_t BMI_TaskHandle;
 const osThreadAttr_t BMI_Task_attributes = {
   .name = "BMI_Task",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for SendComms */
 osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityLow,
+  .stack_size = 2048 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* USER CODE BEGIN PV */
 
@@ -795,7 +795,7 @@ void Start_BMI_Task(void *argument)
   /* Infinite loop */
   for(;;)
   {
-
+	  osDelay(10);
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
 //	osDelay(1000);
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
@@ -819,12 +819,14 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
+
+
   tusb_rhport_init_t dev_init = {
 	.role = TUSB_ROLE_DEVICE,
-	.speed = TUSB_SPEED_FULL
+	.speed = TUSB_SPEED_AUTO
   };
 
-  tusb_init(BOARD_TUD_RHPORT, &dev_init);
+  tusb_init(0, &dev_init);
   for(;;)
   {
 	tud_task(); //required to be called periodically for TinyUSB

@@ -14,6 +14,8 @@
 
 #include "cJSON.h"
 #include "CRC.h"
+#include <string.h>
+#include <stdlib.h>
 
 
 //Variables/////////////

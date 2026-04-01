@@ -32,7 +32,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define BOARD_TUD_RHPORT 0
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -182,7 +182,7 @@ void OTG_FS_IRQHandler(void)
 {
   /* USER CODE BEGIN OTG_FS_IRQn 0 */
 
-  tud_int_handler(BOARD_TUD_RHPORT);
+  tud_int_handler(0); //, true);
   return; //intentionally blocks the HAL_PCD_IRQHandler call below
 
   /* USER CODE END OTG_FS_IRQn 0 */
