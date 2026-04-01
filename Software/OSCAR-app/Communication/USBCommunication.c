@@ -213,7 +213,7 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "GetRollDeg") == 0) return 0x8206;
     if(strcmp(command, "GetPitchDeg") == 0) return 0x8207;
     if(strcmp(command, "GetYawDeg") == 0) return 0x8208;
-    if(strcmp(command, "GetMageAlign") == 0) return 0x8209;
+    if(strcmp(command, "GetMagAlign") == 0) return 0x8209;
 
     //PID Page
     //No populate whole page yet. Need to talk to FW about it
@@ -238,11 +238,6 @@ unsigned short map_command(const char* command){
     //Motor Control
     if(strcmp(command, "SetMotorControlEnable") == 0) return 0x840B;
     if(strcmp(command, "SetMotorControlDisable") == 0) return 0x840C;
-
-
-
-
-
 
     return 0xFFFF;  //unknown value
 }

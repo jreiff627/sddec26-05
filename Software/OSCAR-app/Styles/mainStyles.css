@@ -24,21 +24,6 @@
     --fontBlack: #111111;
 }
 
-/* Configuration Tab */
-.c-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    padding: 30px;
-}
-
-.c3-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 18px;
-    padding: 30px;
-}
-
 /* Setup & Ports */
 .sp-container {
     display: grid;
