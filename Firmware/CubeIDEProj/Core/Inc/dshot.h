@@ -115,6 +115,20 @@ typedef enum
 	EIGHTKHZ = 8000,
 } max_pid_loop_frequency_e;
 
+// Motor Direction
+typedef enum
+{
+	DEFAULT_DIRECTION,
+	REVERSED_DIRECTION,
+} motor_direction_e;
+
+// Motor Stop Enabled
+typedef enum
+{
+	MTRSTP_DISABLED,
+	MTRSTP_ENABLED,
+} motor_stop_enabled_e;
+
 /* Functions */
 void dshot_init(dshot_type_e dshot_type);
 void dshot_set_type(dshot_type_e dshot_type);
@@ -124,13 +138,17 @@ void dshot_write_motor_two(uint16_t motor_value);
 void dshot_write_motor_three(uint16_t motor_value);
 void dshot_write_motor_four(uint16_t motor_value);
 void arm();
-void zero_throttle();
 void enable_UART_telemetry();
 void disable_UART_telemetry();
-void switch_motor_direction_reverse();
-void switch_motor_direction_default();
+void switch_motor_direction();
+void zero_throttle();
 void dshot_idle_motor();
+void switch_motor_stop_enabled();
 
+uint32_t dshot_get_type();
 uint32_t dshot_get_max_pid_loop_frequency();
+uint32_t dshot_get_motor_direction();
+uint32_t dshot_get_motor_stop();
+uint32_t dshot_get_idle_percentage();
 
 #endif /* DSHOT_H */

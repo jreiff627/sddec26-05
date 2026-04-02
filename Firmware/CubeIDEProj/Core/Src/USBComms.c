@@ -246,6 +246,84 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				break;
 			}
 
+			case(e_GetMotorPage):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* MotorDirection = cJSON_CreateObject();
+				cJSON* Direction = cJSON_CreateNumber(dshot_get_motor_direction());
+
+				cJSON_AddItemToObject(MotorDirection, "Default is 0, Reversed is 1", Direction);
+				cJSON_AddItemToObject(ResponseJSON, "Motor Direction", MotorDirection);
+
+				cJSON* ESCMotorFeatures = cJSON_CreateObject();
+				cJSON* ESCProtocol = cJSON_CreateObject();
+				cJSON* Protocol = cJSON_CreateNumber(dshot_get_type());
+
+				cJSON_AddItemToObject(ESCProtocol, "DShot150 is 0, DShot300 is 1, DShot600 is 2", Protocol);
+				cJSON_AddItemToObject(ESCMotorFeatures, "ESC Protocol", ESCProtocol);
+
+				cJSON* MotorStop = cJSON_CreateObject();
+				cJSON* MotorStopEnabled = cJSON_CreateNumber(dshot_get_motor_stop());
+
+				cJSON_AddItemToObject(MotorStop, "Disabled is 0, Enabled is 1", MotorStopEnabled);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Stop", MotorStop);
+
+				cJSON* USARTTelemetry = cJSON_CreateObject();
+				cJSON* USARTTelemetryEnabled = cJSON_CreateNumber(0);
+
+				cJSON_AddItemToObject(USARTTelemetry, "Disabled is 0, Enabled is 1", USARTTelemetryEnabled);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Separate Telemetry Wire", USARTTelemetry);
+
+				cJSON* BidirectionalDShot = cJSON_CreateObject();
+				cJSON* BidirectionalDShotEnabled = cJSON_CreateNumber(0);
+
+				cJSON_AddItemToObject(BidirectionalDShot, "Disabled is 0, Enabled is 1", BidirectionalDShotEnabled);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Bidirectional DShot", BidirectionalDShot);
+
+				cJSON* MotorPoles = cJSON_CreateObject();
+				cJSON* PoleNumber = cJSON_CreateNumber(14);
+
+				cJSON_AddItemToObject(MotorPoles, "This is a completely fake number with no bearing in reality", PoleNumber);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Poles", MotorPoles);
+
+				// TODO
+				// This might need to turn into a getter setter as well as a percentage...
+				cJSON* MotorIdle = cJSON_CreateObject();
+				cJSON* IdleNumber = cJSON_CreateNumber(dshot_get_idle_percentage());
+
+				cJSON_AddItemToObject(MotorIdle, "This is a percentage", IdleNumber);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Idle", MotorIdle);
+				cJSON_AddItemToObject(ResponseJSON, "ESC / Motor Features", ESCMotorFeatures);
+
+				// TODO
+				// I have no idea how to tell if it has been armed or not...
+				cJSON* MotorControl = cJSON_CreateObject();
+				cJSON* MotorControlEnabled = cJSON_CreateNumber(0);
+
+				cJSON_AddItemToObject(MotorControl, "Disabled is 0, Enabled is 1 (You cannot edit any other parts of the page until this is enabled)", MotorControlEnabled);
+				cJSON_AddItemToObject(ResponseJSON, "Motor Control Enable", MotorControl);
+
+				// TODO
+				// Get actual throttle values
+				cJSON* MotorOutputs = cJSON_CreateObject();
+				cJSON* Motor1 = cJSON_CreateNumber(48);
+				cJSON* Motor2 = cJSON_CreateNumber(48);
+				cJSON* Motor3 = cJSON_CreateNumber(48);
+				cJSON* Motor4 = cJSON_CreateNumber(48);
+				cJSON* Master = cJSON_CreateNumber(48);
+
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor1);
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor2);
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor3);
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor4);
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Master);
+				cJSON_AddItemToObject(ResponseJSON, "Motor Outputs", MotorOutputs);
+
+
+				ResponseCmd = e_ResGetMotorPage;
+				break;
+			}
+
 			case(e_SetDShotSpeed):
 			{
 				//Process Data
@@ -265,6 +343,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			case(e_SetMotorStop):
 			{
 				zero_throttle();
+				switch_motor_stop_enabled();
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorStop", "Done");
@@ -276,6 +355,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			{
 				// TODO:
 				// spin at idle speed
+				switch_motor_stop_enabled();
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "ReleaseMotorStop", "Done");
@@ -305,7 +385,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetMotorsReversed):
 			{
-				switch_motor_direction_reverse();
+				switch_motor_direction();
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorsReversed", "Done");
@@ -315,7 +395,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetMotorsDefault):
 			{
-				switch_motor_direction_default();
+				switch_motor_direction();
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorsDefault", "Done");

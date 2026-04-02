@@ -13,9 +13,11 @@ static uint32_t motor2_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor3_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor4_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 
+static dshot_type_e current_dshot_type;
 static telemetry_enabled_e telemetry_enabled;
 static max_pid_loop_frequency_e max_pid_loop_frequency;
-
+static motor_direction_e motor_direction;
+static motor_stop_enabled_e motor_stop_enabled;
 
 /* Static functions */
 // dshot init
@@ -46,10 +48,14 @@ static void beep_one();
 static void beep_two();
 static void beep_three();
 
-/* Functions */
+// Setter Functions
 void dshot_init(dshot_type_e dshot_type)
 {
+	//initialize all state variables
 	telemetry_enabled = TELEM_DISABLE;
+	motor_direction = DEFAULT_DIRECTION;
+	motor_stop_enabled = MTRSTP_DISABLED;
+
 	dshot_set_timer(dshot_type);
 	dshot_put_tc_callback_function();
 	dshot_start_pwm();
@@ -129,16 +135,28 @@ void disable_UART_telemetry()
 	telemetry_enabled = TELEM_DISABLE;
 }
 
-void switch_motor_direction_reverse()
+void switch_motor_direction()
 {
-	uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2};
-	dshot_write(motor_values);
-}
+	switch(motor_direction)
+	{
+		case(REVERSED_DIRECTION):
+		{
+			motor_direction = DEFAULT_DIRECTION;
+			uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1};
+			dshot_write(motor_values);
+			break;
+		}
 
-void switch_motor_direction_default()
-{
-	uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1};
-	dshot_write(motor_values);
+		default:
+		case(DEFAULT_DIRECTION):
+		{
+			motor_direction = REVERSED_DIRECTION;
+			uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2};
+			dshot_write(motor_values);
+			break;
+		}
+	}
+
 }
 
 
@@ -148,13 +166,50 @@ void dshot_idle_motor()
 	dshot_write(motor_values);
 }
 
+void switch_motor_stop_enabled()
+{
+	// If motor stop is currently enabled, disable it
+	if (motor_stop_enabled)
+	{
+		motor_stop_enabled = MTRSTP_DISABLED;
+	}
+
+	// Else enabled it
+	else
+	{
+		motor_stop_enabled = MTRSTP_ENABLED;
+	}
+}
+
+
+// Getter Functions
+uint32_t dshot_get_type()
+{
+	return current_dshot_type;
+}
+
 uint32_t dshot_get_max_pid_loop_frequency()
 {
 	return max_pid_loop_frequency;
 }
 
+uint32_t dshot_get_motor_direction()
+{
+	return motor_direction;
+}
 
-/* Static functions */
+uint32_t dshot_get_motor_stop()
+{
+	return motor_stop_enabled;
+}
+
+uint32_t dshot_get_idle_percentage()
+{
+	return (((float)DSHOT_STATIC_IDLE_THROTTLE_VALUE - 48) / 2000.0) * 100.0;
+}
+
+
+// Static functions
 static uint32_t dshot_choose_type(dshot_type_e dshot_type)
 {
 	switch (dshot_type)
@@ -189,6 +244,9 @@ static max_pid_loop_frequency_e dshot_choose_max_pid(dshot_type_e dshot_type)
 
 static void dshot_set_timer(dshot_type_e dshot_type)
 {
+	// Set current DShot type
+	current_dshot_type = dshot_type;
+
 	uint16_t dshot_prescaler;
 	uint32_t timer_clock = TIMER_CLOCK;
 	float type = dshot_choose_type(dshot_type) + 0.01f;
