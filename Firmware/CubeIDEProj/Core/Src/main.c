@@ -68,21 +68,21 @@ PCD_HandleTypeDef hpcd_USB_OTG_FS;
 osThreadId_t LEDTask1Handle;
 const osThreadAttr_t LEDTask1_attributes = {
   .name = "LEDTask1",
-  .stack_size = 512 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for BMI_Task */
 osThreadId_t BMI_TaskHandle;
 const osThreadAttr_t BMI_Task_attributes = {
   .name = "BMI_Task",
-  .stack_size = 512 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for SendComms */
 osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
-  .stack_size = 2048 * 4,
+  .stack_size = 2304 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* USER CODE BEGIN PV */
