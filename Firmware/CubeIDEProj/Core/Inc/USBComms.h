@@ -49,7 +49,10 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
-	//Configuration Section
+	//Configuration Section - Configuration Page
+	e_GetConfigPageData = 				0x8200u,
+
+	//Configuration Section - System Configuration
 	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
 
 	//Motor Section - Motor Page
@@ -103,7 +106,10 @@ typedef enum
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
-	//Configuration Section
+	//Configuration Section - Configuration Page
+	e_ResGetConfigPageData = 			0x5200u,
+
+	//Configuration Section - System Configuration
 	e_ResGetMaxPIDLoopUpdateFreq =		0x5202u,
 
 	//Motor Section - Motor Page

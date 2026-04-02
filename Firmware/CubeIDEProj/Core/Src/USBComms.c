@@ -233,6 +233,23 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				break;
 			}
 
+			case(e_GetConfigPageData):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* SystemConfig = cJSON_CreateObject();
+				cJSON* PIDLoopFreq = cJSON_CreateObject();
+				cJSON* Freq = cJSON_CreateNumber(dshot_get_max_pid_loop_frequency());
+
+				// TODO
+				// Figure out where to actually use this value
+				cJSON_AddItemToObject(PIDLoopFreq, "Frequency", Freq);
+				cJSON_AddItemToObject(SystemConfig, "PID Loop Frequency", PIDLoopFreq);
+				cJSON_AddItemToObject(ResponseJSON, "System Configuration", SystemConfig);
+
+				ResponseCmd = e_ResGetConfigPageData;
+				break;
+			}
+
 			case(e_GetMaxPIDLoopUpdateFreq ):
 			{
 				ResponseJSON = cJSON_CreateObject();
