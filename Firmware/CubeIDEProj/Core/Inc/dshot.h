@@ -107,8 +107,17 @@ typedef enum
 	TELEM_ENABLE,
 } telemetry_enabled_e;
 
+// Maximum PID Loop Frequency
+typedef enum
+{
+	TWOKHZ = 2000,
+	FOURKHZ = 4000,
+	EIGHTKHZ = 8000,
+} max_pid_loop_frequency_e;
+
 /* Functions */
 void dshot_init(dshot_type_e dshot_type);
+void dshot_set_type(dshot_type_e dshot_type);
 void dshot_write(uint16_t* motor_value);
 void dshot_write_motor_one(uint16_t motor_value);
 void dshot_write_motor_two(uint16_t motor_value);
@@ -121,5 +130,7 @@ void disable_UART_telemetry();
 void switch_motor_direction_reverse();
 void switch_motor_direction_default();
 void dshot_idle_motor();
+
+uint32_t dshot_get_max_pid_loop_frequency();
 
 #endif /* DSHOT_H */

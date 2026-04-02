@@ -29,7 +29,7 @@
 typedef enum
 {
 	//general connection check command
-	e_GetConnection =				0x8000u,
+	e_GetConnection =					0x8000u,
 
 	//Power and Battery Section
 	e_SetVoltMeterSource =				0x8001u,
@@ -48,6 +48,9 @@ typedef enum
 	e_GetPowerStateBatVolt = 			0x800Bu,
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
+
+	//Configuration Section
+	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
 
 	//Motor Section - ESC / Motor Features
 	e_SetDShotSpeed =					0x8400u,
@@ -96,6 +99,9 @@ typedef enum
 	e_ResGetPowerStateBatVolt = 		0x500Bu,
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
+
+	//Configuration Section
+	e_ResGetMaxPIDLoopUpdateFreq =		0x5202u,
 
 	//Motor Section
 	e_ResSetDShotSpeed =				0x5400u,

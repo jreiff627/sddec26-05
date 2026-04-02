@@ -76,12 +76,6 @@ const osThreadAttr_t DShot_Task_attributes = {
   .name = "DShot_Task",
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityAboveNormal,
-};/* Definitions for Idle_Motors_Task */
-osThreadId_t Idle_Motors_TaskHandle;
-const osThreadAttr_t Idle_Motors_Task_attributes = {
-  .name = "Idle_Motors_Task",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for BMI_Task */
 osThreadId_t BMI_TaskHandle;
@@ -116,7 +110,6 @@ static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_TIM3_Init(void);
 void Start_DShot_Task(void *argument);
-void Start_Idle_Motors_Task(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
 
@@ -204,9 +197,6 @@ int main(void)
   /* Create the thread(s) */
   /* creation of DShot_Task */
   DShot_TaskHandle = osThreadNew(Start_DShot_Task, NULL, &DShot_Task_attributes);
-
-  /* creation of Idle_Motors_Task */
-  Idle_Motors_TaskHandle = osThreadNew(Start_Idle_Motors_Task, NULL, &Idle_Motors_Task_attributes);
 
   /* creation of BMI_Task */
   BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
@@ -877,25 +867,6 @@ void Start_DShot_Task(void *argument)
 //    osDelay(1000);
   }
   /* USER CODE END Start_DShot_Task */
-}
-
-/* USER CODE BEGIN Header_Start_Idle_Motors_Task */
-/**
-  * @brief  Function implementing the Idle_Motors_Task thread.
-  * @param  argument: Not used
-  * @retval None
-  */
-/* USER CODE END Header_Start_Idle_Motors_Task */
-void Start_Idle_Motors_Task(void *argument)
-{
-
-  /* Infinite loop */
-  for(;;)
-  {
-	 dshot_idle_motor();
-	 osDelay(60);
-  }
-  /* USER CODE END Start_Idle_Motors_Task */
 }
 
 /* USER CODE BEGIN Header_Start_BMI_Task */

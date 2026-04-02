@@ -14,11 +14,13 @@ static uint32_t motor3_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor4_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 
 static telemetry_enabled_e telemetry_enabled;
+static max_pid_loop_frequency_e max_pid_loop_frequency;
 
 
 /* Static functions */
 // dshot init
 static uint32_t dshot_choose_type(dshot_type_e dshot_type);
+static max_pid_loop_frequency_e dshot_choose_max_pid(dshot_type_e dshot_type);
 static void dshot_set_timer(dshot_type_e dshot_type);
 static void dshot_dma_tc_callback(DMA_HandleTypeDef *hdma);
 static void dshot_put_tc_callback_function();
@@ -53,12 +55,15 @@ void dshot_init(dshot_type_e dshot_type)
 	dshot_start_pwm();
 }
 
+void dshot_set_type(dshot_type_e dshot_type)
+{
+	dshot_set_timer(dshot_type);
+}
 void dshot_write(uint16_t* motor_value)
 {
 	dshot_prepare_dmabuffer_all(motor_value);
 	dshot_dma_start();
 	dshot_enable_dma_request();
-
 
 }
 
@@ -143,6 +148,11 @@ void dshot_idle_motor()
 	dshot_write(motor_values);
 }
 
+uint32_t dshot_get_max_pid_loop_frequency()
+{
+	return max_pid_loop_frequency;
+}
+
 
 /* Static functions */
 static uint32_t dshot_choose_type(dshot_type_e dshot_type)
@@ -161,13 +171,33 @@ static uint32_t dshot_choose_type(dshot_type_e dshot_type)
 	}
 }
 
+static max_pid_loop_frequency_e dshot_choose_max_pid(dshot_type_e dshot_type)
+{
+	switch (dshot_type)
+	{
+		case(DSHOT600):
+				return EIGHTKHZ;
+
+		case(DSHOT300):
+				return FOURKHZ;
+
+		default:
+		case(DSHOT150):
+				return TWOKHZ;
+	}
+}
+
 static void dshot_set_timer(dshot_type_e dshot_type)
 {
 	uint16_t dshot_prescaler;
 	uint32_t timer_clock = TIMER_CLOCK;
+	float type = dshot_choose_type(dshot_type) + 0.01f;
 
 	// Calculate prescaler by dshot type
-	dshot_prescaler = lrintf((float) timer_clock / dshot_choose_type(dshot_type) + 0.01f) - 1;
+	dshot_prescaler = lrintf((float) timer_clock / type) - 1;
+
+	// Set the max PID loop frequency
+	max_pid_loop_frequency = dshot_choose_max_pid(dshot_type);
 
 	// All the motors share the same timer, so only need to set the prescaler and autoreload once
 	__HAL_TIM_SET_PRESCALER(MOTOR_TIM, dshot_prescaler);  //dshot_prescaler);

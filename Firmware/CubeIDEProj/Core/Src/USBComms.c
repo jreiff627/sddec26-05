@@ -43,8 +43,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 	CRC_Check = CRC_crc16_ccitt(Buf, *Len - 2);
 
-	if(CRC_Check == (((uint16_t)Buf[*Len -2] << 8) | Buf[*Len - 1]))
-	{
+//	if(CRC_Check == (((uint16_t)Buf[*Len -2] << 8) | Buf[*Len - 1]))
+//	{
 
 		switch(cmd)
 		{
@@ -233,12 +233,28 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				break;
 			}
 
+			case(e_GetMaxPIDLoopUpdateFreq ):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* PIDLoopFreq = cJSON_CreateObject();
+				cJSON* JSONValue = cJSON_CreateNumber(dshot_get_max_pid_loop_frequency());
+
+				cJSON_AddItemToObject(PIDLoopFreq, "Frequency", JSONValue);
+
+				cJSON_AddItemToObject(ResponseJSON, "PID Loop Frequency", PIDLoopFreq);
+				ResponseCmd = e_ResGetMaxPIDLoopUpdateFreq;
+				break;
+			}
+
 			case(e_SetDShotSpeed):
 			{
 				//Process Data
 				uint8_t* data = &Buf[6];
 				dshot_type_e DShotSpeed = (dshot_type_e)data[0];
-				dshot_init(DShotSpeed);
+				dshot_set_type(DShotSpeed);
+
+				//TODO
+				//change PID loop frequency based on DShot type
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetDShotSpeed", "Done");
@@ -279,7 +295,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetUARTTelemetryLineDisabled):
 			{
-				enable_UART_telemetry();
+				disable_UART_telemetry();
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetUARTTelemetryLineDisabled", "Done");
@@ -384,11 +400,11 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				ResponseCmd = e_ErrorUknownCommand;
 			}
 		}
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+//	}
+//	else
+//	{
+//		ResponseCmd = e_CRCFailure;
+//	}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
