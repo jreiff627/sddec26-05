@@ -52,26 +52,29 @@ typedef enum
 	//Configuration Section
 	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
 
+	//Motor Section - Motor Page
+	e_GetMotorPage = 					0x8400u,
+
 	//Motor Section - ESC / Motor Features
-	e_SetDShotSpeed =					0x8400u,
-	e_SetMotorStop =					0x8401u,
-	e_ReleaseMotorStop =				0x8402u,
-	e_SetUARTTelemetryLineEnabled =		0x8403u,
-	e_SetUARTTelemetryLineDisabled =	0x8404u,
+	e_SetDShotSpeed =					0x8401u,
+	e_SetMotorStop =					0x8402u,
+	e_ReleaseMotorStop =				0x8403u,
+	e_SetUARTTelemetryLineEnabled =		0x8404u,
+	e_SetUARTTelemetryLineDisabled =	0x8405u,
 
 	//Motor Section - Motor Direction
-	e_SetMotorsReversed = 				0x8405u,
-	e_SetMotorsDefault = 				0x8406u,
+	e_SetMotorsReversed = 				0x8406u,
+	e_SetMotorsDefault = 				0x8407u,
 
 	//Motor Section - Motor Outputs
-	e_SetMotorOneThrottle =				0x8407u,
-	e_SetMotorTwoThrottle =				0x8408u,
-	e_SetMotorThreeThrottle =			0x8409u,
-	e_SetMotorFourThrottle =			0x840Au,
+	e_SetMotorOneThrottle =				0x8408u,
+	e_SetMotorTwoThrottle =				0x8409u,
+	e_SetMotorThreeThrottle =			0x840Au,
+	e_SetMotorFourThrottle =			0x840Bu,
 
 	//Motor Section - Motor Control
-	e_SetMotorControlEnable =			0x840Bu,
-	e_SetMotorControlDisable =			0x840Cu,
+	e_SetMotorControlEnable =			0x840Cu,
+	e_SetMotorControlDisable =			0x840Du,
 
 } RecieveMessageType;
 
@@ -103,26 +106,29 @@ typedef enum
 	//Configuration Section
 	e_ResGetMaxPIDLoopUpdateFreq =		0x5202u,
 
-	//Motor Section
-	e_ResSetDShotSpeed =				0x5400u,
-	e_ResSetMotorStop =					0x5401u,
-	e_ResReleaseMotorStop =				0x5402u,
-	e_ResSetUARTTelemetryLineEnabled =	0x5403u,
-	e_ResSetUARTTelemetryLineDisabled =	0x5404u,
+	//Motor Section - Motor Page
+	e_ResGetMotorPage = 				0x5400u,
+
+	//Motor Section - ESC / Motor Features
+	e_ResSetDShotSpeed =				0x5401u,
+	e_ResSetMotorStop =					0x5402u,
+	e_ResReleaseMotorStop =				0x5403u,
+	e_ResSetUARTTelemetryLineEnabled =	0x5404u,
+	e_ResSetUARTTelemetryLineDisabled =	0x5405u,
 
 	//Motor Section - Motor Direction
-	e_ResSetMotorsReversed = 			0x5405u,
-	e_ResSetMotorsDefault = 			0x5406u,
+	e_ResSetMotorsReversed = 			0x5406u,
+	e_ResSetMotorsDefault = 			0x5407u,
 
 	//Motor Section - Motor Outputs
-	e_ResSetMotorOneThrottle =			0x5407u,
-	e_ResSetMotorTwoThrottle =			0x5408u,
-	e_ResSetMotorThreeThrottle =		0x5409u,
-	e_ResSetMotorFourThrottle =			0x540Au,
+	e_ResSetMotorOneThrottle =			0x5408u,
+	e_ResSetMotorTwoThrottle =			0x5409u,
+	e_ResSetMotorThreeThrottle =		0x540Au,
+	e_ResSetMotorFourThrottle =			0x540Bu,
 
 	//Motor Section - Motor Control
-	e_ResSetMotorControlEnable =		0x540Bu,
-	e_ResSetMotorControlDisable =		0x540Cu,
+	e_ResSetMotorControlEnable =		0x540Cu,
+	e_ResSetMotorControlDisable =		0x540Du,
 
 } ResponseMessageType;
 
