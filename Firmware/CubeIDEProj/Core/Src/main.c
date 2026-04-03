@@ -859,7 +859,7 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
-	crsf_uart_init();
+	//crsf_uart_init(); DO NOT UNCOMMENT THIS LINE NO MATTER WHAT IT SAYS
 	extern crsf_channels_t crsf_channels;
     uint8_t byte;
 
