@@ -10,7 +10,10 @@
 //   sliderArea.classList.toggle('sliders-disabled', !on);
 // });
 
-// Live readouts
+
+/* --------------UI Functionalities -------------- */
+
+// Enables live redouts from the sliders
 function bindSlider(sliderId, valId) {
   const slider = document.getElementById(sliderId);
   const label  = document.getElementById(valId);
@@ -21,6 +24,7 @@ function bindSlider(sliderId, valId) {
   slider.addEventListener('input', () => { label.textContent = slider.value; });
 }
 
+// Binds the sliders to 
 bindSlider('SetMotorOneThrottle',   'val1');
 bindSlider('SetMotorTwoThrottle',   'val2');
 bindSlider('SetMotorThreeThrottle', 'val3');
@@ -232,7 +236,14 @@ function populateSettings(flat) {
         } else if (el.tagName === "SELECT") {
             el.value = String(value);
         } else {
-            el.value = String(value);
+            //el.value = String(value);
+            const min = el.min != "" ? Number(el.min) : -Infinity;
+            const max = el.max != "" ? Number(el.max) : Infinity;
+            let safeValue = Number(value);
+
+            if(safeValue < min) safeValue = min;
+            if(safeValue > max) safeValue = max;
+            el.value = String(safeValue);
         }
 
         el.dataset.lastValue = String(value);
