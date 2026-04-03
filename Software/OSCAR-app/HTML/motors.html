@@ -2,10 +2,30 @@
 <html>
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Motors Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/motor.css">
 </head>
 <body>
+
+  <!-- Error popup section -->
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
+  </div>
+
 
   <!-- Header section and Navigation bar -->
   <div id="header">
@@ -99,7 +119,7 @@
               </select>
             </div>
  
-            <div class="toggle-wrapper" style="padding:0;">
+            <div class="toggle-wrapper toggle-no-padding">
               <span>Reverse Motor Direction</span>
               <label class="toggle">
                 <input type="checkbox" id="SetMotorsReversed" data-setting="motorDirection" data-cmd-on="SetMotorsRevered" data-cmd-off="SetMotorsDefault">
@@ -131,7 +151,7 @@
             <span class="desc-text">Don't spin motors when armed</span>
           </div> -->
  
-          <div class="toggle-wrapper" style="padding:0; margin-bottom:10px;">
+          <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>ESC_SENSOR</span>
             <label class="toggle"><input type="checkbox" data-setting="escSensor" data-cmd-on="SetUARTTelemetryLineEnabled" data-cmd-off="SetUARTTelemetryLineDisabled"><span class="slider"></span></label>
             <span class="desc-text">Use ESC telemetry over a separate wire</span>
@@ -272,10 +292,10 @@
  
       <div class="config-content telemetry-content">
         <div class="telemetry-legend">
-          <span class="legend-item"><span class="legend-swatch" style="background:#3DDC97"></span>Motor 1</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#3B82F6"></span>Motor 2</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#FF9F68"></span>Motor 3</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#c084fc"></span>Motor 4</span>
+          <span class="legend-item"><span class="legend-swatch swatch-m1"></span>Motor 1</span>
+          <span class="legend-item"><span class="legend-swatch swatch-m2"></span>Motor 2</span>
+          <span class="legend-item"><span class="legend-swatch swatch-m3"></span>Motor 3</span>
+          <span class="legend-item"><span class="legend-swatch swatch-m4"></span>Motor 4</span>
         </div>
         <div class="telemetry-canvas-wrap">
           <div class="telemetry-y-axis" id="yAxis"></div>
@@ -288,6 +308,7 @@
     </div>
   </div>
 
+  <script src="../Components/errorHandler.js"></script>
   <script src="../Components/motors.js"></script>
 </body>
 </html>

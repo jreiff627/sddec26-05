@@ -13,6 +13,8 @@
 
 /* --------------UI Functionalities -------------- */
 
+//#region Slider Functionality UI Section
+
 // Enables live redouts from the sliders
 function bindSlider(sliderId, valId) {
   const slider = document.getElementById(sliderId);
@@ -39,13 +41,14 @@ document.getElementById('masterMotor').addEventListener('input', function () {
   });
 });
 
+//#endregion
 
 
-/** TELEMETRY GRAPH */
+//#region Telemtry Graph UI Section
 
+//Line colors and configurations
 const MOTOR_COLORS = ['#3DDC97', '#3B82F6', '#FF9F68', '#c084fc'];
 const MAX_POINTS   = 120;
-
 const METRIC_CONFIG = {
   rpm:     { label: 'RPM',  min: 0, max: 10000 },
   current: { label: 'A',    min: 0, max: 30    },
@@ -62,6 +65,8 @@ const telemetryData = [
 let hasRealData  = false;
 let currentMetric = 'rpm';
 
+
+//Graph layout
 const canvas      = document.getElementById('telemetryCanvas');
 const ctx         = canvas.getContext('2d');
 const overlay     = document.getElementById('telemetryOverlay');
@@ -71,6 +76,9 @@ const yAxisEl     = document.getElementById('yAxis');
 const metricSel   = document.getElementById('telemetryMetric');
 const resetBtn    = document.getElementById('telemetryResetBtn');
 
+/**
+ * Allows for auto resizing depending on screen size
+ */
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
   canvas.width  = rect.width  * devicePixelRatio;
@@ -78,10 +86,15 @@ function resizeCanvas() {
   ctx.scale(devicePixelRatio, devicePixelRatio);
 }
 
+/**
+ * Builds the Y axis
+ */
 function buildYAxis() {
   const cfg   = METRIC_CONFIG[currentMetric];
   const ticks = 5;
   yAxisEl.innerHTML = '';
+
+  //Configures ticks on y axis
   for (let i = ticks; i >= 0; i--) {
     const val  = Math.round(cfg.min + (cfg.max - cfg.min) * (i / ticks));
     const span = document.createElement('span');
@@ -90,6 +103,9 @@ function buildYAxis() {
   }
 }
 
+/**
+ * Draws the actual chart
+ */
 function drawChart() {
   const cfg    = METRIC_CONFIG[currentMetric];
   const W      = canvas.getBoundingClientRect().width;
@@ -109,6 +125,8 @@ function drawChart() {
     ctx.stroke();
   }
 
+  //Will eventually populate data here. Pretty sure we need data
+    //streaming for this to show actually useful information
   telemetryData.forEach((data, motorIdx) => {
     ctx.strokeStyle = MOTOR_COLORS[motorIdx];
     ctx.lineWidth   = 1.5;
@@ -125,12 +143,21 @@ function drawChart() {
   });
 }
 
+/**
+ * Sets up canvas
+ */
 function tick() {
   resizeCanvas();
   drawChart();
   requestAnimationFrame(tick);
 }
 
+//#endregion
+
+
+/* --------------Backend Connection Functionalities--------------*/
+
+//#region
 window.pushTelemetry = function(packet) {
   const values = packet[currentMetric];
   if (!values) return;
@@ -250,26 +277,14 @@ function populateSettings(flat) {
     });
 }
 
-function showError(msg) {
-    console.error("Motor page error:", msg);
-}
-
 async function refreshBackendStatus() {
     if (!window.backendAPI) {
         console.error("Backend API not available!");
         return;
     }
 
-    const raw = await window.backendAPI.populateAll("GetMotorPage");
-    if (!raw) return;
-
-    let data;
-    try {
-        data = JSON.parse(raw);
-    } catch(e) {
-        console.error("Failed to parse response:", e, raw);
-        return;
-    }
+    const data = await window.backendAPI.populateAll("GetMotorPage");
+    if (!data) return;
 
     if (data.ERROR) {
         showError(data.ERROR);
@@ -323,5 +338,7 @@ async function sendUpdate(element) {
     console.log("Update response:", response);
 }
 
-refreshBackendStatus();
-attachUpdateListeners();
+document.addEventListener("DOMContentLoaded", () => {
+  refreshBackendStatus();
+  attachUpdateListeners();
+});
