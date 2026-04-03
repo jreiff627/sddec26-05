@@ -1,33 +1,37 @@
 // Enable / disable motors
-const motorEnableToggle = document.getElementById('motorEnable');
-const motorStatus       = document.getElementById('motorStatus');
-const sliderArea        = document.getElementById('sliderArea');
+// const motorEnableToggle = document.getElementById('SetMotorControlEnable');
+// const motorStatus       = document.getElementById('motorStatus');
+// const sliderArea        = document.getElementById('sliderArea');
 
-motorEnableToggle.addEventListener('change', () => {
-  const on = motorEnableToggle.checked;
-  motorStatus.textContent = on ? 'ON' : 'OFF';
-  motorStatus.classList.toggle('on', on);
-  sliderArea.classList.toggle('sliders-disabled', !on);
-});
+// motorEnableToggle.addEventListener('change', () => {
+//   const on = motorEnableToggle.checked;
+//   motorStatus.textContent = on ? 'ON' : 'OFF';
+//   motorStatus.classList.toggle('on', on);
+//   sliderArea.classList.toggle('sliders-disabled', !on);
+// });
 
 // Live readouts
 function bindSlider(sliderId, valId) {
   const slider = document.getElementById(sliderId);
   const label  = document.getElementById(valId);
+  if (!slider || !label) {
+    console.error(`bindSlider: could not find #${sliderId} or #${valId}`);
+    return;
+  }
   slider.addEventListener('input', () => { label.textContent = slider.value; });
 }
 
-bindSlider('motor1',      'val1');
-bindSlider('motor2',      'val2');
-bindSlider('motor3',      'val3');
-bindSlider('motor4',      'val4');
-bindSlider('masterMotor', 'valMaster');
+bindSlider('SetMotorOneThrottle',   'val1');
+bindSlider('SetMotorTwoThrottle',   'val2');
+bindSlider('SetMotorThreeThrottle', 'val3');
+bindSlider('SetMotorFourThrottle',  'val4');
+bindSlider('masterMotor',           'valMaster');
 
 // Drives all individual sliders
 document.getElementById('masterMotor').addEventListener('input', function () {
-  ['motor1', 'motor2', 'motor3', 'motor4'].forEach(id => {
+  ['SetMotorOneThrottle', 'SetMotorTwoThrottle', 'SetMotorThreeThrottle', 'SetMotorFourThrottle'].forEach((id, i) => {
     document.getElementById(id).value = this.value;
-    document.getElementById('val' + id.replace('motor', '')).textContent = this.value;
+    document.getElementById('val' + (i + 1)).textContent = this.value;
   });
 });
 
@@ -36,16 +40,14 @@ document.getElementById('masterMotor').addEventListener('input', function () {
 /** TELEMETRY GRAPH */
 
 const MOTOR_COLORS = ['#3DDC97', '#3B82F6', '#FF9F68', '#c084fc'];
-const MAX_POINTS   = 120;   // how many data points to keep (scrolling window)
+const MAX_POINTS   = 120;
 
-// Metric config: label shown on y-axis, min/max range for scale
 const METRIC_CONFIG = {
   rpm:     { label: 'RPM',  min: 0, max: 10000 },
   current: { label: 'A',    min: 0, max: 30    },
   temp:    { label: '°C',   min: 0, max: 120   },
 };
 
-// Each motor gets its own ring buffer of data points
 const telemetryData = [
   Array(MAX_POINTS).fill(0),
   Array(MAX_POINTS).fill(0),
@@ -53,7 +55,7 @@ const telemetryData = [
   Array(MAX_POINTS).fill(0),
 ];
 
-let hasRealData  = false;  // flip to true when real serial data arrives
+let hasRealData  = false;
 let currentMetric = 'rpm';
 
 const canvas      = document.getElementById('telemetryCanvas');
@@ -65,7 +67,6 @@ const yAxisEl     = document.getElementById('yAxis');
 const metricSel   = document.getElementById('telemetryMetric');
 const resetBtn    = document.getElementById('telemetryResetBtn');
 
-// Resize canvas to its CSS pixel size
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
   canvas.width  = rect.width  * devicePixelRatio;
@@ -73,7 +74,6 @@ function resizeCanvas() {
   ctx.scale(devicePixelRatio, devicePixelRatio);
 }
 
-// Build y-axis tick labels
 function buildYAxis() {
   const cfg   = METRIC_CONFIG[currentMetric];
   const ticks = 5;
@@ -86,7 +86,6 @@ function buildYAxis() {
   }
 }
 
-// Draw the chart 
 function drawChart() {
   const cfg    = METRIC_CONFIG[currentMetric];
   const W      = canvas.getBoundingClientRect().width;
@@ -95,7 +94,6 @@ function drawChart() {
 
   ctx.clearRect(0, 0, W, H);
 
-  // Grid lines
   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
   ctx.lineWidth   = 1;
   const gridLines = 5;
@@ -107,7 +105,6 @@ function drawChart() {
     ctx.stroke();
   }
 
-  // Motor lines
   telemetryData.forEach((data, motorIdx) => {
     ctx.strokeStyle = MOTOR_COLORS[motorIdx];
     ctx.lineWidth   = 1.5;
@@ -124,17 +121,12 @@ function drawChart() {
   });
 }
 
-// Animation loop to draw lines
 function tick() {
   resizeCanvas();
   drawChart();
   requestAnimationFrame(tick);
 }
 
-
-// Will hook up properly if we end up doing streaming motors/ESC data
-//   pushTelemetry({ rpm: [m1,m2,m3,m4], current: [...], temp: [...] })
-//   Each array has 4 values, one per motor.
 window.pushTelemetry = function(packet) {
   const values = packet[currentMetric];
   if (!values) return;
@@ -152,13 +144,11 @@ window.pushTelemetry = function(packet) {
   }
 };
 
-// Metric selector
 metricSel.addEventListener('change', () => {
   currentMetric = metricSel.value;
   buildYAxis();
 });
 
-// Reset button
 resetBtn.addEventListener('click', () => {
   telemetryData.forEach((arr, i) => { telemetryData[i] = Array(MAX_POINTS).fill(0); });
   hasRealData = false;
@@ -167,6 +157,160 @@ resetBtn.addEventListener('click', () => {
   liveLabel.textContent = 'NO DATA';
 });
 
-// Init 
 buildYAxis();
 requestAnimationFrame(tick);
+
+
+function updateTelemetry(flat) {
+    if (!flat) return;
+    document.querySelectorAll("[data-telemetry]").forEach(el => {
+        const key = el.dataset.telemetry;
+        if (flat[key] === undefined) return;
+        el.textContent = flat[key];
+    });
+}
+
+function attachUpdateListeners() {
+    document.querySelectorAll("[data-setting]").forEach(el => {
+        if (el.id === "masterMotor") return;
+        const eventType = (el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
+        const debouncedSend = debounce(() => sendUpdate(el), 300);
+        el.addEventListener(eventType, debouncedSend);
+    });
+}
+
+function debounce(fn, delay) {
+    let timer = null;
+    return function(...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+}
+
+function flattenMotorData(data) {
+    const flat = {};
+
+    const motorDir = data["Motor Direction"];
+    if (motorDir) flat.motorDirection = Object.values(motorDir)[0];
+
+    const esc = data["ESC / Motor Features"];
+    if (esc) {
+        flat.escProtocol        = Object.values(esc["ESC Protocol"]       )[0];
+        flat.motorStop          = Object.values(esc["Motor Stop"]          )[0];
+        flat.escSensor          = Object.values(esc["Separate Telemetry Wire"])[0];
+        flat.biDirectionalDshot = Object.values(esc["Bidirectional DShot"] )[0];
+        flat.motorPoles         = Object.values(esc["Motor Poles"]         )[0];
+        flat.motorIdle          = Object.values(esc["Motor Idle"]          )[0];
+    }
+
+    const motorCtrl = data["Motor Control Enable"];
+    if (motorCtrl) flat.motorControlEnable = Object.values(motorCtrl)[0];
+
+    const outputs = data["Motor Outputs"];
+    if (outputs) {
+        const vals = Object.values(outputs);
+        flat.motor1      = vals[0];
+        flat.motor2      = vals[1];
+        flat.motor3      = vals[2];
+        flat.motor4      = vals[3];
+        flat.masterMotor = vals[4];
+    }
+
+    return flat;
+}
+
+function populateSettings(flat) {
+    if (!flat) return;
+    document.querySelectorAll("[data-setting]").forEach(el => {
+        const key = el.dataset.setting;
+        if (flat[key] === undefined) return;
+
+        const value = flat[key];
+
+        if (el.type === "checkbox") {
+            el.checked = value === 1;
+        } else if (el.tagName === "SELECT") {
+            el.value = String(value);
+        } else {
+            el.value = String(value);
+        }
+
+        el.dataset.lastValue = String(value);
+    });
+}
+
+function showError(msg) {
+    console.error("Motor page error:", msg);
+}
+
+async function refreshBackendStatus() {
+    if (!window.backendAPI) {
+        console.error("Backend API not available!");
+        return;
+    }
+
+    const raw = await window.backendAPI.populateAll("GetMotorPage");
+    if (!raw) return;
+
+    let data;
+    try {
+        data = JSON.parse(raw);
+    } catch(e) {
+        console.error("Failed to parse response:", e, raw);
+        return;
+    }
+
+    if (data.ERROR) {
+        showError(data.ERROR);
+        return;
+    }
+
+    const flat = flattenMotorData(data);
+    populateSettings(flat);
+    updateTelemetry(flat);
+}
+
+async function sendUpdate(element) {
+    const settingKey = element.dataset.setting;
+    const newValue   = element.type === "checkbox" ? (element.checked ? "1" : "0") : element.value;
+
+    if (element.dataset.lastValue === newValue) return;
+    element.dataset.lastValue = newValue;
+
+    const cmdOn  = element.dataset.cmdOn;
+    const cmdOff = element.dataset.cmdOff;
+    const cmd    = element.dataset.cmd;
+
+    let command;
+    if (cmdOn && cmdOff) {
+        command = element.checked ? cmdOn : cmdOff;
+    } else if (cmd) {
+        command = cmd;
+    } else {
+        console.warn("No command mapped for setting:", settingKey);
+        return;
+    }
+
+    console.log("Sending command:", command, "value:", newValue);
+
+    const raw = await window.backendAPI.updateValue(command, newValue);
+    console.log("Raw response:", raw);
+
+    let response;
+    try {
+        response = raw ? JSON.parse(raw) : null;
+    } catch(e) {
+        console.error("Failed to parse update response:", e);
+        return;
+    }
+
+    if (response && response.ERROR) {
+        showError(response.ERROR);
+        return;
+    }
+
+    console.log("Update response:", response);
+}
+
+refreshBackendStatus();
+attachUpdateListeners();

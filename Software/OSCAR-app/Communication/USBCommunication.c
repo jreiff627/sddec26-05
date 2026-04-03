@@ -219,25 +219,26 @@ unsigned short map_command(const char* command){
     //No populate whole page yet. Need to talk to FW about it
 
     //Motor Features
-    if(strcmp(command, "GetDShotSpeed") == 0) return 0x8400;
-    if(strcmp(command, "SetMotorStop") == 0) return 0x8401;
-    if(strcmp(command, "ReleaseMotorStop") == 0) return 0x8402;
-    if(strcmp(command, "SetUARTTelemetryLineEnabled") == 0) return 0x8403;
-    if(strcmp(command, "SetUARTTelemetryLineDisabled") == 0) return 0x8404;
+    if(strcmp(command, "GetMotorPage") == 0) return 0x8400;
+    if(strcmp(command, "GetDShotSpeed") == 0) return 0x8401;
+    if(strcmp(command, "SetMotorStop") == 0) return 0x8402;
+    if(strcmp(command, "ReleaseMotorStop") == 0) return 0x8403;
+    if(strcmp(command, "SetUARTTelemetryLineEnabled") == 0) return 0x8404;
+    if(strcmp(command, "SetUARTTelemetryLineDisabled") == 0) return 0x8405;
 
     //Motor Direction
-    if(strcmp(command, "SetMotorsRevered") == 0) return 0x8405;
-    if(strcmp(command, "SetMotorsDefault") == 0) return 0x8406;
+    if(strcmp(command, "SetMotorsRevered") == 0) return 0x8406;
+    if(strcmp(command, "SetMotorsDefault") == 0) return 0x8407;
 
     //Motor Outputs
-    if(strcmp(command, "SetMotorOneThrottle") == 0) return 0x8407;
-    if(strcmp(command, "SetMotorTwoThrottle") == 0) return 0x8408;
-    if(strcmp(command, "SetMotorThreeThrottle") == 0) return 0x8409;
-    if(strcmp(command, "SetMotorFourThrottle") == 0) return 0x840A;
+    if(strcmp(command, "SetMotorOneThrottle") == 0) return 0x8408;
+    if(strcmp(command, "SetMotorTwoThrottle") == 0) return 0x8409;
+    if(strcmp(command, "SetMotorThreeThrottle") == 0) return 0x840A;
+    if(strcmp(command, "SetMotorFourThrottle") == 0) return 0x840B;
 
     //Motor Control
-    if(strcmp(command, "SetMotorControlEnable") == 0) return 0x840B;
-    if(strcmp(command, "SetMotorControlDisable") == 0) return 0x840C;
+    if(strcmp(command, "SetMotorControlEnable") == 0) return 0x840C;
+    if(strcmp(command, "SetMotorControlDisable") == 0) return 0x840D;
 
     return 0xFFFF;  //unknown value
 }
@@ -374,6 +375,7 @@ int find_com_port(unsigned short handshake_header,
         int bytes_read = sp_blocking_read(port, response, 6, 1000);
         if(bytes_read != 6){
             printf("Failed to read header/length\n");
+            sp_close(port);
             continue;
         }
 
@@ -391,6 +393,7 @@ int find_com_port(unsigned short handshake_header,
             int n = sp_blocking_read(port, response + offset, remaining_bytes, 1000);
             if (n <= 0){
                 printf("Failed to read remaining bytes\n");
+                sp_close(port);
                 continue;
             }
             offset += n;
@@ -562,6 +565,8 @@ char* write_to_port(const char *port_name, unsigned short header,
         return strdup(NO_COM_PORT);
     }
 
+    sp_flush(port, SP_BUF_INPUT);
+    sp_flush(port, SP_BUF_OUTPUT);
 
     check(sp_set_baudrate(port, BAUD_RATE));
     check(sp_set_bits(port, DATA_BITS));
@@ -575,8 +580,25 @@ char* write_to_port(const char *port_name, unsigned short header,
         memset(response, 0, sizeof(response));
         bytes_read = 0;
 
-        sp_flush(port, SP_BUF_INPUT);
-        sp_flush(port, SP_BUF_OUTPUT);
+        // Use SP_BUF_BOTH and check return value
+        if(sp_flush(port, SP_BUF_BOTH) != SP_OK){
+            printf("Flush failed on attempt %d — closing and reopening port\n", attempt + 1);
+            sp_close(port);
+            sp_free_port(port);
+
+            // Re-acquire and reopen the port fresh
+            if(sp_get_port_by_name(port_name, &port) != SP_OK){
+                return strdup("{ \"ERROR\": \"Communication failed\" }");
+            }
+            if(sp_open(port, SP_MODE_READ_WRITE) != SP_OK){
+                sp_free_port(port);
+                return strdup("{ \"ERROR\": \"Communication failed\" }");
+            }
+            check(sp_set_baudrate(port, BAUD_RATE));
+            check(sp_set_bits(port, DATA_BITS));
+            check(sp_set_parity(port, SP_PARITY_NONE));
+            check(sp_set_stopbits(port, STOP_BITS));
+        }
 
         // Build packet
         unsigned char packet[4096];
@@ -602,16 +624,25 @@ char* write_to_port(const char *port_name, unsigned short header,
         packet[index++] = crc & 0xFF;
 
         int bytes_written = sp_blocking_write(port, packet, index, 1000);
+        printf("bytes_written=%d index=%d\n", bytes_written, index);
+
+        if (bytes_written < 0) {
+            char* err = sp_last_error_message();
+            printf("Write error: %s\n", err);
+            sp_free_error_message(err);
+            continue;
+        }
 
         if (bytes_written != index) {
-            printf("Write failed - Retrying\n");
+            printf("Write short - Retrying\n");
             continue;
         }
 
         //Read the irst 6 bytes first (header + length)
         bytes_read = sp_blocking_read(port, response, 6, 1000);
         if(bytes_read != 6){
-            printf("Failed to read header/length - Retrying\n");
+            printf("Failed to read header/length (got %d bytes, waiting=%d) - Retrying\n", 
+                bytes_read, sp_input_waiting(port));
             continue;
         }
 
@@ -677,11 +708,11 @@ char* write_to_port(const char *port_name, unsigned short header,
             (response[0] << 8) | response[1];
 
         if(response_header == 0xFFFE){
-            printf("FW CRC error - Retrying\n");
+            printf("FW CRC ERROR - Retrying\n");
             continue;
         }
 
-        if ((response_header & 0xFF00) != 0x5000) {
+        if ((response_header & 0xF000) != 0x5000) {
             printf("Unexpected header - Retrying\n");
             continue;
         }
@@ -695,7 +726,7 @@ char* write_to_port(const char *port_name, unsigned short header,
         printf("All retries failed\n");
         sp_close(port);
         sp_free_port(port);
-        return strdup("{ \"Error\": \"Communication failed\" }");
+        return strdup("{ \"ERROR\": \"Communication failed\" }");
     }
 
     // Process response AFTER success
@@ -724,6 +755,13 @@ char* write_to_port(const char *port_name, unsigned short header,
     return json_string_heap;
 }
 
+static int is_error_result(const char* result) {
+    if (result == NULL) return 1;
+    if (strstr(result, "\"ERROR\"") != NULL) return 1;
+    return 0;
+}
+
+
 /**
     Function that populates an entire page. 
         maps the header to its hex value, verifies it
@@ -735,22 +773,30 @@ char* populateAll(const char* command){
 
     if(header == 0xFFFF){
         printf("Invalid Header value in populateAll()\n");
-        return NULL;
+        return strdup(NO_COM_PORT);
     }
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
             printf("Port verification failed inside populateAll().\n");
-            return strdup(NO_COM_PORT);;
+            return strdup(NO_COM_PORT);
         }
         port_verified = 1;
         printf("Port verified: %s\n", verified_port);
     }
 
-    //unsigned char empty_payload[1] = {0};
-    //Pass NULL payload for updating an entire page
-    return write_to_port(verified_port, header, NULL, 0);
+    char* result = write_to_port(verified_port, header, NULL, 0);
+
+    if (is_error_result(result)) {
+        printf("Communication failed — resetting port verification\n");
+        port_verified = 0;
+        verified_port[0] = '\0';
+        if (result == NULL) return strdup(NO_COM_PORT);
+    }
+
+    return result;
 }
+
 
 /**
     Function that updates a single value on a page. 
@@ -763,19 +809,28 @@ char* updateValue(const char* command, const char *payload){
 
     if(header == 0xFFFF){
         printf("Invalid header value in updateValue\n");
-        return NULL;
+        return strdup(NO_COM_PORT);
     }
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
             printf("Port verification failed inside updateValue().\n");
-            return strdup(NO_COM_PORT);;
+            return strdup(NO_COM_PORT);
         }
         port_verified = 1;
         printf("Port verified: %s\n", verified_port);
     }
 
-    return write_to_port(verified_port, header, (const unsigned char*)payload, strlen(payload));
+    char* result = write_to_port(verified_port, header, (const unsigned char*)payload, strlen(payload));
+
+    if (is_error_result(result)) {
+        printf("Communication failed — resetting port verification\n");
+        port_verified = 0;
+        verified_port[0] = '\0';
+        if (result == NULL) return strdup(NO_COM_PORT);
+    }
+
+    return result;
 }
 
 /*Need main function for testing. Do not think will use main function in 
@@ -806,9 +861,9 @@ int main() {
 
     /*TEST populateAll()*/
 
-    printf("Testing populateAll(\"GetInitialValuesVolt\")...\n");
+    printf("Testing populateAll(\"GetMotorPage\")...\n");
 
-    char* populate_response = populateAll("GetInitialValuesVolt");
+    char* populate_response = populateAll("GetMotorPage");
 
     if (populate_response == NULL) {
         printf("populateAll failed.\n");
@@ -820,9 +875,9 @@ int main() {
 
     /* TEST updateValue()  */
 
-    printf("Testing updateValue(\"MinCellVoltage\", \"3\")...\n");
+    printf("Testing updateValue(\"SetMotorStop\", \"3\")...\n");
 
-    char* update_response = updateValue("MinCellVoltage", "3");
+    char* update_response = updateValue("SetMotorStop", "1");
 
     if (update_response == NULL) {
         printf("updateValue failed.\n");
