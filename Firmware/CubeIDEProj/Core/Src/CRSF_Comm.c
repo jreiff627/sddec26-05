@@ -1,6 +1,12 @@
 #include "CRSF_Comm.h"
 
 extern UART_HandleTypeDef huart2;
+volatile uint32_t crsf_packet_count = 0; //FIXME for debugging
+volatile uint32_t crsf_rx_byte_count = 0; //FIXME for debugging
+volatile uint32_t crsf_rx_EE_byte = 0; //FIXME for debugging
+volatile uint32_t first_byte_seen = 0;
+volatile uint8_t raw_byte_log[64];
+volatile uint8_t raw_log_idx = 0;
 
 
 //-------------------------- Processing Data/Packets Functions --------------------------
@@ -90,10 +96,15 @@ void crsf_parse_byte(uint8_t byte)
     switch (state)
     {
         case CRSF_STATE_WAIT_SYNC:
+        	first_byte_seen = byte;
             if (byte == CRSF_SYNC_BYTE)
             {
                 frame.sync = byte;
                 state = CRSF_STATE_READ_LEN;
+            }
+            else if (byte == 0xEE)
+            {
+            	crsf_rx_EE_byte++;
             }
             break;
 
@@ -112,6 +123,12 @@ void crsf_parse_byte(uint8_t byte)
             break;
 
         case CRSF_STATE_READ_PAYLOAD:
+            if (buf_idx >= expected_len)
+            {  // overflow guard
+                state = CRSF_STATE_WAIT_SYNC;
+                break;
+            }
+
             ((uint8_t *)&frame.type)[buf_idx++] = byte;
 
             if (buf_idx >= expected_len)
@@ -176,24 +193,25 @@ void crsf_process_rc_channels(const uint8_t *payload, uint8_t payload_len)
 {
     if (payload_len < 22) return;
 
-    const crsf_channels_packed_t *packed = (const crsf_channels_packed_t *)payload;
+    crsf_channels_packed_t packed;
+    memcpy(&packed, payload, sizeof(packed));
 
-    crsf_channels.ch[0]  = crsf_to_us(packed->ch0);
-    crsf_channels.ch[1]  = crsf_to_us(packed->ch1);
-    crsf_channels.ch[2]  = crsf_to_us(packed->ch2);
-    crsf_channels.ch[3]  = crsf_to_us(packed->ch3);
-    crsf_channels.ch[4]  = crsf_to_us(packed->ch4);
-    crsf_channels.ch[5]  = crsf_to_us(packed->ch5);
-    crsf_channels.ch[6]  = crsf_to_us(packed->ch6);
-    crsf_channels.ch[7]  = crsf_to_us(packed->ch7);
-    crsf_channels.ch[8]  = crsf_to_us(packed->ch8);
-    crsf_channels.ch[9]  = crsf_to_us(packed->ch9);
-    crsf_channels.ch[10] = crsf_to_us(packed->ch10);
-    crsf_channels.ch[11] = crsf_to_us(packed->ch11);
-    crsf_channels.ch[12] = crsf_to_us(packed->ch12);
-    crsf_channels.ch[13] = crsf_to_us(packed->ch13);
-    crsf_channels.ch[14] = crsf_to_us(packed->ch14);
-    crsf_channels.ch[15] = crsf_to_us(packed->ch15);
+    crsf_channels.ch[0] = crsf_to_us(packed.ch0);
+    crsf_channels.ch[1]  = crsf_to_us(packed.ch1);
+    crsf_channels.ch[2]  = crsf_to_us(packed.ch2);
+    crsf_channels.ch[3]  = crsf_to_us(packed.ch3);
+    crsf_channels.ch[4]  = crsf_to_us(packed.ch4);
+    crsf_channels.ch[5]  = crsf_to_us(packed.ch5);
+    crsf_channels.ch[6]  = crsf_to_us(packed.ch6);
+    crsf_channels.ch[7]  = crsf_to_us(packed.ch7);
+    crsf_channels.ch[8]  = crsf_to_us(packed.ch8);
+    crsf_channels.ch[9]  = crsf_to_us(packed.ch9);
+    crsf_channels.ch[10] = crsf_to_us(packed.ch10);
+    crsf_channels.ch[11] = crsf_to_us(packed.ch11);
+    crsf_channels.ch[12] = crsf_to_us(packed.ch12);
+    crsf_channels.ch[13] = crsf_to_us(packed.ch13);
+    crsf_channels.ch[14] = crsf_to_us(packed.ch14);
+    crsf_channels.ch[15] = crsf_to_us(packed.ch15);
 
     crsf_channels.updated = 1;
 }
@@ -217,6 +235,8 @@ void crsf_process_rc_channels(const uint8_t *payload, uint8_t payload_len)
 ///////////////////////////////////////////////////////////////
 void crsf_handle_frame(const crsf_frame_t *frame, uint8_t payload_len)
 {
+	crsf_packet_count++; //FIXME DEBUGGER VAR
+
     switch (frame->type)
     {
         case CRSF_FRAMETYPE_RC_CHANNELS_PACKED:
@@ -282,6 +302,21 @@ void crsf_process_battery(const uint8_t *payload, uint8_t payload_len)
     crsf_battery.remaining = payload[7];
 }
 
+void crsf_poll_test(void)
+{
+    uint8_t byte;
+    HAL_StatusTypeDef status;
+
+    status = HAL_UART_Receive(&huart2, &byte, 1, 100); // 100ms timeout
+
+    if (status == HAL_OK)
+    {
+        crsf_rx_byte_count++;
+        raw_byte_log[raw_log_idx % 64] = byte;
+        raw_log_idx++;
+    }
+}
+
 //////////////////////////////////////////////////////////////
 /// Function: HAL_UART_RxCpltCallback
 ///
@@ -302,6 +337,12 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == USART2)
     {
+        crsf_rx_byte_count++;
+
+        // FIXME Debugging
+        if (raw_log_idx < 64)
+            raw_byte_log[raw_log_idx++] = rx_byte;
+
         crsf_parse_byte(rx_byte);
         HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
     }

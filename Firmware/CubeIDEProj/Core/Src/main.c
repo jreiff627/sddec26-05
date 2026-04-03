@@ -82,7 +82,14 @@ osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityAboveNormal,
+  .priority = (osPriority_t) osPriorityRealtime7,
+};
+/* Definitions for ELRS_Comms_Task */
+osThreadId_t ELRS_Comms_TaskHandle;
+const osThreadAttr_t ELRS_Comms_Task_attributes = {
+  .name = "ELRS_Comms_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityRealtime7,
 };
 /* USER CODE BEGIN PV */
 
@@ -104,6 +111,7 @@ static void MX_USART2_UART_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
+void StartTask04(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -179,22 +187,12 @@ int main(void)
 //  //------------------------------------------
 
 
-  crsf_uart_init();
-  HAL_Delay(2000);
+  //
+//  while(1)
+//  {
+//	    crsf_poll_test();
+//  }
 
-  uint8_t byte;
-  char buf[10];
-
-  while(1)
-  {
-      if (HAL_UART_Receive(&huart2, &byte, 1, 100) == HAL_OK)
-      {
-    	  byte = byte;
-      }
-
-      HAL_Delay(10);
-
-  }
 
   /* USER CODE END 2 */
 
@@ -227,6 +225,9 @@ int main(void)
   /* creation of SendComms */
   SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
 
+  /* creation of ELRS_Comms_Task */
+  ELRS_Comms_TaskHandle = osThreadNew(StartTask04, NULL, &ELRS_Comms_Task_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -244,7 +245,6 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  //ENS220_readAll();
 
     /* USER CODE END WHILE */
 
@@ -840,18 +840,11 @@ void Start_BMI_Task(void *argument)
 {
   /* USER CODE BEGIN Start_BMI_Task */
   /* Infinite loop */
-  //for(;;)
-//  {
-
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
-//	osDelay(1000);
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
-//	osDelay(1000);
-
-	//BMI323_readAll();
-	//HAL_Delay(100);
-    //osDelay(100);
-//  }
+	  for(;;)
+	  {
+	      // BMI code goes here later
+	      osDelay(100);
+	  }
   /* USER CODE END Start_BMI_Task */
 }
 
@@ -866,21 +859,19 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
-//  char *data = "Initial Test!! :)\r\n";
-//  CDC_Transmit_FS((uint8_t *) data, strlen(data));
-//
-//
-//  for(;;)
-//  {
-//	//CDC_Transmit_FS((uint8_t *) data, strlen(data));
-//    osDelay(1000);
-//  }
-	  extern crsf_channels_t crsf_channels;
+	crsf_uart_init();
+	extern crsf_channels_t crsf_channels;
+    uint8_t byte;
 
     uint16_t throttle = 0, roll = 0, pitch = 0, yaw = 0;
 
     for(;;)
     {
+        if (HAL_UART_Receive(&huart2, &byte, 1, 10) == HAL_OK)
+        {
+            crsf_parse_byte(byte);
+        }
+
         if (crsf_channels.updated)
         {
             crsf_channels.updated = 0;
@@ -890,9 +881,27 @@ void Start_Send_Comms(void *argument)
             pitch    = crsf_channels.ch[1];
             yaw      = crsf_channels.ch[3];
         }
-        osDelay(1);
+       // osDelay(1);
     }
   /* USER CODE END Start_Send_Comms */
+}
+
+/* USER CODE BEGIN Header_StartTask04 */
+/**
+* @brief Function implementing the ELRS_Comms_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartTask04 */
+void StartTask04(void *argument)
+{
+  /* USER CODE BEGIN StartTask04 */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END StartTask04 */
 }
 
  /* MPU Configuration */

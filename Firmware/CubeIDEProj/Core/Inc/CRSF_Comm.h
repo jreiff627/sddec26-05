@@ -115,5 +115,5 @@ uint16_t crsf_to_us(uint16_t raw);
 void crsf_process_link_stats(const uint8_t *payload, uint8_t payload_len);
 void crsf_process_battery(const uint8_t *payload, uint8_t payload_len);
 void crsf_uart_init(void);
-
+void crsf_poll_test(void);
 #endif
