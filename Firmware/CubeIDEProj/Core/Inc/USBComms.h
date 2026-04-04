@@ -64,6 +64,7 @@ typedef enum
 	e_ReleaseMotorStop =				0x8403u,
 	e_SetUARTTelemetryLineEnabled =		0x8404u,
 	e_SetUARTTelemetryLineDisabled =	0x8405u,
+	e_SetMotorIdleValue =				0x840Eu,
 
 	//Motor Section - Motor Direction
 	e_SetMotorsReversed = 				0x8406u,
@@ -121,6 +122,7 @@ typedef enum
 	e_ResReleaseMotorStop =				0x5403u,
 	e_ResSetUARTTelemetryLineEnabled =	0x5404u,
 	e_ResSetUARTTelemetryLineDisabled =	0x5405u,
+	e_ResSetMotorIdleValue =			0x540Eu,
 
 	//Motor Section - Motor Direction
 	e_ResSetMotorsReversed = 			0x5406u,

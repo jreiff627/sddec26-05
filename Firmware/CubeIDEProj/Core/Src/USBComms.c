@@ -400,6 +400,17 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				break;
 			}
 
+			case(e_SetMotorIdleValue):
+			{
+				// TODO
+				// Update the idle throttle value
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorIdleValue", "Done");
+				ResponseCmd = e_ResSetMotorIdleValue;
+				break;
+			}
+
 			case(e_SetMotorsReversed):
 			{
 				switch_motor_direction();
