@@ -13,8 +13,10 @@
 //includes//////////////
 
 #include "cJSON.h"
-#include "usbd_cdc_if.h"
 #include "CRC.h"
+#include <string.h>
+#include <stdlib.h>
+#include "tusb.h"
 
 
 //Variables/////////////
@@ -97,7 +99,7 @@ typedef enum
 
 //prototypes///////////////
 
-BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len);
+BOOL USBComms_MessageHandler(uint8_t* Buf, uint8_t itf);
 
 
 #endif /* USBCOMMS_H_ */

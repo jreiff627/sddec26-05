@@ -15,9 +15,22 @@
 #define SIZE_OF_COMMAND_IN_BYTES 2
 #define SIZE_OF_CRC_IN_BYTES 2
 #define SIZE_OF_LEN_DATA_IN_BYTES 4
+#define APP_TX_DATA_SIZE 2048
+#define APP_RX_DATA_SIZE 2048
 
 //variables////////////
-uint8_t TxBuf[APP_TX_DATA_SIZE]; //size defined from ST driver
+uint8_t TxBuf[APP_TX_DATA_SIZE];
+uint8_t RxBuf[APP_RX_DATA_SIZE];
+
+
+
+
+
+void tud_cdc_rx_cb(uint8_t itf)
+{
+	tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
+	USBComms_MessageHandler(RxBuf, itf);
+}
 
 
 //////////////////////////////
@@ -28,7 +41,7 @@ uint8_t TxBuf[APP_TX_DATA_SIZE]; //size defined from ST driver
 //
 // returns a boolean to measure success
 /////////////////////////////
-BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
+BOOL USBComms_MessageHandler(uint8_t* Buf, uint8_t itf)
 {
 	//Grabs the first byte, shifts, and grabs the second byte
 	uint16_t cmd = ((uint16_t)Buf[0] << 8) | Buf[1];
@@ -39,10 +52,13 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
+	uint32_t Len = ((uint32_t)Buf[2] >> 8) | Buf[3];
+	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
+	Len += 6;
 
-	CRC_Check = CRC_crc16_ccitt(Buf, *Len - 2);
+	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-	if(CRC_Check == (((uint16_t)Buf[*Len -2] << 8) | Buf[*Len - 1]))
+	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
 	{
 
 		switch(cmd)
@@ -270,15 +286,14 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
 	TxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
 
-	//Transmit the response
-	while(CDC_Transmit_FS(TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_CRC_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES) == USBD_BUSY)
-	{
-		//wait...
-	}
+	//transmit the response
+	tud_cdc_n_write(0, TxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+
 
 	//Clean up memory
 	cJSON_Delete(ResponseJSON);
 	free(JSONAsString);
+	tud_cdc_n_write_flush(itf);
 
 
 	return e_TRUE;
