@@ -1,14 +1,14 @@
 // Enable / disable motors
-// const motorEnableToggle = document.getElementById('SetMotorControlEnable');
-// const motorStatus       = document.getElementById('motorStatus');
-// const sliderArea        = document.getElementById('sliderArea');
+const motorEnableToggle = document.getElementById('SetMotorControlEnable');
+const motorStatus       = document.getElementById('motorStatus');
+const sliderArea        = document.getElementById('sliderArea');
 
-// motorEnableToggle.addEventListener('change', () => {
-//   const on = motorEnableToggle.checked;
-//   motorStatus.textContent = on ? 'ON' : 'OFF';
-//   motorStatus.classList.toggle('on', on);
-//   sliderArea.classList.toggle('sliders-disabled', !on);
-// });
+motorEnableToggle.addEventListener('change', () => {
+  const on = motorEnableToggle.checked;
+  motorStatus.textContent = on ? 'ON' : 'OFF';
+  motorStatus.classList.toggle('on', on);
+  sliderArea.classList.toggle('sliders-disabled', !on);
+});
 
 
 /* --------------UI Functionalities -------------- */

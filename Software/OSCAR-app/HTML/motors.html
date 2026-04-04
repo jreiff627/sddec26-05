@@ -138,18 +138,18 @@
  
           <div class="form-row">
             <label>ESC Protocol</label>
-            <select data-setting="escProtocol">
+            <select data-setting="escProtocol" id="GetDShotSpeed">
               <option value="0">DShot150</option>
               <option value="1">DShot300</option>
               <option value="2">DShot600</option>
             </select>
           </div>
  
-          <!-- <div class="toggle-wrapper" style="padding:0; margin-bottom:10px;">
+          <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>MOTOR_STOP</span>
             <label class="toggle"><input type="checkbox" data-setting="motorStop" data-cmd-on="SetMotorStop" data-cmd-off="ReleaseMotorStop"><span class="slider"></span></label>
             <span class="desc-text">Don't spin motors when armed</span>
-          </div> -->
+          </div>
  
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>ESC_SENSOR</span>
@@ -157,11 +157,11 @@
             <span class="desc-text">Use ESC telemetry over a separate wire</span>
           </div>
  
-          <!-- <div class="toggle-wrapper" style="padding:0; margin-bottom:10px;">
-            <span>Bidirectional DShot</span>
-            <label class="toggle"><input type="checkbox" data-setting="biDirectionalDshot"><span class="slider"></span></label>
-            <span class="desc-text">Requires supported ESC firmware</span>
-          </div> -->
+          <div class="toggle-wrapper toggle-no-padding toggle-mb">
+            <span>Bidirectional DShot Only</span>
+            <!-- <label class="toggle"><input type="checkbox" data-setting="biDirectionalDshot"><span class="slider"></span></label>
+            <span class="desc-text">Requires supported ESC firmware</span> -->
+          </div>
  
           <div class="form-row">
             <label>Motor Poles</label>
@@ -190,26 +190,26 @@
       </div>
  
       <!-- Motor Control enable -->
-      <!--  <div class="config-box">
+       <div class="config-box">
        <div class="config-header">Motor Control</div>
         <div class="config-content">
           <div class="warning-text">⚠ WARNING: Remove all propellers before enabling motors.</div>
-          <div class="toggle-wrapper" style="padding:0;">
+          <div class="toggle-wrapper toggle-no-padding ">
             <span>Enable Motor Control</span>
             <label class="toggle">
-              <input type="checkbox" id="SetMotorControlEnable" data-setting="motorControlEnable" data-cmd-on="SetMotorControlEnable" data-cmd-off="SetMotorControlDisable">
+              <input type="checkbox" id="SetMotorControlEnable" data-setting="SetMotorControlEnable" data-cmd-on="SetMotorControlEnable" data-cmd-off="SetMotorControlDisable">
               <span class="slider"></span>
             </label>
             <span id="motorStatus" class="status">OFF</span>
           </div>
         </div>
-      </div> -->
+      </div>
  
       <!-- Motor sliders -->
       <div class="config-box motor-sliders-box">
         <div class="config-header">Motor Outputs</div>
-        <!-- <div class="config-content sliders-disabled" id="sliderArea"> -->
-        <div class="config-content" id="sliderArea">
+        <div class="config-content sliders-disabled" id="sliderArea">
+        <!-- <div class="config-content" id="sliderArea"> -->
           <div class="motor-col">
             <div class="motor-col-label">1</div>
             <div class="motor-slider-wrap">

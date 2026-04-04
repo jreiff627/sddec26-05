@@ -875,9 +875,9 @@ int main() {
 
     /* TEST updateValue()  */
 
-    printf("Testing updateValue(\"SetMotorStop\", \"3\")...\n");
+    printf("Testing updateValue(\"SetMotorControlDisable\", \"3\")...\n");
 
-    char* update_response = updateValue("SetMotorStop", "1");
+    char* update_response = updateValue("SetMotorControlDisable", "0");
 
     if (update_response == NULL) {
         printf("updateValue failed.\n");
