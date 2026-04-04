@@ -26,25 +26,47 @@
 
 
 
-function populateSettings(data) {
-  if (!data) return;
-  document.querySelectorAll("[data-setting]").forEach(el => {
-    const key = el.dataset.setting;
-    if (data[key] !== undefined) {
-      el.value = String(data[key]);  // coerce number to string for selects
+function setDropdownByText(selectEl, text) {
+    for (let option of selectEl.options) {
+        if (option.text === text) {
+            selectEl.value = option.value;
+            return;
+        }
     }
-  });
+    console.warn("No matching option for:", text, "in", selectEl.id);
+}
+
+function populateSettings(data) {
+    if (!data) return;
+    document.querySelectorAll("[data-setting]").forEach(el => {
+        const key = el.dataset.setting;
+        if (data[key] !== undefined) {
+            if (el.tagName === "SELECT") {
+                setDropdownByText(el, String(data[key]));
+            } else {
+                el.value = String(data[key]);
+            }
+        }
+    });
 }
 
 function updateTelemetry(data) {
-  if (!data) return;
-  document.querySelectorAll("[data-telemetry]").forEach(el => {
-    const key = el.dataset.telemetry;
-    if (data[key] !== undefined) {
-      el.textContent = data[key];
-    }
-  });
+    if (!data) return;
+    document.querySelectorAll("[data-telemetry]").forEach(el => {
+        const key = el.dataset.telemetry;
+        if (data[key] !== undefined) {
+            const value = data[key];
+            if (value === true || value === "True" || value === "true") {
+                el.textContent = "Yes";
+            } else if (value === false || value === "False" || value === "false") {
+                el.textContent = "No";
+            } else {
+                el.textContent = value;
+            }
+        }
+    });
 }
+
 
 // Debounce helper - waits until user stops firing events for `delay` ms
 function debounce(fn, delay) {
