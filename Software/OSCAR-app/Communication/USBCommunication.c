@@ -225,6 +225,7 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "ReleaseMotorStop") == 0) return 0x8403;
     if(strcmp(command, "SetUARTTelemetryLineEnabled") == 0) return 0x8404;
     if(strcmp(command, "SetUARTTelemetryLineDisabled") == 0) return 0x8405;
+    if(strcmp(command, "SetMotorIdle") == 0) return 0x840E;
 
     //Motor Direction
     if(strcmp(command, "SetMotorsRevered") == 0) return 0x8406;
