@@ -20,8 +20,10 @@
 
 //variables////////////
 uint8_t TxBuf[APP_TX_DATA_SIZE];
+uint8_t QuaternionTxBuf[APP_TX_DATA_SIZE];
 uint8_t RxBuf[APP_RX_DATA_SIZE];
-
+QuaternionStreamState CurrentState = e_NotStreaming;
+//extern osSemaphoreId_t QuaternionSemHandle;
 
 
 
@@ -56,10 +58,10 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
-	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+	//CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	{
+	//if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	//{
 
 		switch(cmd)
 		{
@@ -248,17 +250,38 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 
+			case(e_StartQuaternionStream):
+			{
+				CurrentState = e_Streaming;
+				osSemaphoreRelease(QuaternionSemHandle);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
+				ResponseCmd = e_ResStartQuaternionStream;
+				tud_cdc_n_write_flush(1);
+				break;
+			}
+
+			case(e_StopQuaternionStream):
+			{
+				CurrentState = e_NotStreaming;
+				tud_cdc_n_write_flush(1);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
+				ResponseCmd = e_ResStopQuaternionStream;
+				break;
+			}
+
 
 			default:
 			{
 				ResponseCmd = e_ErrorUknownCommand;
 			}
 		}
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+	//}
+	//else
+	//{
+		//ResponseCmd = e_CRCFailure;
+	//}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -297,4 +320,61 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 
 	return e_TRUE;
+}
+
+BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
+{
+
+	QuaternionMessType QuaternionCmd = e_QuaternionData;
+	char *JSONAsString;
+	size_t JSONLen;
+	uint16_t CRC_Calculation = 0u;
+	uint16_t CRC_Check = 0u;
+	uint32_t TransmissionLength = 0u;
+
+	//clear the transmit buffer before filling
+	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
+
+	//Load the command header for the response
+	QuaternionTxBuf[0] = (uint8_t)(QuaternionCmd >> 8);
+	QuaternionTxBuf[1] = (uint8_t)(QuaternionCmd & 0xFF);
+
+	//turn the JSON into a string that we can send
+	JSONAsString = cJSON_Print(ResponseJSON);
+	JSONLen = strlen(JSONAsString);
+
+	//Add the transmission size of the packet minus the header and this length data
+	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
+	QuaternionTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	QuaternionTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	QuaternionTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	QuaternionTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+
+	//Copy over the JSON to the buffer
+
+	memcpy(&QuaternionTxBuf[6], JSONAsString, JSONLen);
+
+	CRC_Calculation = CRC_crc16_ccitt(QuaternionTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	QuaternionTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	QuaternionTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+
+	//transmit the response, 1 means COM port 2
+	tud_cdc_n_write(1, QuaternionTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+
+
+	//Clean up memory
+	cJSON_Delete(ResponseJSON);
+	free(JSONAsString);
+
+	//1 means COM port 2
+	tud_cdc_n_write_flush(1);
+
+
+	return e_TRUE;
+}
+
+
+QuaternionStreamState USBComms_GetStreamingState()
+{
+	return CurrentState;
 }
