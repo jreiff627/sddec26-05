@@ -198,8 +198,20 @@ async function refreshBackendStatus() {
   updateTelemetry(data.VoltagePageValues);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   refreshBackendStatus();
   attachUpdateListeners();
+
+  //Start streaming when page loads
+  console.log("Starting quaternion stream...");
+  const started = await window.backendAPI.startStreaming("StartStreamingQuaternionData");
+  console.log("startStreaming result:", started);
+});
+
+// Stop streaming when leaving the page
+window.addEventListener("pagehide", async () => {
+  console.log("Stopping quaternion stream...");
+  const stopped = await window.backendAPI.stopStreaming();
+  console.log("stopStreaming result:", stopped);
 });
 

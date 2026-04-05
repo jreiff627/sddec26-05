@@ -56,132 +56,173 @@ static volatile int stream_in_loop = 0;
 char* populateAll(const char* command);
 char* updateValue(const char* command, const char *payload);
 int send_stop_command(struct sp_port* port);
+int startStreaming(const char* command);
+int stopStreaming();
 
 #pragma endregion
 
 
 #pragma region Node-API
 
-// //C interface for Node-API. Allows C code to create JS values/functions
-// #include <node_api.h> 
+//C interface for Node-API. Allows C code to create JS values/functions
+#include <node_api.h> 
 
 
-// /**
-//     Function wrapper for populateAll().
-//         Converts C types to be compatible with Javascript 
-//         types and vis versa. When calling function in JS
-//         to populate an entire page, this function is what
-//         will be called.
-// */
-// napi_value PopulateAll(napi_env env, napi_callback_info info){
-//     size_t argc = 1;
-//     napi_value args[1];
-//     napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+/**
+    Function wrapper for populateAll().
+        Converts C types to be compatible with Javascript 
+        types and vis versa. When calling function in JS
+        to populate an entire page, this function is what
+        will be called.
+*/
+napi_value PopulateAll(napi_env env, napi_callback_info info){
+    size_t argc = 1;
+    napi_value args[1];
+    napi_get_cb_info(env, info, &argc, args, NULL, NULL);
 
-//     //Read JS string
-//     size_t str_size;
-//     napi_get_value_string_utf8(env, args[0], NULL, 0, &str_size);
-//     char* command = (char*)malloc(str_size + 1);
-//     if(!command) {
-//         napi_value null_val;
-//         napi_get_null(env, &null_val);
-//         return null_val;
-//     }
-//     napi_get_value_string_utf8(env, args[0], command, str_size + 1, &str_size);
+    //Read JS string
+    size_t str_size;
+    napi_get_value_string_utf8(env, args[0], NULL, 0, &str_size);
+    char* command = (char*)malloc(str_size + 1);
+    if(!command) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
+    napi_get_value_string_utf8(env, args[0], command, str_size + 1, &str_size);
 
-//     char* result = populateAll(command);
+    char* result = populateAll(command);
 
-//     if(result == NULL){
-//         napi_value null_val;
-//         napi_get_null(env, &null_val);
-//         return null_val;
-//     }
+    if(result == NULL){
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
 
-//     napi_value return_val;
-//     napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
+    napi_value return_val;
+    napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
 
-//     free(command);
-//     free(result);
-//     return return_val;
-// }
+    free(command);
+    free(result);
+    return return_val;
+}
 
-// napi_value UpdateValue(napi_env env, napi_callback_info info){
-//     size_t argc = 2;
-//     napi_value args[2];
+napi_value UpdateValue(napi_env env, napi_callback_info info){
+    size_t argc = 2;
+    napi_value args[2];
 
-//     napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+    napi_get_cb_info(env, info, &argc, args, NULL, NULL);
 
-//     if (argc < 2) {
-//         napi_value null_val;
-//         napi_get_null(env, &null_val);
-//         return null_val;
-//     }
+    if (argc < 2) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
 
-//     //Read command string
-//     size_t command_size;
-//     napi_get_value_string_utf8(env, args[0], NULL, 0, &command_size);
+    //Read command string
+    size_t command_size;
+    napi_get_value_string_utf8(env, args[0], NULL, 0, &command_size);
 
-//     char* command = (char*)malloc(command_size + 1);
-//     if (!command) {
-//         napi_value null_val;
-//         napi_get_null(env, &null_val);
-//         return null_val;
-//     }
+    char* command = (char*)malloc(command_size + 1);
+    if (!command) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
 
-//     napi_get_value_string_utf8(env, args[0], command, command_size + 1, &command_size);
+    napi_get_value_string_utf8(env, args[0], command, command_size + 1, &command_size);
 
-//     // Read payload string
-//     size_t payload_size;
-//     napi_get_value_string_utf8(env, args[1], NULL, 0, &payload_size);
+    // Read payload string
+    size_t payload_size;
+    napi_get_value_string_utf8(env, args[1], NULL, 0, &payload_size);
 
-//     char* payload = (char*)malloc(payload_size + 1);
-//     if (!payload) {
-//         free(command);
-//         napi_value null_val;
-//         napi_get_null(env, &null_val);
-//         return null_val;
-//     }
+    char* payload = (char*)malloc(payload_size + 1);
+    if (!payload) {
+        free(command);
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
 
-//     napi_get_value_string_utf8(env, args[1], payload, payload_size + 1, &payload_size);
+    napi_get_value_string_utf8(env, args[1], payload, payload_size + 1, &payload_size);
 
-//     // Call C function
-//     char* result = updateValue(command, payload);
+    // Call C function
+    char* result = updateValue(command, payload);
 
-//     free(command);
-//     free(payload);
+    free(command);
+    free(payload);
 
-//     if (result == NULL) {
-//         napi_value null_val;
-//         napi_get_null(env, &null_val);
-//         return null_val;
-//     }
+    if (result == NULL) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
 
-//     napi_value return_val;
-//     napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
+    napi_value return_val;
+    napi_create_string_utf8(env, result, NAPI_AUTO_LENGTH, &return_val);
 
-//     free(result);
+    free(result);
 
-//     return return_val;
-// }
+    return return_val;
+}
 
-// /**
-//     Function that initializes a bunch of napi_value
-//         information so that functions can be called
-//         from JS
-// */
-// napi_value Init(napi_env env, napi_value exports){
+napi_value StartStreaming(napi_env env, napi_callback_info info){
+    size_t argc = 1;
+    napi_value args[1];
+    napi_get_cb_info(env, info, &argc, args, NULL, NULL);
 
-//     napi_property_descriptor desc[] = {
-//         { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 },
-//         { "updateValue", 0, UpdateValue, 0, 0, 0, napi_default, 0 }
-//     };
+    if(argc < 1){
+        napi_value false_val;
+        napi_get_boolean(env, false, &false_val);
+        return false_val;
+    }
 
-//     napi_define_properties(env, exports, 2, desc);
+    //Read command string from JS
+    size_t str_size;
+    napi_get_value_string_utf8(env, args[0], NULL, 0, &str_size);
+    char* command = (char*)malloc(str_size + 1);
+    if(!command){
+        napi_value false_val;
+        napi_get_boolean(env, false, &false_val);
+        return false_val;
+    }
+    napi_get_value_string_utf8(env, args[0], command, str_size + 1, &str_size);
 
-//     return exports;
-// }
+    int success = startStreaming(command);
+    free(command);
 
-// NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
+    napi_value return_val;
+    napi_get_boolean(env, success != 0, &return_val);
+    return return_val;
+}
+
+napi_value StopStreaming(napi_env env, napi_callback_info info){
+    int success = stopStreaming();
+
+    napi_value return_val;
+    napi_get_boolean(env, success != 0, &return_val);
+    return return_val;
+}
+/**
+    Function that initializes a bunch of napi_value
+        information so that functions can be called
+        from JS
+*/
+napi_value Init(napi_env env, napi_value exports){
+
+    napi_property_descriptor desc[] = {
+        { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 },
+        { "updateValue", 0, UpdateValue, 0, 0, 0, napi_default, 0 },
+        { "startStreaming", 0, StartStreaming, 0, 0, 0, napi_default, 0},
+        { "stopStreaming", 0, StopStreaming, 0, 0, 0, napi_default, 0}
+    };
+
+    napi_define_properties(env, exports, 4, desc);
+
+    return exports;
+}
+
+NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
 
 #pragma endregion
 
@@ -1136,8 +1177,6 @@ int main() {
     // Let it stream for 2 seconds
     Sleep(2000);
     stopStreaming();
-    sp_close(stream_port_handle);
-    sp_free_port(stream_port_handle);
     printf("---- Test Complete ----\n");
 
     return 0;

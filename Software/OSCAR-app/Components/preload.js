@@ -29,5 +29,11 @@ contextBridge.exposeInMainWorld("backendAPI", {
   },
   updateValue: (command, payload) => {
     return ipcRenderer.invoke("updateValue", command, payload);
+  },
+  startStreaming: (command) => {
+    return ipcRenderer.invoke("startStreaming", command);
+  },
+  stopStreaming: () =>{
+    return ipcRenderer.invoke("stopStreaming");
   }
 });

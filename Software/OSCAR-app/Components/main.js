@@ -134,6 +134,14 @@ ipcMain.handle("updateValue", async (event, command, payload) => {
   return await runAddonInWorker("updateValue", [command, payload]);
 });
 
+ipcMain.handle("startStreaming", async (event, command) => {
+  return await runAddonInWorker("startStreaming", [command]);
+});
+
+ipcMain.handle("stopStreaming", async () => {
+  return await runAddonInWorker("stopStreaming", []);
+})
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 800,
