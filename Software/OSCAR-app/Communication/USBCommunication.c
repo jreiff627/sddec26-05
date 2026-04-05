@@ -27,7 +27,7 @@ Provides the sp functions and configurations functions. */
 #define MAX_RETRIES 3
 #define FW_CRC_ERROR 0xFFFE
 
-#define STREAM_STOP_COMMAND 0x8500
+#define STREAM_STOP_COMMAND 0x8501
 
 
 #pragma region VariablesAndDeclarations
@@ -47,6 +47,13 @@ static struct sp_port* stream_port_handle = NULL;
 static HANDLE stream_port_mutex = NULL;
 static volatile int stream_in_loop = 0;
 
+//To handle pushing streaming data
+#define STREAM_QUEUE_SIZE 64
+static char* stream_queue[STREAM_QUEUE_SIZE];
+static volatile int stream_queue_head = 0;
+static volatile int stream_queue_tail = 0;
+static HANDLE stream_queue_mutex = NULL;
+
 /*Node-API section. -------------------------------------------------------------------------
     Comment out when testing with just C code.
     The Node-API stuff only works with Node.js and Electron and
@@ -56,6 +63,11 @@ static volatile int stream_in_loop = 0;
 char* populateAll(const char* command);
 char* updateValue(const char* command, const char *payload);
 int send_stop_command(struct sp_port* port);
+int startStreaming(const char* command);
+void stream_queue_push(const char* json);
+char* getNextStreamPacket();
+
+int stopStreaming();
 
 #pragma endregion
 
@@ -164,6 +176,57 @@ napi_value UpdateValue(napi_env env, napi_callback_info info){
     return return_val;
 }
 
+napi_value StartStreaming(napi_env env, napi_callback_info info){
+    size_t argc = 1;
+    napi_value args[1];
+    napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+
+    if(argc < 1){
+        napi_value false_val;
+        napi_get_boolean(env, false, &false_val);
+        return false_val;
+    }
+
+    //Read command string from JS
+    size_t str_size;
+    napi_get_value_string_utf8(env, args[0], NULL, 0, &str_size);
+    char* command = (char*)malloc(str_size + 1);
+    if(!command){
+        napi_value false_val;
+        napi_get_boolean(env, false, &false_val);
+        return false_val;
+    }
+    napi_get_value_string_utf8(env, args[0], command, str_size + 1, &str_size);
+
+    int success = startStreaming(command);
+    free(command);
+
+    napi_value return_val;
+    napi_get_boolean(env, success != 0, &return_val);
+    return return_val;
+}
+
+napi_value StopStreaming(napi_env env, napi_callback_info info){
+    int success = stopStreaming();
+
+    napi_value return_val;
+    napi_get_boolean(env, success != 0, &return_val);
+    return return_val;
+}
+
+napi_value GetNextStreamPacket(napi_env env, napi_callback_info info) {
+    char* json = getNextStreamPacket();
+    if (json == NULL) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
+    napi_value return_val;
+    napi_create_string_utf8(env, json, NAPI_AUTO_LENGTH, &return_val);
+    free(json);
+    return return_val;
+}
+
 /**
     Function that initializes a bunch of napi_value
         information so that functions can be called
@@ -173,10 +236,13 @@ napi_value Init(napi_env env, napi_value exports){
 
     napi_property_descriptor desc[] = {
         { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 },
-        { "updateValue", 0, UpdateValue, 0, 0, 0, napi_default, 0 }
+        { "updateValue", 0, UpdateValue, 0, 0, 0, napi_default, 0 },
+        { "startStreaming", 0, StartStreaming, 0, 0, 0, napi_default, 0},
+        { "stopStreaming", 0, StopStreaming, 0, 0, 0, napi_default, 0},
+        { "getNextStreamPacket", 0, GetNextStreamPacket, 0, 0, 0, napi_default, 0}
     };
 
-    napi_define_properties(env, exports, 2, desc);
+    napi_define_properties(env, exports, 5, desc);
 
     return exports;
 }
@@ -734,16 +800,21 @@ char* write_to_port(const char *port_name, unsigned short header,
 /**
     Function to handle streaming on a separate thread.
     Only READS from the stream port — commands go through verified_port.
+
+    This thread ONLY reads from the stream port. All start/stop commands
+        are triggered by the main COM port 
 */
 DWORD WINAPI stream_thread(LPVOID arg) {
 
     struct sp_port *port;
 
+    //Get reference to stream port
     if (sp_get_port_by_name(stream_port, &port) != SP_OK) {
         printf("Failed to get stream port\n");
         return 1;
     }
 
+    //open stream port
     if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK) {
         printf("Failed to open stream port\n");
         return 1;
@@ -755,14 +826,18 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     check(sp_set_stopbits(port, STOP_BITS));
     sp_flush(port, SP_BUF_BOTH);
 
-    // Store handle so stopStreaming() can find it
+    // Store handle so stopStreaming() can use it. Uses mutex to protect
+        //against dumb race conditions
     WaitForSingleObject(stream_port_mutex, INFINITE);
     stream_port_handle = port;
     ReleaseMutex(stream_port_mutex);
 
-    // No start command sent here — that was already sent via verified_port
-    // Wait for the 0x5500 start ack on the stream port from FW
+    //We sent the command through the regular COM port so data should
+        //be streaming on the streaming port
+
     unsigned char ack_buf[256];
+
+    //Read the first 6 bytes (header + length)
     int ack_read = sp_blocking_read(port, ack_buf, 6, 2000);
     if (ack_read != 6) {
         printf("[STREAM] Failed to read start ack header\n");
@@ -771,11 +846,13 @@ DWORD WINAPI stream_thread(LPVOID arg) {
         return 1;
     }
 
+    //Parse payload+CRC
     uint32_t ack_payload_len = ((uint32_t)ack_buf[2] << 24) |
                                ((uint32_t)ack_buf[3] << 16) |
                                ((uint32_t)ack_buf[4] << 8)  |
                                 (uint32_t)ack_buf[5];
 
+    //Read remaining payload + CRC bytes
     int ack_remaining = (int)ack_payload_len;
     int ack_offset = 6;
     while (ack_remaining > 0) {
@@ -785,8 +862,9 @@ DWORD WINAPI stream_thread(LPVOID arg) {
         ack_remaining -= n;
     }
 
+    //Extract and valid response header
     unsigned short ack_header = (ack_buf[0] << 8) | ack_buf[1];
-    if (ack_header != 0x5500) {
+    if ((ack_header & 0xF000) != 0x4000) {
         printf("[STREAM] Unexpected ack header: %04X (expected 0x5500)\n", ack_header);
         sp_close(port);
         sp_free_port(port);
@@ -795,27 +873,33 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
     int ack_json_len = ack_offset - 8;
     if (ack_json_len > 0) {
+
+        //print json and forwar json
         char ack_json[256];
         memcpy(ack_json, &ack_buf[6], ack_json_len);
         ack_json[ack_json_len] = '\0';
         printf("[STREAM] Start ack: %s\n", ack_json);
+        stream_queue_push(ack_json);
     }
 
-    stream_in_loop = 1;  // Signal that we are now in the data loop
+    //Signal to startStreaming() that we are entering the data loop
+    stream_in_loop = 1;
 
-    // Data loop — read 0x4000 quaternion packets from stream port
+
+    // Data loop: read 0x4000 quaternion packets from stream port
     unsigned char buffer[1024];
 
     while (stream_running) {
 
+        //Read header + length
         int header_read = sp_blocking_read(port, buffer, 6, 500);
         if (header_read < 0) {
-            printf("[STREAM] Read error\n");
+            printf("[STREAM] Read error\n");    //Serial port error like disconnect
             break;
         }
         if (header_read == 0) continue;
         if (header_read != 6) {
-            printf("[STREAM] Partial header: %d bytes\n", header_read);
+            printf("[STREAM] Partial header: %d bytes\n", header_read); //Imcomplete header
             continue;
         }
 
@@ -825,22 +909,25 @@ DWORD WINAPI stream_thread(LPVOID arg) {
             printf("[STREAM] Stop ack received (0x5501)\n");
             break;
         }
-
-        if (data_header != 0x4000) {
+        //Checking for valid response packet
+        if ((data_header & 0xF000) != 0x4000) {
             printf("[STREAM] Unexpected data header: %04X\n", data_header);
             continue;
         }
 
+        //Parse payload+CRC
         uint32_t payload_crc_len = ((uint32_t)buffer[2] << 24) |
                                    ((uint32_t)buffer[3] << 16) |
                                    ((uint32_t)buffer[4] << 8)  |
                                     (uint32_t)buffer[5];
 
+        //Ignore incorrect packets
         if (payload_crc_len < 2 || payload_crc_len > sizeof(buffer) - 6) {
             printf("[STREAM] Invalid payload length: %u\n", payload_crc_len);
             continue;
         }
 
+        //Read remaining payload + CRC
         int remaining = (int)payload_crc_len;
         int offset = 6;
         while (remaining > 0) {
@@ -852,6 +939,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
         int total_bytes = offset;
 
+        //Validate CRC
         uint16_t received_crc = (buffer[total_bytes - 2] << 8) | buffer[total_bytes - 1];
         uint16_t computed_crc = CRC_crc16_ccitt(buffer, total_bytes - 2);
         if (received_crc != computed_crc) {
@@ -860,55 +948,14 @@ DWORD WINAPI stream_thread(LPVOID arg) {
             continue;
         }
 
+        //Print JSON to terminal
         int json_len = total_bytes - 8;
         if (json_len > 0) {
             char json_buf[1024];
             memcpy(json_buf, &buffer[6], json_len);
             json_buf[json_len] = '\0';
             printf("%s\n", json_buf);
-        }
-    }
-
-    // Wait for stop ack on stream port (stop command was sent via verified_port)
-    unsigned char stop_ack_buf[256];
-    int found_stop_ack = 0;
-
-    for (int drain_attempts = 0; drain_attempts < 20 && !found_stop_ack; drain_attempts++) {
-        int stop_ack_read = sp_blocking_read(port, stop_ack_buf, 6, 2000);
-        if (stop_ack_read != 6) {
-            printf("[STREAM] Failed to read stop ack header\n");
-            break;
-        }
-
-        uint32_t stop_ack_len = ((uint32_t)stop_ack_buf[2] << 24) |
-                                ((uint32_t)stop_ack_buf[3] << 16) |
-                                ((uint32_t)stop_ack_buf[4] << 8)  |
-                                 (uint32_t)stop_ack_buf[5];
-
-        int stop_ack_remaining = (int)stop_ack_len;
-        int stop_ack_offset = 6;
-        while (stop_ack_remaining > 0) {
-            int n = sp_blocking_read(port, stop_ack_buf + stop_ack_offset,
-                                     stop_ack_remaining, 1000);
-            if (n <= 0) break;
-            stop_ack_offset += n;
-            stop_ack_remaining -= n;
-        }
-
-        unsigned short stop_ack_header = (stop_ack_buf[0] << 8) | stop_ack_buf[1];
-
-        if (stop_ack_header == 0x5501) {
-            printf("[STREAM] Stop ack received\n");
-            int stop_json_len = stop_ack_offset - 8;
-            if (stop_json_len > 0) {
-                char stop_json[256];
-                memcpy(stop_json, &stop_ack_buf[6], stop_json_len);
-                stop_json[stop_json_len] = '\0';
-                printf("%s\n", stop_json);
-            }
-            found_stop_ack = 1;
-        } else {
-            printf("[STREAM] Draining packet with header: %04X\n", stop_ack_header);
+            stream_queue_push(json_buf);
         }
     }
 
@@ -927,6 +974,36 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
 
 #pragma region WrappedFunctions
+
+/**
+    Function to handling pushing the streamed data
+        to JS
+*/
+void stream_queue_push(const char* json){
+    WaitForSingleObject(stream_queue_mutex, INFINITE);
+    int next_head = (stream_queue_head + 1) % STREAM_QUEUE_SIZE;
+    if (next_head != stream_queue_tail) {  // not full
+        stream_queue[stream_queue_head] = strdup(json);
+        stream_queue_head = next_head;
+    }
+    ReleaseMutex(stream_queue_mutex);
+}
+
+/**
+    Function called from JS to get the next packet.
+*/
+char* getNextStreamPacket(){
+    WaitForSingleObject(stream_queue_mutex, INFINITE);
+    if (stream_queue_head == stream_queue_tail) {
+        ReleaseMutex(stream_queue_mutex);
+        return NULL;  // empty
+    }
+    char* json = stream_queue[stream_queue_tail];
+    stream_queue_tail = (stream_queue_tail + 1) % STREAM_QUEUE_SIZE;
+    ReleaseMutex(stream_queue_mutex);
+    return json;
+}
+
 /**
     Function to start streaming.
     Sends start command via verified_port (command port).
@@ -956,10 +1033,9 @@ int startStreaming(const char* command) {
         printf("Command port verified: %s\n", verified_port);
     }
 
-    // Find the stream port via its own handshake
-    // TODO: Update handshake header and expected ack once FW provides them
+    // Verify stream port. This will be where the data is streamed
     if (!stream_port_verified) {
-        if (!find_com_port(0x8000, 0x5000, stream_port, sizeof(stream_port))) {
+        if (!find_com_port(0x4000, 0x5000, stream_port, sizeof(stream_port))) {
             printf("Stream port verification failed in startStreaming\n");
             return 0;
         }
@@ -976,13 +1052,15 @@ int startStreaming(const char* command) {
     }
     free(result);
 
-    // Create mutex and launch thread — thread will listen on stream_port
+    // Create mutex and launch thread. Thread will listen on stream_port
     stream_port_mutex = CreateMutex(NULL, FALSE, NULL);
+    stream_queue_mutex = CreateMutex(NULL, FALSE, NULL);
     if (stream_port_mutex == NULL) {
         printf("Failed to create mutex\n");
         return 0;
     }
 
+    //Start the streaming thread. This will open the port and begin reading from it
     stream_running = 1;
     stream_in_loop = 0;
     stream_thread_handle = CreateThread(NULL, 0, stream_thread, NULL, 0, NULL);
@@ -1022,15 +1100,20 @@ int stopStreaming() {
     }
     if (result) free(result);
 
+    //Signal stream_thread to exit
     stream_running = 0;
     stream_in_loop = 0;
 
+    //Wait for stream thread to fully exit before cleaning up handles
     WaitForSingleObject(stream_thread_handle, INFINITE);
     CloseHandle(stream_thread_handle);
     stream_thread_handle = NULL;
 
     CloseHandle(stream_port_mutex);
     stream_port_mutex = NULL;
+
+    CloseHandle(stream_queue_mutex);
+    stream_queue_mutex = NULL;
 
     return 1;
 }
@@ -1106,6 +1189,7 @@ char* updateValue(const char* command, const char *payload){
     return result;
 }
 
+
 #pragma endregion
 
 
@@ -1153,11 +1237,21 @@ int main() {
 
     /* TEST streaming data*/
     startStreaming("StartStreamingQuaternionData");
-    // Let it stream for 10 seconds
-    Sleep(10000);
+
+
+    /*TEST populateAll()*/
+    printf("Testing populateAll(\"GetInitialValuesVolt\")...\n");
+    char* populate_response = populateAll("GetInitialValuesVolt");
+    if (populate_response == NULL) {
+        printf("populateAll failed.\n");
+    } else {
+        printf("populateAll Success:\n%s\n\n", populate_response);
+        free(populate_response);
+    }
+
+    // Let it stream for 2 seconds
+    Sleep(2000);
     stopStreaming();
-    sp_close(stream_port_handle);
-    sp_free_port(stream_port_handle);
     printf("---- Test Complete ----\n");
 
     return 0;

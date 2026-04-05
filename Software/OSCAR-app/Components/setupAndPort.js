@@ -198,8 +198,29 @@ async function refreshBackendStatus() {
   updateTelemetry(data.VoltagePageValues);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+/** ----------Only added stuff past this point during streaming implementation --------------------------------------------------- */
+document.addEventListener("DOMContentLoaded", async () => {
   refreshBackendStatus();
   attachUpdateListeners();
+
+  // Register listener
+  window.backendAPI.onStreamData((packet) => {
+      console.log(Date.now(), "W:", packet.Quaternions?.W, 
+                  "X:", packet.Quaternions?.X,
+                  "Y:", packet.Quaternions?.Y,
+                  "Z:", packet.Quaternions?.Z);
+  });
+
+  // start streaming
+  console.log("Starting quaternion stream...");
+  const started = await window.backendAPI.startStreaming("StartStreamingQuaternionData");
+  console.log("startStreaming result:", started);
+});
+
+window.addEventListener("pagehide", async () => {
+  window.backendAPI.offStreamData();
+  console.log("Stopping quaternion stream...");
+  const stopped = await window.backendAPI.stopStreaming();
+  console.log("stopStreaming result:", stopped);
 });
 

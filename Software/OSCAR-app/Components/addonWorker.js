@@ -29,8 +29,13 @@ const addon = require(addonPath); // loaded once, stays in memory
 
 parentPort.on('message', ({ id, method, args }) => {
   try {
-    const jsonString = addon[method](...args);
-    const result = jsonString ? JSON.parse(jsonString) : null;
+    const rawResult = addon[method](...args);
+    let result;
+    if (typeof rawResult === 'string') {
+      result = rawResult ? JSON.parse(rawResult) : null;
+    } else {
+      result = rawResult;  // boolean from startStreaming/stopStreaming passes through as-is
+    }
     parentPort.postMessage({ id, result });
   } catch (err) {
     console.error("Worker error:", err);
