@@ -143,12 +143,24 @@
         <div class="config-header">Ports</div>
         <div class="config-content">
           <div class="status-row">
-            <span>I2C:</span>
-            <span class="status-indicator">--</span>
+            <span>Magnetometer:</span>
+            <span class="status-indicator">I2C</span>
           </div>
           <div class="status-row">
-            <span>UART:</span>
-            <span class="status-indicator">--</span>
+            <span>IMU (ICM40609):</span>
+            <span class="status-indicator">SPI (4-wire connection)</span>
+          </div>
+          <div class="status-row">
+            <span>Barometer (ENS220):</span>
+            <span class="status-indicator">I2C</span>
+          </div>
+          <div class="status-row">
+            <span>GPS Module:</span>
+            <span class="status-indicator">UART</span>
+          </div>
+          <div class="status-row">
+            <span>ExpressLRS:</span>
+            <span class="status-indicator">USART</span>
           </div>
         </div>
       </div>
@@ -172,6 +184,21 @@
           <div class="status-row">
             <span>Longitude:</span>
             <span class="status-indicator" data-telemetry="longitude">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telemetry -->
+      <div class="config-box">
+        <div class="config-header">Telemetry</div>
+        <div class="config-content">
+          <div class="status-row">
+            <span>ELRS Connection Strength:</span>
+            <span class="status-indicator" data-telemetry="ELRSConnectionStrength">--</span>
+          </div>
+          <div class="status-row">
+            <span>Baud Rate:</span>
+            <span class="status-indicator">115200 </span>
           </div>
         </div>
       </div>
