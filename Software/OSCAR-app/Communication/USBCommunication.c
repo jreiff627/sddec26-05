@@ -29,6 +29,9 @@ Provides the sp functions and configurations functions. */
 
 #define STREAM_STOP_COMMAND 0x8500
 
+
+#pragma region VariablesAndDeclarations
+
 //Regular Command Port
 static char verified_port[64] = {0};
 static int port_verified = 0;
@@ -54,6 +57,10 @@ char* populateAll(const char* command);
 char* updateValue(const char* command, const char *payload);
 int send_stop_command(struct sp_port* port);
 
+#pragma endregion
+
+
+#pragma region Node-API
 
 //C interface for Node-API. Allows C code to create JS values/functions
 // #include <node_api.h> 
@@ -176,6 +183,10 @@ int send_stop_command(struct sp_port* port);
 
 // NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
 
+#pragma endregion
+
+
+#pragma region HelperFunctions
 /*C to USB communication section ------------------------------------------------------------*/
 
 /**
@@ -295,7 +306,7 @@ int check(enum sp_return result){
 }
 
 /**
-    CRC function
+    Calculates the CRC
 */
 uint16_t CRC_crc16_ccitt(uint8_t* data, uint16_t length)
 {
@@ -324,6 +335,21 @@ uint16_t CRC_crc16_ccitt(uint8_t* data, uint16_t length)
 
     return crc;
 }
+
+
+/**
+    Function helper for error detection JSON alert
+*/
+static int is_error_result(const char* result) {
+    if (result == NULL) return 1;
+    if (strstr(result, "\"ERROR\"") != NULL) return 1;
+    return 0;
+}
+
+#pragma endregion
+
+
+#pragma region DirectPortInteraction
 
 /**
     Function that should check all COM ports in use on the machine and try to handshake
@@ -703,14 +729,6 @@ char* write_to_port(const char *port_name, unsigned short header,
     return json_string_heap;
 }
 
-/**
-    Function helper for error detection
-*/
-static int is_error_result(const char* result) {
-    if (result == NULL) return 1;
-    if (strstr(result, "\"ERROR\"") != NULL) return 1;
-    return 0;
-}
 
 /**
     Function to handle streaming on a separate thread.
@@ -904,6 +922,10 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     return 0;
 }
 
+#pragma endregion
+
+
+#pragma region WrappedFunctions
 /**
     Function to start streaming.
     Sends start command via verified_port (command port).
@@ -1083,6 +1105,10 @@ char* updateValue(const char* command, const char *payload){
     return result;
 }
 
+#pragma endregion
+
+
+#pragma region Main
 /*Need main function for testing. Do not think will use main function in 
     desktop application though because I will want everything triggered
     by the JS interactions */
@@ -1135,3 +1161,5 @@ int main() {
 
     return 0;
 }
+
+#pragma endregion 
