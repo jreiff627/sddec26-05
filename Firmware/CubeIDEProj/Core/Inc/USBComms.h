@@ -93,9 +93,19 @@ typedef enum
 
 typedef enum
 {
-	e_QuaternionData =					0x4000u,
+	//handshake command
+	e_GetStreamingConnection	=		0x4000u,
+	e_QuaternionData =					0x4001u,
 
-} QuaternionMessType;
+} StreamingMessageType;
+
+typedef enum
+{
+	//handshake command
+	e_ResGetStreamingConnection	=		    0x2000u,
+	e_ResQuaternionData =					0x2001u,
+
+} StreamingResponseMessageType;
 
 
 //Enum to define the message error detected
@@ -121,7 +131,8 @@ typedef enum
 
 //prototypes///////////////
 
-BOOL USBComms_MessageHandler(uint8_t* Buf, uint8_t itf);
+BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf);
+BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf);
 QuaternionStreamState USBComms_GetStreamingState();
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON);
 
