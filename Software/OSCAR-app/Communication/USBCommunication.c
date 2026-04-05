@@ -47,6 +47,13 @@ static struct sp_port* stream_port_handle = NULL;
 static HANDLE stream_port_mutex = NULL;
 static volatile int stream_in_loop = 0;
 
+//To handle pushing streaming data
+#define STREAM_QUEUE_SIZE 64
+static char* stream_queue[STREAM_QUEUE_SIZE];
+static volatile int stream_queue_head = 0;
+static volatile int stream_queue_tail = 0;
+static HANDLE stream_queue_mutex = NULL;
+
 /*Node-API section. -------------------------------------------------------------------------
     Comment out when testing with just C code.
     The Node-API stuff only works with Node.js and Electron and
@@ -57,6 +64,9 @@ char* populateAll(const char* command);
 char* updateValue(const char* command, const char *payload);
 int send_stop_command(struct sp_port* port);
 int startStreaming(const char* command);
+void stream_queue_push(const char* json);
+char* getNextStreamPacket();
+
 int stopStreaming();
 
 #pragma endregion
@@ -203,6 +213,20 @@ napi_value StopStreaming(napi_env env, napi_callback_info info){
     napi_get_boolean(env, success != 0, &return_val);
     return return_val;
 }
+
+napi_value GetNextStreamPacket(napi_env env, napi_callback_info info) {
+    char* json = getNextStreamPacket();
+    if (json == NULL) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
+    napi_value return_val;
+    napi_create_string_utf8(env, json, NAPI_AUTO_LENGTH, &return_val);
+    free(json);
+    return return_val;
+}
+
 /**
     Function that initializes a bunch of napi_value
         information so that functions can be called
@@ -214,10 +238,11 @@ napi_value Init(napi_env env, napi_value exports){
         { "populateAll", 0, PopulateAll, 0, 0, 0, napi_default, 0 },
         { "updateValue", 0, UpdateValue, 0, 0, 0, napi_default, 0 },
         { "startStreaming", 0, StartStreaming, 0, 0, 0, napi_default, 0},
-        { "stopStreaming", 0, StopStreaming, 0, 0, 0, napi_default, 0}
+        { "stopStreaming", 0, StopStreaming, 0, 0, 0, napi_default, 0},
+        { "getNextStreamPacket", 0, GetNextStreamPacket, 0, 0, 0, napi_default, 0}
     };
 
-    napi_define_properties(env, exports, 4, desc);
+    napi_define_properties(env, exports, 5, desc);
 
     return exports;
 }
@@ -846,13 +871,15 @@ DWORD WINAPI stream_thread(LPVOID arg) {
         return 1;
     }
 
-    //Prints the JOSN payload from the start ack
     int ack_json_len = ack_offset - 8;
     if (ack_json_len > 0) {
+
+        //print json and forwar json
         char ack_json[256];
         memcpy(ack_json, &ack_buf[6], ack_json_len);
         ack_json[ack_json_len] = '\0';
         printf("[STREAM] Start ack: %s\n", ack_json);
+        stream_queue_push(ack_json);
     }
 
     //Signal to startStreaming() that we are entering the data loop
@@ -928,6 +955,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
             memcpy(json_buf, &buffer[6], json_len);
             json_buf[json_len] = '\0';
             printf("%s\n", json_buf);
+            stream_queue_push(json_buf);
         }
     }
 
@@ -946,6 +974,36 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
 
 #pragma region WrappedFunctions
+
+/**
+    Function to handling pushing the streamed data
+        to JS
+*/
+void stream_queue_push(const char* json){
+    WaitForSingleObject(stream_queue_mutex, INFINITE);
+    int next_head = (stream_queue_head + 1) % STREAM_QUEUE_SIZE;
+    if (next_head != stream_queue_tail) {  // not full
+        stream_queue[stream_queue_head] = strdup(json);
+        stream_queue_head = next_head;
+    }
+    ReleaseMutex(stream_queue_mutex);
+}
+
+/**
+    Function called from JS to get the next packet.
+*/
+char* getNextStreamPacket(){
+    WaitForSingleObject(stream_queue_mutex, INFINITE);
+    if (stream_queue_head == stream_queue_tail) {
+        ReleaseMutex(stream_queue_mutex);
+        return NULL;  // empty
+    }
+    char* json = stream_queue[stream_queue_tail];
+    stream_queue_tail = (stream_queue_tail + 1) % STREAM_QUEUE_SIZE;
+    ReleaseMutex(stream_queue_mutex);
+    return json;
+}
+
 /**
     Function to start streaming.
     Sends start command via verified_port (command port).
@@ -996,6 +1054,7 @@ int startStreaming(const char* command) {
 
     // Create mutex and launch thread. Thread will listen on stream_port
     stream_port_mutex = CreateMutex(NULL, FALSE, NULL);
+    stream_queue_mutex = CreateMutex(NULL, FALSE, NULL);
     if (stream_port_mutex == NULL) {
         printf("Failed to create mutex\n");
         return 0;
@@ -1052,6 +1111,9 @@ int stopStreaming() {
 
     CloseHandle(stream_port_mutex);
     stream_port_mutex = NULL;
+
+    CloseHandle(stream_queue_mutex);
+    stream_queue_mutex = NULL;
 
     return 1;
 }
@@ -1127,6 +1189,7 @@ char* updateValue(const char* command, const char *payload){
     return result;
 }
 
+
 #pragma endregion
 
 
@@ -1174,6 +1237,18 @@ int main() {
 
     /* TEST streaming data*/
     startStreaming("StartStreamingQuaternionData");
+
+
+    /*TEST populateAll()*/
+    printf("Testing populateAll(\"GetInitialValuesVolt\")...\n");
+    char* populate_response = populateAll("GetInitialValuesVolt");
+    if (populate_response == NULL) {
+        printf("populateAll failed.\n");
+    } else {
+        printf("populateAll Success:\n%s\n\n", populate_response);
+        free(populate_response);
+    }
+
     // Let it stream for 2 seconds
     Sleep(2000);
     stopStreaming();

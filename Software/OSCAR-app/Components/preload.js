@@ -35,5 +35,11 @@ contextBridge.exposeInMainWorld("backendAPI", {
   },
   stopStreaming: () =>{
     return ipcRenderer.invoke("stopStreaming");
+  },
+  onStreamData: (callback) => {
+    ipcRenderer.on("streamData", (event, packet) => callback(packet));
+  },
+  offStreamData: () => {
+    ipcRenderer.removeAllListeners("streamData");
   }
 });
