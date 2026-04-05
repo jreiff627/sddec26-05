@@ -19,7 +19,6 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "cmsis_os.h"
-#include "usb_device.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -29,10 +28,9 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdio.h>
-#include "usbd_cdc_if.h"
 #include "String.h"
 #include "CRC.h"
-
+#include "tusb.h"
 
 /* USER CODE END Includes */
 
@@ -64,26 +62,28 @@ TIM_HandleTypeDef htim12;
 
 UART_HandleTypeDef huart8;
 
+PCD_HandleTypeDef hpcd_USB_OTG_FS;
+
 /* Definitions for LEDTask1 */
 osThreadId_t LEDTask1Handle;
 const osThreadAttr_t LEDTask1_attributes = {
   .name = "LEDTask1",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for BMI_Task */
 osThreadId_t BMI_TaskHandle;
 const osThreadAttr_t BMI_Task_attributes = {
   .name = "BMI_Task",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for SendComms */
 osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityAboveNormal,
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* USER CODE BEGIN PV */
 
@@ -101,6 +101,7 @@ static void MX_I2C3_Init(void);
 static void MX_TIM12_Init(void);
 static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
+static void MX_USB_OTG_FS_PCD_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
@@ -159,38 +160,8 @@ int main(void)
   MX_TIM12_Init();
   MX_UART8_Init();
   MX_SPI1_Init();
+  MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
-
-  MX_USB_DEVICE_Init();
-  /*
-  printf("Scanning I2C bus...");
-  HAL_StatusTypeDef result;
-  uint8_t i;
-  for (i=1; i<128; i++)
-  {
-	 HAL_Delay(5);
-    result = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 2);
-
-    if (result == HAL_OK) // Sensor responded with ACK!
-    {
-        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-    }
-  }
-  printf("Scan complete.\r\n");
-  */
-  	 //INA219_init();
-
-//     if (ENS220_init() != 0 ) { printf("ENS220 init failed!\n");}
-//
-//  	  HAL_Delay(10);
-//
-//      printf("Initializing BMI323...\n");
-//      if (BMI323_fullConfig() != 0) {
-//          printf("BMI323 init failed!\n");
-//          Error_Handler();
-//      }
-
-
 
 
   /* USER CODE END 2 */
@@ -674,6 +645,42 @@ static void MX_UART8_Init(void)
 }
 
 /**
+  * @brief USB_OTG_FS Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USB_OTG_FS_PCD_Init(void)
+{
+
+  /* USER CODE BEGIN USB_OTG_FS_Init 0 */
+
+  /* USER CODE END USB_OTG_FS_Init 0 */
+
+  /* USER CODE BEGIN USB_OTG_FS_Init 1 */
+
+  /* USER CODE END USB_OTG_FS_Init 1 */
+  hpcd_USB_OTG_FS.Instance = USB_OTG_FS;
+  hpcd_USB_OTG_FS.Init.dev_endpoints = 9;
+  hpcd_USB_OTG_FS.Init.speed = PCD_SPEED_FULL;
+  hpcd_USB_OTG_FS.Init.dma_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.phy_itface = PCD_PHY_EMBEDDED;
+  hpcd_USB_OTG_FS.Init.Sof_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.low_power_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.lpm_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.battery_charging_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.vbus_sensing_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.use_dedicated_ep1 = DISABLE;
+  if (HAL_PCD_Init(&hpcd_USB_OTG_FS) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USB_OTG_FS_Init 2 */
+
+  /* USER CODE END USB_OTG_FS_Init 2 */
+
+}
+
+/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
@@ -705,14 +712,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PA5 PA6 PA7 */
-  GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB0 */
@@ -771,8 +770,6 @@ static void MX_GPIO_Init(void)
 /* USER CODE END Header_StartLEDTask */
 void StartLEDTask(void *argument)
 {
-  /* init code for USB_DEVICE */
-  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
   /* Infinite loop */
   for(;;)
@@ -798,7 +795,7 @@ void Start_BMI_Task(void *argument)
   /* Infinite loop */
   for(;;)
   {
-
+	  osDelay(10);
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
 //	osDelay(1000);
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
@@ -822,14 +819,17 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
-  char *data = "Initial Test!! :)\r\n";
-  CDC_Transmit_FS((uint8_t *) data, strlen(data));
 
 
+  tusb_rhport_init_t dev_init = {
+	.role = TUSB_ROLE_DEVICE,
+	.speed = TUSB_SPEED_AUTO
+  };
+
+  tusb_init(0, &dev_init);
   for(;;)
   {
-	//CDC_Transmit_FS((uint8_t *) data, strlen(data));
-    osDelay(1000);
+	tud_task(); //required to be called periodically for TinyUSB
   }
   /* USER CODE END Start_Send_Comms */
 }
