@@ -1,5 +1,5 @@
 // Enable / disable motors
-const motorEnableToggle = document.getElementById('motorEnable');
+const motorEnableToggle = document.getElementById('SetMotorControlEnable');
 const motorStatus       = document.getElementById('motorStatus');
 const sliderArea        = document.getElementById('sliderArea');
 
@@ -10,42 +10,51 @@ motorEnableToggle.addEventListener('change', () => {
   sliderArea.classList.toggle('sliders-disabled', !on);
 });
 
-// Live readouts
+
+/* --------------UI Functionalities -------------- */
+
+//#region Slider Functionality UI Section
+
+// Enables live redouts from the sliders
 function bindSlider(sliderId, valId) {
   const slider = document.getElementById(sliderId);
   const label  = document.getElementById(valId);
+  if (!slider || !label) {
+    console.error(`bindSlider: could not find #${sliderId} or #${valId}`);
+    return;
+  }
   slider.addEventListener('input', () => { label.textContent = slider.value; });
 }
 
-bindSlider('motor1',      'val1');
-bindSlider('motor2',      'val2');
-bindSlider('motor3',      'val3');
-bindSlider('motor4',      'val4');
-bindSlider('masterMotor', 'valMaster');
+// Binds the sliders to 
+bindSlider('SetMotorOneThrottle',   'val1');
+bindSlider('SetMotorTwoThrottle',   'val2');
+bindSlider('SetMotorThreeThrottle', 'val3');
+bindSlider('SetMotorFourThrottle',  'val4');
+bindSlider('masterMotor',           'valMaster');
 
 // Drives all individual sliders
 document.getElementById('masterMotor').addEventListener('input', function () {
-  ['motor1', 'motor2', 'motor3', 'motor4'].forEach(id => {
+  ['SetMotorOneThrottle', 'SetMotorTwoThrottle', 'SetMotorThreeThrottle', 'SetMotorFourThrottle'].forEach((id, i) => {
     document.getElementById(id).value = this.value;
-    document.getElementById('val' + id.replace('motor', '')).textContent = this.value;
+    document.getElementById('val' + (i + 1)).textContent = this.value;
   });
 });
 
+//#endregion
 
 
-/** TELEMETRY GRAPH */
+//#region Telemtry Graph UI Section
 
+//Line colors and configurations
 const MOTOR_COLORS = ['#3DDC97', '#3B82F6', '#FF9F68', '#c084fc'];
-const MAX_POINTS   = 120;   // how many data points to keep (scrolling window)
-
-// Metric config: label shown on y-axis, min/max range for scale
+const MAX_POINTS   = 120;
 const METRIC_CONFIG = {
   rpm:     { label: 'RPM',  min: 0, max: 10000 },
   current: { label: 'A',    min: 0, max: 30    },
   temp:    { label: '°C',   min: 0, max: 120   },
 };
 
-// Each motor gets its own ring buffer of data points
 const telemetryData = [
   Array(MAX_POINTS).fill(0),
   Array(MAX_POINTS).fill(0),
@@ -53,9 +62,11 @@ const telemetryData = [
   Array(MAX_POINTS).fill(0),
 ];
 
-let hasRealData  = false;  // flip to true when real serial data arrives
+let hasRealData  = false;
 let currentMetric = 'rpm';
 
+
+//Graph layout
 const canvas      = document.getElementById('telemetryCanvas');
 const ctx         = canvas.getContext('2d');
 const overlay     = document.getElementById('telemetryOverlay');
@@ -65,7 +76,9 @@ const yAxisEl     = document.getElementById('yAxis');
 const metricSel   = document.getElementById('telemetryMetric');
 const resetBtn    = document.getElementById('telemetryResetBtn');
 
-// Resize canvas to its CSS pixel size
+/**
+ * Allows for auto resizing depending on screen size
+ */
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
   canvas.width  = rect.width  * devicePixelRatio;
@@ -73,11 +86,15 @@ function resizeCanvas() {
   ctx.scale(devicePixelRatio, devicePixelRatio);
 }
 
-// Build y-axis tick labels
+/**
+ * Builds the Y axis
+ */
 function buildYAxis() {
   const cfg   = METRIC_CONFIG[currentMetric];
   const ticks = 5;
   yAxisEl.innerHTML = '';
+
+  //Configures ticks on y axis
   for (let i = ticks; i >= 0; i--) {
     const val  = Math.round(cfg.min + (cfg.max - cfg.min) * (i / ticks));
     const span = document.createElement('span');
@@ -86,7 +103,9 @@ function buildYAxis() {
   }
 }
 
-// Draw the chart 
+/**
+ * Draws the actual chart
+ */
 function drawChart() {
   const cfg    = METRIC_CONFIG[currentMetric];
   const W      = canvas.getBoundingClientRect().width;
@@ -95,7 +114,6 @@ function drawChart() {
 
   ctx.clearRect(0, 0, W, H);
 
-  // Grid lines
   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
   ctx.lineWidth   = 1;
   const gridLines = 5;
@@ -107,7 +125,8 @@ function drawChart() {
     ctx.stroke();
   }
 
-  // Motor lines
+  //Will eventually populate data here. Pretty sure we need data
+    //streaming for this to show actually useful information
   telemetryData.forEach((data, motorIdx) => {
     ctx.strokeStyle = MOTOR_COLORS[motorIdx];
     ctx.lineWidth   = 1.5;
@@ -124,26 +143,38 @@ function drawChart() {
   });
 }
 
-// Animation loop to draw lines
+/**
+ * Sets up canvas
+ */
 function tick() {
   resizeCanvas();
   drawChart();
   requestAnimationFrame(tick);
 }
 
+//#endregion
 
-// Will hook up properly if we end up doing streaming motors/ESC data
-//   pushTelemetry({ rpm: [m1,m2,m3,m4], current: [...], temp: [...] })
-//   Each array has 4 values, one per motor.
+
+/* --------------Backend Connection Functionalities--------------*/
+
+//#region Backend Connection
+
+/**
+ * Receivers a telemtry packet from the c module and appends the values
+ * for the currently selected metric to their respective channel buffers.
+ * @param {Object} packet - Keyed by metric name
+ */
 window.pushTelemetry = function(packet) {
   const values = packet[currentMetric];
   if (!values) return;
 
+  //append each channels new value
   values.forEach((val, i) => {
     telemetryData[i].push(val);
     if (telemetryData[i].length > MAX_POINTS) telemetryData[i].shift();
   });
 
+  //On first real data arrival, hide waiting overlay
   if (!hasRealData) {
     hasRealData = true;
     overlay.classList.add('hidden');
@@ -152,13 +183,13 @@ window.pushTelemetry = function(packet) {
   }
 };
 
-// Metric selector
+//Re-build the Y-axis scale when the user switches the displayed metric
 metricSel.addEventListener('change', () => {
   currentMetric = metricSel.value;
   buildYAxis();
 });
 
-// Reset button
+//Clear all channel buffers and return char to its not data waiting state
 resetBtn.addEventListener('click', () => {
   telemetryData.forEach((arr, i) => { telemetryData[i] = Array(MAX_POINTS).fill(0); });
   hasRealData = false;
@@ -167,6 +198,207 @@ resetBtn.addEventListener('click', () => {
   liveLabel.textContent = 'NO DATA';
 });
 
-// Init 
 buildYAxis();
 requestAnimationFrame(tick);
+
+/**
+ * Writes telemtry value into every DOM element that declares a 
+ * [data-telemtry] attribute whose key matchs a property in 'flat'
+ * @param {Object|null} flat 
+ */
+function updateTelemetry(flat) {
+    if (!flat) return;
+    document.querySelectorAll("[data-telemetry]").forEach(el => {
+        const key = el.dataset.telemetry;
+        if (flat[key] === undefined) return;
+        el.textContent = flat[key];
+    });
+}
+
+/**
+ * Attaches debounced input/changes listeners to all data-telemtry elements
+ * (except the mastor motor control)
+ */
+function attachUpdateListeners() {
+    document.querySelectorAll("[data-setting]").forEach(el => {
+        if (el.id === "masterMotor") return;
+        const eventType = (el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
+        const debouncedSend = debounce(() => sendUpdate(el), 300);
+        el.addEventListener(eventType, debouncedSend);
+    });
+}
+
+/**
+ * Returns a debounced version of fn that delays invocation until the 
+ * delay in ms has passed
+ * @param {Function} fn - The function to debounce
+ * @param {number} delay - The delay in ms
+ * @returns {Function}
+ */
+function debounce(fn, delay) {
+    let timer = null;
+    return function(...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+}
+
+/**
+ * Converts the nexted motor-page response object from the backend into a
+ * flat key/value map that can be fed directly to populateSettings/updateTelemtry
+ * @param {Object} data - Raw response from the GetMotorPage backend call
+ * @returns {Object} - flat - Flattened settings/telemtry map
+ */
+function flattenMotorData(data) {
+    const flat = {};
+
+    //Motor direction
+    const motorDir = data["Motor Direction"];
+    if (motorDir) flat.motorDirection = Object.values(motorDir)[0];
+
+    //ESC / Motro feature block
+    const esc = data["ESC / Motor Features"];
+    if (esc) {
+        flat.escProtocol        = Object.values(esc["ESC Protocol"]       )[0];
+        flat.motorStop          = Object.values(esc["Motor Stop"]          )[0];
+        flat.escSensor          = Object.values(esc["Separate Telemetry Wire"])[0];
+        flat.biDirectionalDshot = Object.values(esc["Bidirectional DShot"] )[0];
+        flat.motorPoles         = Object.values(esc["Motor Poles"]         )[0];
+        flat.motorIdle          = Object.values(esc["Motor Idle"]          )[0];
+    }
+
+    //Motor control enable
+    const motorCtrl = data["Motor Control Enable"];
+    if (motorCtrl) flat.motorControlEnable = Object.values(motorCtrl)[0];
+
+    // Motor output levels
+    const outputs = data["Motor Outputs"];
+    if (outputs) {
+        const vals = Object.values(outputs);
+        flat.motor1      = vals[0];
+        flat.motor2      = vals[1];
+        flat.motor3      = vals[2];
+        flat.motor4      = vals[3];
+        flat.masterMotor = vals[4];
+    }
+
+    return flat;
+}
+ 
+/**
+ * Pupulates every data-setting UI element with the matching value from flat.
+ * Numberic inputs are clamped to their declared min/max attributes
+ * Stores each written value in data-last-value to enable checking
+ * @param {Object|null} flat - Flattened settings map
+ */
+function populateSettings(flat) {
+    if (!flat) return;
+    document.querySelectorAll("[data-setting]").forEach(el => {
+        const key = el.dataset.setting;
+        if (flat[key] === undefined) return;
+
+        const value = flat[key];
+
+        if (el.type === "checkbox") {
+            el.checked = value === 1;
+        } else if (el.tagName === "SELECT") {
+            el.value = String(value);
+        } else if (el.tagName === "SPAN"){
+          el.textContent = String(value);
+        }else {
+            //Clamp numeric inputs to their min/max bounds
+            const min = el.min != "" ? Number(el.min) : -Infinity;
+            const max = el.max != "" ? Number(el.max) : Infinity;
+            let safeValue = Number(value);
+
+            if(safeValue < min) safeValue = min;
+            if(safeValue > max) safeValue = max;
+            el.value = String(safeValue);
+        }
+
+        //Cache the written value for sendUpdate
+        el.dataset.lastValue = String(value);
+    });
+}
+
+/**
+ * Fetches the full motor-page state from backend and refeshes
+ */
+async function refreshBackendStatus() {
+    if (!window.backendAPI) {
+        console.error("Backend API not available!");
+        return;
+    }
+
+    const data = await window.backendAPI.populateAll("GetMotorPage");
+    if (!data) return;
+
+    if (data.ERROR) {
+        showError(data.ERROR);
+        return;
+    }
+
+    const flat = flattenMotorData(data);
+    populateSettings(flat);
+    updateTelemetry(flat);
+}
+
+/**
+ * Sends a single setting change to the backend if the value has actually changed
+ * Used data-cmd / data-cmd-on / data-cmd-off atrributes on the element to determine
+ * which backend command to invoke
+ * @param {HTMLElement} element - The data-setting element that was modified
+ */
+async function sendUpdate(element) {
+    const settingKey = element.dataset.setting;
+    const newValue   = element.type === "checkbox" ? (element.checked ? "1" : "0") : element.value;
+
+    //Skip if the values hasn't actually changed
+    if (element.dataset.lastValue === newValue) return;
+    element.dataset.lastValue = newValue;
+
+    const cmdOn  = element.dataset.cmdOn;
+    const cmdOff = element.dataset.cmdOff;
+    const cmd    = element.dataset.cmd;
+
+    //Resolve the correct command from the toggles
+    let command;
+    if (cmdOn && cmdOff) {
+        command = element.checked ? cmdOn : cmdOff;
+    } else if (cmd) {
+        command = cmd;
+    } else if(element.id){
+      command = element.id;
+    }else {
+        console.warn("No command mapped for setting:", settingKey);
+        return;
+    }
+
+    console.log("Sending command:", command, "value:", newValue);
+
+    const raw = await window.backendAPI.updateValue(command, newValue);
+    console.log("Raw response:", raw);
+
+    //Parse the JSON response
+    let response;
+    try {
+        response = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
+    } catch(e) {
+        console.error("Failed to parse update response:", e);
+        return;
+    }
+
+    if (response && response.ERROR) {
+        showError(response.ERROR);
+        return;
+    }
+
+    console.log("Update response:", response);
+}
+
+//#endregion
+
+document.addEventListener("DOMContentLoaded", () => {
+  refreshBackendStatus();
+  attachUpdateListeners();
+});

@@ -27,9 +27,25 @@ Provides the sp functions and configurations functions. */
 #define MAX_RETRIES 3
 #define FW_CRC_ERROR 0xFFFE
 
+#define STREAM_STOP_COMMAND 0x8500
+
+
+#pragma region VariablesAndDeclarations
+
+//Regular Command Port
 static char verified_port[64] = {0};
 static int port_verified = 0;
 static const char* NO_COM_PORT = "{ \"ERROR\": \"No device detected. Consider reconnecting device\" }";
+
+//Streaming Port
+static char stream_port[64] = {0};
+static int stream_port_verified = 0;
+static HANDLE stream_thread_handle = NULL;
+static volatile int stream_running = 0;
+static unsigned short stream_header = 0;
+static struct sp_port* stream_port_handle = NULL;
+static HANDLE stream_port_mutex = NULL;
+static volatile int stream_in_loop = 0;
 
 /*Node-API section. -------------------------------------------------------------------------
     Comment out when testing with just C code.
@@ -39,7 +55,12 @@ static const char* NO_COM_PORT = "{ \"ERROR\": \"No device detected. Consider re
 //Function prototypes go here so they can be referenced by the napi_value calls
 char* populateAll(const char* command);
 char* updateValue(const char* command, const char *payload);
+int send_stop_command(struct sp_port* port);
 
+#pragma endregion
+
+
+#pragma region Node-API
 
 //C interface for Node-API. Allows C code to create JS values/functions
 #include <node_api.h> 
@@ -162,6 +183,10 @@ napi_value Init(napi_env env, napi_value exports){
 
 NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
 
+#pragma endregion
+
+
+#pragma region HelperFunctions
 /*C to USB communication section ------------------------------------------------------------*/
 
 /**
@@ -219,25 +244,33 @@ unsigned short map_command(const char* command){
     //No populate whole page yet. Need to talk to FW about it
 
     //Motor Features
-    if(strcmp(command, "GetDShotSpeed") == 0) return 0x8400;
-    if(strcmp(command, "SetMotorStop") == 0) return 0x8401;
-    if(strcmp(command, "ReleaseMotorStop") == 0) return 0x8402;
-    if(strcmp(command, "SetUARTTelemetryLineEnabled") == 0) return 0x8403;
-    if(strcmp(command, "SetUARTTelemetryLineDisabled") == 0) return 0x8404;
+    if(strcmp(command, "GetMotorPage") == 0) return 0x8400;
+    if(strcmp(command, "GetDShotSpeed") == 0) return 0x8401;
+    if(strcmp(command, "SetMotorStop") == 0) return 0x8402;
+    if(strcmp(command, "ReleaseMotorStop") == 0) return 0x8403;
+    if(strcmp(command, "SetUARTTelemetryLineEnabled") == 0) return 0x8404;
+    if(strcmp(command, "SetUARTTelemetryLineDisabled") == 0) return 0x8405;
+    if(strcmp(command, "SetMotorIdle") == 0) return 0x840E;
 
     //Motor Direction
-    if(strcmp(command, "SetMotorsRevered") == 0) return 0x8405;
-    if(strcmp(command, "SetMotorsDefault") == 0) return 0x8406;
+    if(strcmp(command, "SetMotorsRevered") == 0) return 0x8406;
+    if(strcmp(command, "SetMotorsDefault") == 0) return 0x8407;
 
     //Motor Outputs
-    if(strcmp(command, "SetMotorOneThrottle") == 0) return 0x8407;
-    if(strcmp(command, "SetMotorTwoThrottle") == 0) return 0x8408;
-    if(strcmp(command, "SetMotorThreeThrottle") == 0) return 0x8409;
-    if(strcmp(command, "SetMotorFourThrottle") == 0) return 0x840A;
+    if(strcmp(command, "SetMotorOneThrottle") == 0) return 0x8408;
+    if(strcmp(command, "SetMotorTwoThrottle") == 0) return 0x8409;
+    if(strcmp(command, "SetMotorThreeThrottle") == 0) return 0x840A;
+    if(strcmp(command, "SetMotorFourThrottle") == 0) return 0x840B;
 
     //Motor Control
-    if(strcmp(command, "SetMotorControlEnable") == 0) return 0x840B;
-    if(strcmp(command, "SetMotorControlDisable") == 0) return 0x840C;
+    if(strcmp(command, "SetMotorControlEnable") == 0) return 0x840C;
+    if(strcmp(command, "SetMotorControlDisable") == 0) return 0x840D;
+
+
+
+    //Streaming Commands
+    if(strcmp(command, "StartStreamingQuaternionData") == 0) return 0x8500;
+    if(strcmp(command, "StopStreamingQuaternionData") == 0) return 0x8501;
 
     return 0xFFFF;  //unknown value
 }
@@ -273,7 +306,7 @@ int check(enum sp_return result){
 }
 
 /**
-    CRC function
+    Calculates the CRC
 */
 uint16_t CRC_crc16_ccitt(uint8_t* data, uint16_t length)
 {
@@ -302,6 +335,21 @@ uint16_t CRC_crc16_ccitt(uint8_t* data, uint16_t length)
 
     return crc;
 }
+
+
+/**
+    Function helper for error detection JSON alert
+*/
+static int is_error_result(const char* result) {
+    if (result == NULL) return 1;
+    if (strstr(result, "\"ERROR\"") != NULL) return 1;
+    return 0;
+}
+
+#pragma endregion
+
+
+#pragma region DirectPortInteraction
 
 /**
     Function that should check all COM ports in use on the machine and try to handshake
@@ -374,6 +422,7 @@ int find_com_port(unsigned short handshake_header,
         int bytes_read = sp_blocking_read(port, response, 6, 1000);
         if(bytes_read != 6){
             printf("Failed to read header/length\n");
+            sp_close(port);
             continue;
         }
 
@@ -391,6 +440,7 @@ int find_com_port(unsigned short handshake_header,
             int n = sp_blocking_read(port, response + offset, remaining_bytes, 1000);
             if (n <= 0){
                 printf("Failed to read remaining bytes\n");
+                sp_close(port);
                 continue;
             }
             offset += n;
@@ -463,79 +513,6 @@ int find_com_port(unsigned short handshake_header,
 }
 
 
-/* This function reads from a port. Most of the time
-        our stuff is setup to only send us information
-        as a response to what we send but if/when we setup
-        receiving a constant stream of data for streaming
-        or we that display that will show the orientation
-        of the drone this code will probably be helpful
-*/
-int read_json_from_port(const char *port_name){
-    struct sp_port *port;
-    char buffer[READ_BUFFER_SIZE];
-    char json_buffer[READ_BUFFER_SIZE * 2];
-    int json_index = 0;
-
-    //Open the port
-    if (sp_get_port_by_name(port_name, &port) != SP_OK){
-        printf("Failed to get port\n");
-        return -1;
-    }
-    
-    if(sp_open(port, SP_MODE_READ) != SP_OK){
-        printf("Failed to open port\n");
-        return -1;
-    }
-
-    //Configuring port
-    sp_set_baudrate(port, BAUD_RATE);
-    sp_set_bits(port, DATA_BITS);
-    sp_set_parity(port, SP_PARITY_NONE);
-    sp_set_stopbits(port, 1);
-
-    printf("Listening on %s... \n", port_name);
-
-    //read the data
-    while(1){
-        /* port: Pointer to a port structure. Cannot be NULL
-        *  buffer: Stores bytes read, Cannot be NULL
-        *  sizeof(buffer) - 1: Requested number of bytes to read
-        *  0: How long before time out in ms. 0 means wait indefinitely
-        *  returns number of bytes read on success or negative error code
-        */
-        int size = sp_blocking_read(port, buffer, sizeof(buffer) - 1, 0);
-
-        /*Can use sp_input_waiting() to get the nu,ber of bytes
-            waiting in the input buffer*/
-
-        if(size > 0){
-            for(int i = 0; i < size; i++){
-
-                //Null-termination
-                if(buffer[i] == '\0'){
-                    json_buffer[json_index] = '\0';  //terminate string
-                    printf("Full JSON received: \n%s\n", json_buffer);
-
-                    goto cleanup;
-                }
-
-                if(json_index < sizeof(json_buffer) - 1){
-                    json_buffer[json_index++] = buffer[i];
-                }
-            }
-        }else if(size < 0){
-            printf("Error Reading \n");
-            break;
-        }
-    }
-
-    cleanup:
-        //closing port
-        sp_close(port);
-        sp_free_port(port);
-        return 0;
-}
-
 /**
     Function that writes to port. Will be called by another 
         function that is called from JS files. 
@@ -562,6 +539,8 @@ char* write_to_port(const char *port_name, unsigned short header,
         return strdup(NO_COM_PORT);
     }
 
+    sp_flush(port, SP_BUF_INPUT);
+    sp_flush(port, SP_BUF_OUTPUT);
 
     check(sp_set_baudrate(port, BAUD_RATE));
     check(sp_set_bits(port, DATA_BITS));
@@ -575,8 +554,25 @@ char* write_to_port(const char *port_name, unsigned short header,
         memset(response, 0, sizeof(response));
         bytes_read = 0;
 
-        sp_flush(port, SP_BUF_INPUT);
-        sp_flush(port, SP_BUF_OUTPUT);
+        // Use SP_BUF_BOTH and check return value
+        if(sp_flush(port, SP_BUF_BOTH) != SP_OK){
+            printf("Flush failed on attempt %d — closing and reopening port\n", attempt + 1);
+            sp_close(port);
+            sp_free_port(port);
+
+            // Re-acquire and reopen the port fresh
+            if(sp_get_port_by_name(port_name, &port) != SP_OK){
+                return strdup("{ \"ERROR\": \"Communication failed\" }");
+            }
+            if(sp_open(port, SP_MODE_READ_WRITE) != SP_OK){
+                sp_free_port(port);
+                return strdup("{ \"ERROR\": \"Communication failed\" }");
+            }
+            check(sp_set_baudrate(port, BAUD_RATE));
+            check(sp_set_bits(port, DATA_BITS));
+            check(sp_set_parity(port, SP_PARITY_NONE));
+            check(sp_set_stopbits(port, STOP_BITS));
+        }
 
         // Build packet
         unsigned char packet[4096];
@@ -602,16 +598,25 @@ char* write_to_port(const char *port_name, unsigned short header,
         packet[index++] = crc & 0xFF;
 
         int bytes_written = sp_blocking_write(port, packet, index, 1000);
+        printf("bytes_written=%d index=%d\n", bytes_written, index);
+
+        if (bytes_written < 0) {
+            char* err = sp_last_error_message();
+            printf("Write error: %s\n", err);
+            sp_free_error_message(err);
+            continue;
+        }
 
         if (bytes_written != index) {
-            printf("Write failed - Retrying\n");
+            printf("Write short - Retrying\n");
             continue;
         }
 
         //Read the irst 6 bytes first (header + length)
         bytes_read = sp_blocking_read(port, response, 6, 1000);
         if(bytes_read != 6){
-            printf("Failed to read header/length - Retrying\n");
+            printf("Failed to read header/length (got %d bytes, waiting=%d) - Retrying\n", 
+                bytes_read, sp_input_waiting(port));
             continue;
         }
 
@@ -677,11 +682,11 @@ char* write_to_port(const char *port_name, unsigned short header,
             (response[0] << 8) | response[1];
 
         if(response_header == 0xFFFE){
-            printf("FW CRC error - Retrying\n");
+            printf("FW CRC ERROR - Retrying\n");
             continue;
         }
 
-        if ((response_header & 0xFF00) != 0x5000) {
+        if ((response_header & 0xF000) != 0x5000) {
             printf("Unexpected header - Retrying\n");
             continue;
         }
@@ -695,7 +700,7 @@ char* write_to_port(const char *port_name, unsigned short header,
         printf("All retries failed\n");
         sp_close(port);
         sp_free_port(port);
-        return strdup("{ \"Error\": \"Communication failed\" }");
+        return strdup("{ \"ERROR\": \"Communication failed\" }");
     }
 
     // Process response AFTER success
@@ -724,6 +729,312 @@ char* write_to_port(const char *port_name, unsigned short header,
     return json_string_heap;
 }
 
+
+/**
+    Function to handle streaming on a separate thread.
+    Only READS from the stream port — commands go through verified_port.
+*/
+DWORD WINAPI stream_thread(LPVOID arg) {
+
+    struct sp_port *port;
+
+    if (sp_get_port_by_name(stream_port, &port) != SP_OK) {
+        printf("Failed to get stream port\n");
+        return 1;
+    }
+
+    if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK) {
+        printf("Failed to open stream port\n");
+        return 1;
+    }
+
+    check(sp_set_baudrate(port, BAUD_RATE));
+    check(sp_set_bits(port, DATA_BITS));
+    check(sp_set_parity(port, SP_PARITY_NONE));
+    check(sp_set_stopbits(port, STOP_BITS));
+    sp_flush(port, SP_BUF_BOTH);
+
+    // Store handle so stopStreaming() can find it
+    WaitForSingleObject(stream_port_mutex, INFINITE);
+    stream_port_handle = port;
+    ReleaseMutex(stream_port_mutex);
+
+    // No start command sent here — that was already sent via verified_port
+    // Wait for the 0x5500 start ack on the stream port from FW
+    unsigned char ack_buf[256];
+    int ack_read = sp_blocking_read(port, ack_buf, 6, 2000);
+    if (ack_read != 6) {
+        printf("[STREAM] Failed to read start ack header\n");
+        sp_close(port);
+        sp_free_port(port);
+        return 1;
+    }
+
+    uint32_t ack_payload_len = ((uint32_t)ack_buf[2] << 24) |
+                               ((uint32_t)ack_buf[3] << 16) |
+                               ((uint32_t)ack_buf[4] << 8)  |
+                                (uint32_t)ack_buf[5];
+
+    int ack_remaining = (int)ack_payload_len;
+    int ack_offset = 6;
+    while (ack_remaining > 0) {
+        int n = sp_blocking_read(port, ack_buf + ack_offset, ack_remaining, 1000);
+        if (n <= 0) break;
+        ack_offset += n;
+        ack_remaining -= n;
+    }
+
+    unsigned short ack_header = (ack_buf[0] << 8) | ack_buf[1];
+    if (ack_header != 0x5500) {
+        printf("[STREAM] Unexpected ack header: %04X (expected 0x5500)\n", ack_header);
+        sp_close(port);
+        sp_free_port(port);
+        return 1;
+    }
+
+    int ack_json_len = ack_offset - 8;
+    if (ack_json_len > 0) {
+        char ack_json[256];
+        memcpy(ack_json, &ack_buf[6], ack_json_len);
+        ack_json[ack_json_len] = '\0';
+        printf("[STREAM] Start ack: %s\n", ack_json);
+    }
+
+    stream_in_loop = 1;  // Signal that we are now in the data loop
+
+    // Data loop — read 0x4000 quaternion packets from stream port
+    unsigned char buffer[1024];
+
+    while (stream_running) {
+
+        int header_read = sp_blocking_read(port, buffer, 6, 500);
+        if (header_read < 0) {
+            printf("[STREAM] Read error\n");
+            break;
+        }
+        if (header_read == 0) continue;
+        if (header_read != 6) {
+            printf("[STREAM] Partial header: %d bytes\n", header_read);
+            continue;
+        }
+
+        unsigned short data_header = (buffer[0] << 8) | buffer[1];
+
+        if (data_header == 0x5501) {
+            printf("[STREAM] Stop ack received (0x5501)\n");
+            break;
+        }
+
+        if (data_header != 0x4000) {
+            printf("[STREAM] Unexpected data header: %04X\n", data_header);
+            continue;
+        }
+
+        uint32_t payload_crc_len = ((uint32_t)buffer[2] << 24) |
+                                   ((uint32_t)buffer[3] << 16) |
+                                   ((uint32_t)buffer[4] << 8)  |
+                                    (uint32_t)buffer[5];
+
+        if (payload_crc_len < 2 || payload_crc_len > sizeof(buffer) - 6) {
+            printf("[STREAM] Invalid payload length: %u\n", payload_crc_len);
+            continue;
+        }
+
+        int remaining = (int)payload_crc_len;
+        int offset = 6;
+        while (remaining > 0) {
+            int n = sp_blocking_read(port, buffer + offset, remaining, 500);
+            if (n <= 0) break;
+            offset += n;
+            remaining -= n;
+        }
+
+        int total_bytes = offset;
+
+        uint16_t received_crc = (buffer[total_bytes - 2] << 8) | buffer[total_bytes - 1];
+        uint16_t computed_crc = CRC_crc16_ccitt(buffer, total_bytes - 2);
+        if (received_crc != computed_crc) {
+            printf("[STREAM] CRC mismatch — received: %04X computed: %04X\n",
+                   received_crc, computed_crc);
+            continue;
+        }
+
+        int json_len = total_bytes - 8;
+        if (json_len > 0) {
+            char json_buf[1024];
+            memcpy(json_buf, &buffer[6], json_len);
+            json_buf[json_len] = '\0';
+            printf("%s\n", json_buf);
+        }
+    }
+
+    // Wait for stop ack on stream port (stop command was sent via verified_port)
+    unsigned char stop_ack_buf[256];
+    int found_stop_ack = 0;
+
+    for (int drain_attempts = 0; drain_attempts < 20 && !found_stop_ack; drain_attempts++) {
+        int stop_ack_read = sp_blocking_read(port, stop_ack_buf, 6, 2000);
+        if (stop_ack_read != 6) {
+            printf("[STREAM] Failed to read stop ack header\n");
+            break;
+        }
+
+        uint32_t stop_ack_len = ((uint32_t)stop_ack_buf[2] << 24) |
+                                ((uint32_t)stop_ack_buf[3] << 16) |
+                                ((uint32_t)stop_ack_buf[4] << 8)  |
+                                 (uint32_t)stop_ack_buf[5];
+
+        int stop_ack_remaining = (int)stop_ack_len;
+        int stop_ack_offset = 6;
+        while (stop_ack_remaining > 0) {
+            int n = sp_blocking_read(port, stop_ack_buf + stop_ack_offset,
+                                     stop_ack_remaining, 1000);
+            if (n <= 0) break;
+            stop_ack_offset += n;
+            stop_ack_remaining -= n;
+        }
+
+        unsigned short stop_ack_header = (stop_ack_buf[0] << 8) | stop_ack_buf[1];
+
+        if (stop_ack_header == 0x5501) {
+            printf("[STREAM] Stop ack received\n");
+            int stop_json_len = stop_ack_offset - 8;
+            if (stop_json_len > 0) {
+                char stop_json[256];
+                memcpy(stop_json, &stop_ack_buf[6], stop_json_len);
+                stop_json[stop_json_len] = '\0';
+                printf("%s\n", stop_json);
+            }
+            found_stop_ack = 1;
+        } else {
+            printf("[STREAM] Draining packet with header: %04X\n", stop_ack_header);
+        }
+    }
+
+    // Clear shared handle before closing
+    WaitForSingleObject(stream_port_mutex, INFINITE);
+    stream_port_handle = NULL;
+    ReleaseMutex(stream_port_mutex);
+
+    sp_close(port);
+    sp_free_port(port);
+
+    return 0;
+}
+
+#pragma endregion
+
+
+#pragma region WrappedFunctions
+/**
+    Function to start streaming.
+    Sends start command via verified_port (command port).
+    Finds the stream port separately via its own handshake.
+*/
+int startStreaming(const char* command) {
+
+    unsigned short header = map_command(command);
+    if (header == 0xFFFF) {
+        printf("Invalid header in startStreaming\n");
+        return 0;
+    }
+    if (stream_running) {
+        printf("Stream already running\n");
+        return 1;
+    }
+
+    stream_header = header;
+
+    // Make sure command port is verified first
+    if (!port_verified) {
+        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
+            printf("Command port verification failed in startStreaming\n");
+            return 0;
+        }
+        port_verified = 1;
+        printf("Command port verified: %s\n", verified_port);
+    }
+
+    // Find the stream port via its own handshake
+    // TODO: Update handshake header and expected ack once FW provides them
+    if (!stream_port_verified) {
+        if (!find_com_port(0x8000, 0x5000, stream_port, sizeof(stream_port))) {
+            printf("Stream port verification failed in startStreaming\n");
+            return 0;
+        }
+        stream_port_verified = 1;
+        printf("Stream port verified: %s\n", stream_port);
+    }
+
+    // Send start streaming command via the command port
+    char* result = write_to_port(verified_port, header, NULL, 0);
+    if (is_error_result(result)) {
+        printf("Failed to send start streaming command\n");
+        free(result);
+        return 0;
+    }
+    free(result);
+
+    // Create mutex and launch thread — thread will listen on stream_port
+    stream_port_mutex = CreateMutex(NULL, FALSE, NULL);
+    if (stream_port_mutex == NULL) {
+        printf("Failed to create mutex\n");
+        return 0;
+    }
+
+    stream_running = 1;
+    stream_in_loop = 0;
+    stream_thread_handle = CreateThread(NULL, 0, stream_thread, NULL, 0, NULL);
+    if (stream_thread_handle == NULL) {
+        printf("Failed to create stream thread\n");
+        stream_running = 0;
+        return 0;
+    }
+
+    // Wait until thread is in the data loop before returning
+    while (1) {
+        WaitForSingleObject(stream_port_mutex, INFINITE);
+        struct sp_port* h = stream_port_handle;
+        ReleaseMutex(stream_port_mutex);
+        if (h != NULL && stream_in_loop) break;
+        Sleep(10);
+    }
+
+    return 1;
+}
+
+/**
+    Function to stop streaming.
+    Sends stop command via verified_port (command port).
+    Thread handles reading the stop ack from stream_port.
+*/
+int stopStreaming() {
+    if (!stream_running) {
+        printf("Stream is not running\n");
+        return 1;
+    }
+
+    // Send stop command via command port
+    char* result = write_to_port(verified_port, STREAM_STOP_COMMAND, NULL, 0);
+    if (is_error_result(result)) {
+        printf("Warning: Failed to send stop streaming command\n");
+    }
+    if (result) free(result);
+
+    stream_running = 0;
+    stream_in_loop = 0;
+
+    WaitForSingleObject(stream_thread_handle, INFINITE);
+    CloseHandle(stream_thread_handle);
+    stream_thread_handle = NULL;
+
+    CloseHandle(stream_port_mutex);
+    stream_port_mutex = NULL;
+
+    return 1;
+}
+
+
 /**
     Function that populates an entire page. 
         maps the header to its hex value, verifies it
@@ -735,21 +1046,28 @@ char* populateAll(const char* command){
 
     if(header == 0xFFFF){
         printf("Invalid Header value in populateAll()\n");
-        return NULL;
+        return strdup(NO_COM_PORT);
     }
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
             printf("Port verification failed inside populateAll().\n");
-            return strdup(NO_COM_PORT);;
+            return strdup(NO_COM_PORT);
         }
         port_verified = 1;
         printf("Port verified: %s\n", verified_port);
     }
 
-    //unsigned char empty_payload[1] = {0};
-    //Pass NULL payload for updating an entire page
-    return write_to_port(verified_port, header, NULL, 0);
+    char* result = write_to_port(verified_port, header, NULL, 0);
+
+    if (is_error_result(result)) {
+        printf("Communication failed — resetting port verification\n");
+        port_verified = 0;
+        verified_port[0] = '\0';
+        if (result == NULL) return strdup(NO_COM_PORT);
+    }
+
+    return result;
 }
 
 /**
@@ -763,76 +1081,85 @@ char* updateValue(const char* command, const char *payload){
 
     if(header == 0xFFFF){
         printf("Invalid header value in updateValue\n");
-        return NULL;
+        return strdup(NO_COM_PORT);
     }
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
             printf("Port verification failed inside updateValue().\n");
-            return strdup(NO_COM_PORT);;
+            return strdup(NO_COM_PORT);
         }
         port_verified = 1;
         printf("Port verified: %s\n", verified_port);
     }
 
-    return write_to_port(verified_port, header, (const unsigned char*)payload, strlen(payload));
+    char* result = write_to_port(verified_port, header, (const unsigned char*)payload, strlen(payload));
+
+    if (is_error_result(result)) {
+        printf("Communication failed — resetting port verification\n");
+        port_verified = 0;
+        verified_port[0] = '\0';
+        if (result == NULL) return strdup(NO_COM_PORT);
+    }
+
+    return result;
 }
 
+#pragma endregion
+
+
+#pragma region Main
 /*Need main function for testing. Do not think will use main function in 
     desktop application though because I will want everything triggered
     by the JS interactions */
 int main() {
 
-    printf("---- OSCAR USB Backend Test ----\n\n");
+    printf("---- OSCAR USB Backend TestS ----\n\n");
 
     /*VERIFY COM PORT (Handshake Test) */
-
     printf("Searching for device...\n");
-
     if (!find_com_port(
             0x8000,        // Handshake header (GetConnection)
             0x5000,        // Expected ACK from firmware
             verified_port,
             sizeof(verified_port))) 
     {
-        printf("❌ Device not found.\n");
+        printf("Device not found.\n");
         return 1;
     }
-
     port_verified = 1;
     printf("Verified device on port: %s\n\n", verified_port);
 
+    // /*TEST populateAll()*/
+    // printf("Testing populateAll(\"GetMotorPage\")...\n");
+    // char* populate_response = populateAll("GetMotorPage");
+    // if (populate_response == NULL) {
+    //     printf("populateAll failed.\n");
+    // } else {
+    //     printf("populateAll Success:\n%s\n\n", populate_response);
+    //     free(populate_response);
+    // }
 
+    // /* TEST updateValue()  */
+    // printf("Testing updateValue(\"SetMotorControlDisable\", \"3\")...\n");
+    // char* update_response = updateValue("SetMotorControlDisable", "0");
+    // if (update_response == NULL) {
+    //     printf("updateValue failed.\n");
+    // } else {
+    //     printf("updateValue Success:\n%s\n\n", update_response);
+    //     free(update_response);
+    // }
 
-    /*TEST populateAll()*/
-
-    printf("Testing populateAll(\"GetInitialValuesVolt\")...\n");
-
-    char* populate_response = populateAll("GetInitialValuesVolt");
-
-    if (populate_response == NULL) {
-        printf("populateAll failed.\n");
-    } else {
-        printf("populateAll Success:\n%s\n\n", populate_response);
-        free(populate_response);
-    }
-
-
-    /* TEST updateValue()  */
-
-    printf("Testing updateValue(\"MinCellVoltage\", \"3\")...\n");
-
-    char* update_response = updateValue("MinCellVoltage", "3");
-
-    if (update_response == NULL) {
-        printf("updateValue failed.\n");
-    } else {
-        printf("updateValue Success:\n%s\n\n", update_response);
-        free(update_response);
-    }
-
-
+    /* TEST streaming data*/
+    startStreaming("StartStreamingQuaternionData");
+    // Let it stream for 10 seconds
+    Sleep(10000);
+    stopStreaming();
+    sp_close(stream_port_handle);
+    sp_free_port(stream_port_handle);
     printf("---- Test Complete ----\n");
 
     return 0;
 }
+
+#pragma endregion 
