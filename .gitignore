@@ -132,7 +132,7 @@ build/
 *.rpm
 *.snap
 *.AppImage
-*/binding.gyp
+**/binding.gyp
 
 # Environment Variables & Secrets
 .env
