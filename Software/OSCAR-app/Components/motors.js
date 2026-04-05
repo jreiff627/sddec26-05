@@ -303,7 +303,9 @@ function populateSettings(flat) {
             el.checked = value === 1;
         } else if (el.tagName === "SELECT") {
             el.value = String(value);
-        } else {
+        } else if (el.tagName === "SPAN"){
+          el.textContent = String(value);
+        }else {
             //Clamp numeric inputs to their min/max bounds
             const min = el.min != "" ? Number(el.min) : -Infinity;
             const max = el.max != "" ? Number(el.max) : Infinity;
