@@ -11,6 +11,21 @@
 
 <body>
 
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
+  </div>
+
   <!-- Header section and Navigation bar -->
   <div id="header">
     <div id="nav-bar">
@@ -32,23 +47,23 @@
     <div class="config-box">
       <div class="config-header">Callibration</div>
       <div class="callibration-buttons">
-        <button id="calibrateGyro">Calibrate Gyroscope</button>
+        <button data-setting="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Gyroscope, and ensure platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="calibrateAccel">Calibrate Accelerometer</button>
+        <button data-setting="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Accelerometer, and ensure
           platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="calibrateMag">Calibrate Magnetometer</button>
+        <button data-setting="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
         <p class="paragraph-setup">Move multirotor at least 360 degrees on all axes of rotation. Complete this within 30
           seconds.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="resetToDefault">Reset to Default</button>
+        <button data-setting="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
         <p class="paragraph-setup">Reset all settings to their default values.</p>
       </div>
     </div>
@@ -167,5 +182,6 @@
 </body>
 
 <script type="module" src="../Components/setupAndPort.js"></script>
+<script type="module" src="../Components/errorHandler.js"></script>
 
 </html>

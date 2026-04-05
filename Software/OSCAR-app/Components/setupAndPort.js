@@ -62,7 +62,7 @@ function updateQuaternion(w, x, y, z) {
 }
 
 // Example incoming data
-const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0};
+const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
 
 updateQuaternion(data.w, data.x, data.y, data.z);
 
@@ -106,3 +106,100 @@ viewSelect.addEventListener("change", (event) => {
     setYAxisView();
   }
 });
+
+/** USB Communication */
+function populateSettings(data) {
+  if (!data) return;
+  document.querySelectorAll("[data-setting]").forEach(el => {
+    const key = el.dataset.setting;
+    if (data[key] !== undefined) {
+      if (el.tagName === "SELECT") {
+        setDropdownByText(el, String(data[key]));
+      } else {
+        el.value = String(data[key]);
+      }
+    }
+  });
+}
+
+function updateTelemetry(data) {
+  if (!data) return;
+  document.querySelectorAll("[data-telemetry]").forEach(el => {
+    const key = el.dataset.telemetry;
+    if (data[key] !== undefined) {
+      const value = data[key];
+      if (value === true || value === "True" || value === "true") {
+        el.textContent = "Yes";
+      } else if (value === false || value === "False" || value === "false") {
+        el.textContent = "No";
+      } else {
+        el.textContent = value;
+      }
+    }
+  });
+}
+
+
+// Debounce helper - waits until user stops firing events for `delay` ms
+function debounce(fn, delay) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+function attachUpdateListeners() {
+  const fields = document.querySelectorAll("[data-setting]");
+
+  fields.forEach(el => {
+    const debouncedUpdate = debounce(sendUpdate, 300); // 300ms after last change
+
+    el.addEventListener("change", () => {
+      debouncedUpdate(el);
+    })
+  });
+}
+
+async function sendUpdate(element) {
+  const settingKey = element.dataset.setting;
+  const newValue = element.value;
+
+  if (element.dataset.lastValue === newValue) return;
+  element.dataset.lastValue = newValue;
+
+  // debounce handles the throttling
+  console.log("Updating:", settingKey, "=", newValue);
+  const response = await window.backendAPI.updateValue(settingKey, newValue);
+
+  if (response && response.ERROR) {
+    showError(response.ERROR);
+    return;
+  }
+
+  console.log("Update response:", response);
+}
+
+async function refreshBackendStatus() {
+  if (!window.backendAPI) {
+    console.error("Backend API not available!");
+    return;
+  }
+
+  const data = await window.backendAPI.populateAll("GetSetupPortPageData");
+  if (!data) return;
+
+  if (data.ERROR) {
+    showError(data.ERROR);
+    return;
+  }
+
+  populateSettings(data.VoltagePageValues);
+  updateTelemetry(data.VoltagePageValues);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  refreshBackendStatus();
+  attachUpdateListeners();
+});
+

@@ -37,10 +37,17 @@
 }
 
 .callibration-buttons {
-    padding: 10px;
+    /* padding: 10px; */
+    margin-left: 15px;
     display: flex;
     align-items: center;
     gap: 5px;
+}
+
+.callibration-buttons button:hover {
+    color: var(--fontBlack);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(59, 246, 134, 0.4);
 }
 
 /* Gyro Preview + Right-side stacked layout: left 2/3, right 1/3 */

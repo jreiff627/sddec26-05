@@ -217,11 +217,12 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "GetPowerStatemAhUsed") == 0) return 0x800C;
     if(strcmp(command, "GetPowerStateCurrentDraw") == 0) return 0x800D;
 
-    //IMU & Mag Info (Gyroscope)
-    if(strcmp(command, "GetSeuptPortPageData") == 0) return 0x8100;
-    if(strcmp(command, "CallAccelCalibration") == 0) return 0x8101;
-    if(strcmp(command, "CallGyroCalibration") == 0) return 0x8102;
-    if(strcmp(command, "CallMagCalibration") == 0) return 0x8103;
+    //IMU & Mag Info (Gyroscope) (Setup & Ports Page)
+    if(strcmp(command, "GetSetupPortPageData") == 0) return 0x8100;
+    if(strcmp(command, "GetAccelCal") == 0) return 0x8101;
+    if(strcmp(command, "GetGyroCal") == 0) return 0x8102;
+    if(strcmp(command, "GetMagCal") == 0) return 0x8103;
+    if(strcmp(command, "GetResetCalToDefault") == 0) return 0x8104;
 
     //Configuration Page Commands
     //Populate configuration page
