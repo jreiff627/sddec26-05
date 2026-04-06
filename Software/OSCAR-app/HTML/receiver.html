@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <meta charset="UTF-8" />
   <title>Receiver Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
   <link rel="stylesheet" href="../Styles/receiver.css">
 </head>
+
 <body>
 
   <!-- Header & Nav -->
@@ -19,6 +21,7 @@
         <a href="motors.html">Motors</a>
         <a href="pidTuning.html">PID Tuning</a>
         <a href="receiver.html" class="active">Receiver</a>
+        <a href="gps.html">GPS</a>
       </nav>
     </div>
     <h1>Receiver</h1>
@@ -104,7 +107,8 @@
           <div class="sub-header">RSSI</div>
           <div class="toggle-wrapper" style="padding:0; margin-bottom:6px;">
             <span>Analog RSSI Input</span>
-            <label class="toggle"><input type="checkbox" id="rssiToggle" onchange="toggleRSSI()"><span class="slider"></span></label>
+            <label class="toggle"><input type="checkbox" id="rssiToggle" onchange="toggleRSSI()"><span
+                class="slider"></span></label>
             <span class="desc-text">Legacy – disable for modern receivers</span>
           </div>
           <div class="form-row" id="rssiChannelRow" style="opacity:0.4; pointer-events:none;">
@@ -235,7 +239,8 @@
       <div class="config-box">
         <div class="config-header" style="display:flex; justify-content:space-between; align-items:center;">
           <span>Channel Output Preview</span>
-          <button onclick="toggleSimulation()" id="simBtn" style="font-size:0.8rem; padding:4px 10px;">▶ Simulate</button>
+          <button onclick="toggleSimulation()" id="simBtn" style="font-size:0.8rem; padding:4px 10px;">▶
+            Simulate</button>
         </div>
         <div class="config-content">
 
@@ -243,12 +248,13 @@
           <div class="attitude-wrap">
             <div class="attitude-item">
               <svg viewBox="0 0 60 60" width="60" height="60">
-                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)" stroke-width="2"/>
-                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1"/>
-                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1"/>
-                <line id="rollLine" x1="10" y1="30" x2="50" y2="30" stroke="var(--accentCoral)" stroke-width="2.5" stroke-linecap="round"
-                  transform-origin="30 30" transform="rotate(0)"/>
-                <circle cx="30" cy="30" r="3" fill="var(--accentGreen)"/>
+                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)"
+                  stroke-width="2" />
+                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1" />
+                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1" />
+                <line id="rollLine" x1="10" y1="30" x2="50" y2="30" stroke="var(--accentCoral)" stroke-width="2.5"
+                  stroke-linecap="round" transform-origin="30 30" transform="rotate(0)" />
+                <circle cx="30" cy="30" r="3" fill="var(--accentGreen)" />
               </svg>
               <div class="attitude-label">Roll</div>
               <div class="attitude-val" id="attRoll">—</div>
@@ -256,12 +262,13 @@
 
             <div class="attitude-item">
               <svg viewBox="0 0 60 60" width="60" height="60">
-                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)" stroke-width="2"/>
-                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1"/>
-                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1"/>
-                <line id="pitchLine" x1="30" y1="10" x2="30" y2="50" stroke="var(--accentBlue)" stroke-width="2.5" stroke-linecap="round"
-                  transform-origin="30 30" transform="rotate(0)"/>
-                <circle cx="30" cy="30" r="3" fill="var(--accentGreen)"/>
+                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)"
+                  stroke-width="2" />
+                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1" />
+                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1" />
+                <line id="pitchLine" x1="30" y1="10" x2="30" y2="50" stroke="var(--accentBlue)" stroke-width="2.5"
+                  stroke-linecap="round" transform-origin="30 30" transform="rotate(0)" />
+                <circle cx="30" cy="30" r="3" fill="var(--accentGreen)" />
               </svg>
               <div class="attitude-label">Pitch</div>
               <div class="attitude-val" id="attPitch">—</div>
@@ -269,11 +276,12 @@
 
             <div class="attitude-item">
               <svg viewBox="0 0 60 60" width="60" height="60">
-                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)" stroke-width="2"/>
-                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1"/>
-                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1"/>
+                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)"
+                  stroke-width="2" />
+                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1" />
+                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1" />
                 <polygon id="yawArrow" points="30,14 26,26 30,22 34,26" fill="var(--accentGreen)"
-                  transform-origin="30 30" transform="rotate(0)"/>
+                  transform-origin="30 30" transform="rotate(0)" />
               </svg>
               <div class="attitude-label">Yaw</div>
               <div class="attitude-val" id="attYaw">—</div>
@@ -295,4 +303,5 @@
   <!-- Script at end of body so DOM is ready -->
   <script src="../Components/receiver.js"></script>
 </body>
+
 </html>

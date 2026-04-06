@@ -1,0 +1,198 @@
+.gps-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 24px;
+}
+
+.gps-left,
+.gps-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Magnetometer Declination Display */
+.mag-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: var(--backgroundMain);
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--accentBlue);
+    min-width: 100px;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.mag-display span {
+    display: inline;
+}
+
+#magDeclAngle {
+    font-size: 1.1rem;
+}
+
+#magDeclMinutes {
+    font-size: 0.9rem;
+}
+
+/* Modal footer button spacing */
+.modal-footer button {
+    margin-left: 8px;
+}
+
+.modal-footer button:first-child {
+    margin-left: 0;
+}
+
+/* Custom Mag Input in Modal */
+#customMagInput {
+    width: 100%;
+    padding: 8px 12px;
+    margin: 12px 0;
+    background-color: var(--backgroundMain);
+    color: var(--fontWhite);
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+#customMagInput:focus {
+    outline: none;
+    border-color: var(--accentBlue);
+    box-shadow: 0 0 4px var(--accentBlue);
+}
+
+/* GPS Signal Strength Table */
+.signal-strength-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+.signal-strength-table thead {
+    background-color: var(--accentGreenSoft);
+}
+
+.signal-strength-table th {
+    padding: 10px 8px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--fontBlack);
+    font-size: 0.85rem;
+    border: 1px solid var(--pageOutline);
+}
+
+.signal-strength-table tbody tr {
+    border-bottom: 1px solid var(--pageOutline);
+    transition: background-color 0.2s ease;
+}
+
+.signal-strength-table tbody tr:hover {
+    background-color: var(--unselectedTab);
+}
+
+.signal-strength-table td {
+    padding: 10px 8px;
+    color: var(--fontWhite);
+    font-size: 0.9rem;
+    border: 1px solid var(--pageOutline);
+}
+
+.signal-strength-table td:first-child {
+    font-weight: 600;
+    color: var(--accentGreen);
+}
+
+.signal-status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    min-width: 70px;
+}
+
+.signal-status.locked {
+    background-color: rgba(61, 220, 151, 0.2);
+    color: var(--accentGreen);
+}
+
+.signal-status.searching {
+    background-color: rgba(244, 180, 0, 0.2);
+    color: #f4b400;
+}
+
+.signal-status.unreliable {
+    background-color: rgba(255, 159, 104, 0.2);
+    color: var(--accentCoral);
+}
+
+.signal-strength-table tbody tr:nth-child(even) {
+    background-color: rgba(61, 220, 151, 0.05);
+}
+
+/* Signal Strength Bar */
+.signal-strength-bar {
+    position: relative;
+    width: 100%;
+    height: 24px;
+    background-color: var(--backgroundMain);
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+
+.signal-strength-fill {
+    height: 100%;
+    transition: width 0.3s ease;
+    border-radius: 3px;
+}
+
+.signal-strength-text {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--fontWhite);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    z-index: 1;
+    width: 100%;
+    text-align: center;
+}
+
+/* Signal Quality Badge */
+.signal-quality {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    min-width: 70px;
+}
+
+.signal-quality.good {
+    background-color: rgba(61, 220, 151, 0.2);
+    color: var(--accentGreen);
+}
+
+.signal-quality.fair {
+    background-color: rgba(244, 180, 0, 0.2);
+    color: #f4b400;
+}
+
+.signal-quality.poor {
+    background-color: rgba(255, 159, 104, 0.2);
+    color: var(--accentCoral);
+}
