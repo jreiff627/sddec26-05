@@ -39,7 +39,7 @@ const addonPath = isDev
   ? path.join(__dirname, '../build/Release/serial_addon.node')
   : path.join(process.resourcesPath, 'app.asar.unpacked/build/Release/serial_addon.node');
 
-  console.log("Addon path:", addonPath);
+console.log("Addon path:", addonPath);
 
 const workerPath = path.join(__dirname, 'addonWorker.js');
 
@@ -221,19 +221,31 @@ function createWindow() {
     }
   });
 
+  const { session } = require('electron');
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        'Content-Security-Policy': [
+          "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
+        ]
+      }
+    });
+  });
+
   mainWindow.loadFile(path.join(__dirname, '../HTML/index.html'));
 }
 
 app.whenReady().then(() => {
   // Inject DLL directory into PATH so libserialport can be found
   process.env.PATH = path.dirname(addonPath) + ';' + process.env.PATH;
-  
+
   try {
     getWorker();
   } catch (err) {
     console.error("Failed to start worker:", err);
   }
-  
+
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
