@@ -91,6 +91,18 @@ const osThreadAttr_t SendComms_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityAboveNormal,
 };
+/* Definition for IdleMotorsSem */
+osSemaphoreId_t IdleMotorsSemHandle;
+const osSemaphoreAttr_t IdleMotorSem_attributes = {
+  .name = "IdleMotorsSem"
+};
+/* Definitions for IdleMotors */
+osThreadId_t IdleMotorsHandle;
+const osThreadAttr_t IdleMotorsHandle_attributes = {
+  .name = "IdleMotors",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -112,6 +124,7 @@ static void MX_TIM3_Init(void);
 void Start_DShot_Task(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
+void Start_Idle_Motors_Task(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -183,7 +196,9 @@ int main(void)
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
-  /* add semaphores, ... */
+  /* creation of IdleMotorsSem */
+
+  IdleMotorsSemHandle = osSemaphoreNew(1, 0, &IdleMotorSem_attributes);
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
@@ -203,6 +218,9 @@ int main(void)
 
   /* creation of SendComms */
   SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
+
+  /* creation of IdleMotors */
+  IdleMotorsHandle = osThreadNew(Start_Idle_Motors_Task, NULL, &IdleMotorsHandle_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -916,6 +934,36 @@ void Start_Send_Comms(void *argument)
     osDelay(1000);
   }
   /* USER CODE END Start_Send_Comms */
+}
+
+/* USER CODE BEGIN Start_Idle_Motors_Task */
+/**
+* @brief Function implementing the Idle_Motors_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_Idle_Motors_Task */
+void Start_Idle_Motors_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_Idle_Motors_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  osSemaphoreAcquire(IdleMotorsSemHandle, osWaitForever);
+
+	  while(1)
+	  {
+		  // if motor stop is enabled, don't idle the motors
+		  if(dshot_get_motor_stop() == MTRSTP_ENABLED)
+		  {
+			  break;
+		  }
+
+		  dshot_idle_motor();
+		  osDelay(60);
+	  }
+  }
+  /* USER CODE END Start_Idle_Motors_Task */
 }
 
  /* MPU Configuration */

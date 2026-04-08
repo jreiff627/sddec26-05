@@ -359,8 +359,11 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetMotorStop):
 			{
-				zero_throttle();
-				switch_motor_stop_enabled();
+				// if the motor stop is currently disabled, enable it and send zero throttle
+				if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+				{
+					switch_motor_stop_enabled();
+				}
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorStop", "Done");
@@ -370,9 +373,12 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_ReleaseMotorStop):
 			{
-				// TODO:
-				// spin at idle speed
-				switch_motor_stop_enabled();
+				// if the motor stop is currently enabled, disable it and idle the throttle
+				if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+				{
+					switch_motor_stop_enabled();
+				}
+				osSemaphoreRelease(IdleMotorsSemHandle);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "ReleaseMotorStop", "Done");
@@ -402,9 +408,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetMotorIdleValue):
 			{
-				// TODO
-				// Update the idle throttle value
-
+				//TODO
+				// be able to dynamically set the idle value
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorIdleValue", "Done");
 				ResponseCmd = e_ResSetMotorIdleValue;
