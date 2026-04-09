@@ -85,6 +85,18 @@ const osThreadAttr_t SendComms_attributes = {
   .stack_size = 1024 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for StreamQuaternio */
+osThreadId_t StreamQuaternioHandle;
+const osThreadAttr_t StreamQuaternio_attributes = {
+  .name = "StreamQuaternio",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityAboveNormal1,
+};
+/* Definitions for QuaternionSem */
+osSemaphoreId_t QuaternionSemHandle;
+const osSemaphoreAttr_t QuaternionSem_attributes = {
+  .name = "QuaternionSem"
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -105,6 +117,7 @@ static void MX_USB_OTG_FS_PCD_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
+void Start_StreamQuaternion(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -173,6 +186,10 @@ int main(void)
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
 
+  /* Create the semaphores(s) */
+  /* creation of QuaternionSem */
+  QuaternionSemHandle = osSemaphoreNew(1, 0, &QuaternionSem_attributes);
+
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
   /* USER CODE END RTOS_SEMAPHORES */
@@ -194,6 +211,9 @@ int main(void)
 
   /* creation of SendComms */
   SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
+
+  /* creation of StreamQuaternio */
+  StreamQuaternioHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternio_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -832,6 +852,67 @@ void Start_Send_Comms(void *argument)
 	tud_task(); //required to be called periodically for TinyUSB
   }
   /* USER CODE END Start_Send_Comms */
+}
+
+/* USER CODE BEGIN Header_Start_StreamQuaternion */
+/**
+* @brief Function implementing the StreamQuaternio thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_StreamQuaternion */
+void Start_StreamQuaternion(void *argument)
+{
+  /* USER CODE BEGIN Start_StreamQuaternion */
+  /* Infinite loop */
+
+  int i = 1; //dummy data variable
+
+  //create the object for the response
+  cJSON *ResponseJSON;
+  for(;;)
+  {
+	//wait on semaphore
+    osSemaphoreAcquire(QuaternionSemHandle, osWaitForever);
+
+    while(1)
+    {
+    	//If the streaming state is set to not stream stop the stream
+    	if(USBComms_GetStreamingState() == e_NotStreaming)
+    	{
+    		break;
+    	}
+
+    	//Create the overall JSON object
+    	ResponseJSON = cJSON_CreateObject();
+		cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
+
+		//create the JSON object that will hold all the data
+		cJSON* QuaternionJSON = cJSON_CreateObject();
+
+		//Create a JSON object for all the numbers to be used
+		//These JSON names can be changed..
+		cJSON* QuaternionValueJSON = cJSON_CreateNumber(i);
+		cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(i + 1);
+		cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(i + 2);
+		cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(i + 3);
+
+
+		//Add each number with a name to the JSON that holds all the data
+		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionValueJSON);
+		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionValueJSON2);
+		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionValueJSON3);
+		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionValueJSON4);
+		cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
+
+		//Send the Quaternion values over COM port 2
+		USBComms_SendQuaterions(ResponseJSON);
+		i++; //increment dummy data
+
+		osDelay(10); //delay may or may not be needed. Testing will verify
+    }
+  }
+  /* USER CODE END Start_StreamQuaternion */
 }
 
  /* MPU Configuration */

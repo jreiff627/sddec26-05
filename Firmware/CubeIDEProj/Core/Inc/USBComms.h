@@ -17,6 +17,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "tusb.h"
+#include "cmsis_os.h"
+#include "main.h"
 
 
 //Variables/////////////
@@ -50,6 +52,10 @@ typedef enum
 	e_GetPowerStatemAhUsed =  		0x800Cu,
 	e_GetPowerStateCurrentDraw =	0x800Du,
 
+	//Second COM port streaming
+	e_StartQuaternionStream	=			0x8500u,
+	e_StopQuaternionStream	=			0x8501u,
+
 
 
 } RecieveMessageType;
@@ -79,7 +85,27 @@ typedef enum
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
+	//Second COM port streaming
+	e_ResStartQuaternionStream	=		0x5500u,
+	e_ResStopQuaternionStream	=		0x5501u,
+
 } ResponseMessageType;
+
+typedef enum
+{
+	//handshake command
+	e_GetStreamingConnection	=		0x2000u,
+	e_QuaternionData =					0x2001u,
+
+} StreamingMessageType;
+
+typedef enum
+{
+	//handshake command
+	e_ResGetStreamingConnection	=		    0x4000u,
+	e_ResQuaternionData =					0x4001u,
+
+} StreamingResponseMessageType;
 
 
 //Enum to define the message error detected
@@ -97,9 +123,18 @@ typedef enum
 	e_FALSE,
 } BOOL;
 
+typedef enum
+{
+	e_Streaming,
+	e_NotStreaming,
+} QuaternionStreamState;
+
 //prototypes///////////////
 
-BOOL USBComms_MessageHandler(uint8_t* Buf, uint8_t itf);
+BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf);
+BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf);
+QuaternionStreamState USBComms_GetStreamingState();
+BOOL USBComms_SendQuaterions(cJSON *ResponseJSON);
 
 
 #endif /* USBCOMMS_H_ */
