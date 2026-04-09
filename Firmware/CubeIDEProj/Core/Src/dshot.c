@@ -12,7 +12,14 @@ static uint32_t motor1_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor2_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor3_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor4_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
+
 static uint16_t idle_throttle_value;
+static uint16_t motor_one_throttle_value;
+static uint16_t motor_two_throttle_value;
+static uint16_t motor_three_throttle_value;
+static uint16_t motor_four_throttle_value;
+
+static bool is_armed;
 
 static dshot_type_e current_dshot_type;
 static telemetry_enabled_e telemetry_enabled;
@@ -65,6 +72,11 @@ void dshot_init(dshot_type_e dshot_type)
 	motor_three_stop_enabled = MTRSTP_DISABLED;
 	motor_four_stop_enabled = MTRSTP_DISABLED;
 	idle_throttle_value = DSHOT_STATIC_IDLE_THROTTLE_VALUE;
+	motor_one_throttle_value = DSHOT_MIN_THROTTLE;
+	motor_two_throttle_value = DSHOT_MIN_THROTTLE;
+	motor_three_throttle_value = DSHOT_MIN_THROTTLE;
+	motor_four_throttle_value = DSHOT_MIN_THROTTLE;
+	is_armed = false;
 
 	dshot_set_timer(dshot_type);
 	dshot_put_tc_callback_function();
@@ -77,6 +89,11 @@ void dshot_set_type(dshot_type_e dshot_type)
 }
 void dshot_write(uint16_t* motor_value)
 {
+	motor_one_throttle_value = motor_value[0];
+	motor_two_throttle_value = motor_value[0];
+	motor_three_throttle_value = motor_value[0];
+	motor_four_throttle_value = motor_value[0];
+
 	dshot_prepare_dmabuffer_all(motor_value);
 	dshot_dma_start();
 	dshot_enable_dma_request();
@@ -85,6 +102,7 @@ void dshot_write(uint16_t* motor_value)
 
 void dshot_write_motor_one(uint16_t motor_value)
 {
+	motor_one_throttle_value = motor_value;
 	dshot_prepare_dmabuffer(motor1_dmabuffer, motor_value);
 	dshot_dma_start_motor_one();
 	dshot_enable_dma_request_motor_one();
@@ -92,6 +110,7 @@ void dshot_write_motor_one(uint16_t motor_value)
 
 void dshot_write_motor_two(uint16_t motor_value)
 {
+	motor_two_throttle_value = motor_value;
 	dshot_prepare_dmabuffer(motor2_dmabuffer, motor_value);
 	dshot_dma_start_motor_two();
 	dshot_enable_dma_request_motor_two();
@@ -99,6 +118,7 @@ void dshot_write_motor_two(uint16_t motor_value)
 
 void dshot_write_motor_three(uint16_t motor_value)
 {
+	motor_three_throttle_value = motor_value;
 	dshot_prepare_dmabuffer(motor3_dmabuffer, motor_value);
 	dshot_dma_start_motor_three();
 	dshot_enable_dma_request_motor_three();
@@ -106,6 +126,7 @@ void dshot_write_motor_three(uint16_t motor_value)
 
 void dshot_write_motor_four(uint16_t motor_value)
 {
+	motor_four_throttle_value = motor_value;
 	dshot_prepare_dmabuffer(motor4_dmabuffer, motor_value);
 	dshot_dma_start_motor_four();
 	dshot_enable_dma_request_motor_four();
@@ -126,6 +147,8 @@ void arm()
 	zero_throttle();
 	//520 ms ? for the low beep and high beep
 	osDelay(520);
+
+	is_armed = true;
 }
 
 void zero_throttle()
@@ -421,6 +444,26 @@ uint32_t dshot_get_motor_four_stop()
 	return motor_four_stop_enabled;
 }
 
+uint16_t dshot_get_motor_one_throttle_value()
+{
+	return motor_one_throttle_value;
+}
+
+uint16_t dshot_get_motor_two_throttle_value()
+{
+	return motor_two_throttle_value;
+}
+
+uint16_t dshot_get_motor_three_throttle_value()
+{
+	return motor_three_throttle_value;
+}
+
+uint16_t dshot_get_motor_four_throttle_value()
+{
+	return motor_four_throttle_value;
+}
+
 uint32_t dshot_get_idle_percentage()
 {
 	if (idle_throttle_value == 48)
@@ -431,6 +474,11 @@ uint32_t dshot_get_idle_percentage()
 	{
 		return (((float)idle_throttle_value - 48) / 2000.0) * 100.0;
 	}
+}
+
+bool dshot_get_armed()
+{
+	return is_armed;
 }
 
 

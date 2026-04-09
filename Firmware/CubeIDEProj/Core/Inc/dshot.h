@@ -163,6 +163,11 @@ uint32_t dshot_get_motor_one_stop();
 uint32_t dshot_get_motor_two_stop();
 uint32_t dshot_get_motor_three_stop();
 uint32_t dshot_get_motor_four_stop();
+uint16_t dshot_get_motor_one_throttle_value();
+uint16_t dshot_get_motor_two_throttle_value();
+uint16_t dshot_get_motor_three_throttle_value();
+uint16_t dshot_get_motor_four_throttle_value();
 uint32_t dshot_get_idle_percentage();
+bool dshot_get_armed();
 
 #endif /* DSHOT_H */

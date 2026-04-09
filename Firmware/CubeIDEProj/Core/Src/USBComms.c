@@ -330,20 +330,20 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				cJSON_AddItemToObject(ResponseJSON, "ESC / Motor Features", ESCMotorFeatures);
 
 				// TODO
-				// I have no idea how to tell if it has been armed or not...
+				// I have no idea how to tell if it needs to be rearmed
 				cJSON* MotorControl = cJSON_CreateObject();
-				cJSON* MotorControlEnabled = cJSON_CreateNumber(0);
+				cJSON* MotorControlEnabled = cJSON_CreateNumber(dshot_get_armed());
 
 				cJSON_AddItemToObject(MotorControl, "Disabled is 0, Enabled is 1 (You cannot edit any other parts of the page until this is enabled)", MotorControlEnabled);
 				cJSON_AddItemToObject(ResponseJSON, "Motor Control Enable", MotorControl);
 
 				// TODO
-				// Get actual throttle values
+				// Get master throttle value
 				cJSON* MotorOutputs = cJSON_CreateObject();
-				cJSON* Motor1 = cJSON_CreateNumber(48);
-				cJSON* Motor2 = cJSON_CreateNumber(48);
-				cJSON* Motor3 = cJSON_CreateNumber(48);
-				cJSON* Motor4 = cJSON_CreateNumber(48);
+				cJSON* Motor1 = cJSON_CreateNumber(dshot_get_motor_one_throttle_value());
+				cJSON* Motor2 = cJSON_CreateNumber(dshot_get_motor_two_throttle_value());
+				cJSON* Motor3 = cJSON_CreateNumber(dshot_get_motor_three_throttle_value());
+				cJSON* Motor4 = cJSON_CreateNumber(dshot_get_motor_four_throttle_value());
 				cJSON* Master = cJSON_CreateNumber(48);
 
 				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor1);
