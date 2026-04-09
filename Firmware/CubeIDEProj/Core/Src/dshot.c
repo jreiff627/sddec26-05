@@ -89,6 +89,7 @@ void dshot_set_type(dshot_type_e dshot_type)
 {
 	dshot_set_timer(dshot_type);
 }
+
 void dshot_write(uint16_t* motor_value)
 {
 	master_throttle_value = motor_value[0];

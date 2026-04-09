@@ -461,8 +461,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
-				// if the throttle value is 48, which is the lowest it can go, set the motor 1 to idle
-				if(motor_value == 48)
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
 				{
 					if (dshot_get_motor_one_stop() == MTRSTP_ENABLED)
 					{
@@ -495,8 +495,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
-				// if the throttle value is 48, which is the lowest it can go, set the motor 2 to idle
-				if(motor_value == 48)
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 2 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
 				{
 					if (dshot_get_motor_two_stop() == MTRSTP_ENABLED)
 					{
@@ -529,8 +529,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
-				// if the throttle value is 48, which is the lowest it can go, set the motor 3 to idle
-				if(motor_value == 48)
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 3 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
 				{
 					if (dshot_get_motor_three_stop() == MTRSTP_ENABLED)
 					{
@@ -563,8 +563,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
-				// if the throttle value is 48, which is the lowest it can go, set the motor 4 to idle
-				if(motor_value == 48)
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 4 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
 				{
 					if (dshot_get_motor_four_stop() == MTRSTP_ENABLED)
 					{
@@ -597,8 +597,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
-				// if the throttle value is 48, which is the lowest it can go, set the motors to idle
-				if(motor_value == 48)
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motors to idle
+				if(motor_value <= dshot_get_idle_motor_value())
 				{
 					if (dshot_get_motor_stop() == MTRSTP_ENABLED || dshot_get_motor_stop() == MTRSTP_MIXED)
 					{
