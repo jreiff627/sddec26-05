@@ -172,7 +172,6 @@ void switch_motor_stop_enabled()
 	if (motor_stop_enabled)
 	{
 		motor_stop_enabled = MTRSTP_DISABLED;
-		zero_throttle();
 	}
 
 	// Else enabled it

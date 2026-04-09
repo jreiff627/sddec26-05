@@ -70,13 +70,6 @@ DMA_HandleTypeDef hdma_tim3_ch4;
 
 UART_HandleTypeDef huart8;
 
-/* Definitions for Arm_Task */
-osThreadId_t Arm_TaskHandle;
-const osThreadAttr_t Arm_Task_attributes = {
-  .name = "Arm_Task",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
 /* Definitions for BMI_Task */
 osThreadId_t BMI_TaskHandle;
 const osThreadAttr_t BMI_Task_attributes = {
@@ -103,12 +96,43 @@ const osThreadAttr_t IdleMotorsHandle_attributes = {
   .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-
 /* Definition for ArmSem */
 osSemaphoreId_t ArmSemHandle;
 const osSemaphoreAttr_t ArmSem_attributes = {
   .name = "ArmSem"
 };
+/* Definitions for Arm_Task */
+osThreadId_t Arm_TaskHandle;
+const osThreadAttr_t Arm_Task_attributes = {
+  .name = "Arm_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definition for Zero Throttle Sem */
+osSemaphoreId_t ZeroThrottleSemHandle;
+const osSemaphoreAttr_t ZeroThrottleSem_attributes = {
+  .name = "ZeroThrottleSem"
+};
+/* Definitions for ZeroThrottle_Task */
+osThreadId_t ZeroThrottle_TaskHandle;
+const osThreadAttr_t ZeroThrottle_Task_attributes = {
+  .name = "ZeroThrottle_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definition for DShot Write Sem */
+osSemaphoreId_t DShotWriteSemHandle;
+const osSemaphoreAttr_t DShotWriteSem_attributes = {
+  .name = "DShotWriteSem"
+};
+/* Definitions for DShotWrite_Task */
+osThreadId_t DShotWrite_TaskHandle;
+const osThreadAttr_t DShotWrite_Task_attributes = {
+  .name = "DShotWrite_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -131,6 +155,8 @@ void Start_Arm_Task(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_Idle_Motors_Task(void *argument);
+void Start_Zero_Throttle_Task(void *argument);
+void Start_DShot_Write_Task(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -202,13 +228,17 @@ int main(void)
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
-  /* creation of IdleMotorsSem */
-
-  /* creation of Idle Motors Sem*/
+  /* creation of Idle Motors Sem */
   IdleMotorsSemHandle = osSemaphoreNew(1, 0, &IdleMotorSem_attributes);
 
-  /* creation of Arm Sem*/
+  /* creation of Arm Sem */
   ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
+
+  /* creation of Zero Throttle Sem */
+  ZeroThrottleSemHandle = osSemaphoreNew(1, 0, &ZeroThrottleSem_attributes);
+
+  /* creation of DShot Write Sem */
+  DShotWriteSemHandle = osSemaphoreNew(1, 0, &DShotWriteSem_attributes);
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
@@ -231,6 +261,12 @@ int main(void)
 
   /* creation of IdleMotors */
   IdleMotorsHandle = osThreadNew(Start_Idle_Motors_Task, NULL, &IdleMotorsHandle_attributes);
+
+  /* creation of ZeroThrottle */
+  ZeroThrottle_TaskHandle = osThreadNew(Start_Zero_Throttle_Task, NULL, &ZeroThrottle_Task_attributes);
+
+  /* creation of DShotWrite */
+  DShotWrite_TaskHandle = osThreadNew(Start_DShot_Write_Task, NULL, &DShotWrite_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -959,6 +995,48 @@ void Start_Idle_Motors_Task(void *argument)
 	  }
   }
   /* USER CODE END Start_Idle_Motors_Task */
+}
+
+/* USER CODE BEGIN Start_Zero_Throttle_Task */
+/**
+* @brief Function implementing the Zero_Throttle_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_Zero_Throttle_Task */
+void Start_Zero_Throttle_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_Zero_Throttle_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  osSemaphoreAcquire(ZeroThrottleSemHandle, osWaitForever);
+	  zero_throttle();
+  }
+  /* USER CODE END Start_Zero_Throttle_Task */
+}
+
+/* USER CODE BEGIN Start_DShot_Write_Task */
+/**
+* @brief Function implementing the DShot_Write_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_DShot_Write_Task */
+void Start_DShot_Write_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_DShot_Write_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  // write to the motors
+	  osSemaphoreAcquire(DShotWriteSemHandle, osWaitForever);
+	  uint16_t throttle_value = *(uint16_t *) argument;
+	  uint16_t throttle[] = {throttle_value, throttle_value, throttle_value, throttle_value};
+	  dshot_write(throttle);
+
+  }
+  /* USER CODE END Start_DShot_Write_Task */
 }
 
  /* MPU Configuration */

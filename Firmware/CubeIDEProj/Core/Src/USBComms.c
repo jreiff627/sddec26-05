@@ -364,6 +364,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				{
 					switch_motor_stop_enabled();
 				}
+				osSemaphoreRelease(ZeroThrottleSemHandle);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorStop", "Done");
@@ -502,7 +503,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			case(e_SetMotorControlDisable):
 			{
 				// send zero ?
-				zero_throttle();
+				osSemaphoreRelease(ZeroThrottleSemHandle);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorControlDisable", "Done");

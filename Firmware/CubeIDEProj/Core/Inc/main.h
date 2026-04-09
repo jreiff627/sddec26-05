@@ -58,6 +58,8 @@ void Error_Handler(void);
 /* USER CODE BEGIN EFP */
 extern osSemaphoreId_t IdleMotorsSemHandle;
 extern osSemaphoreId_t ArmSemHandle;
+extern osSemaphoreId_t ZeroThrottleSemHandle;
+extern osSemaphoreId_t DShotWriteSemHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
