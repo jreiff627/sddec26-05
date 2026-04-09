@@ -70,12 +70,12 @@ DMA_HandleTypeDef hdma_tim3_ch4;
 
 UART_HandleTypeDef huart8;
 
-/* Definitions for DShot_Task */
-osThreadId_t DShot_TaskHandle;
-const osThreadAttr_t DShot_Task_attributes = {
-  .name = "DShot_Task",
+/* Definitions for Arm_Task */
+osThreadId_t Arm_TaskHandle;
+const osThreadAttr_t Arm_Task_attributes = {
+  .name = "Arm_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityAboveNormal,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for BMI_Task */
 osThreadId_t BMI_TaskHandle;
@@ -103,6 +103,12 @@ const osThreadAttr_t IdleMotorsHandle_attributes = {
   .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+
+/* Definition for ArmSem */
+osSemaphoreId_t ArmSemHandle;
+const osSemaphoreAttr_t ArmSem_attributes = {
+  .name = "ArmSem"
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -121,7 +127,7 @@ static void MX_TIM12_Init(void);
 static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_TIM3_Init(void);
-void Start_DShot_Task(void *argument);
+void Start_Arm_Task(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_Idle_Motors_Task(void *argument);
@@ -198,7 +204,11 @@ int main(void)
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* creation of IdleMotorsSem */
 
+  /* creation of Idle Motors Sem*/
   IdleMotorsSemHandle = osSemaphoreNew(1, 0, &IdleMotorSem_attributes);
+
+  /* creation of Arm Sem*/
+  ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
@@ -210,8 +220,8 @@ int main(void)
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
-  /* creation of DShot_Task */
-  DShot_TaskHandle = osThreadNew(Start_DShot_Task, NULL, &DShot_Task_attributes);
+  /* creation of Arm_Task */
+  Arm_TaskHandle = osThreadNew(Start_Arm_Task, NULL, &Arm_Task_attributes);
 
   /* creation of BMI_Task */
   BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
@@ -753,16 +763,16 @@ static void MX_DMA_Init(void)
 
   /* DMA interrupt init */
   /* DMA1_Stream0_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
   /* DMA1_Stream1_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
   /* DMA1_Stream2_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream2_IRQn);
   /* DMA1_Stream3_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
 
 
@@ -850,41 +860,26 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE END 4 */
 
-/* USER CODE BEGIN Header_Start_DShot_Task */
+/* USER CODE BEGIN Header_Start_Arm_Task */
 /**
-  * @brief  Function implementing the DShot_Task thread.
+  * @brief  Function implementing the Arm_Task thread.
   * @param  argument: Not used
   * @retval None
   */
-/* USER CODE END Header_Start_DShot_Task */
-void Start_DShot_Task(void *argument)
+/* USER CODE END Header_Start_Arm_Task */
+void Start_Arm_Task(void *argument)
 {
-  /* init code for USB_DEVICE */
-  //MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
-
-//  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
-//  TIM3->CCR1 = 200;
-	//HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
-	//TIM3->CCR1 = 10;
 	dshot_init(DSHOT600);
-	uint16_t motor_values[4] = {1, 1, 1, 1};
-	uint16_t motor_values2[4] = {2, 2, 2, 2};
 
   /* Infinite loop */
   for(;;)
   {
-	 dshot_write(motor_values);
-	 osDelay(60);
-	 dshot_write(motor_values2);
-	 osDelay(60);
-
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
-//    osDelay(1000);
-//    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);
-//    osDelay(1000);
+	 // arm the drone
+	 osSemaphoreAcquire(ArmSemHandle, osWaitForever);
+	 arm();
   }
-  /* USER CODE END Start_DShot_Task */
+  /* USER CODE END Start_Arm_Task */
 }
 
 /* USER CODE BEGIN Header_Start_BMI_Task */

@@ -490,7 +490,8 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetMotorControlEnable):
 			{
-//				arm();
+				// arm the drone
+				osSemaphoreRelease(ArmSemHandle);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorControlEnable", "Done");

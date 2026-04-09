@@ -105,17 +105,17 @@ void arm()
 {
 	beep_one();
 	//260 ms ?
-	osDelay(260);
+	osDelay(500);
 	beep_two();
 	//260 ms ?
-	osDelay(260);
+	osDelay(500);
 	beep_three();
 	//260 ms ?
-	osDelay(260);
+	osDelay(500);
 
 	zero_throttle();
 	//520 ms ? for the low beep and high beep
-	osDelay(520);
+	osDelay(2000);
 }
 
 void zero_throttle()
@@ -359,19 +359,27 @@ static void dshot_dma_start()
 
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
-	    Error_Handler();
+		uint32_t dma_state = MOTOR_TIM->hdma[TIM_DMA_ID_CC1]->State;
+		uint32_t dma_error = MOTOR_TIM->hdma[TIM_DMA_ID_CC1]->ErrorCode;
+		__BKPT(0); // inspect dma_state and dma_error here
 	  }
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC2], (uint32_t)motor2_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR2, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
-		Error_Handler();
+		uint32_t dma_state = MOTOR_TIM->hdma[TIM_DMA_ID_CC2]->State;
+		uint32_t dma_error = MOTOR_TIM->hdma[TIM_DMA_ID_CC2]->ErrorCode;
+		__BKPT(0); // inspect dma_state and dma_error here
 	  }
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC3], (uint32_t)motor3_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR3, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
-		Error_Handler();
+		uint32_t dma_state = MOTOR_TIM->hdma[TIM_DMA_ID_CC3]->State;
+		uint32_t dma_error = MOTOR_TIM->hdma[TIM_DMA_ID_CC3]->ErrorCode;
+		__BKPT(0); // inspect dma_state and dma_error here
 	  }
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC4], (uint32_t)motor4_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR4, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
-		Error_Handler();
+		uint32_t dma_state = MOTOR_TIM->hdma[TIM_DMA_ID_CC4]->State;
+		uint32_t dma_error = MOTOR_TIM->hdma[TIM_DMA_ID_CC4]->ErrorCode;
+		__BKPT(0); // inspect dma_state and dma_error here
 	  }
 }
 

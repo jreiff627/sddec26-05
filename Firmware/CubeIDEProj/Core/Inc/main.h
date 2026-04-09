@@ -57,6 +57,7 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
 extern osSemaphoreId_t IdleMotorsSemHandle;
+extern osSemaphoreId_t ArmSemHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
