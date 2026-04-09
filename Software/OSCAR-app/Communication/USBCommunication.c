@@ -865,7 +865,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     //Extract and valid response header
     unsigned short ack_header = (ack_buf[0] << 8) | ack_buf[1];
     if ((ack_header & 0xF000) != 0x4000) {
-        printf("[STREAM] Unexpected ack header: %04X (expected 0x5500)\n", ack_header);
+        printf("[STREAM] Unexpected ack header: %04X\n", ack_header);
         sp_close(port);
         sp_free_port(port);
         return 1;
