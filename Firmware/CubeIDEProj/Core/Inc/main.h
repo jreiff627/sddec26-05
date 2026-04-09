@@ -56,10 +56,18 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
-extern osSemaphoreId_t IdleMotorsSemHandle;
+extern osSemaphoreId_t IdleMotor1SemHandle;
+extern osSemaphoreId_t IdleMotor2SemHandle;
+extern osSemaphoreId_t IdleMotor3SemHandle;
+extern osSemaphoreId_t IdleMotor4SemHandle;
 extern osSemaphoreId_t ArmSemHandle;
 extern osSemaphoreId_t ZeroThrottleSemHandle;
 extern osSemaphoreId_t DShotWriteSemHandle;
+
+extern osMessageQueueId_t DShotWriteMotor1_QueueHandle;
+extern osMessageQueueId_t DShotWriteMotor2_QueueHandle;
+extern osMessageQueueId_t DShotWriteMotor3_QueueHandle;
+extern osMessageQueueId_t DShotWriteMotor4_QueueHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/

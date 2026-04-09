@@ -84,15 +84,51 @@ const osThreadAttr_t SendComms_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityAboveNormal,
 };
-/* Definition for IdleMotorsSem */
-osSemaphoreId_t IdleMotorsSemHandle;
-const osSemaphoreAttr_t IdleMotorSem_attributes = {
-  .name = "IdleMotorsSem"
+/* Definition for IdleMotor1Sem */
+osSemaphoreId_t IdleMotor1SemHandle;
+const osSemaphoreAttr_t IdleMotor1Sem_attributes = {
+  .name = "IdleMotor1Sem"
 };
-/* Definitions for IdleMotors */
-osThreadId_t IdleMotorsHandle;
-const osThreadAttr_t IdleMotorsHandle_attributes = {
-  .name = "IdleMotors",
+/* Definitions for IdleMotor1 */
+osThreadId_t IdleMotor1Handle;
+const osThreadAttr_t IdleMotor1Handle_attributes = {
+  .name = "IdleMotor1",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definition for IdleMotor2Sem */
+osSemaphoreId_t IdleMotor2SemHandle;
+const osSemaphoreAttr_t IdleMotor2Sem_attributes = {
+  .name = "IdleMotor2Sem"
+};
+/* Definitions for IdleMotor2 */
+osThreadId_t IdleMotor2Handle;
+const osThreadAttr_t IdleMotor2Handle_attributes = {
+  .name = "IdleMotor2",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definition for IdleMotor3Sem */
+osSemaphoreId_t IdleMotor3SemHandle;
+const osSemaphoreAttr_t IdleMotor3Sem_attributes = {
+  .name = "IdleMotor3Sem"
+};
+/* Definitions for IdleMotor3 */
+osThreadId_t IdleMotor3Handle;
+const osThreadAttr_t IdleMotor3Handle_attributes = {
+  .name = "IdleMotor3",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definition for IdleMotor4Sem */
+osSemaphoreId_t IdleMotor4SemHandle;
+const osSemaphoreAttr_t IdleMotor4Sem_attributes = {
+  .name = "IdleMotor4Sem"
+};
+/* Definitions for IdleMotor4 */
+osThreadId_t IdleMotor4Handle;
+const osThreadAttr_t IdleMotor4Handle_attributes = {
+  .name = "IdleMotor4",
   .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
@@ -132,6 +168,54 @@ const osThreadAttr_t DShotWrite_Task_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for DShotWriteMotor1_Queue */
+osMessageQueueId_t DShotWriteMotor1_QueueHandle;
+const osMessageQueueAttr_t DShotWriteMotor1_Queue_attributes = {
+  .name = "DShotWriteMotor1_Queue"
+};
+/* Definitions for DShotWriteMotor1_Task */
+osThreadId_t DShotWriteMotor1_TaskHandle;
+const osThreadAttr_t DShotWriteMotor1_Task_attributes = {
+  .name = "DShotWriteMotor1_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for DShotWriteMotor2_Queue */
+osMessageQueueId_t DShotWriteMotor2_QueueHandle;
+const osMessageQueueAttr_t DShotWriteMotor2_Queue_attributes = {
+  .name = "DShotWriteMotor2_Queue"
+};
+/* Definitions for DShotWriteMotor2_Task */
+osThreadId_t DShotWriteMotor2_TaskHandle;
+const osThreadAttr_t DShotWriteMotor2_Task_attributes = {
+  .name = "DShotWriteMotor2_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for DShotWriteMotor3_Queue */
+osMessageQueueId_t DShotWriteMotor3_QueueHandle;
+const osMessageQueueAttr_t DShotWriteMotor3_Queue_attributes = {
+  .name = "DShotWriteMotor3_Queue"
+};
+/* Definitions for DShotWriteMotor3_Task */
+osThreadId_t DShotWriteMotor3_TaskHandle;
+const osThreadAttr_t DShotWriteMotor3_Task_attributes = {
+  .name = "DShotWriteMotor3_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for DShotWriteMotor4_Queue */
+osMessageQueueId_t DShotWriteMotor4_QueueHandle;
+const osMessageQueueAttr_t DShotWriteMotor4_Queue_attributes = {
+  .name = "DShotWriteMotor4_Queue"
+};
+/* Definitions for DShotWriteMotor4_Task */
+osThreadId_t DShotWriteMotor4_TaskHandle;
+const osThreadAttr_t DShotWriteMotor4_Task_attributes = {
+  .name = "DShotWriteMotor4_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 
 /* USER CODE BEGIN PV */
 
@@ -154,9 +238,16 @@ static void MX_TIM3_Init(void);
 void Start_Arm_Task(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
-void Start_Idle_Motors_Task(void *argument);
+void Start_Idle_Motor1_Task(void *argument);
+void Start_Idle_Motor2_Task(void *argument);
+void Start_Idle_Motor3_Task(void *argument);
+void Start_Idle_Motor4_Task(void *argument);
 void Start_Zero_Throttle_Task(void *argument);
 void Start_DShot_Write_Task(void *argument);
+void Start_DShot_Write_Motor1_Task(void *argument);
+void Start_DShot_Write_Motor2_Task(void *argument);
+void Start_DShot_Write_Motor3_Task(void *argument);
+void Start_DShot_Write_Motor4_Task(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -228,8 +319,17 @@ int main(void)
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
-  /* creation of Idle Motors Sem */
-  IdleMotorsSemHandle = osSemaphoreNew(1, 0, &IdleMotorSem_attributes);
+  /* creation of Idle Motor 1 Sem */
+  IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
+
+  /* creation of Idle Motor 2 Sem */
+  IdleMotor2SemHandle = osSemaphoreNew(1, 0, &IdleMotor2Sem_attributes);
+
+  /* creation of Idle Motor 3 Sem */
+  IdleMotor3SemHandle = osSemaphoreNew(1, 0, &IdleMotor3Sem_attributes);
+
+  /* creation of Idle Motor 4 Sem */
+  IdleMotor4SemHandle = osSemaphoreNew(1, 0, &IdleMotor4Sem_attributes);
 
   /* creation of Arm Sem */
   ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
@@ -246,7 +346,17 @@ int main(void)
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  /* add queues, ... */
+  /* creation of DShot Write Motor 1 Queue */
+  DShotWriteMotor1_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor1_Queue_attributes);
+
+  /* creation of DShot Write Motor 2 Queue */
+  DShotWriteMotor2_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor2_Queue_attributes);
+
+  /* creation of DShot Write Motor 3 Queue */
+  DShotWriteMotor3_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor3_Queue_attributes);
+
+  /* creation of DShot Write Motor 4 Queue */
+  DShotWriteMotor4_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor4_Queue_attributes);
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -259,14 +369,35 @@ int main(void)
   /* creation of SendComms */
   SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
 
-  /* creation of IdleMotors */
-  IdleMotorsHandle = osThreadNew(Start_Idle_Motors_Task, NULL, &IdleMotorsHandle_attributes);
+  /* creation of IdleMotor1 */
+  IdleMotor1Handle = osThreadNew(Start_Idle_Motor1_Task, NULL, &IdleMotor1Handle_attributes);
+
+  /* creation of IdleMotor2 */
+  IdleMotor2Handle = osThreadNew(Start_Idle_Motor2_Task, NULL, &IdleMotor2Handle_attributes);
+
+  /* creation of IdleMotor3 */
+  IdleMotor3Handle = osThreadNew(Start_Idle_Motor3_Task, NULL, &IdleMotor3Handle_attributes);
+
+  /* creation of IdleMotor4 */
+  IdleMotor4Handle = osThreadNew(Start_Idle_Motor4_Task, NULL, &IdleMotor4Handle_attributes);
 
   /* creation of ZeroThrottle */
   ZeroThrottle_TaskHandle = osThreadNew(Start_Zero_Throttle_Task, NULL, &ZeroThrottle_Task_attributes);
 
   /* creation of DShotWrite */
   DShotWrite_TaskHandle = osThreadNew(Start_DShot_Write_Task, NULL, &DShotWrite_Task_attributes);
+
+  /* creation of DShotWriteMotor1 */
+  DShotWriteMotor1_TaskHandle = osThreadNew(Start_DShot_Write_Motor1_Task, NULL, &DShotWriteMotor1_Task_attributes);
+
+  /* creation of DShotWriteMotor2 */
+  DShotWriteMotor2_TaskHandle = osThreadNew(Start_DShot_Write_Motor2_Task, NULL, &DShotWriteMotor2_Task_attributes);
+
+  /* creation of DShotWriteMotor3 */
+  DShotWriteMotor3_TaskHandle = osThreadNew(Start_DShot_Write_Motor3_Task, NULL, &DShotWriteMotor3_Task_attributes);
+
+  /* creation of DShotWriteMotor4 */
+  DShotWriteMotor4_TaskHandle = osThreadNew(Start_DShot_Write_Motor4_Task, NULL, &DShotWriteMotor4_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -967,20 +1098,20 @@ void Start_Send_Comms(void *argument)
   /* USER CODE END Start_Send_Comms */
 }
 
-/* USER CODE BEGIN Start_Idle_Motors_Task */
+/* USER CODE BEGIN Start_Idle_Motor1_Task */
 /**
-* @brief Function implementing the Idle_Motors_Task thread.
+* @brief Function implementing the Idle_Motor1_Task thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Start_Idle_Motors_Task */
-void Start_Idle_Motors_Task(void *argument)
+/* USER CODE END Start_Idle_Motor1_Task */
+void Start_Idle_Motor1_Task(void *argument)
 {
-  /* USER CODE BEGIN Start_Idle_Motors_Task */
+  /* USER CODE BEGIN Start_Idle_Motor1_Task */
   /* Infinite loop */
   for(;;)
   {
-	  osSemaphoreAcquire(IdleMotorsSemHandle, osWaitForever);
+	  osSemaphoreAcquire(IdleMotor1SemHandle, osWaitForever);
 
 	  while(1)
 	  {
@@ -994,7 +1125,97 @@ void Start_Idle_Motors_Task(void *argument)
 		  osDelay(60);
 	  }
   }
-  /* USER CODE END Start_Idle_Motors_Task */
+  /* USER CODE END Start_Idle_Motor1_Task */
+}
+
+/* USER CODE BEGIN Start_Idle_Motor2_Task */
+/**
+* @brief Function implementing the Idle_Motor2_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_Idle_Motor2_Task */
+void Start_Idle_Motor2_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_Idle_Motor2_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  osSemaphoreAcquire(IdleMotor2SemHandle, osWaitForever);
+
+	  while(1)
+	  {
+		  // if motor stop is enabled, don't idle the motors
+		  if(dshot_get_motor_stop() == MTRSTP_ENABLED)
+		  {
+			  break;
+		  }
+
+		  dshot_idle_motor();
+		  osDelay(60);
+	  }
+  }
+  /* USER CODE END Start_Idle_Motor2_Task */
+}
+
+/* USER CODE BEGIN Start_Idle_Motor3_Task */
+/**
+* @brief Function implementing the Idle_Motor3_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_Idle_Motor3_Task */
+void Start_Idle_Motor3_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_Idle_Motor3_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  osSemaphoreAcquire(IdleMotor3SemHandle, osWaitForever);
+
+	  while(1)
+	  {
+		  // if motor stop is enabled, don't idle the motors
+		  if(dshot_get_motor_stop() == MTRSTP_ENABLED)
+		  {
+			  break;
+		  }
+
+		  dshot_idle_motor();
+		  osDelay(60);
+	  }
+  }
+  /* USER CODE END Start_Idle_Motor3_Task */
+}
+
+/* USER CODE BEGIN Start_Idle_Motor3_Task */
+/**
+* @brief Function implementing the Idle_Motor4_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_Idle_Motor4_Task */
+void Start_Idle_Motor4_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_Idle_Motor4_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  osSemaphoreAcquire(IdleMotor4SemHandle, osWaitForever);
+
+	  while(1)
+	  {
+		  // if motor stop is enabled, don't idle the motors
+		  if(dshot_get_motor_stop() == MTRSTP_ENABLED)
+		  {
+			  break;
+		  }
+
+		  dshot_idle_motor();
+		  osDelay(60);
+	  }
+  }
+  /* USER CODE END Start_Idle_Motor4_Task */
 }
 
 /* USER CODE BEGIN Start_Zero_Throttle_Task */
@@ -1037,6 +1258,94 @@ void Start_DShot_Write_Task(void *argument)
 
   }
   /* USER CODE END Start_DShot_Write_Task */
+}
+
+/* USER CODE BEGIN Start_DShot_Write_Motor1_Task */
+/**
+* @brief Function implementing the DShot_Write_Motor1_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_DShot_Write_Motor1_Task */
+void Start_DShot_Write_Motor1_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_DShot_Write_Motor1_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  // write to the motor 1
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotWriteMotor1_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  dshot_write_motor_one(throttle_value);
+
+  }
+  /* USER CODE END Start_DShot_Write_Motor1_Task */
+}
+
+/* USER CODE BEGIN Start_DShot_Write_Motor2_Task */
+/**
+* @brief Function implementing the DShot_Write_Motor2_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_DShot_Write_Motor2_Task */
+void Start_DShot_Write_Motor2_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_DShot_Write_Motor2_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  // write to the motor 2
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotWriteMotor2_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  dshot_write_motor_two(throttle_value);
+
+  }
+  /* USER CODE END Start_DShot_Write_Motor2_Task */
+}
+
+/* USER CODE BEGIN Start_DShot_Write_Motor3_Task */
+/**
+* @brief Function implementing the DShot_Write_Motor3_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_DShot_Write_Motor3_Task */
+void Start_DShot_Write_Motor3_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_DShot_Write_Motor3_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  // write to the motor 3
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotWriteMotor3_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  dshot_write_motor_three(throttle_value);
+
+  }
+  /* USER CODE END Start_DShot_Write_Motor3_Task */
+}
+
+/* USER CODE BEGIN Start_DShot_Write_Motor4_Task */
+/**
+* @brief Function implementing the DShot_Write_Motor4_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Start_DShot_Write_Motor4_Task */
+void Start_DShot_Write_Motor4_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_DShot_Write_Motor4_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+	  // write to the motor 4
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotWriteMotor4_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  dshot_write_motor_four(throttle_value);
+
+  }
+  /* USER CODE END Start_DShot_Write_Motor4_Task */
 }
 
  /* MPU Configuration */
