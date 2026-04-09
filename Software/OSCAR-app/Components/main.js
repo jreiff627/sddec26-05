@@ -39,7 +39,7 @@ const addonPath = isDev
   ? path.join(__dirname, '../build/Release/serial_addon.node')
   : path.join(process.resourcesPath, 'app.asar.unpacked/build/Release/serial_addon.node');
 
-  console.log("Addon path:", addonPath);
+console.log("Addon path:", addonPath);
 
 const workerPath = path.join(__dirname, 'addonWorker.js');
 
@@ -89,7 +89,8 @@ let addonWorker = null;
 let pendingRequests = new Map();
 let requestId = 0;
 
-
+// Stream worker - dedicated to getNextStreamPacket polling only
+let streamWorker = null;
 
 function getWorker() {
   if (addonWorker) return addonWorker;
@@ -118,6 +119,41 @@ function getWorker() {
   return addonWorker;
 }
 
+
+// Separate tracking for stream worker requests
+let streamPendingRequests = new Map();
+
+function getStreamWorker() {
+  if (streamWorker) return streamWorker;
+
+  streamWorker = new Worker(workerPath, {
+    workerData: { addonPath }
+  });
+
+  streamWorker.on('message', ({ id, result }) => {
+    const resolve = streamPendingRequests.get(id);  // use stream map
+    if (resolve) {
+      resolve(result);
+      streamPendingRequests.delete(id);
+    }
+  });
+
+  streamWorker.on('error', (err) => {
+    console.error("Stream worker error:", err);
+    streamWorker = null;
+  });
+
+  return streamWorker;
+}
+
+function runInStreamWorker(method, args) {
+  return new Promise((resolve) => {
+    const id = requestId++;
+    streamPendingRequests.set(id, resolve);  // use stream map
+    getStreamWorker().postMessage({ id, method, args });
+  });
+}
+
 function runAddonInWorker(method, args) {
   return new Promise((resolve) => {
     const id = requestId++;
@@ -134,8 +170,47 @@ ipcMain.handle("updateValue", async (event, command, payload) => {
   return await runAddonInWorker("updateValue", [command, payload]);
 });
 
+let streamPollInterval = null;
+let mainWindow = null; // save a reference when window is created
+
+ipcMain.handle("startStreaming", async (event, command) => {
+  const result = await runAddonInWorker("startStreaming", [command]);
+  const senderWindow = BrowserWindow.fromWebContents(event.sender);
+
+  let polling = true;
+
+  async function poll() {
+    if (!polling) return;
+    const packet = await runInStreamWorker("getNextStreamPacket", []);
+    if (packet && senderWindow) {
+      senderWindow.webContents.send("streamData", packet);
+    }
+    setTimeout(poll, 16);
+  }
+
+  // Store the stop function so stopStreaming can cancel it
+  streamPollInterval = () => { polling = false; };
+
+  poll();
+  return result;
+});
+
+ipcMain.handle("stopStreaming", async () => {
+  if (streamPollInterval) {
+    streamPollInterval(); // call the stop function
+    streamPollInterval = null;
+  }
+
+  if (streamWorker) {
+    streamWorker.terminate();
+    streamWorker = null;
+  }
+
+  return await runAddonInWorker("stopStreaming", []);
+});
+
 function createWindow() {
-  const win = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
     webPreferences: {
@@ -146,19 +221,31 @@ function createWindow() {
     }
   });
 
-  win.loadFile(path.join(__dirname, '../HTML/index.html'));
+  const { session } = require('electron');
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        'Content-Security-Policy': [
+          "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
+        ]
+      }
+    });
+  });
+
+  mainWindow.loadFile(path.join(__dirname, '../HTML/index.html'));
 }
 
 app.whenReady().then(() => {
   // Inject DLL directory into PATH so libserialport can be found
   process.env.PATH = path.dirname(addonPath) + ';' + process.env.PATH;
-  
+
   try {
     getWorker();
   } catch (err) {
     console.error("Failed to start worker:", err);
   }
-  
+
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

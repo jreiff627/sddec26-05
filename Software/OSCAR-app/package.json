@@ -1,5 +1,6 @@
 {
   "name": "oscarapp",
+  "productName": "OSCAR Ground Station",
   "version": "1.0.0",
   "description": "Desktop Application for Oscar",
   "license": "ISC",
@@ -19,10 +20,12 @@
     "@electron-forge/maker-rpm": "^7.11.1",
     "@electron-forge/maker-squirrel": "^7.11.1",
     "@electron-forge/maker-zip": "^7.11.1",
-    "electron": "^40.1.0"
+    "electron": "^40.1.0",
+    "electron-rebuild": "^3.2.9"
   },
   "dependencies": {
     "electron-squirrel-startup": "^1.0.1",
+    "fflate": "^0.8.2",
     "node-addon-api": "^8.5.0",
     "three": "^0.183.2"
   },
