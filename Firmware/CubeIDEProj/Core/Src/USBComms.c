@@ -445,7 +445,28 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				// Get the throttle value sent from software from the buffer, and write it to motor one
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = (uint16_t)data[0];
-				osMessageQueuePut(DShotWriteMotor1_QueueHandle, &motor_value, 0, 0);
+
+				// if the throttle value is 48, which is the lowest it can go, set the motor 1 to idle
+				if(motor_value == 48)
+				{
+					if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+					{
+						switch_motor_stop_enabled();
+					}
+					osSemaphoreRelease(IdleMotor1SemHandle);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the motor stop is currently disabled, enable it so that idle throttle stops
+					if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+					{
+						switch_motor_stop_enabled();
+					}
+
+					osMessageQueuePut(DShotWriteMotor1_QueueHandle, &motor_value, 0, 0);
+				}
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorOneThrottle", "Done");
@@ -458,7 +479,28 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				// Get the throttle value sent from software from the buffer, and write it to motor two
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = (uint16_t)data[0];
-				osMessageQueuePut(DShotWriteMotor2_QueueHandle, &motor_value, 0, 0);
+
+				// if the throttle value is 48, which is the lowest it can go, set the motor 2 to idle
+				if(motor_value == 48)
+				{
+					if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+					{
+						switch_motor_stop_enabled();
+					}
+					osSemaphoreRelease(IdleMotor2SemHandle);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the motor stop is currently disabled, enable it so that idle throttle stops
+					if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+					{
+						switch_motor_stop_enabled();
+					}
+
+					osMessageQueuePut(DShotWriteMotor2_QueueHandle, &motor_value, 0, 0);
+				}
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorTwoThrottle", "Done");
@@ -471,7 +513,28 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				// Get the throttle value sent from software from the buffer, and write it to motor three
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = (uint16_t)data[0];
-				osMessageQueuePut(DShotWriteMotor3_QueueHandle, &motor_value, 0, 0);
+
+				// if the throttle value is 48, which is the lowest it can go, set the motor 3 to idle
+				if(motor_value == 48)
+				{
+					if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+					{
+						switch_motor_stop_enabled();
+					}
+					osSemaphoreRelease(IdleMotor3SemHandle);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the motor stop is currently disabled, enable it so that idle throttle stops
+					if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+					{
+						switch_motor_stop_enabled();
+					}
+
+					osMessageQueuePut(DShotWriteMotor3_QueueHandle, &motor_value, 0, 0);
+				}
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorThreeThrottle", "Done");
@@ -484,7 +547,28 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				// Get the throttle value sent from software from the buffer, and write it to motor four
 				uint8_t* data = &Buf[6];
 				uint16_t motor_value = (uint16_t)data[0];
-				osMessageQueuePut(DShotWriteMotor4_QueueHandle, &motor_value, 0, 0);
+
+				// if the throttle value is 48, which is the lowest it can go, set the motor 4 to idle
+				if(motor_value == 48)
+				{
+					if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+					{
+						switch_motor_stop_enabled();
+					}
+					osSemaphoreRelease(IdleMotor4SemHandle);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the motor stop is currently disabled, enable it so that idle throttle stops
+					if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+					{
+						switch_motor_stop_enabled();
+					}
+
+					osMessageQueuePut(DShotWriteMotor4_QueueHandle, &motor_value, 0, 0);
+				}
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorFourThrottle", "Done");
