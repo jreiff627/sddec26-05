@@ -501,6 +501,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetMotorControlDisable):
 			{
+				// send zero ?
 				zero_throttle();
 
 				ResponseJSON = cJSON_CreateObject();
