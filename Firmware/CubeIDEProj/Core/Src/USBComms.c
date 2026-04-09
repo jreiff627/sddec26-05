@@ -337,8 +337,6 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				cJSON_AddItemToObject(MotorControl, "Disabled is 0, Enabled is 1 (You cannot edit any other parts of the page until this is enabled)", MotorControlEnabled);
 				cJSON_AddItemToObject(ResponseJSON, "Motor Control Enable", MotorControl);
 
-				// TODO
-				// Get master throttle value
 				cJSON* MotorOutputs = cJSON_CreateObject();
 				cJSON* Motor1 = cJSON_CreateNumber(dshot_get_motor_one_throttle_value());
 				cJSON* Motor2 = cJSON_CreateNumber(dshot_get_motor_two_throttle_value());
