@@ -94,16 +94,16 @@ typedef enum
 typedef enum
 {
 	//handshake command
-	e_GetStreamingConnection	=		0x4000u,
-	e_QuaternionData =					0x4001u,
+	e_GetStreamingConnection	=		0x2000u,
+	e_QuaternionData =					0x2001u,
 
 } StreamingMessageType;
 
 typedef enum
 {
 	//handshake command
-	e_ResGetStreamingConnection	=		    0x2000u,
-	e_ResQuaternionData =					0x2001u,
+	e_ResGetStreamingConnection	=		    0x4000u,
+	e_ResQuaternionData =					0x4001u,
 
 } StreamingResponseMessageType;
 

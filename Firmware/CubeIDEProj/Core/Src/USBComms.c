@@ -29,10 +29,25 @@ QuaternionStreamState CurrentState = e_NotStreaming;
 
 
 
-
+//////////////////////////////////////////////////////////////
+/// Function: tud_cdc_rx_cb
+///
+/// Description: Receive call back for the Tiny USB driver
+///
+///
+/// Inputs: uint8_t itf (device identifier)
+///
+///
+/// Outputs:
+///
+///
+///////////////////////////////////////////////////////////////
 void tud_cdc_rx_cb(uint8_t itf)
 {
+	//read in the data that was received
 	tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
+
+	//Go to the COM port specific message handler
 	if(itf == COM_PORT_1)
 	{
 		USBComms_COM1_MessageHandler(RxBuf, itf);
@@ -67,10 +82,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
-	//CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-	//if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	//{
+	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	{
 
 		switch(cmd)
 		{
@@ -288,11 +303,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-	//}
-	//else
-	//{
-		//ResponseCmd = e_CRCFailure;
-	//}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
+	}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -333,6 +348,20 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	return e_TRUE;
 }
 
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_COM2_MessageHandler
+///
+/// Description: Message handler for the messages sent across
+///				the second COM port
+///
+///
+/// Inputs: uint8_t* Buf,  uint8_t itf (Device Identifier)
+///
+///
+/// Outputs: boolean
+///
+///
+///////////////////////////////////////////////////////////////
 BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 {
 	//Grabs the first byte, shifts, and grabs the second byte
@@ -348,10 +377,10 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
-	//CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-	//if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	//{
+	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	{
 
 		switch(cmd)
 		{
@@ -375,11 +404,11 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 		}
 
-	//}
-	//else
-	//{
-		//ResponseCmd = e_CRCFailure;
-	//}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
+	}
 
 	//clear the transmit buffer before filling
 	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
@@ -421,10 +450,23 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 }
 
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_SendQuaterions
+///
+/// Description:Function to load the quaternion buffer to be sent out
+///
+///
+/// Inputs: cJSON* ResponseJSON
+///
+///
+/// Outputs: Boolean
+///
+///
+///////////////////////////////////////////////////////////////
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 {
 
-	StreamingMessageType QuaternionCmd = e_QuaternionData;
+	StreamingResponseMessageType QuaternionCmd = e_QuaternionData;
 	char *JSONAsString;
 	size_t JSONLen;
 	uint16_t CRC_Calculation = 0u;
@@ -456,7 +498,7 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 	QuaternionTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
 	QuaternionTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
 
-	//transmit the response, 1 means COM port 2
+
 	tud_cdc_n_write(COM_PORT_2, QuaternionTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
 
 
@@ -464,7 +506,7 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 	cJSON_Delete(ResponseJSON);
 	free(JSONAsString);
 
-	//1 means COM port 2
+
 	tud_cdc_n_write_flush(COM_PORT_2);
 
 
@@ -472,6 +514,19 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 }
 
 
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_GetStreamingState
+///
+/// Description: Retrieves the current streaming state
+///
+///
+/// Inputs: None
+///
+///
+/// Outputs: QuaternionStreamState
+///
+///
+///////////////////////////////////////////////////////////////
 QuaternionStreamState USBComms_GetStreamingState()
 {
 	return CurrentState;

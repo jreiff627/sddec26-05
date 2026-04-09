@@ -865,42 +865,51 @@ void Start_StreamQuaternion(void *argument)
 {
   /* USER CODE BEGIN Start_StreamQuaternion */
   /* Infinite loop */
-  int i = 1;
+
+  int i = 1; //dummy data variable
+
+  //create the object for the response
   cJSON *ResponseJSON;
   for(;;)
   {
+	//wait on semaphore
     osSemaphoreAcquire(QuaternionSemHandle, osWaitForever);
 
     while(1)
     {
+    	//If the streaming state is set to not stream stop the stream
     	if(USBComms_GetStreamingState() == e_NotStreaming)
     	{
     		break;
     	}
 
+    	//Create the overall JSON object
     	ResponseJSON = cJSON_CreateObject();
 		cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
 
 		//create the JSON object that will hold all the data
-		cJSON* VoltageJSON = cJSON_CreateObject();
+		cJSON* QuaternionJSON = cJSON_CreateObject();
 
 		//Create a JSON object for all the numbers to be used
-		cJSON* JSONValue = cJSON_CreateNumber(i);
-		cJSON* JSONValue2 = cJSON_CreateNumber(i + 1);
-		cJSON* JSONValue3 = cJSON_CreateNumber(i + 2);
-		cJSON* JSONValue4 = cJSON_CreateNumber(i + 3);
+		//These JSON names can be changed..
+		cJSON* QuaternionValueJSON = cJSON_CreateNumber(i);
+		cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(i + 1);
+		cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(i + 2);
+		cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(i + 3);
 
 
 		//Add each number with a name to the JSON that holds all the data
-		cJSON_AddItemToObject(VoltageJSON, "W", JSONValue);
-		cJSON_AddItemToObject(VoltageJSON, "X", JSONValue2);
-		cJSON_AddItemToObject(VoltageJSON, "Y", JSONValue3);
-		cJSON_AddItemToObject(VoltageJSON, "Z", JSONValue4);
-		cJSON_AddItemToObject(ResponseJSON, "Quaternions", VoltageJSON);
+		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionValueJSON);
+		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionValueJSON2);
+		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionValueJSON3);
+		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionValueJSON4);
+		cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
 
+		//Send the Quaternion values over COM port 2
 		USBComms_SendQuaterions(ResponseJSON);
-		i++;
-		osDelay(10);
+		i++; //increment dummy data
+
+		osDelay(10); //delay may or may not be needed. Testing will verify
     }
   }
   /* USER CODE END Start_StreamQuaternion */
