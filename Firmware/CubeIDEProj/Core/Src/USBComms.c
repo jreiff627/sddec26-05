@@ -316,12 +316,16 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				cJSON_AddItemToObject(MotorPoles, "This is a completely fake number with no bearing in reality", PoleNumber);
 				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Poles", MotorPoles);
 
-				// TODO
-				// This might need to turn into a getter setter as well as a percentage...
 				cJSON* MotorIdle = cJSON_CreateObject();
-				cJSON* IdleNumber = cJSON_CreateNumber(dshot_get_idle_percentage());
+				cJSON* MotorIdlePercentage = cJSON_CreateObject();
+				cJSON* IdlePercentage = cJSON_CreateNumber(dshot_get_idle_percentage());
+				cJSON* MotorIdleValue = cJSON_CreateObject();
+				cJSON* IdleValue = cJSON_CreateNumber(dshot_get_idle_motor_value());
 
-				cJSON_AddItemToObject(MotorIdle, "This is a percentage", IdleNumber);
+				cJSON_AddItemToObject(MotorIdlePercentage, "This is a percentage", IdlePercentage);
+				cJSON_AddItemToObject(MotorIdleValue, "This is a throttle value", IdleValue);
+				cJSON_AddItemToObject(MotorIdle, "Motor Idle Percentage", MotorIdlePercentage);
+				cJSON_AddItemToObject(MotorIdle, "Motor Idle Value", MotorIdleValue);
 				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Idle", MotorIdle);
 				cJSON_AddItemToObject(ResponseJSON, "ESC / Motor Features", ESCMotorFeatures);
 
@@ -356,13 +360,10 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetDShotSpeed):
 			{
-				//Process Data
+				// Set the DShot speed that updates the max PID loop frequency
 				uint8_t* data = &Buf[6];
 				dshot_type_e DShotSpeed = (dshot_type_e)data[0];
 				dshot_set_type(DShotSpeed);
-
-				//TODO
-				//change PID loop frequency based on DShot type
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetDShotSpeed", "Done");
@@ -425,8 +426,11 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetMotorIdleValue):
 			{
-				//TODO
-				// be able to dynamically set the idle value
+				// Get the throttle value sent from software from the buffer, and set it as the idle throttle value
+				uint8_t* data = &Buf[6];
+				uint16_t idle_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+				dshot_set_idle_motor_value(idle_value);
+
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorIdleValue", "Done");
 				ResponseCmd = e_ResSetMotorIdleValue;
@@ -457,7 +461,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motor one
 				uint8_t* data = &Buf[6];
-				uint16_t motor_value = (uint16_t)data[0];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
 				// if the throttle value is 48, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value == 48)
@@ -491,7 +495,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motor two
 				uint8_t* data = &Buf[6];
-				uint16_t motor_value = (uint16_t)data[0];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
 				// if the throttle value is 48, which is the lowest it can go, set the motor 2 to idle
 				if(motor_value == 48)
@@ -525,7 +529,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motor three
 				uint8_t* data = &Buf[6];
-				uint16_t motor_value = (uint16_t)data[0];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
 				// if the throttle value is 48, which is the lowest it can go, set the motor 3 to idle
 				if(motor_value == 48)
@@ -559,7 +563,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motor four
 				uint8_t* data = &Buf[6];
-				uint16_t motor_value = (uint16_t)data[0];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
 
 				// if the throttle value is 48, which is the lowest it can go, set the motor 4 to idle
 				if(motor_value == 48)

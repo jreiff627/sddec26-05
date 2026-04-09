@@ -12,6 +12,7 @@ static uint32_t motor1_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor2_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor3_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor4_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
+static uint16_t idle_throttle_value;
 
 static dshot_type_e current_dshot_type;
 static telemetry_enabled_e telemetry_enabled;
@@ -63,6 +64,7 @@ void dshot_init(dshot_type_e dshot_type)
 	motor_two_stop_enabled = MTRSTP_DISABLED;
 	motor_three_stop_enabled = MTRSTP_DISABLED;
 	motor_four_stop_enabled = MTRSTP_DISABLED;
+	idle_throttle_value = DSHOT_STATIC_IDLE_THROTTLE_VALUE;
 
 	dshot_set_timer(dshot_type);
 	dshot_put_tc_callback_function();
@@ -165,6 +167,11 @@ void switch_motor_direction()
 		}
 	}
 
+}
+
+void dshot_set_idle_motor_value(uint16_t idle_value)
+{
+	idle_throttle_value = idle_value;
 }
 
 void dshot_idle_motor_one()
@@ -388,6 +395,12 @@ uint32_t dshot_get_motor_stop()
 	return motor_stop_enabled;
 }
 
+
+uint16_t dshot_get_idle_motor_value()
+{
+	return idle_throttle_value;
+}
+
 uint32_t dshot_get_motor_one_stop()
 {
 	return motor_one_stop_enabled;
@@ -410,7 +423,14 @@ uint32_t dshot_get_motor_four_stop()
 
 uint32_t dshot_get_idle_percentage()
 {
-	return (((float)DSHOT_STATIC_IDLE_THROTTLE_VALUE - 48) / 2000.0) * 100.0;
+	if (idle_throttle_value == 48)
+	{
+		return 0;
+	}
+	else
+	{
+		return (((float)idle_throttle_value - 48) / 2000.0) * 100.0;
+	}
 }
 
 
