@@ -273,7 +273,61 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResGetPowerStateCurrentDraw;
 				break;
 			}
+			//-------------------- IMU DATA START --------------------
 
+			case(e_GetGyroCal):
+			{
+				//FIXME do something probably
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddStringToObject(ResponseJSON, "GyroCal", "Calibration Started");
+			    ResponseCmd = e_ResGetGyroCal;
+			    break;
+			}
+
+			case(e_GetAccelCal):
+			{
+				//FIXME do something probably
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddStringToObject(ResponseJSON, "AccelCal", "Calibration Started");
+			    ResponseCmd = e_ResGetAccelCal;
+			    break;
+			}
+
+			case(e_GetMagCal):
+			{
+				//FIXME do something probably
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON_AddStringToObject(ResponseJSON, "MagCal", "Calibration Started");
+			    ResponseCmd = e_ResGetMagCal;
+			    break;
+			}
+
+			case(e_GetConfigPageData):
+			{
+			    ResponseJSON = cJSON_CreateObject();
+			    cJSON* IMUJSON = cJSON_CreateObject();
+
+			    //Euler angles (degrees)
+			    cJSON_AddNumberToObject(IMUJSON, "Roll", 10.0); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "Pitch", -5.0); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "Yaw", 135.0); //FIXME dummy data
+
+			    //Quaternion
+			    cJSON_AddNumberToObject(IMUJSON, "QuaternionW", 0.918); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "QuaternionX", 0.078); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "QuaternionY", -0.033); //FIXME dummy data
+			    cJSON_AddNumberToObject(IMUJSON, "QuaternionZ", 0.387); //FIXME dummy data
+
+			    //Heading
+			    cJSON_AddNumberToObject(IMUJSON, "Heading", 135.0); //FIXME dummy data
+
+			    cJSON_AddItemToObject(ResponseJSON, "IMUPageData", IMUJSON);
+
+			    ResponseCmd = e_ResGetConfigPageData;
+			    break;
+			}
+
+			//-------------------- IMU DATA END --------------------
 
 			case(e_StartQuaternionStream):
 			{

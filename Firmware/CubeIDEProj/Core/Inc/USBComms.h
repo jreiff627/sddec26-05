@@ -52,6 +52,22 @@ typedef enum
 	e_GetPowerStatemAhUsed =  		0x800Cu,
 	e_GetPowerStateCurrentDraw =	0x800Du,
 
+	e_GetConfigPageData= 		0x8200u,
+	e_GetGyroUpdateFreq= 		0x8201u, //included on get page data
+	e_GetMaxPIDLoopUpdateFreq = 	0x8202u,  //included on get page data
+	e_GetAccelEnable= 			0x8203u,  //included on get page data
+	e_GetBarometerEnable=		 0x8204u,  //included on get page data
+	e_GetMagEnable=			0x8205u,  //included on get page data
+	e_GetRollDeg	=			0x8206u,  //included on get page data
+	e_GetPitchDeg=			0x8207u,  //included on get page data
+	e_GetYawDeg	=			0x8208u,  //included on get page data
+	e_GetMagAlign=			0x8209u,  //included on get page data
+	e_GetSetupPortPageData = 		0x8100u,
+	e_GetAccelCal = 			0x8101u,
+	e_GetGyroCal = 			0x8102u,
+	e_GetMagCal = 			0x8103u,
+	e_GetResetCalToDefault =                0x8104u,
+
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
 	e_StopQuaternionStream	=			0x8501u,
@@ -84,6 +100,21 @@ typedef enum
 	e_ResGetPowerStateBatVolt = 		0x500Bu,
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
+	e_ResGetConfigPageData= 		0x5200u,
+	e_ResGyroUpdateFreqR= 		0x5201u, //included on get page data
+	e_ResGetMaxPIDLoopUpdateFreq =	0x5202u,  //included on get page data
+	e_ResGetAccelEnable= 			0x5203u,  //included on get page data
+	e_ResGetBarometerEnable=		0x5204u,  //included on get page data
+	e_ResGetMagEnable=			0x5205u,  //included on get page data
+	e_ResGetRollDeg	=			0x5206u,  //included on get page data
+	e_ResGetPitchDeg=			0x5207u,  //included on get page data
+	e_ResGetYawDeg	=			0x5208u,  //included on get page data
+	e_ResGetMagAlign=			0x5209u,  //included on get page data
+	e_ResGetSendSetupPortPageData = 	0x5100u,
+	e_ResGetAccelCal = 			0x5101u,
+	e_ResGetGyroCal = 			0x5102u,
+	e_ResGetMagCal = 			0x5103u,
+
 
 	//Second COM port streaming
 	e_ResStartQuaternionStream	=		0x5500u,
