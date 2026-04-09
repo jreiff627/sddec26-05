@@ -182,7 +182,7 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
 
-  MX_USB_DEVICE_Init();
+ // MX_USB_DEVICE_Init();
 
 //  printf("Scanning I2C bus...");
 //  HAL_StatusTypeDef result;
@@ -920,7 +920,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : GPS_NRST_Pin GPS_LNEn_Pin */
-  GPIO_InitStruct.Pin = GPS_NRST_Pin|GPS_LNEn_Pin;
+  //GPIO_InitStruct.Pin = GPS_NRST_Pin|GPS_LNEn_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
