@@ -14,6 +14,7 @@ static uint32_t motor3_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 static uint32_t motor4_dmabuffer[DSHOT_DMA_BUFFER_SIZE];
 
 static uint16_t idle_throttle_value;
+static uint16_t master_throttle_value;
 static uint16_t motor_one_throttle_value;
 static uint16_t motor_two_throttle_value;
 static uint16_t motor_three_throttle_value;
@@ -72,6 +73,7 @@ void dshot_init(dshot_type_e dshot_type)
 	motor_three_stop_enabled = MTRSTP_DISABLED;
 	motor_four_stop_enabled = MTRSTP_DISABLED;
 	idle_throttle_value = DSHOT_STATIC_IDLE_THROTTLE_VALUE;
+	master_throttle_value = DSHOT_MIN_THROTTLE;
 	motor_one_throttle_value = DSHOT_MIN_THROTTLE;
 	motor_two_throttle_value = DSHOT_MIN_THROTTLE;
 	motor_three_throttle_value = DSHOT_MIN_THROTTLE;
@@ -89,10 +91,11 @@ void dshot_set_type(dshot_type_e dshot_type)
 }
 void dshot_write(uint16_t* motor_value)
 {
+	master_throttle_value = motor_value[0];
 	motor_one_throttle_value = motor_value[0];
-	motor_two_throttle_value = motor_value[0];
-	motor_three_throttle_value = motor_value[0];
-	motor_four_throttle_value = motor_value[0];
+	motor_two_throttle_value = motor_value[1];
+	motor_three_throttle_value = motor_value[2];
+	motor_four_throttle_value = motor_value[3];
 
 	dshot_prepare_dmabuffer_all(motor_value);
 	dshot_dma_start();
@@ -442,6 +445,11 @@ uint32_t dshot_get_motor_three_stop()
 uint32_t dshot_get_motor_four_stop()
 {
 	return motor_four_stop_enabled;
+}
+
+uint16_t dshot_get_master_throttle_value()
+{
+	return master_throttle_value;
 }
 
 uint16_t dshot_get_motor_one_throttle_value()

@@ -344,7 +344,7 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				cJSON* Motor2 = cJSON_CreateNumber(dshot_get_motor_two_throttle_value());
 				cJSON* Motor3 = cJSON_CreateNumber(dshot_get_motor_three_throttle_value());
 				cJSON* Motor4 = cJSON_CreateNumber(dshot_get_motor_four_throttle_value());
-				cJSON* Master = cJSON_CreateNumber(48);
+				cJSON* Master = cJSON_CreateNumber(dshot_get_master_throttle_value());
 
 				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor1);
 				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor2);
@@ -590,6 +590,43 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorFourThrottle", "Done");
 				ResponseCmd = e_ResSetMotorFourThrottle;
+				break;
+			}
+
+			case(e_SetMasterThrottle):
+			{
+				// Get the throttle value sent from software from the buffer, and write it to motors
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+
+				// if the throttle value is 48, which is the lowest it can go, set the motors to idle
+				if(motor_value == 48)
+				{
+					if (dshot_get_motor_stop() == MTRSTP_ENABLED || dshot_get_motor_stop() == MTRSTP_MIXED)
+					{
+						switch_motor_stop_enabled(MTRSTP_DISABLED);
+					}
+					osSemaphoreRelease(IdleMotor1SemHandle);
+					osSemaphoreRelease(IdleMotor2SemHandle);
+					osSemaphoreRelease(IdleMotor3SemHandle);
+					osSemaphoreRelease(IdleMotor4SemHandle);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the motor stop is currently disabled, enable it so that idle throttle stops
+					if (dshot_get_motor_stop() == MTRSTP_DISABLED || dshot_get_motor_stop() == MTRSTP_MIXED)
+					{
+						switch_motor_stop_enabled(MTRSTP_ENABLED);
+					}
+
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+				}
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMasterThrottle", "Done");
+				ResponseCmd = e_ResSetMasterThrottle;
 				break;
 			}
 

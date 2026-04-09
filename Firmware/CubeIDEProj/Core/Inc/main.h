@@ -62,8 +62,8 @@ extern osSemaphoreId_t IdleMotor3SemHandle;
 extern osSemaphoreId_t IdleMotor4SemHandle;
 extern osSemaphoreId_t ArmSemHandle;
 extern osSemaphoreId_t ZeroThrottleSemHandle;
-extern osSemaphoreId_t DShotWriteSemHandle;
 
+extern osMessageQueueId_t DShotWrite_QueueHandle;
 extern osMessageQueueId_t DShotWriteMotor1_QueueHandle;
 extern osMessageQueueId_t DShotWriteMotor2_QueueHandle;
 extern osMessageQueueId_t DShotWriteMotor3_QueueHandle;

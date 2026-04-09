@@ -75,6 +75,7 @@ typedef enum
 	e_SetMotorTwoThrottle =				0x8409u,
 	e_SetMotorThreeThrottle =			0x840Au,
 	e_SetMotorFourThrottle =			0x840Bu,
+	e_SetMasterThrottle=				0x840Fu,
 
 	//Motor Section - Motor Control
 	e_SetMotorControlEnable =			0x840Cu,
@@ -133,6 +134,7 @@ typedef enum
 	e_ResSetMotorTwoThrottle =			0x5409u,
 	e_ResSetMotorThreeThrottle =		0x540Au,
 	e_ResSetMotorFourThrottle =			0x540Bu,
+	e_ResSetMasterThrottle=				0x540Fu,
 
 	//Motor Section - Motor Control
 	e_ResSetMotorControlEnable =		0x540Cu,

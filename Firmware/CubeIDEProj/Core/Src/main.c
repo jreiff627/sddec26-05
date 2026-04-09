@@ -156,10 +156,10 @@ const osThreadAttr_t ZeroThrottle_Task_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-/* Definition for DShot Write Sem */
-osSemaphoreId_t DShotWriteSemHandle;
-const osSemaphoreAttr_t DShotWriteSem_attributes = {
-  .name = "DShotWriteSem"
+/* Definitions for DShotWrite_Queue */
+osMessageQueueId_t DShotWrite_QueueHandle;
+const osMessageQueueAttr_t DShotWrite_Queue_attributes = {
+  .name = "DShotWrite_Queue"
 };
 /* Definitions for DShotWrite_Task */
 osThreadId_t DShotWrite_TaskHandle;
@@ -336,9 +336,6 @@ int main(void)
 
   /* creation of Zero Throttle Sem */
   ZeroThrottleSemHandle = osSemaphoreNew(1, 0, &ZeroThrottleSem_attributes);
-
-  /* creation of DShot Write Sem */
-  DShotWriteSemHandle = osSemaphoreNew(1, 0, &DShotWriteSem_attributes);
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
@@ -346,6 +343,9 @@ int main(void)
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
+  /* creation of DShot Write Queue */
+  DShotWrite_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWrite_Queue_attributes);
+
   /* creation of DShot Write Motor 1 Queue */
   DShotWriteMotor1_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor1_Queue_attributes);
 
@@ -1251,8 +1251,8 @@ void Start_DShot_Write_Task(void *argument)
   for(;;)
   {
 	  // write to the motors
-	  osSemaphoreAcquire(DShotWriteSemHandle, osWaitForever);
-	  uint16_t throttle_value = *(uint16_t *) argument;
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotWrite_QueueHandle, &throttle_value, NULL, osWaitForever);
 	  uint16_t throttle[] = {throttle_value, throttle_value, throttle_value, throttle_value};
 	  dshot_write(throttle);
 
