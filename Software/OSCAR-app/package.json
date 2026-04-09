@@ -1,5 +1,6 @@
 {
   "name": "oscarapp",
+  "productName": "OSCAR Ground Station",
   "version": "1.0.0",
   "description": "Desktop Application for Oscar",
   "license": "ISC",
