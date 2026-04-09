@@ -282,8 +282,21 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				cJSON* MotorStop = cJSON_CreateObject();
 				cJSON* MotorStopEnabled = cJSON_CreateNumber(dshot_get_motor_stop());
 
-				cJSON_AddItemToObject(MotorStop, "Disabled is 0, Enabled is 1", MotorStopEnabled);
+				cJSON_AddItemToObject(MotorStop, "Disabled is 0, Enabled is 1, Mixed is 2", MotorStopEnabled);
 				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Stop", MotorStop);
+				// if different motors are idle, or being stopped, list them
+				if(dshot_get_motor_stop() == MTRSTP_MIXED)
+				{
+					cJSON* MotorStopOneEnabled = cJSON_CreateNumber(dshot_get_motor_one_stop());
+					cJSON* MotorStopTwoEnabled = cJSON_CreateNumber(dshot_get_motor_two_stop());
+					cJSON* MotorStopThreeEnabled = cJSON_CreateNumber(dshot_get_motor_three_stop());
+					cJSON* MotorStopFourEnabled = cJSON_CreateNumber(dshot_get_motor_four_stop());
+
+					cJSON_AddItemToObject(MotorStop, "Motor 1: Disabled is 0, Enabled is 1", MotorStopOneEnabled);
+					cJSON_AddItemToObject(MotorStop, "Motor 2: Disabled is 0, Enabled is 1", MotorStopTwoEnabled);
+					cJSON_AddItemToObject(MotorStop, "Motor 3: Disabled is 0, Enabled is 1", MotorStopThreeEnabled);
+					cJSON_AddItemToObject(MotorStop, "Motor 4: Disabled is 0, Enabled is 1", MotorStopFourEnabled);
+				}
 
 				cJSON* USARTTelemetry = cJSON_CreateObject();
 				cJSON* USARTTelemetryEnabled = cJSON_CreateNumber(0);
@@ -359,10 +372,10 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_SetMotorStop):
 			{
-				// if the motor stop is currently disabled, enable it and send zero throttle
-				if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+				// if the motor stop is currently disabled or mixed, enable it and send zero throttle
+				if (dshot_get_motor_stop() == MTRSTP_DISABLED || dshot_get_motor_stop() == MTRSTP_MIXED)
 				{
-					switch_motor_stop_enabled();
+					switch_motor_stop_enabled(MTRSTP_ENABLED);
 				}
 				osSemaphoreRelease(ZeroThrottleSemHandle);
 
@@ -374,10 +387,10 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 
 			case(e_ReleaseMotorStop):
 			{
-				// if the motor stop is currently enabled, disable it and idle the throttle
-				if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+				// if the motor stop is currently enabled or mixed, disable it and idle the throttle
+				if (dshot_get_motor_stop() == MTRSTP_ENABLED || dshot_get_motor_stop() == MTRSTP_MIXED)
 				{
-					switch_motor_stop_enabled();
+					switch_motor_stop_enabled(MTRSTP_DISABLED);
 				}
 				osSemaphoreRelease(IdleMotor1SemHandle);
 				osSemaphoreRelease(IdleMotor2SemHandle);
@@ -449,9 +462,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				// if the throttle value is 48, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value == 48)
 				{
-					if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+					if (dshot_get_motor_one_stop() == MTRSTP_ENABLED)
 					{
-						switch_motor_stop_enabled();
+						switch_motor_one_stop_enabled();
 					}
 					osSemaphoreRelease(IdleMotor1SemHandle);
 				}
@@ -460,9 +473,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				else
 				{
 					// if the motor stop is currently disabled, enable it so that idle throttle stops
-					if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+					if (dshot_get_motor_one_stop() == MTRSTP_DISABLED)
 					{
-						switch_motor_stop_enabled();
+						switch_motor_one_stop_enabled();
 					}
 
 					osMessageQueuePut(DShotWriteMotor1_QueueHandle, &motor_value, 0, 0);
@@ -483,9 +496,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				// if the throttle value is 48, which is the lowest it can go, set the motor 2 to idle
 				if(motor_value == 48)
 				{
-					if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+					if (dshot_get_motor_two_stop() == MTRSTP_ENABLED)
 					{
-						switch_motor_stop_enabled();
+						switch_motor_two_stop_enabled();
 					}
 					osSemaphoreRelease(IdleMotor2SemHandle);
 				}
@@ -494,9 +507,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				else
 				{
 					// if the motor stop is currently disabled, enable it so that idle throttle stops
-					if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+					if (dshot_get_motor_two_stop() == MTRSTP_DISABLED)
 					{
-						switch_motor_stop_enabled();
+						switch_motor_two_stop_enabled();
 					}
 
 					osMessageQueuePut(DShotWriteMotor2_QueueHandle, &motor_value, 0, 0);
@@ -517,9 +530,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				// if the throttle value is 48, which is the lowest it can go, set the motor 3 to idle
 				if(motor_value == 48)
 				{
-					if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+					if (dshot_get_motor_three_stop() == MTRSTP_ENABLED)
 					{
-						switch_motor_stop_enabled();
+						switch_motor_three_stop_enabled();
 					}
 					osSemaphoreRelease(IdleMotor3SemHandle);
 				}
@@ -528,9 +541,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				else
 				{
 					// if the motor stop is currently disabled, enable it so that idle throttle stops
-					if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+					if (dshot_get_motor_three_stop() == MTRSTP_DISABLED)
 					{
-						switch_motor_stop_enabled();
+						switch_motor_three_stop_enabled();
 					}
 
 					osMessageQueuePut(DShotWriteMotor3_QueueHandle, &motor_value, 0, 0);
@@ -551,9 +564,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				// if the throttle value is 48, which is the lowest it can go, set the motor 4 to idle
 				if(motor_value == 48)
 				{
-					if (dshot_get_motor_stop() == MTRSTP_ENABLED)
+					if (dshot_get_motor_four_stop() == MTRSTP_ENABLED)
 					{
-						switch_motor_stop_enabled();
+						switch_motor_four_stop_enabled();
 					}
 					osSemaphoreRelease(IdleMotor4SemHandle);
 				}
@@ -562,9 +575,9 @@ BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len)
 				else
 				{
 					// if the motor stop is currently disabled, enable it so that idle throttle stops
-					if (dshot_get_motor_stop() == MTRSTP_DISABLED)
+					if (dshot_get_motor_four_stop() == MTRSTP_DISABLED)
 					{
-						switch_motor_stop_enabled();
+						switch_motor_four_stop_enabled();
 					}
 
 					osMessageQueuePut(DShotWriteMotor4_QueueHandle, &motor_value, 0, 0);

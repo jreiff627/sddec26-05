@@ -127,6 +127,7 @@ typedef enum
 {
 	MTRSTP_DISABLED,
 	MTRSTP_ENABLED,
+	MTRSTP_MIXED,
 } motor_stop_enabled_e;
 
 /* Functions */
@@ -142,13 +143,24 @@ void enable_UART_telemetry();
 void disable_UART_telemetry();
 void switch_motor_direction();
 void zero_throttle();
-void dshot_idle_motor();
-void switch_motor_stop_enabled();
+void dshot_idle_motor_one();
+void dshot_idle_motor_two();
+void dshot_idle_motor_three();
+void dshot_idle_motor_four();
+void switch_motor_stop_enabled(motor_stop_enabled_e enabled);
+void switch_motor_one_stop_enabled();
+void switch_motor_two_stop_enabled();
+void switch_motor_three_stop_enabled();
+void switch_motor_four_stop_enabled();
 
 uint32_t dshot_get_type();
 uint32_t dshot_get_max_pid_loop_frequency();
 uint32_t dshot_get_motor_direction();
 uint32_t dshot_get_motor_stop();
+uint32_t dshot_get_motor_one_stop();
+uint32_t dshot_get_motor_two_stop();
+uint32_t dshot_get_motor_three_stop();
+uint32_t dshot_get_motor_four_stop();
 uint32_t dshot_get_idle_percentage();
 
 #endif /* DSHOT_H */

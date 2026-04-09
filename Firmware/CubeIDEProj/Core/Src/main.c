@@ -1121,7 +1121,7 @@ void Start_Idle_Motor1_Task(void *argument)
 			  break;
 		  }
 
-		  dshot_idle_motor();
+		  dshot_idle_motor_one();
 		  osDelay(60);
 	  }
   }
@@ -1151,7 +1151,7 @@ void Start_Idle_Motor2_Task(void *argument)
 			  break;
 		  }
 
-		  dshot_idle_motor();
+		  dshot_idle_motor_two();
 		  osDelay(60);
 	  }
   }
@@ -1181,7 +1181,7 @@ void Start_Idle_Motor3_Task(void *argument)
 			  break;
 		  }
 
-		  dshot_idle_motor();
+		  dshot_idle_motor_three();
 		  osDelay(60);
 	  }
   }
@@ -1211,7 +1211,7 @@ void Start_Idle_Motor4_Task(void *argument)
 			  break;
 		  }
 
-		  dshot_idle_motor();
+		  dshot_idle_motor_four();
 		  osDelay(60);
 	  }
   }

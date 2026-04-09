@@ -18,6 +18,10 @@ static telemetry_enabled_e telemetry_enabled;
 static max_pid_loop_frequency_e max_pid_loop_frequency;
 static motor_direction_e motor_direction;
 static motor_stop_enabled_e motor_stop_enabled;
+static motor_stop_enabled_e motor_one_stop_enabled;
+static motor_stop_enabled_e motor_two_stop_enabled;
+static motor_stop_enabled_e motor_three_stop_enabled;
+static motor_stop_enabled_e motor_four_stop_enabled;
 
 /* Static functions */
 // dshot init
@@ -55,6 +59,10 @@ void dshot_init(dshot_type_e dshot_type)
 	telemetry_enabled = TELEM_DISABLE;
 	motor_direction = DEFAULT_DIRECTION;
 	motor_stop_enabled = MTRSTP_DISABLED;
+	motor_one_stop_enabled = MTRSTP_DISABLED;
+	motor_two_stop_enabled = MTRSTP_DISABLED;
+	motor_three_stop_enabled = MTRSTP_DISABLED;
+	motor_four_stop_enabled = MTRSTP_DISABLED;
 
 	dshot_set_timer(dshot_type);
 	dshot_put_tc_callback_function();
@@ -159,25 +167,202 @@ void switch_motor_direction()
 
 }
 
-
-void dshot_idle_motor()
+void dshot_idle_motor_one()
 {
-	uint16_t motor_values[] = {DSHOT_STATIC_IDLE_THROTTLE_VALUE, DSHOT_STATIC_IDLE_THROTTLE_VALUE, DSHOT_STATIC_IDLE_THROTTLE_VALUE, DSHOT_STATIC_IDLE_THROTTLE_VALUE};
-	dshot_write(motor_values);
+	dshot_write_motor_one(DSHOT_STATIC_IDLE_THROTTLE_VALUE);
 }
 
-void switch_motor_stop_enabled()
+void dshot_idle_motor_two()
+{
+	dshot_write_motor_two(DSHOT_STATIC_IDLE_THROTTLE_VALUE);
+}
+
+void dshot_idle_motor_three()
+{
+	dshot_write_motor_three(DSHOT_STATIC_IDLE_THROTTLE_VALUE);
+}
+
+void dshot_idle_motor_four()
+{
+	dshot_write_motor_four(DSHOT_STATIC_IDLE_THROTTLE_VALUE);
+}
+
+void switch_motor_stop_enabled(motor_stop_enabled_e enabled)
 {
 	// If motor stop is currently enabled, disable it
-	if (motor_stop_enabled)
+	if (enabled == MTRSTP_ENABLED)
+	{
+		motor_stop_enabled = MTRSTP_ENABLED;
+		motor_one_stop_enabled = MTRSTP_ENABLED;
+		motor_two_stop_enabled = MTRSTP_ENABLED;
+		motor_three_stop_enabled = MTRSTP_ENABLED;
+		motor_four_stop_enabled = MTRSTP_ENABLED;
+	}
+
+	// If motor stop is currently disable, enabled it
+	else
 	{
 		motor_stop_enabled = MTRSTP_DISABLED;
+		motor_one_stop_enabled = MTRSTP_DISABLED;
+		motor_two_stop_enabled = MTRSTP_DISABLED;
+		motor_three_stop_enabled = MTRSTP_DISABLED;
+		motor_four_stop_enabled = MTRSTP_DISABLED;
+	}
+}
+
+void switch_motor_one_stop_enabled()
+{
+	// If motor stop for motor one is currently enabled, disable it
+	if (motor_one_stop_enabled)
+	{
+		// if all the motors are currently stopped, and just motor 1 is idled, the the overall motors stop state becomes mixed
+		if (motor_stop_enabled == MTRSTP_ENABLED)
+		{
+			motor_stop_enabled = MTRSTP_MIXED;
+		}
+
+		motor_one_stop_enabled = MTRSTP_DISABLED;
+
+		// if by disabling motor 1, all the motors are now disabled, the overall motor state becomes disabled
+		if ((motor_one_stop_enabled | motor_two_stop_enabled | motor_three_stop_enabled | motor_four_stop_enabled) == 0)
+		{
+			motor_stop_enabled = MTRSTP_DISABLED;
+		}
 	}
 
 	// Else enabled it
 	else
 	{
-		motor_stop_enabled = MTRSTP_ENABLED;
+		// if all the motors are currently idled, and just motor 1 is stopped, the the overall motors stop state becomes mixed
+		if (motor_stop_enabled == MTRSTP_DISABLED)
+		{
+			motor_stop_enabled = MTRSTP_MIXED;
+		}
+
+		motor_one_stop_enabled = MTRSTP_ENABLED;
+
+		// if by enabling motor 1, all the motors are now enabled, the overall motor state becomes enabled
+		if ((motor_one_stop_enabled & motor_two_stop_enabled & motor_three_stop_enabled & motor_four_stop_enabled) == 1)
+		{
+			motor_stop_enabled = MTRSTP_ENABLED;
+		}
+	}
+}
+
+void switch_motor_two_stop_enabled()
+{
+	// If motor stop for motor two is currently enabled, disable it
+	if (motor_two_stop_enabled)
+	{
+		// if all the motors are currently stopped, and just motor 2 is idled, the the overall motors stop state becomes mixed
+		if (motor_stop_enabled == MTRSTP_ENABLED)
+		{
+			motor_stop_enabled = MTRSTP_MIXED;
+		}
+
+		motor_two_stop_enabled = MTRSTP_DISABLED;
+
+		// if by disabling motor 2, all the motors are now disabled, the overall motor state becomes disabled
+		if ((motor_one_stop_enabled | motor_two_stop_enabled | motor_three_stop_enabled | motor_four_stop_enabled) == 0)
+		{
+			motor_stop_enabled = MTRSTP_DISABLED;
+		}
+	}
+
+	// Else enabled it
+	else
+	{
+		// if all the motors are currently idled, and just motor 2 is stopped, the the overall motors stop state becomes mixed
+		if (motor_stop_enabled == MTRSTP_DISABLED)
+		{
+			motor_stop_enabled = MTRSTP_MIXED;
+		}
+
+		motor_two_stop_enabled = MTRSTP_ENABLED;
+
+		// if by enabling motor 2, all the motors are now enabled, the overall motor state becomes enabled
+		if ((motor_one_stop_enabled & motor_two_stop_enabled & motor_three_stop_enabled & motor_four_stop_enabled) == 1)
+		{
+			motor_stop_enabled = MTRSTP_ENABLED;
+		}
+	}
+}
+
+void switch_motor_three_stop_enabled()
+{
+	// If motor stop for motor three is currently enabled, disable it
+	if (motor_three_stop_enabled)
+	{
+		// if all the motors are currently stopped, and just motor 3 is idled, the the overall motors stop state becomes mixed
+		if (motor_stop_enabled == MTRSTP_ENABLED)
+		{
+			motor_stop_enabled = MTRSTP_MIXED;
+		}
+
+		motor_three_stop_enabled = MTRSTP_DISABLED;
+
+		// if by disabling motor 3, all the motors are now disabled, the overall motor state becomes disabled
+		if ((motor_one_stop_enabled | motor_two_stop_enabled | motor_three_stop_enabled | motor_four_stop_enabled) == 0)
+		{
+			motor_stop_enabled = MTRSTP_DISABLED;
+		}
+	}
+
+	// Else enabled it
+	else
+	{
+		// if all the motors are currently idled, and just motor 3 is stopped, the the overall motors stop state becomes mixed
+		if (motor_stop_enabled == MTRSTP_DISABLED)
+		{
+			motor_stop_enabled = MTRSTP_MIXED;
+		}
+
+		motor_three_stop_enabled = MTRSTP_ENABLED;
+
+		// if by enabling motor 3, all the motors are now enabled, the overall motor state becomes enabled
+		if ((motor_one_stop_enabled & motor_two_stop_enabled & motor_three_stop_enabled & motor_four_stop_enabled) == 1)
+		{
+			motor_stop_enabled = MTRSTP_ENABLED;
+		}
+	}
+}
+
+void switch_motor_four_stop_enabled()
+{
+	// If motor stop for motor four is currently enabled, disable it
+	if (motor_four_stop_enabled)
+	{
+		// if all the motors are currently stopped, and just motor 4 is idled, the the overall motors stop state becomes mixed
+		if (motor_stop_enabled == MTRSTP_ENABLED)
+		{
+			motor_stop_enabled = MTRSTP_MIXED;
+		}
+
+		motor_four_stop_enabled = MTRSTP_DISABLED;
+
+		// if by disabling motor 4, all the motors are now disabled, the overall motor state becomes disabled
+		if ((motor_one_stop_enabled | motor_two_stop_enabled | motor_three_stop_enabled | motor_four_stop_enabled) == 0)
+		{
+			motor_stop_enabled = MTRSTP_DISABLED;
+		}
+	}
+
+	// Else enabled it
+	else
+	{
+		// if all the motors are currently idled, and just motor 4 is stopped, the the overall motors stop state becomes mixed
+		if (motor_stop_enabled == MTRSTP_DISABLED)
+		{
+			motor_stop_enabled = MTRSTP_MIXED;
+		}
+
+		motor_four_stop_enabled = MTRSTP_ENABLED;
+
+		// if by enabling motor 4, all the motors are now enabled, the overall motor state becomes enabled
+		if ((motor_one_stop_enabled & motor_two_stop_enabled & motor_three_stop_enabled & motor_four_stop_enabled) == 1)
+		{
+			motor_stop_enabled = MTRSTP_ENABLED;
+		}
 	}
 }
 
@@ -201,6 +386,26 @@ uint32_t dshot_get_motor_direction()
 uint32_t dshot_get_motor_stop()
 {
 	return motor_stop_enabled;
+}
+
+uint32_t dshot_get_motor_one_stop()
+{
+	return motor_one_stop_enabled;
+}
+
+uint32_t dshot_get_motor_two_stop()
+{
+	return motor_two_stop_enabled;
+}
+
+uint32_t dshot_get_motor_three_stop()
+{
+	return motor_three_stop_enabled;
+}
+
+uint32_t dshot_get_motor_four_stop()
+{
+	return motor_four_stop_enabled;
 }
 
 uint32_t dshot_get_idle_percentage()
