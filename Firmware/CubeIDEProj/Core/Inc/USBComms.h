@@ -13,8 +13,12 @@
 //includes//////////////
 
 #include "cJSON.h"
-#include "usbd_cdc_if.h"
 #include "CRC.h"
+#include <string.h>
+#include <stdlib.h>
+#include "tusb.h"
+#include "cmsis_os.h"
+#include "main.h"
 
 
 //Variables/////////////
@@ -48,21 +52,10 @@ typedef enum
 	e_GetPowerStatemAhUsed =  		0x800Cu,
 	e_GetPowerStateCurrentDraw =	0x800Du,
 
-	//IMU functions
-	e_GetRoll =				0x8010u,
-	e_GetPitch = 			0x8011u,
-	e_GetYaw =  			0x8012u,
-	e_GetQuaternionW =		0x8013u,
-	e_GetQuaternionX =		0x8014u,
-	e_GetQuaternionY = 		0x8015u,
-	e_GetQuaternionZ =  	0x8016u,
-	e_GetHeading =			0x8017u,
-	e_SetGyroCal =			0x5018u,
-	e_SetAccelCal =			0x5019u,
-	e_SetMagCal =			0x501Au,
-	e_SendPageData = 		0x801Bu,
+	//Second COM port streaming
+	e_StartQuaternionStream	=			0x8500u,
+	e_StopQuaternionStream	=			0x8501u,
 
-	//UPDATE DOCUMENTATION
 
 
 } RecieveMessageType;
@@ -92,21 +85,27 @@ typedef enum
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
-	//IMU functions
-	e_ResGetRoll =				0x5010u,
-	e_ResGetPitch = 			0x5011u,
-	e_ResGetYaw =  				0x5012u,
-	e_ResGetQuaternionW =		0x5013u,
-	e_ResGetQuaternionX =		0x5014u,
-	e_ResGetQuaternionY = 		0x5015u,
-	e_ResGetQuaternionZ =  		0x5016u,
-	e_ResGetHeading =			0x5017u,
-	e_ResSetGyroCal =			0x5018u,
-	e_ResSetAccelCal =			0x5019u,
-	e_ResSetMagCal =			0x501Au,
-	e_ResSendPageData = 		0x501Bu,
+	//Second COM port streaming
+	e_ResStartQuaternionStream	=		0x5500u,
+	e_ResStopQuaternionStream	=		0x5501u,
 
 } ResponseMessageType;
+
+typedef enum
+{
+	//handshake command
+	e_GetStreamingConnection	=		0x2000u,
+	e_QuaternionData =					0x2001u,
+
+} StreamingMessageType;
+
+typedef enum
+{
+	//handshake command
+	e_ResGetStreamingConnection	=		    0x4000u,
+	e_ResQuaternionData =					0x4001u,
+
+} StreamingResponseMessageType;
 
 
 //Enum to define the message error detected
@@ -124,9 +123,18 @@ typedef enum
 	e_FALSE,
 } BOOL;
 
+typedef enum
+{
+	e_Streaming,
+	e_NotStreaming,
+} QuaternionStreamState;
+
 //prototypes///////////////
 
-BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len);
+BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf);
+BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf);
+QuaternionStreamState USBComms_GetStreamingState();
+BOOL USBComms_SendQuaterions(cJSON *ResponseJSON);
 
 
 #endif /* USBCOMMS_H_ */
