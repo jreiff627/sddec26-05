@@ -328,6 +328,7 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "SetMotorTwoThrottle") == 0) return 0x8409;
     if(strcmp(command, "SetMotorThreeThrottle") == 0) return 0x840A;
     if(strcmp(command, "SetMotorFourThrottle") == 0) return 0x840B;
+    if(strcmp(command, "SetMotorThrottleMaster") == 0) return 0x840F;
 
     //Motor Control
     if(strcmp(command, "SetMotorControlEnable") == 0) return 0x840C;
