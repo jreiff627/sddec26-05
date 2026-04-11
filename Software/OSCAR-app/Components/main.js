@@ -28,13 +28,17 @@
  *    -> USB Hardware
  *    -> back up the chain to the UI
  */
+
+
+//#region Imports & Path Setup
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const { Worker } = require('worker_threads');
 
 const isDev = !app.isPackaged;
 
-//Updated so it will work after the app is installed
+//Get the loaction of the native addon depending on if the app is
+  //in dev mode or packaged.
 const addonPath = isDev
   ? path.join(__dirname, '../build/Release/serial_addon.node')
   : path.join(process.resourcesPath, 'app.asar.unpacked/build/Release/serial_addon.node');
@@ -46,13 +50,26 @@ const workerPath = path.join(__dirname, 'addonWorker.js');
 //To handle app install and uninstalled
 const { spawn } = require('child_process');
 
+//#endregion
+
+//#region Squirrel Installer Handling
+
+/**
+ * handles lifecycle events (mostly just installing for now - 
+ *  will hopefully later implement better update and uninstall
+ *  functionalities)
+ * Must handle the events at startup
+ * @returns 
+ */
 function handleSquirrelEvent() {
+  //If there are no squirrel events, launch app normally
   if (process.argv.length === 1) return false;
 
   const squirrelEvent = process.argv[1];
   const exeName = path.basename(process.execPath);
   const updateExe = path.resolve(path.dirname(process.execPath), '..', 'Update.exe');
 
+  //Helper to invoke squirrelts update ability
   const spawnUpdate = (args) => {
     try {
       return spawn(updateExe, args, { detached: true });
@@ -61,19 +78,23 @@ function handleSquirrelEvent() {
     }
   };
 
+
   switch (squirrelEvent) {
     case '--squirrel-install':
     case '--squirrel-updated':
+      //Create a desktop/start menu shortcut after install or update
       spawnUpdate(['--createShortcut', exeName]);
       setTimeout(app.quit, 1000);
       return true;
 
     case '--squirrel-uninstall':
+      //Remove shortcuts when the user uninstalls the app
       spawnUpdate(['--removeShortcut', exeName]);
       setTimeout(app.quit, 1000);
       return true;
 
     case '--squirrel-obsolete':
+      //This version is updating. Quit app
       app.quit();
       return true;
   }
@@ -81,17 +102,25 @@ function handleSquirrelEvent() {
   return false;
 }
 
+//Exit early if launch is part of install/uninstall 
 if (handleSquirrelEvent()) {
   return;
 }
 
+//#endregion
+
+//#region Addon Worker Thread
 let addonWorker = null;
+//requestID
 let pendingRequests = new Map();
+//Increasing ID for request/response matching
 let requestId = 0;
 
-// Stream worker - dedicated to getNextStreamPacket polling only
-let streamWorker = null;
-
+/**
+ * Creates an addon worker if it does not exist yet. On error
+ *  resets the worker so it will be recreated on next call
+ * @returns addon worker
+ */
 function getWorker() {
   if (addonWorker) return addonWorker;
 
@@ -109,20 +138,48 @@ function getWorker() {
 
   addonWorker.on('error', (err) => {
     console.error("Worker error:", err);
+    //Fail all in-flight requests so callers do not hang
     for (const [id, resolve] of pendingRequests) {
       resolve({ error: err.message });
     }
     pendingRequests.clear();
+    //Will be recreated in next runAddonInWorker() call
     addonWorker = null;
   });
 
   return addonWorker;
 }
 
+/**
+ * Sends a method call to the addon worker and returns a promise
+ *  to resolve the worker's response
+ * @param {string} method - The addon method name to invoke
+ * @param {Array} args - args to pass to the addon method
+ */
+function runAddonInWorker(method, args) {
+  return new Promise((resolve) => {
+    const id = requestId++;
+    pendingRequests.set(id, resolve);
+    getWorker().postMessage({ id, method, args });
+  });
+}
+
+//#endregion
+
+
+//#region Stream Worker Thread
+
+// Stream worker - dedicated to getNextStreamPacket polling only
+let streamWorker = null;
 
 // Separate tracking for stream worker requests
 let streamPendingRequests = new Map();
 
+/**
+ * Returns a stream worker. Creates it if it does not exist yet
+ * The stream worker is terminated/nulled in stopStreaming() so 
+ *  this function will recreate it if streaming is restarted
+ */
 function getStreamWorker() {
   if (streamWorker) return streamWorker;
 
@@ -146,6 +203,12 @@ function getStreamWorker() {
   return streamWorker;
 }
 
+/**
+ * Sends a method to the stream worker and returns promise to resolve
+ *  with the workers response
+ * @param {string} method - The addon method name to invoke
+ * @param {Array} args - args to pass to the addon method
+ */
 function runInStreamWorker(method, args) {
   return new Promise((resolve) => {
     const id = requestId++;
@@ -154,53 +217,73 @@ function runInStreamWorker(method, args) {
   });
 }
 
-function runAddonInWorker(method, args) {
-  return new Promise((resolve) => {
-    const id = requestId++;
-    pendingRequests.set(id, resolve);
-    getWorker().postMessage({ id, method, args });
-  });
-}
+//#endregion
 
+//#region IPC Handlers
+
+/**
+ * Fetches current page drone values and poopulates UI
+ */
 ipcMain.handle("populateAll", async (event, command) => {
   return await runAddonInWorker("populateAll", [command]);
 });
 
+/**
+ * Sends an updated value for a single parameter
+ */
 ipcMain.handle("updateValue", async (event, command, payload) => {
   return await runAddonInWorker("updateValue", [command, payload]);
 });
 
+//Calling streamPollInterval() sets polling = false which will stop the loop
 let streamPollInterval = null;
 let mainWindow = null; // save a reference when window is created
 
+/**
+ * Starts streaming from the drone and begins polling for packets
+ * Each packet received is pushed to the rendered via streamData channel
+ */
 ipcMain.handle("startStreaming", async (event, command) => {
   const result = await runAddonInWorker("startStreaming", [command]);
+
+  //Capture the sender window
   const senderWindow = BrowserWindow.fromWebContents(event.sender);
 
   let polling = true;
 
+  //Recursive poll. Waits for each packet before scheduling the next
   async function poll() {
     if (!polling) return;
     const packet = await runInStreamWorker("getNextStreamPacket", []);
     if (packet && senderWindow) {
       senderWindow.webContents.send("streamData", packet);
     }
+
+    //~60 fps
     setTimeout(poll, 16);
   }
 
-  // Store the stop function so stopStreaming can cancel it
+  // Exposing a stop handle so stopStreaming can cleanly cancel loop
   streamPollInterval = () => { polling = false; };
 
   poll();
   return result;
 });
 
+
+/**
+ * Stops the stream poll loop.
+ * terminates the stream worker
+ * Send stop command to addon
+ */
 ipcMain.handle("stopStreaming", async () => {
+  //Cancel the poll loop before terminating worker - prevents orpahns
   if (streamPollInterval) {
     streamPollInterval(); // call the stop function
     streamPollInterval = null;
   }
 
+  //terminate the stream worker - will be recreated when streaming triggers again
   if (streamWorker) {
     streamWorker.terminate();
     streamWorker = null;
@@ -209,18 +292,29 @@ ipcMain.handle("stopStreaming", async () => {
   return await runAddonInWorker("stopStreaming", []);
 });
 
+//#endregion
+
+
+//#region Window Creation
+
+/**
+ * Creates the main BrowserWindow with strict Content
+ *  secutiry policy and context isolation enabled to 
+ *  prevent renderer code from accessing Node APIs
+ */
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: false
+      contextIsolation: true, //Isolates renderer from main-process APIs
+      nodeIntegration: false, //Rendered cannot require() node modules
+      sandbox: false          //Needed to allow preload scritp access
     }
   });
 
+  //Apply CSP headers to all responses to restrict resource loading origins
   const { session } = require('electron');
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     callback({
@@ -236,10 +330,18 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, '../HTML/index.html'));
 }
 
+//#endregion
+
+
+//#region App Lifecycle
+
+
 app.whenReady().then(() => {
   // Inject DLL directory into PATH so libserialport can be found
   process.env.PATH = path.dirname(addonPath) + ';' + process.env.PATH;
 
+
+  //Pre-warn the worker so the COM port handshake happens at startup
   try {
     getWorker();
   } catch (err) {
@@ -247,11 +349,21 @@ app.whenReady().then(() => {
   }
 
   createWindow();
+
+  //Only applies to macOS - backend will not work on MacOS but leaving 
+    //this here as a precaution. Re-creates the window when the dock icon
+    //is clickec and no windows are open
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
+
+//Quit the app when all windows are closed, except macOS because they
+  //conventionally leave apps active until explicitly quit for some reason
+  //Should not run app on macOS as backend is only functional on windows
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
+
+//#endregion
