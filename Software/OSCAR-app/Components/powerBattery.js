@@ -24,8 +24,15 @@
  *    ipcMain.handle() (main.js) -> Worker Thread -> C Addon -> USB Hardware
  */
 
+//#region Reading and Writing Page Elements Helpers
 
 
+/**
+ * Sets a <select> element's value by matching agains option display text
+ *  rather than option value
+ * @param {HTMLSelectElement} selectEl - The dropdown to update
+ * @param {string} text - The visible option text to select
+ */
 function setDropdownByText(selectEl, text) {
     for (let option of selectEl.options) {
         if (option.text === text) {
@@ -36,6 +43,11 @@ function setDropdownByText(selectEl, text) {
     console.warn("No matching option for:", text, "in", selectEl.id);
 }
 
+/**
+ * Populates all [data-setting] form fields with values from backend. Selects
+ *  are matched by display text.
+ * @param {Object} data - Key/value map of setting names to current values
+ */
 function populateSettings(data) {
     if (!data) return;
     document.querySelectorAll("[data-setting]").forEach(el => {
@@ -50,6 +62,11 @@ function populateSettings(data) {
     });
 }
 
+/**
+ * updates all data-telemetry display elements with live values from backend
+ * Boolean (T/F) are rendered as Yes/No
+ * @param {Object} data - Key/value map of telemetry names to their current values
+ */
 function updateTelemetry(data) {
     if (!data) return;
     document.querySelectorAll("[data-telemetry]").forEach(el => {
@@ -67,8 +84,17 @@ function updateTelemetry(data) {
     });
 }
 
+//#endregion
 
-// Debounce helper - waits until user stops firing events for `delay` ms
+
+//#region Debounce Functionality
+
+/**
+ * Returns debounced version of fn that only fires after the user has stopped
+ *  calling if for 'delay' ms. used to prevent rapid input events (holding arrow key)
+ * @param {Function} fn - The function to debounce
+ * @param {number} delay - ms delay before fn is invoked
+ */
 function debounce(fn, delay) {
   let timer = null;
   return function(...args) {
@@ -77,22 +103,37 @@ function debounce(fn, delay) {
   };
 }
 
+
+//#endregion
+
+
+//#region Change Listeners
+
+/**
+ * Attaches a debounces change listener to every data-setting field
+ */
 function attachUpdateListeners() {
   const fields = document.querySelectorAll("[data-setting]");
 
   fields.forEach(el => {
+    //Each element gets its own debounced instance so timers don't shar state
     const debouncedUpdate = debounce(sendUpdate, 300); // 300ms after last change
-
     el.addEventListener("change", () => {
       debouncedUpdate(el);
     })
   });
 }
 
+/**
+ * Sends an updated field value to tbackend. Skips call if the value has
+ *  not changed since last send
+ * @param {HTMLElement} element - The changed data-setting element
+ */
 async function sendUpdate(element) {
   const settingKey = element.dataset.setting;
   const newValue = element.value;
 
+  //Skip if the value is unchanged
   if (element.dataset.lastValue === newValue) return;
   element.dataset.lastValue = newValue;
 
@@ -108,6 +149,16 @@ async function sendUpdate(element) {
   console.log("Update response:", response);
 }
 
+//#endregion
+
+
+//#region Backend & Page Population & initialization
+
+/**
+ * Fetches current state from backend and populates the page.
+ * Displays an error modal if the backend is unavailable or
+ * returns error
+ */
 async function refreshBackendStatus() {
   if (!window.backendAPI) {
     console.error("Backend API not available!");
@@ -127,7 +178,9 @@ async function refreshBackendStatus() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  refreshBackendStatus();
-  attachUpdateListeners();
+  refreshBackendStatus(); //Fetch page state
+  attachUpdateListeners();//set up change handlers for form fields
 });
+
+//#endregion
 
