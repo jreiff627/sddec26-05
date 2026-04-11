@@ -274,6 +274,156 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 
+			//------------------------------- CONFIGURATION PAGE CASES -------------------------------
+			case(e_GetConfigPageData):
+			{
+				//create the over-arching JSON object
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ConfigurationPage", "Initial Values");
+
+				//create the JSON object that will hold all the data
+				cJSON* ConfigurationJSON = cJSON_CreateObject();
+
+				//create Num Data
+				cJSON* GyroUpFreqJSONValue = cJSON_CreateNumber(2000);  //FIXME DUMMY DATA
+				cJSON* PIDLoopFreqJSONValue = cJSON_CreateNumber(8000);  //FIXME DUMMY DATA
+				cJSON* AccelEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
+				cJSON* BarEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
+				cJSON* MagEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
+				cJSON* RollDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+				cJSON* PitchDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+				cJSON* YawDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+				cJSON* GPSEnabledJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+
+				cJSON_AddItemToObject(ConfigurationJSON, "GyroUpFreq", GyroUpFreqJSONValue); 	//GyroUpFreq
+				cJSON_AddItemToObject(ConfigurationJSON, "PIDLoopFreq", PIDLoopFreqJSONValue); 	//PIDLoopFreq
+				cJSON_AddItemToObject(ConfigurationJSON, "AccelEnabled", AccelEnabledJSONValue); //AccelEnabled
+				cJSON_AddItemToObject(ConfigurationJSON, "BarEnabled", BarEnabledJSONValue); //BarEnabled
+				cJSON_AddItemToObject(ConfigurationJSON, "MagEnabled", MagEnabledJSONValue); //MagEnabled
+				cJSON_AddItemToObject(ConfigurationJSON, "RollDegCal", RollDegCalJSONValue); 	//RollDegCal
+				cJSON_AddItemToObject(ConfigurationJSON, "PitchDegCal", PitchDegCalJSONValue); 	//PitchDegCal
+				cJSON_AddItemToObject(ConfigurationJSON, "YawDegCal", YawDegCalJSONValue); 	//YawDegCal
+				cJSON_AddStringToObject(ConfigurationJSON, "MagAlign", "default"); //MagAlign
+				cJSON_AddStringToObject(ConfigurationJSON, "PilotName", "PilotyMcPilotFace"); //PilotName
+				cJSON_AddStringToObject(ConfigurationJSON, "DroneName", "DronyMcDroneFace"); //DroneName
+				cJSON_AddItemToObject(ConfigurationJSON, "GPSEnabled", GPSEnabledJSONValue); 	//GPSEnabled
+
+				//add to over-arching JSON object
+				cJSON_AddItemToObject(ResponseJSON, "ConfigurationPageValues", ConfigurationJSON);
+				ResponseCmd = e_ResGetConfigPageData;
+				break;
+			}
+
+			case (e_GetGyroUpdateFreq):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "GyroUpFreq", "Done");
+				ResponseCmd = e_ResGetGyroUpdateFreq;
+				break;
+			}
+
+			case (e_GetMaxPIDLoopUpdateFreq):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "PIDLoopFreq", "Done");
+				ResponseCmd = e_ResGetMaxPIDLoopUpdateFreq;
+				break;
+			}
+
+			case (e_GetAccelEnable):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "AccelEnabled", "Done");
+				ResponseCmd = e_ResGetAccelEnable;
+				break;
+			}
+
+			case (e_GetBarometerEnable):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "BarEnabled", "Done");
+				ResponseCmd = e_ResGetBarometerEnable;
+				break;
+			}
+
+			case (e_GetMagEnable):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "MagEnabled", "Done");
+				ResponseCmd = e_ResGetMagEnable;
+				break;
+			}
+
+			case (e_GetRollDeg):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "RollDegCal", "Done");
+				ResponseCmd = e_ResGetRollDeg;
+				break;
+			}
+
+			case (e_GetPitchDeg):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "PitchDegCal", "Done");
+				ResponseCmd = e_ResGetPitchDeg;
+				break;
+			}
+
+			case (e_GetYawDeg):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "YawDegCal", "Done");
+				ResponseCmd = e_ResGetYawDeg;
+				break;
+			}
+
+			case (e_GetMagAlign):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "MagAlign", "Done");
+				ResponseCmd = e_ResGetMagAlign;
+				break;
+			}
+
+			case (e_GetPilotName):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "PilotName", "Done");
+				ResponseCmd = e_ResGetPilotName;
+				break;
+			}
+
+			case (e_GetDroneName):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "DroneName", "Done");
+				ResponseCmd = e_ResGetDroneName;
+				break;
+			}
+
+			case (e_GetGPSEnabled):
+			{
+				//FIXME Process Data
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "GPSEnabled", "Done");
+				ResponseCmd = e_ResGetGPSEnabled;
+				break;
+			}
+
+
+			//------------------------------- END CONFIGURATION PAGES -------------------------------
 			case(e_StartQuaternionStream):
 			{
 				CurrentState = e_Streaming;
