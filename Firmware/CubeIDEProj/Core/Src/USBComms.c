@@ -390,7 +390,7 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
-				ResponseCmd = e_ResGetConnection;
+				ResponseCmd = e_ResGetStreamingConnection;
 				break;
 			}
 
@@ -466,7 +466,7 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 {
 
-	StreamingResponseMessageType QuaternionCmd = e_QuaternionData;
+	StreamingResponseMessageType QuaternionCmd = e_ResQuaternionData;
 	char *JSONAsString;
 	size_t JSONLen;
 	uint16_t CRC_Calculation = 0u;
