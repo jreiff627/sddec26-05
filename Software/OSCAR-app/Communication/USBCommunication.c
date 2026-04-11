@@ -328,6 +328,7 @@ unsigned short map_command(const char* command){
     if(strcmp(command, "SetMotorTwoThrottle") == 0) return 0x8409;
     if(strcmp(command, "SetMotorThreeThrottle") == 0) return 0x840A;
     if(strcmp(command, "SetMotorFourThrottle") == 0) return 0x840B;
+    if(strcmp(command, "SetMotorThrottleMaster") == 0) return 0x840F;
 
     //Motor Control
     if(strcmp(command, "SetMotorControlEnable") == 0) return 0x840C;
@@ -427,7 +428,8 @@ static int is_error_result(const char* result) {
 int find_com_port(unsigned short handshake_header,
                   unsigned short expected_ack,
                   char *out_port_name,
-                  size_t max_len){
+                  size_t max_len,
+                  const char* skip_port){
     struct sp_port **port_list;
 
     if (sp_list_ports(&port_list) != SP_OK) {
@@ -439,6 +441,11 @@ int find_com_port(unsigned short handshake_header,
 
         struct sp_port *port = port_list[i];
         const char *port_name = sp_get_port_name(port);
+
+        if(skip_port && strcmp(port_name, skip_port) == 0){
+            printf("Skipping %s\n", port_name);
+            continue;
+        }
 
         printf("Testing %s...\n", port_name);
 
@@ -864,8 +871,8 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
     //Extract and valid response header
     unsigned short ack_header = (ack_buf[0] << 8) | ack_buf[1];
-    if ((ack_header & 0xF000) != 0x4000) {
-        printf("[STREAM] Unexpected ack header: %04X\n", ack_header);
+    if ((ack_header & 0xF000) != 0x2000) {
+        printf("[STREAM] Unexpected ack header: %02X\n", ack_header);
         sp_close(port);
         sp_free_port(port);
         return 1;
@@ -886,7 +893,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     stream_in_loop = 1;
 
 
-    // Data loop: read 0x4000 quaternion packets from stream port
+    // Data loop: read 0x2000 quaternion packets from stream port
     unsigned char buffer[1024];
 
     while (stream_running) {
@@ -910,8 +917,8 @@ DWORD WINAPI stream_thread(LPVOID arg) {
             break;
         }
         //Checking for valid response packet
-        if ((data_header & 0xF000) != 0x4000) {
-            printf("[STREAM] Unexpected data header: %04X\n", data_header);
+        if ((data_header & 0xF000) != 0x2000) {
+            printf("[STREAM] Unexpected data header: %02X\n", data_header);
             continue;
         }
 
@@ -1023,9 +1030,20 @@ int startStreaming(const char* command) {
 
     stream_header = header;
 
+
+     // Verify stream port. This will be where the data is streamed
+    if (!stream_port_verified) {
+        if (!find_com_port(0x4000, 0x2000, stream_port, sizeof(stream_port), verified_port)) {
+            printf("Stream port verification failed in startStreaming\n");
+            return 0;
+        }
+        stream_port_verified = 1;
+        printf("Stream port verified: %s\n", stream_port);
+    }
+
     // Make sure command port is verified first
     if (!port_verified) {
-        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
+        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
             printf("Command port verification failed in startStreaming\n");
             return 0;
         }
@@ -1033,15 +1051,6 @@ int startStreaming(const char* command) {
         printf("Command port verified: %s\n", verified_port);
     }
 
-    // Verify stream port. This will be where the data is streamed
-    if (!stream_port_verified) {
-        if (!find_com_port(0x4000, 0x5000, stream_port, sizeof(stream_port))) {
-            printf("Stream port verification failed in startStreaming\n");
-            return 0;
-        }
-        stream_port_verified = 1;
-        printf("Stream port verified: %s\n", stream_port);
-    }
 
     // Send start streaming command via the command port
     char* result = write_to_port(verified_port, header, NULL, 0);
@@ -1134,7 +1143,7 @@ char* populateAll(const char* command){
     }
 
     if (!port_verified) {
-        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
+        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
             printf("Port verification failed inside populateAll().\n");
             return strdup(NO_COM_PORT);
         }
@@ -1169,7 +1178,7 @@ char* updateValue(const char* command, const char *payload){
     }
 
     if (!port_verified) {
-        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port))) {
+        if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
             printf("Port verification failed inside updateValue().\n");
             return strdup(NO_COM_PORT);
         }
@@ -1207,7 +1216,8 @@ int main() {
             0x8000,        // Handshake header (GetConnection)
             0x5000,        // Expected ACK from firmware
             verified_port,
-            sizeof(verified_port))) 
+            sizeof(verified_port),
+            NULL)) 
     {
         printf("Device not found.\n");
         return 1;
