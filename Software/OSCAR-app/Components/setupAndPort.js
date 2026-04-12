@@ -260,11 +260,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   attachUpdateListeners();
 
   // Register listener
+  // window.backendAPI.onStreamData((packet) => {
+  //   console.log(Date.now(), "W:", packet.Quaternions?.W,
+  //     "X:", packet.Quaternions?.X,
+  //     "Y:", packet.Quaternions?.Y,
+  //     "Z:", packet.Quaternions?.Z);
+  // });
+  //Prints all not just W, X, Y, Z
   window.backendAPI.onStreamData((packet) => {
-    console.log(Date.now(), "W:", packet.Quaternions?.W,
-      "X:", packet.Quaternions?.X,
-      "Y:", packet.Quaternions?.Y,
-      "Z:", packet.Quaternions?.Z);
+    console.log(Date.now(), packet);
   });
 
   // start streaming

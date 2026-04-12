@@ -15,6 +15,21 @@ motorEnableToggle.addEventListener('change', () => {
 
 //#region Slider Functionality UI Section
 
+// Auto-disable Motor Stop when any throttle is adjusted
+function disableMotorStopIfNeeded() {
+  const motorStopEl = document.querySelector('[data-setting="motorStop"]');
+  if (!motorStopEl) return;
+
+  // Only act if Motor Stop is currently ON
+  if (!motorStopEl.checked) return;
+
+  motorStopEl.checked = false;
+  motorStopEl.dataset.lastValue = "0";
+
+  // Fire the backend update through your existing sendUpdate path
+  sendUpdate(motorStopEl);
+}
+
 // Enables live redouts from the sliders
 function bindSlider(sliderId, valId) {
   const slider = document.getElementById(sliderId);
@@ -33,13 +48,19 @@ bindSlider('SetMotorThreeThrottle', 'val3');
 bindSlider('SetMotorFourThrottle',  'val4');
 bindSlider('masterMotor',           'valMaster');
 
+['SetMotorOneThrottle', 'SetMotorTwoThrottle', 'SetMotorThreeThrottle', 'SetMotorFourThrottle'].forEach(id => {
+  document.getElementById(id).addEventListener('input', disableMotorStopIfNeeded);
+});
+
 // Drives all individual sliders
 document.getElementById('masterMotor').addEventListener('input', function () {
+  disableMotorStopIfNeeded();
   ['SetMotorOneThrottle', 'SetMotorTwoThrottle', 'SetMotorThreeThrottle', 'SetMotorFourThrottle'].forEach((id, i) => {
     document.getElementById(id).value = this.value;
     document.getElementById('val' + (i + 1)).textContent = this.value;
   });
 });
+
 
 //#endregion
 
@@ -221,7 +242,6 @@ function updateTelemetry(flat) {
  */
 function attachUpdateListeners() {
     document.querySelectorAll("[data-setting]").forEach(el => {
-        if (el.id === "masterMotor") return;
         const eventType = (el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
         const debouncedSend = debounce(() => sendUpdate(el), 300);
         el.addEventListener(eventType, debouncedSend);
