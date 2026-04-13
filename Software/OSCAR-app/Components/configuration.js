@@ -1,33 +1,33 @@
 function setDropdownByText(selectEl, text) {
-    for (let option of selectEl.options) {
-        if (option.text === text) {
-            selectEl.value = option.value;
-            return;
-        }
+  for (let option of selectEl.options) {
+    if (option.text === text) {
+      selectEl.value = option.value;
+      return;
     }
-    console.warn("No matching option for:", text, "in", selectEl.id);
+  }
+  console.warn("No matching option for:", text, "in", selectEl.id);
 }
 
 function populateSettings(data) {
-    if (!data) return;
-    document.querySelectorAll("[data-setting]").forEach(el => {
-        const key = el.dataset.setting;
-        if (data[key] !== undefined) {
-            if (el.tagName === "SELECT") {
-                setDropdownByText(el, String(data[key]));
-            } else if (el.type === "checkbox") {
-                el.checked = data[key] === true || data[key] === "True" || data[key] === "true";
-            } else {
-                el.value = String(data[key]);
-            }
-        }
-    });
+  if (!data) return;
+  document.querySelectorAll("[data-setting]").forEach(el => {
+    const key = el.dataset.setting;
+    if (data[key] !== undefined) {
+      if (el.tagName === "SELECT") {
+        setDropdownByText(el, String(data[key]));
+      } else if (el.type === "checkbox") {
+        el.checked = data[key] === true || data[key] === "True" || data[key] === "true";
+      } else {
+        el.value = String(data[key]);
+      }
+    }
+  });
 }
 
 // Debounce helper - waits until user stops firing events for `delay` ms
 function debounce(fn, delay) {
   let timer = null;
-  return function(...args) {
+  return function (...args) {
     clearTimeout(timer);
     timer = setTimeout(() => fn.apply(this, args), delay);
   };
@@ -47,7 +47,11 @@ function attachUpdateListeners() {
 
 async function sendUpdate(element) {
   const settingKey = element.dataset.setting;
-  const newValue = element.value;
+  var newValue = element.value;
+
+  if (element.type === "checkbox") {
+    newValue = element.checked ? "1" : "0";
+  }
 
   if (element.dataset.lastValue === newValue) return;
   element.dataset.lastValue = newValue;
@@ -60,7 +64,7 @@ async function sendUpdate(element) {
     showError(response.ERROR);
     return;
   }
-  
+
   console.log("Update response:", response);
 }
 
