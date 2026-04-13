@@ -1,33 +1,90 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'"
-    />
-    <meta
-      http-equiv="X-Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'"
-    />
-    <title>Home Page</title>
-    <link rel="stylesheet" href="../Styles/mainStyles.css">
-  </head>
-  <body>
 
-    <!-- Header section and Navigation bar -->
-    <div id="header">
-      <div id="nav-bar">
-        <nav>
-          <a href="index.html" class="active">Home</a>
-          <a href="setupAndPort.html">Setup</a>
-          <a href="configuration.html">Configuration</a>
-          <a href="powerBattery.html">Power & Battery</a>
-          <a href="motors.html">Motors</a>
-        </nav>
-      </div>
-      <h1>OSCAR - Open Source Copter for Academic Research</h1>
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
+  <title>Home Page</title>
+  <link rel="stylesheet" href="../Styles/mainStyles.css">
+</head>
+
+<body>
+
+  <!-- Header section and Navigation bar -->
+  <div id="header">
+    <div id="nav-bar">
+      <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="setupAndPort.html">Setup & Ports</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="powerBattery.html">Power & Battery</a>
+        <a href="motors.html">Motors</a>
+        <a href="pidTuning.html">PID Tuning</a>
+        <a href="receiver.html">Receiver</a>
+        <a href="gps.html">GPS</a>
+
+      </nav>
+    </div>
+    <h1>OSCAR - Open Source Copter for Academic Research</h1>
+    <h2>Welcome to OSCAR Ground Station!</h2>
+  </div>
+
+  <div class="pb-container">
+    <div class="config-box">
+      <div class="config-header">About OSCAR</div>
+      <p class="paragraph-home">OSCAR is an open-source customizable multirotor platform designed for
+        academic research. It provides a flexible and accessible solution for researchers to conduct experiments in
+        various fields such as robotics, control systems, and autonomous flight.</p>
+      <p class="paragraph-home">This is the main page for the OSCAR Ground Station application. Use the
+        navigation bar above to access different sections of the application.</p>
     </div>
 
-  </body>
+    <!-- FW Version here temporarily until we set up data streaming to work for the page this actual goes on -->
+    <div class="config-box fc-info-box">
+      <div class="config-header">Firmware Version</div>
+      <div class="config-content">
+        <div class="status-row">
+          <span>Firmware Version:</span>
+          <span class="status-indicator" data-telemetry="firmwareVersion">--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pb-container gyro-layout">
+    <div class="gyro-left">
+      <div class="config-box">
+        <div class="config-header">The Team</div>
+        <div class="config-content gyro-image-container">
+          <img width="600" height="400" src="../images/people.jpg" alt="Team Photo" class="gyro-image">
+        </div>
+      </div>
+    </div>
+
+    <div class="gyro-right">
+      <div class="config-box fc-info-box">
+        <div class="config-header">About Us</div>
+        <div class="config-content">
+          <p class="paragraph-home">The OSCAR project is developed by a team of dedicated students at Iowa State
+            University
+            as part of their senior design project. The team members are:</p>
+          <ul class="paragraph-home">
+            <li>Matthew Smith (EE) - Team Lead</li>
+            <li>Collin Van Weelden (EE) - Hardware Lead</li>
+            <li>Jessica Reiff (EE) - Controls Lead</li>
+            <li>Paul Zell (CPR E) - Embedded Systems Lead</li>
+            <li>Grace White (CPR E) - Embedded Communications Lead</li>
+            <li>Chloe Atwood (SE) - Software and Version Control Lead</li>
+            <li>Grace Finger (CPR E) - Software and Embedded Integration Lead</li>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="../Components/home.js"></script>
+
+</body>
+
 </html>

@@ -1,0 +1,298 @@
+/* --------------------- PID Tuning Page --------------------- */
+.pid-tuning-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 30px;
+}
+
+.pid-inner-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.pid-left-column,
+.pid-right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    flex: 1 1 320px;
+}
+
+@media (max-width: 900px) {
+    .pid-inner-container {
+        flex-direction: column;
+    }
+}
+
+.pid-tuning-content {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    justify-content: center;
+}
+
+.profile-buttons {
+    background-color: var(--accentGreenSoft);
+    margin-bottom: 14px;
+}
+
+.profile-name-form {
+    background-color: var(--backgroundMain);
+    margin-bottom: 20px;
+}
+
+.profile-pid-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 6 flexible columns that shrink as small as needed */
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    gap: 0px;
+}
+
+.pid-rateprofile-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 5 flexible columns that shrink as small as needed */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    gap: 0px;
+}
+
+.profile-pid-angle-horizon-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 4 flexible columns that shrink as small as needed */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: 0px;
+}
+
+.profile-pid-tpa-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 3 flexible columns that shrink as small as needed */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: 0px;
+}
+
+.profile-pid-table .label,
+.profile-pid-gains-table .label,
+.profile-pid-angle-horizon-table .label,
+.profile-pid-tpa-table .label,
+.pid-rateprofile-table .label,
+.pid-filter-multipliers-table .label {
+    font-weight: 600;
+    color: var(--fontGrey);
+    justify-content: center;
+    display: flex;
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.profile-pid-table input,
+.profile-pid-table select,
+.profile-pid-gains-table input,
+.profile-pid-gains-table select,
+.profile-pid-angle-horizon-table input,
+.profile-pid-angle-horizon-table select,
+.profile-pid-tpa-table input,
+.profile-pid-tpa-table select,
+.pid-rateprofile-table input,
+.pid-rateprofile-table select,
+.pid-filter-multipliers-table input,
+.pid-filter-multipliers-table select {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    /* Let the grid cell define the width */
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    /* Prevents overflow out of grid cell */
+    height: fit-content;
+    padding: 6px 8px;
+    background-color: var(--unselectedPIDTab);
+    color: var(--fontBlack);
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+    outline: var(--pageOutline);
+    box-sizing: border-box;
+    /* Padding included in width calculation */
+}
+
+.profile-pid-table input:focus,
+.profile-pid-table select:focus,
+.profile-pid-gains-table input:focus,
+.profile-pid-gains-table select:focus,
+.profile-pid-angle-horizon-table input:focus,
+.profile-pid-angle-horizon-table select:focus,
+.profile-pid-tpa-table input:focus,
+.profile-pid-tpa-table select:focus,
+.pid-rateprofile-table input:focus,
+.pid-rateprofile-table select:focus,
+.pid-filter-multipliers-table input:focus,
+.pid-filter-multipliers-table select:focus {
+    border-color: var(--accentBlue);
+    box-shadow: 0 0 4px var(--accentBlue);
+}
+
+.profile-pid-table-container,
+.pid-rateprofile-table-container,
+.pid-filter-multipliers-table-container {
+    padding: 6px 8px;
+    background-color: var(--backgroundMain);
+    color: var(--fontWhite);
+    border: 1px solid var(--fontWhite);
+    border-radius: 4px;
+    outline: none;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-pid-gains-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 2 columns (left narrow, right ~75% width) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    grid-template-rows: repeat(8, auto);
+    gap: 0px;
+}
+
+.pid-filter-multipliers-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 4 columns (left narrow, right ~75% width) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 3fr);
+    grid-template-rows: repeat(1, auto);
+    gap: 0px;
+}
+
+.profile-controller-settings-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    /* 2 columns (left narrow, right ~75% width) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    grid-template-rows: repeat(5, auto);
+    gap: 0px;
+}
+
+.profile-throttle-settings-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto);
+    gap: 0px;
+}
+
+.profile-misc-table {
+    background-color: var(--unselectedTab);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    gap: 0px;
+}
+
+.profile-controller-settings-table .label,
+.profile-throttle-settings-table .label,
+.profile-misc-table .label {
+    font-weight: 600;
+    color: var(--fontGrey);
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.profile-controller-settings-table .label--vertical,
+.profile-throttle-settings-table .label--vertical,
+.profile-misc-table .label--vertical {
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-controller-settings-table-inputs {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 12px;
+    align-items: center;
+    border: 1px solid var(--fontWhite);
+    padding: 15px;
+    margin-bottom: 14px;
+    margin-left: 10px;
+
+}
+
+.pid-gyro-lowpass-settings-table-inputs {
+    gap: 10px 12px;
+    align-items: center;
+    border: 1px solid var(--fontWhite);
+    padding: 15px;
+    margin-bottom: 14px;
+    margin-left: 10px;
+}
+
+.profile-controller-settings-table input,
+.profile-controller-settings-table select,
+.profile-throttle-settings-table input,
+.profile-throttle-settings-table select,
+.profile-misc-table input,
+.profile-misc-table select {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    /* Let the grid cell define the width */
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    /* Prevents overflow out of grid cell */
+    height: fit-content;
+    padding: 6px 8px;
+    background-color: var(--unselectedPIDTab);
+    color: var(--fontBlack);
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+    outline: var(--pageOutline);
+    box-sizing: border-box;
+    /* Padding included in width calculation */
+}
+
+.profile-controller-settings-table input:focus,
+.profile-controller-settings-table select:focus,
+.profile-throttle-settings-table input:focus,
+.profile-throttle-settings-table select:focus,
+.profile-misc-table input:focus,
+.profile-misc-table select:focus {
+    border-color: var(--accentBlue);
+    box-shadow: 0 0 4px var(--accentBlue);
+}
+
+/* Tabs */
+.tab {
+    overflow: hidden;
+    border-bottom: 2px solid var(--pageOutline);
+}
+
+.tab button {
+    background-color: var(--unselectedPIDTab);
+    border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.tab button:hover {
+    background-color: var(--hoverPIDTab);
+}
+
+.tabcontent {
+    display: none;
+    padding: 20px;
+}
+
+.tab button.active {
+    background-color: var(--selectedPIDTab);
+}

@@ -28,6 +28,9 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdio.h>
+#include "String.h"
+#include "CRC.h"
+#include "tusb.h"
 
 /* USER CODE END Includes */
 
@@ -59,6 +62,8 @@ TIM_HandleTypeDef htim12;
 
 UART_HandleTypeDef huart8;
 
+PCD_HandleTypeDef hpcd_USB_OTG_FS;
+
 /* Definitions for LEDTask1 */
 osThreadId_t LEDTask1Handle;
 const osThreadAttr_t LEDTask1_attributes = {
@@ -72,6 +77,25 @@ const osThreadAttr_t BMI_Task_attributes = {
   .name = "BMI_Task",
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for SendComms */
+osThreadId_t SendCommsHandle;
+const osThreadAttr_t SendComms_attributes = {
+  .name = "SendComms",
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityAboveNormal1,
+};
+/* Definitions for StreamQuaternio */
+osThreadId_t StreamQuaternioHandle;
+const osThreadAttr_t StreamQuaternio_attributes = {
+  .name = "StreamQuaternio",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityNormal1,
+};
+/* Definitions for QuaternionSem */
+osSemaphoreId_t QuaternionSemHandle;
+const osSemaphoreAttr_t QuaternionSem_attributes = {
+  .name = "QuaternionSem"
 };
 /* USER CODE BEGIN PV */
 
@@ -87,11 +111,13 @@ static void MX_I2C2_Init(void);
 static void MX_ADC3_Init(void);
 static void MX_I2C3_Init(void);
 static void MX_TIM12_Init(void);
-static void MX_USB_OTG_FS_USB_Init(void);
 static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
+static void MX_USB_OTG_FS_PCD_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
+void Start_Send_Comms(void *argument);
+void Start_StreamQuaternion(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -145,39 +171,10 @@ int main(void)
   MX_ADC3_Init();
   MX_I2C3_Init();
   MX_TIM12_Init();
-  MX_USB_OTG_FS_USB_Init();
   MX_UART8_Init();
   MX_SPI1_Init();
+  MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
-  /*
-  printf("Scanning I2C bus...");
-  HAL_StatusTypeDef result;
-  uint8_t i;
-  for (i=1; i<128; i++)
-  {
-	 HAL_Delay(5);
-    result = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 2);
-
-    if (result == HAL_OK) // Sensor responded with ACK!
-    {
-        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-    }
-  }
-  printf("Scan complete.\r\n");
-  */
-  	 //INA219_init();
-
-//     if (ENS220_init() != 0 ) { printf("ENS220 init failed!\n");}
-//
-//  	  HAL_Delay(10);
-//
-//      printf("Initializing BMI323...\n");
-//      if (BMI323_fullConfig() != 0) {
-//          printf("BMI323 init failed!\n");
-//          Error_Handler();
-//      }
-
-
 
 
   /* USER CODE END 2 */
@@ -188,6 +185,10 @@ int main(void)
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
+
+  /* Create the semaphores(s) */
+  /* creation of QuaternionSem */
+  QuaternionSemHandle = osSemaphoreNew(1, 0, &QuaternionSem_attributes);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
@@ -207,6 +208,12 @@ int main(void)
 
   /* creation of BMI_Task */
   BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
+
+  /* creation of SendComms */
+  SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
+
+  /* creation of StreamQuaternio */
+  StreamQuaternioHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternio_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -249,7 +256,7 @@ void SystemClock_Config(void)
 
   /** Configure the main internal regulator output voltage
   */
-  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE3);
+  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE0);
 
   while(!__HAL_PWR_GET_FLAG(PWR_FLAG_VOSRDY)) {}
 
@@ -257,13 +264,13 @@ void SystemClock_Config(void)
   * in the RCC_OscInitTypeDef structure.
   */
   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI48|RCC_OSCILLATORTYPE_HSI;
-  RCC_OscInitStruct.HSIState = RCC_HSI_DIV2;
+  RCC_OscInitStruct.HSIState = RCC_HSI_DIV1;
   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
   RCC_OscInitStruct.HSI48State = RCC_HSI48_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
-  RCC_OscInitStruct.PLL.PLLM = 2;
-  RCC_OscInitStruct.PLL.PLLN = 12;
+  RCC_OscInitStruct.PLL.PLLM = 4;
+  RCC_OscInitStruct.PLL.PLLN = 60;
   RCC_OscInitStruct.PLL.PLLP = 2;
   RCC_OscInitStruct.PLL.PLLQ = 2;
   RCC_OscInitStruct.PLL.PLLR = 2;
@@ -280,15 +287,15 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2
                               |RCC_CLOCKTYPE_D3PCLK1|RCC_CLOCKTYPE_D1PCLK1;
-  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_HSI;
+  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
   RCC_ClkInitStruct.SYSCLKDivider = RCC_SYSCLK_DIV1;
-  RCC_ClkInitStruct.AHBCLKDivider = RCC_HCLK_DIV1;
-  RCC_ClkInitStruct.APB3CLKDivider = RCC_APB3_DIV1;
-  RCC_ClkInitStruct.APB1CLKDivider = RCC_APB1_DIV1;
-  RCC_ClkInitStruct.APB2CLKDivider = RCC_APB2_DIV1;
+  RCC_ClkInitStruct.AHBCLKDivider = RCC_HCLK_DIV2;
+  RCC_ClkInitStruct.APB3CLKDivider = RCC_APB3_DIV2;
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_APB1_DIV2;
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_APB2_DIV2;
   RCC_ClkInitStruct.APB4CLKDivider = RCC_APB4_DIV2;
 
-  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_0) != HAL_OK)
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_4) != HAL_OK)
   {
     Error_Handler();
   }
@@ -388,7 +395,7 @@ static void MX_I2C1_Init(void)
 
   /* USER CODE END I2C1_Init 1 */
   hi2c1.Instance = I2C1;
-  hi2c1.Init.Timing = 0x00700F33;
+  hi2c1.Init.Timing = 0x00E0216A;
   hi2c1.Init.OwnAddress1 = 0;
   hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
   hi2c1.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
@@ -436,7 +443,7 @@ static void MX_I2C2_Init(void)
 
   /* USER CODE END I2C2_Init 1 */
   hi2c2.Instance = I2C2;
-  hi2c2.Init.Timing = 0x00707CBB;
+  hi2c2.Init.Timing = 0x10707DBC;
   hi2c2.Init.OwnAddress1 = 0;
   hi2c2.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
   hi2c2.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
@@ -484,7 +491,7 @@ static void MX_I2C3_Init(void)
 
   /* USER CODE END I2C3_Init 1 */
   hi2c3.Instance = I2C3;
-  hi2c3.Init.Timing = 0x00707CBB;
+  hi2c3.Init.Timing = 0x10707DBC;
   hi2c3.Init.OwnAddress1 = 0;
   hi2c3.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
   hi2c3.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
@@ -662,7 +669,7 @@ static void MX_UART8_Init(void)
   * @param None
   * @retval None
   */
-static void MX_USB_OTG_FS_USB_Init(void)
+static void MX_USB_OTG_FS_PCD_Init(void)
 {
 
   /* USER CODE BEGIN USB_OTG_FS_Init 0 */
@@ -672,6 +679,21 @@ static void MX_USB_OTG_FS_USB_Init(void)
   /* USER CODE BEGIN USB_OTG_FS_Init 1 */
 
   /* USER CODE END USB_OTG_FS_Init 1 */
+  hpcd_USB_OTG_FS.Instance = USB_OTG_FS;
+  hpcd_USB_OTG_FS.Init.dev_endpoints = 9;
+  hpcd_USB_OTG_FS.Init.speed = PCD_SPEED_FULL;
+  hpcd_USB_OTG_FS.Init.dma_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.phy_itface = PCD_PHY_EMBEDDED;
+  hpcd_USB_OTG_FS.Init.Sof_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.low_power_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.lpm_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.battery_charging_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.vbus_sensing_enable = DISABLE;
+  hpcd_USB_OTG_FS.Init.use_dedicated_ep1 = DISABLE;
+  if (HAL_PCD_Init(&hpcd_USB_OTG_FS) != HAL_OK)
+  {
+    Error_Handler();
+  }
   /* USER CODE BEGIN USB_OTG_FS_Init 2 */
 
   /* USER CODE END USB_OTG_FS_Init 2 */
@@ -691,19 +713,23 @@ static void MX_GPIO_Init(void)
   /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOE_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
-  __HAL_RCC_GPIOE_CLK_ENABLE();
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOA, GPS_NRST_Pin|GPS_LNEn_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0|GPIO_PIN_14, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
+  /*Configure GPIO pins : PE2 PE3 PE10 PE11 */
+  GPIO_InitStruct.Pin = GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
   /*Configure GPIO pins : GPS_NRST_Pin GPS_LNEn_Pin */
   GPIO_InitStruct.Pin = GPS_NRST_Pin|GPS_LNEn_Pin;
@@ -711,13 +737,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PB0 PB14 */
-  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_14;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB2 */
   GPIO_InitStruct.Pin = GPIO_PIN_2;
@@ -727,13 +746,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Alternate = GPIO_AF7_SPI3;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PE10 PE11 */
-  GPIO_InitStruct.Pin = GPIO_PIN_10|GPIO_PIN_11;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
-
   /*Configure GPIO pins : PE12 PE13 PE14 */
   GPIO_InitStruct.Pin = GPIO_PIN_12|GPIO_PIN_13|GPIO_PIN_14;
   GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
@@ -741,20 +753,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF5_SPI4;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : PA9 */
-  GPIO_InitStruct.Pin = GPIO_PIN_9;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PA10 PA11 PA12 */
-  GPIO_InitStruct.Pin = GPIO_PIN_10|GPIO_PIN_11|GPIO_PIN_12;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF10_OTG1_FS;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pins : PB3 PB4 */
   GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_4;
@@ -786,10 +784,14 @@ void StartLEDTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
-    osDelay(1000);
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);
-    osDelay(1000);
+	HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+    osDelay(100);
+    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+    osDelay(100);
+    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+	osDelay(100);
+	HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+	osDelay(100);
   }
   /* USER CODE END 5 */
 }
@@ -807,17 +809,103 @@ void Start_BMI_Task(void *argument)
   /* Infinite loop */
   for(;;)
   {
-
-	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
-	osDelay(1000);
-	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
-	osDelay(1000);
+	  osDelay(10);
+//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
+//	osDelay(1000);
+//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
+//	osDelay(1000);
 
 	//BMI323_readAll();
 	//HAL_Delay(100);
     //osDelay(100);
   }
   /* USER CODE END Start_BMI_Task */
+}
+
+/* USER CODE BEGIN Header_Start_Send_Comms */
+/**
+* @brief Function implementing the SendComms thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_Send_Comms */
+void Start_Send_Comms(void *argument)
+{
+  /* USER CODE BEGIN Start_Send_Comms */
+  /* Infinite loop */
+
+  tusb_rhport_init_t dev_init = {
+	.role = TUSB_ROLE_DEVICE,
+	.speed = TUSB_SPEED_AUTO
+  };
+
+  tusb_init(0, &dev_init);
+  for(;;)
+  {
+	tud_task(); //required to be called periodically for TinyUSB
+  }
+  /* USER CODE END Start_Send_Comms */
+}
+
+/* USER CODE BEGIN Header_Start_StreamQuaternion */
+/**
+* @brief Function implementing the StreamQuaternio thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_StreamQuaternion */
+void Start_StreamQuaternion(void *argument)
+{
+  /* USER CODE BEGIN Start_StreamQuaternion */
+  /* Infinite loop */
+
+  int i = 1; //dummy data variable
+
+  //create the object for the response
+  cJSON *ResponseJSON;
+  for(;;)
+  {
+	//wait on semaphore
+    osSemaphoreAcquire(QuaternionSemHandle, osWaitForever);
+
+    while(1)
+    {
+    	//If the streaming state is set to not stream stop the stream
+    	if(USBComms_GetStreamingState() == e_NotStreaming)
+    	{
+    		break;
+    	}
+
+    	//Create the overall JSON object
+    	ResponseJSON = cJSON_CreateObject();
+		cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
+
+		//create the JSON object that will hold all the data
+		cJSON* QuaternionJSON = cJSON_CreateObject();
+
+		//Create a JSON object for all the numbers to be used
+		//These JSON names can be changed..
+		cJSON* QuaternionValueJSON = cJSON_CreateNumber(i);
+		cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(i + 1);
+		cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(i + 2);
+		cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(i + 3);
+
+
+		//Add each number with a name to the JSON that holds all the data
+		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionValueJSON);
+		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionValueJSON2);
+		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionValueJSON3);
+		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionValueJSON4);
+		cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
+
+		//Send the Quaternion values over COM port 2
+		USBComms_SendQuaterions(ResponseJSON);
+		i++; //increment dummy data
+
+		osDelay(10); //delay may or may not be needed. Testing will verify
+    }
+  }
+  /* USER CODE END Start_StreamQuaternion */
 }
 
  /* MPU Configuration */

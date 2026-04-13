@@ -1,34 +1,149 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'"
-    />
-    <meta
-      http-equiv="X-Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'"
-    />
-    <title>Configuration Page</title>
-    <link rel="stylesheet" href="../Styles/mainStyles.css">
-  </head>
-  <body>
 
-    <!-- Header section and Navigation bar -->
-    <div id="header">
-      <div id="nav-bar">
-        <nav>
-          <a href="index.html">Home</a>
-          <a href="setupAndPort.html">Setup</a>
-          <a href="configuration.html" class="active">Configuration</a>
-          <a href="powerBattery.html">Power & Battery</a>
-          <a href="motors.html">Motors</a>
-        </nav>
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
+  <title>Configuration Page</title>
+  <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/errorHandler.js"></script>
+  <script src="../Components/configuration.js"></script>
+</head>
+
+<body>
+
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
       </div>
-      <h1>OSCAR - Open Source Copter for Academic Research</h1>
-      <h1>Configuration</h1>
-    </div>
 
-  </body>
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Header section and Navigation bar -->
+  <div id="header">
+    <div id="nav-bar">
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="setupAndPort.html">Setup & Ports</a>
+        <a href="configuration.html" class="active">Configuration</a>
+        <a href="powerBattery.html">Power & Battery</a>
+        <a href="motors.html">Motors</a>
+        <a href="pidTuning.html">PID Tuning</a>
+        <a href="receiver.html">Receiver</a>
+        <a href="gps.html">GPS</a>
+      </nav>
+    </div>
+    <h1>Configuration</h1>
+  </div>
+
+  <div class="pb-container">
+    <div class="config-box">
+      <div class="config-header">System Configuration</div>
+      <div class="config-content">
+        <div class="form-row">
+          <label for="GyroUpdateFreq">Gyro Update Frequency (degrees per second)</label>
+          <select id="GyroUpdateFreq" data-setting="GetGyroUpdateFreq" value="2000">
+            <option value="2000">2000 deg/s</option>
+            <option value="1000">1000 deg/s</option>
+            <option value="500">500 deg/s</option>
+            <option value="250">250 deg/s</option>
+            <option value="125">125 deg/s</option>
+            <option value="62.5">62.5 deg/s</option>
+            <option value="31.25">31.25 deg/s</option>
+            <option value="15.625">15.625 deg/s</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="PIDLoopFreq">PID Loop Frequency (KHz)</label>
+          <select id="PIDLoopFreq" data-setting="GetPIDLoopUpdateFreq" value="8">
+            <option value="8">8 KHz</option>
+            <option value="4">4 KHz</option>
+            <option value="2">2 KHz</option>
+          </select>
+        </div>
+        <div class="toggle-wrapper">
+          <label class="toggle">
+            <input type="checkbox" id="AccelerometerEnable" data-setting="GetAccelEnable" checked>
+            <span class="slider"></span>
+          </label>
+          <span>Accelerometer</span>
+        </div>
+        <div class="toggle-wrapper">
+          <label class="toggle">
+            <input type="checkbox" id="BarometerEnable" data-setting="GetBarometerEnable" checked>
+            <span class="slider"></span>
+          </label>
+          <span>Barometer</span>
+        </div>
+        <div class="toggle-wrapper">
+          <label class="toggle">
+            <input type="checkbox" id="MagnetometerEnable" data-setting="GetMagEnable" checked>
+            <span class="slider"></span>
+          </label>
+          <span>Magnetometer</span>
+        </div>
+      </div>
+    </div>
+    <div class="config-box">
+      <div class="config-header">Board and Sensor Alignment</div>
+      <div class="config-content">
+        <div class="form-row">
+          <label for="Roll">Roll (degrees)</label>
+          <input type="number" id="Roll" data-setting="GetRollDeg" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="form-row">
+          <label for="Pitch">Pitch (degrees)</label>
+          <input type="number" id="Pitch" data-setting="GetPitchDeg" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="form-row">
+          <label for="Yaw">Yaw (degrees)</label>
+          <input type="number" id="Yaw" data-setting="GetYawDeg" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="form-row">
+          <label for="magAlignment">MAG Alignment</label>
+          <select id="magAlignmentSelect" data-setting="GetMagAlign">
+            <option value="0">Default</option>
+            <option value="1">None</option>
+            <option value="2">Calibrate</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="config-box">
+      <div class="config-header">Personalization</div>
+      <div class="config-content">
+        <div class="form-row">
+          <label for="pilotName">Pilot Name</label>
+          <input type="text" id="pilotName" data-setting="pilotName" placeholder="Enter your name">
+        </div>
+        <div class="form-row">
+          <label for="droneNickname">Drone Nickname</label>
+          <input type="text" id="droneNickname" data-setting="droneNickname" placeholder="Enter your drone's nickname">
+        </div>
+      </div>
+    </div>
+    <div class="config-box">
+      <div class="config-header">Other Features</div>
+      <div class="config-content">
+        <div class="toggle-wrapper">
+          <label class="toggle">
+            <input type="checkbox" id="GPSEnable" data-setting="GetGPSEnable" checked>
+            <span class="slider"></span>
+          </label>
+          <span>GPS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
 </html>
