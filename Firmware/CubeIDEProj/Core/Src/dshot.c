@@ -27,10 +27,10 @@ static telemetry_enabled_e telemetry_enabled;
 static max_pid_loop_frequency_e max_pid_loop_frequency;
 static motor_direction_e motor_direction;
 static motor_stop_enabled_e motor_stop_enabled;
-static motor_stop_enabled_e motor_one_stop_enabled;
-static motor_stop_enabled_e motor_two_stop_enabled;
-static motor_stop_enabled_e motor_three_stop_enabled;
-static motor_stop_enabled_e motor_four_stop_enabled;
+static idle_enabled_e idle_motor_one_enabled;
+static idle_enabled_e idle_motor_two_enabled;
+static idle_enabled_e idle_motor_three_enabled;
+static idle_enabled_e idle_motor_four_enabled;
 
 /* Static functions */
 // dshot init
@@ -68,16 +68,16 @@ void dshot_init(dshot_type_e dshot_type)
 	telemetry_enabled = TELEM_DISABLE;
 	motor_direction = DEFAULT_DIRECTION;
 	motor_stop_enabled = MTRSTP_DISABLED;
-	motor_one_stop_enabled = MTRSTP_DISABLED;
-	motor_two_stop_enabled = MTRSTP_DISABLED;
-	motor_three_stop_enabled = MTRSTP_DISABLED;
-	motor_four_stop_enabled = MTRSTP_DISABLED;
 	idle_throttle_value = DSHOT_STATIC_IDLE_THROTTLE_VALUE;
 	master_throttle_value = DSHOT_MIN_THROTTLE;
 	motor_one_throttle_value = DSHOT_MIN_THROTTLE;
 	motor_two_throttle_value = DSHOT_MIN_THROTTLE;
 	motor_three_throttle_value = DSHOT_MIN_THROTTLE;
 	motor_four_throttle_value = DSHOT_MIN_THROTTLE;
+	idle_motor_one_enabled = IDLE_DISABLED;
+	idle_motor_two_enabled = IDLE_DISABLED;
+	idle_motor_three_enabled = IDLE_DISABLED;
+	idle_motor_four_enabled = IDLE_DISABLED;
 	is_armed = false;
 
 	dshot_set_timer(dshot_type);
@@ -98,42 +98,92 @@ void dshot_write(uint16_t* motor_value)
 	motor_three_throttle_value = motor_value[2];
 	motor_four_throttle_value = motor_value[3];
 
-	dshot_prepare_dmabuffer_all(motor_value);
-	dshot_dma_start();
-	dshot_enable_dma_request();
+	// get the mutex lock so only one function can write at a time
+	osStatus_t status = osMutexAcquire(DShotWrite_MutexHandle, osWaitForever);
+	if (status == osOK)
+	{
+		dshot_prepare_dmabuffer_all(motor_value);
+		dshot_dma_start();
+		dshot_enable_dma_request();
+		osMutexRelease(DShotWrite_MutexHandle);
+	}
+	else
+	{
+		Error_Handler();
+	}
 
 }
 
 void dshot_write_motor_one(uint16_t motor_value)
 {
-	motor_one_throttle_value = motor_value;
-	dshot_prepare_dmabuffer(motor1_dmabuffer, motor_value);
-	dshot_dma_start_motor_one();
-	dshot_enable_dma_request_motor_one();
+	// get the mutex lock so only one function can write at a time
+	osStatus_t status = osMutexAcquire(DShotWrite_MutexHandle, osWaitForever);
+	if (status == osOK)
+	{
+		motor_one_throttle_value = motor_value;
+		dshot_prepare_dmabuffer(motor1_dmabuffer, motor_value);
+		dshot_dma_start_motor_one();
+		dshot_enable_dma_request_motor_one();
+		osMutexRelease(DShotWrite_MutexHandle);
+	}
+	else
+	{
+		Error_Handler();
+	}
 }
 
 void dshot_write_motor_two(uint16_t motor_value)
 {
-	motor_two_throttle_value = motor_value;
-	dshot_prepare_dmabuffer(motor2_dmabuffer, motor_value);
-	dshot_dma_start_motor_two();
-	dshot_enable_dma_request_motor_two();
+	// get the mutex lock so only one function can write at a time
+	osStatus_t status = osMutexAcquire(DShotWrite_MutexHandle, osWaitForever);
+	if (status == osOK)
+	{
+		motor_two_throttle_value = motor_value;
+		dshot_prepare_dmabuffer(motor2_dmabuffer, motor_value);
+		dshot_dma_start_motor_two();
+		dshot_enable_dma_request_motor_two();
+		osMutexRelease(DShotWrite_MutexHandle);
+	}
+	else
+	{
+		Error_Handler();
+	}
 }
 
 void dshot_write_motor_three(uint16_t motor_value)
 {
-	motor_three_throttle_value = motor_value;
-	dshot_prepare_dmabuffer(motor3_dmabuffer, motor_value);
-	dshot_dma_start_motor_three();
-	dshot_enable_dma_request_motor_three();
+	// get the mutex lock so only one function can write at a time
+	osStatus_t status = osMutexAcquire(DShotWrite_MutexHandle, osWaitForever);
+	if (status == osOK)
+	{
+		motor_three_throttle_value = motor_value;
+		dshot_prepare_dmabuffer(motor3_dmabuffer, motor_value);
+		dshot_dma_start_motor_three();
+		dshot_enable_dma_request_motor_three();
+		osMutexRelease(DShotWrite_MutexHandle);
+	}
+	else
+	{
+		Error_Handler();
+	}
 }
 
 void dshot_write_motor_four(uint16_t motor_value)
 {
-	motor_four_throttle_value = motor_value;
-	dshot_prepare_dmabuffer(motor4_dmabuffer, motor_value);
-	dshot_dma_start_motor_four();
-	dshot_enable_dma_request_motor_four();
+	// get the mutex lock so only one function can write at a time
+	osStatus_t status = osMutexAcquire(DShotWrite_MutexHandle, osWaitForever);
+	if (status == osOK)
+	{
+		motor_four_throttle_value = motor_value;
+		dshot_prepare_dmabuffer(motor4_dmabuffer, motor_value);
+		dshot_dma_start_motor_four();
+		dshot_enable_dma_request_motor_four();
+		osMutexRelease(DShotWrite_MutexHandle);
+	}
+	else
+	{
+		Error_Handler();
+	}
 }
 
 void arm()
@@ -153,6 +203,15 @@ void arm()
 	osDelay(520);
 
 	is_armed = true;
+
+	// if motor stop is disabled after arming, idle the motors
+	if (motor_stop_enabled == MTRSTP_DISABLED)
+	{
+		osSemaphoreRelease(IdleMotor1SemHandle);
+		osSemaphoreRelease(IdleMotor2SemHandle);
+		osSemaphoreRelease(IdleMotor3SemHandle);
+		osSemaphoreRelease(IdleMotor4SemHandle);
+	}
 }
 
 void zero_throttle()
@@ -196,9 +255,26 @@ void switch_motor_direction()
 
 }
 
-void dshot_set_idle_motor_value(uint16_t idle_value)
+void dshot_set_idle_motor_value(uint16_t idle_percentage)
 {
-	idle_throttle_value = idle_value;
+	// TODO
+	// might need to be rounded to a whole number
+	uint16_t idle_value = (((float)idle_percentage / 100.0) * 2000.0) + 48;
+
+	// if the value sent is greater than the max throttle value, set to the max throttle value
+	if (idle_value > DSHOT_MAX_THROTTLE)
+	{
+		idle_throttle_value = DSHOT_MAX_THROTTLE;
+	}
+	// if the value sent is less than the minimum throttle value, set to the min throttle value
+	else if (idle_value < DSHOT_MIN_THROTTLE)
+	{
+		idle_throttle_value = DSHOT_MIN_THROTTLE;
+	}
+	else
+	{
+		idle_throttle_value = idle_value;
+	}
 }
 
 void dshot_idle_motor_one()
@@ -221,185 +297,114 @@ void dshot_idle_motor_four()
 	dshot_write_motor_four(DSHOT_STATIC_IDLE_THROTTLE_VALUE);
 }
 
+
+void dshot_switch_idle_motors(idle_enabled_e enabled)
+{
+	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
+	if (enabled == IDLE_ENABLED && is_armed == true)
+	{
+		if (idle_motor_one_enabled == IDLE_DISABLED)
+		{
+			idle_motor_one_enabled = enabled;
+			osSemaphoreRelease(IdleMotor1SemHandle);
+		}
+		if (idle_motor_two_enabled == IDLE_DISABLED)
+		{
+			idle_motor_two_enabled = enabled;
+			osSemaphoreRelease(IdleMotor2SemHandle);
+		}
+		if (idle_motor_three_enabled == IDLE_DISABLED)
+		{
+			idle_motor_three_enabled = enabled;
+			osSemaphoreRelease(IdleMotor3SemHandle);
+		}
+		if (idle_motor_four_enabled == IDLE_DISABLED)
+		{
+			idle_motor_four_enabled = enabled;
+			osSemaphoreRelease(IdleMotor4SemHandle);
+		}
+	}
+	else
+	{
+		idle_motor_one_enabled = enabled;
+		idle_motor_two_enabled = enabled;
+		idle_motor_three_enabled = enabled;
+		idle_motor_four_enabled = enabled;
+	}
+}
+
+void dshot_switch_idle_motor_one(idle_enabled_e enabled)
+{
+	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
+	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_one_enabled == IDLE_DISABLED)
+	{
+		idle_motor_one_enabled = enabled;
+		osSemaphoreRelease(IdleMotor1SemHandle);
+	}
+	else
+	{
+		idle_motor_one_enabled = enabled;
+	}
+}
+
+void dshot_switch_idle_motor_two(idle_enabled_e enabled)
+{
+	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
+	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_two_enabled == IDLE_DISABLED)
+	{
+		idle_motor_two_enabled = enabled;
+		osSemaphoreRelease(IdleMotor2SemHandle);
+	}
+	else
+	{
+		idle_motor_two_enabled = enabled;
+	}
+}
+
+void dshot_switch_idle_motor_three(idle_enabled_e enabled)
+{
+	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
+	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_three_enabled == IDLE_DISABLED)
+	{
+		idle_motor_three_enabled = enabled;
+		osSemaphoreRelease(IdleMotor3SemHandle);
+	}
+	else
+	{
+		idle_motor_three_enabled = enabled;
+	}
+}
+
+void dshot_switch_idle_motor_four(idle_enabled_e enabled)
+{
+	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
+	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_four_enabled == IDLE_DISABLED)
+	{
+		idle_motor_four_enabled = enabled;
+		osSemaphoreRelease(IdleMotor4SemHandle);
+	}
+	else
+	{
+		idle_motor_four_enabled = enabled;
+	}
+}
+
 void switch_motor_stop_enabled(motor_stop_enabled_e enabled)
 {
-	// If motor stop is currently enabled, disable it
-	if (enabled == MTRSTP_ENABLED)
+	if (enabled)
 	{
-		motor_stop_enabled = MTRSTP_ENABLED;
-		motor_one_stop_enabled = MTRSTP_ENABLED;
-		motor_two_stop_enabled = MTRSTP_ENABLED;
-		motor_three_stop_enabled = MTRSTP_ENABLED;
-		motor_four_stop_enabled = MTRSTP_ENABLED;
+		// if any of the motors are currently idling, stop them
+		dshot_switch_idle_motors(IDLE_DISABLED);
 	}
 
-	// If motor stop is currently disable, enabled it
 	else
 	{
-		motor_stop_enabled = MTRSTP_DISABLED;
-		motor_one_stop_enabled = MTRSTP_DISABLED;
-		motor_two_stop_enabled = MTRSTP_DISABLED;
-		motor_three_stop_enabled = MTRSTP_DISABLED;
-		motor_four_stop_enabled = MTRSTP_DISABLED;
+		// idle the motors
+		dshot_switch_idle_motors(IDLE_ENABLED);
 	}
+
+	motor_stop_enabled = enabled;
 }
-
-void switch_motor_one_stop_enabled()
-{
-	// If motor stop for motor one is currently enabled, disable it
-	if (motor_one_stop_enabled)
-	{
-		// if all the motors are currently stopped, and just motor 1 is idled, the the overall motors stop state becomes mixed
-		if (motor_stop_enabled == MTRSTP_ENABLED)
-		{
-			motor_stop_enabled = MTRSTP_MIXED;
-		}
-
-		motor_one_stop_enabled = MTRSTP_DISABLED;
-
-		// if by disabling motor 1, all the motors are now disabled, the overall motor state becomes disabled
-		if ((motor_one_stop_enabled | motor_two_stop_enabled | motor_three_stop_enabled | motor_four_stop_enabled) == 0)
-		{
-			motor_stop_enabled = MTRSTP_DISABLED;
-		}
-	}
-
-	// Else enabled it
-	else
-	{
-		// if all the motors are currently idled, and just motor 1 is stopped, the the overall motors stop state becomes mixed
-		if (motor_stop_enabled == MTRSTP_DISABLED)
-		{
-			motor_stop_enabled = MTRSTP_MIXED;
-		}
-
-		motor_one_stop_enabled = MTRSTP_ENABLED;
-
-		// if by enabling motor 1, all the motors are now enabled, the overall motor state becomes enabled
-		if ((motor_one_stop_enabled & motor_two_stop_enabled & motor_three_stop_enabled & motor_four_stop_enabled) == 1)
-		{
-			motor_stop_enabled = MTRSTP_ENABLED;
-		}
-	}
-}
-
-void switch_motor_two_stop_enabled()
-{
-	// If motor stop for motor two is currently enabled, disable it
-	if (motor_two_stop_enabled)
-	{
-		// if all the motors are currently stopped, and just motor 2 is idled, the the overall motors stop state becomes mixed
-		if (motor_stop_enabled == MTRSTP_ENABLED)
-		{
-			motor_stop_enabled = MTRSTP_MIXED;
-		}
-
-		motor_two_stop_enabled = MTRSTP_DISABLED;
-
-		// if by disabling motor 2, all the motors are now disabled, the overall motor state becomes disabled
-		if ((motor_one_stop_enabled | motor_two_stop_enabled | motor_three_stop_enabled | motor_four_stop_enabled) == 0)
-		{
-			motor_stop_enabled = MTRSTP_DISABLED;
-		}
-	}
-
-	// Else enabled it
-	else
-	{
-		// if all the motors are currently idled, and just motor 2 is stopped, the the overall motors stop state becomes mixed
-		if (motor_stop_enabled == MTRSTP_DISABLED)
-		{
-			motor_stop_enabled = MTRSTP_MIXED;
-		}
-
-		motor_two_stop_enabled = MTRSTP_ENABLED;
-
-		// if by enabling motor 2, all the motors are now enabled, the overall motor state becomes enabled
-		if ((motor_one_stop_enabled & motor_two_stop_enabled & motor_three_stop_enabled & motor_four_stop_enabled) == 1)
-		{
-			motor_stop_enabled = MTRSTP_ENABLED;
-		}
-	}
-}
-
-void switch_motor_three_stop_enabled()
-{
-	// If motor stop for motor three is currently enabled, disable it
-	if (motor_three_stop_enabled)
-	{
-		// if all the motors are currently stopped, and just motor 3 is idled, the the overall motors stop state becomes mixed
-		if (motor_stop_enabled == MTRSTP_ENABLED)
-		{
-			motor_stop_enabled = MTRSTP_MIXED;
-		}
-
-		motor_three_stop_enabled = MTRSTP_DISABLED;
-
-		// if by disabling motor 3, all the motors are now disabled, the overall motor state becomes disabled
-		if ((motor_one_stop_enabled | motor_two_stop_enabled | motor_three_stop_enabled | motor_four_stop_enabled) == 0)
-		{
-			motor_stop_enabled = MTRSTP_DISABLED;
-		}
-	}
-
-	// Else enabled it
-	else
-	{
-		// if all the motors are currently idled, and just motor 3 is stopped, the the overall motors stop state becomes mixed
-		if (motor_stop_enabled == MTRSTP_DISABLED)
-		{
-			motor_stop_enabled = MTRSTP_MIXED;
-		}
-
-		motor_three_stop_enabled = MTRSTP_ENABLED;
-
-		// if by enabling motor 3, all the motors are now enabled, the overall motor state becomes enabled
-		if ((motor_one_stop_enabled & motor_two_stop_enabled & motor_three_stop_enabled & motor_four_stop_enabled) == 1)
-		{
-			motor_stop_enabled = MTRSTP_ENABLED;
-		}
-	}
-}
-
-void switch_motor_four_stop_enabled()
-{
-	// If motor stop for motor four is currently enabled, disable it
-	if (motor_four_stop_enabled)
-	{
-		// if all the motors are currently stopped, and just motor 4 is idled, the the overall motors stop state becomes mixed
-		if (motor_stop_enabled == MTRSTP_ENABLED)
-		{
-			motor_stop_enabled = MTRSTP_MIXED;
-		}
-
-		motor_four_stop_enabled = MTRSTP_DISABLED;
-
-		// if by disabling motor 4, all the motors are now disabled, the overall motor state becomes disabled
-		if ((motor_one_stop_enabled | motor_two_stop_enabled | motor_three_stop_enabled | motor_four_stop_enabled) == 0)
-		{
-			motor_stop_enabled = MTRSTP_DISABLED;
-		}
-	}
-
-	// Else enabled it
-	else
-	{
-		// if all the motors are currently idled, and just motor 4 is stopped, the the overall motors stop state becomes mixed
-		if (motor_stop_enabled == MTRSTP_DISABLED)
-		{
-			motor_stop_enabled = MTRSTP_MIXED;
-		}
-
-		motor_four_stop_enabled = MTRSTP_ENABLED;
-
-		// if by enabling motor 4, all the motors are now enabled, the overall motor state becomes enabled
-		if ((motor_one_stop_enabled & motor_two_stop_enabled & motor_three_stop_enabled & motor_four_stop_enabled) == 1)
-		{
-			motor_stop_enabled = MTRSTP_ENABLED;
-		}
-	}
-}
-
 
 // Getter Functions
 uint32_t dshot_get_type()
@@ -420,32 +425,6 @@ uint32_t dshot_get_motor_direction()
 uint32_t dshot_get_motor_stop()
 {
 	return motor_stop_enabled;
-}
-
-
-uint16_t dshot_get_idle_motor_value()
-{
-	return idle_throttle_value;
-}
-
-uint32_t dshot_get_motor_one_stop()
-{
-	return motor_one_stop_enabled;
-}
-
-uint32_t dshot_get_motor_two_stop()
-{
-	return motor_two_stop_enabled;
-}
-
-uint32_t dshot_get_motor_three_stop()
-{
-	return motor_three_stop_enabled;
-}
-
-uint32_t dshot_get_motor_four_stop()
-{
-	return motor_four_stop_enabled;
 }
 
 uint16_t dshot_get_master_throttle_value()
@@ -485,9 +464,34 @@ uint32_t dshot_get_idle_percentage()
 	}
 }
 
+uint32_t dshot_get_idle_motor_value()
+{
+	return idle_throttle_value;
+}
+
 bool dshot_get_armed()
 {
 	return is_armed;
+}
+
+idle_enabled_e dshot_get_idle_motor_one_enabled()
+{
+	return idle_motor_one_enabled;
+}
+
+idle_enabled_e dshot_get_idle_motor_two_enabled()
+{
+	return idle_motor_two_enabled;
+}
+
+idle_enabled_e dshot_get_idle_motor_three_enabled()
+{
+	return idle_motor_three_enabled;
+}
+
+idle_enabled_e dshot_get_idle_motor_four_enabled()
+{
+	return idle_motor_four_enabled;
 }
 
 

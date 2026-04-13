@@ -216,6 +216,11 @@ const osThreadAttr_t DShotWriteMotor4_Task_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for DShotWrite_Mutex */
+osMessageQueueId_t DShotWrite_MutexHandle;
+const osMutexAttr_t DShotWrite_Mutex_attributes = {
+  .name = "DShotWrite_Mutex",
+};
 
 /* USER CODE BEGIN PV */
 
@@ -315,7 +320,8 @@ int main(void)
   osKernelInitialize();
 
   /* USER CODE BEGIN RTOS_MUTEX */
-  /* add mutexes, ... */
+  /* creation of DShot Write Mutex */
+  DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
@@ -1115,8 +1121,9 @@ void Start_Idle_Motor1_Task(void *argument)
 
 	  while(1)
 	  {
-		  // if motor stop is enabled, don't idle the motors
-		  if(dshot_get_motor_stop() == MTRSTP_ENABLED)
+		  // if idle disabled, don't idle the motors
+		  // if the drone isn't armed, don't idle the motors
+		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
 		  {
 			  break;
 		  }
@@ -1145,8 +1152,9 @@ void Start_Idle_Motor2_Task(void *argument)
 
 	  while(1)
 	  {
-		  // if motor stop is enabled, don't idle the motors
-		  if(dshot_get_motor_stop() == MTRSTP_ENABLED)
+		  // if idle disabled, don't idle the motors
+		  // if the drone isn't armed, don't idle the motors
+		  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
 		  {
 			  break;
 		  }
@@ -1175,8 +1183,9 @@ void Start_Idle_Motor3_Task(void *argument)
 
 	  while(1)
 	  {
-		  // if motor stop is enabled, don't idle the motors
-		  if(dshot_get_motor_stop() == MTRSTP_ENABLED)
+		  // if idle disabled, don't idle the motors
+		  // if the drone isn't armed, don't idle the motors
+		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
 		  {
 			  break;
 		  }
@@ -1205,8 +1214,9 @@ void Start_Idle_Motor4_Task(void *argument)
 
 	  while(1)
 	  {
-		  // if motor stop is enabled, don't idle the motors
-		  if(dshot_get_motor_stop() == MTRSTP_ENABLED)
+		  // if idle disabled, don't idle the motors
+		  // if the drone isn't armed, don't idle the motors
+		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
 		  {
 			  break;
 		  }

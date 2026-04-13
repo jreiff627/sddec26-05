@@ -68,6 +68,8 @@ extern osMessageQueueId_t DShotWriteMotor1_QueueHandle;
 extern osMessageQueueId_t DShotWriteMotor2_QueueHandle;
 extern osMessageQueueId_t DShotWriteMotor3_QueueHandle;
 extern osMessageQueueId_t DShotWriteMotor4_QueueHandle;
+
+extern osMutexId_t DShotWrite_MutexHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
