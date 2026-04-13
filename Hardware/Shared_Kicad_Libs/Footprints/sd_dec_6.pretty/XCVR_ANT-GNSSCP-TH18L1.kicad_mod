@@ -1,0 +1,221 @@
+(footprint "XCVR_ANT-GNSSCP-TH18L1"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -9.325 -14.135 0)
+		(layer "F.SilkS")
+		(uuid "f70520e2-f628-499e-b2ab-7c1d011979df")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "XCVR_ANT-GNSSCP-TH18L1"
+		(at 1.47 14.135 0)
+		(layer "F.Fab")
+		(uuid "8be631a6-4bbd-4090-a143-347d79890373")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "725783c8-7c9e-4d69-99da-ed4133d81c06")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f93904a1-d727-419c-a4c6-1d110e1b1ebc")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -9.0635 -5.4865)
+		(end -9.0635 5.4865)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "37e1daad-2310-4d89-9918-d793e70dd5b3")
+	)
+	(fp_line
+		(start -5.4865 -9.0635)
+		(end 5.4865 -9.0635)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "8032f794-58bc-4dce-8e38-a69dafc74dc4")
+	)
+	(fp_line
+		(start -5.4865 9.0635)
+		(end 5.4865 9.0635)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "eb3c001b-5db1-4b0b-bbc2-bd559e7fa7d5")
+	)
+	(fp_line
+		(start 9.0635 -5.4865)
+		(end 9.0635 5.4865)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c3466dbe-d400-41dd-a511-862057d1f5da")
+	)
+	(fp_line
+		(start -12.5 -12.5)
+		(end -12.5 12.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "4d8697f9-41fa-499f-aebd-da7420981b1b")
+	)
+	(fp_line
+		(start -12.5 12.5)
+		(end 12.5 12.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "92ded0ad-8b99-4fb4-9359-8fb99cf0649b")
+	)
+	(fp_line
+		(start 12.5 -12.5)
+		(end -12.5 -12.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "fb52cc85-4d26-41d0-89c0-b6ed1670d451")
+	)
+	(fp_line
+		(start 12.5 12.5)
+		(end 12.5 -12.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "c4875d43-3e23-4080-af54-72d26a0d930f")
+	)
+	(fp_line
+		(start -9 -9)
+		(end 7 -9)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "f85201e1-7608-402f-b09c-ac3ad4fe985d")
+	)
+	(fp_line
+		(start -9 9)
+		(end -9 -9)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a22a25da-8e09-4ce9-9363-03d585c6ba30")
+	)
+	(fp_line
+		(start 7 -9)
+		(end 9 -7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "0e43c2be-be0a-43e0-9788-03414d0996dd")
+	)
+	(fp_line
+		(start 9 -7)
+		(end 9 9)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "e9ffc2b9-02b7-4216-b2cd-b8a7fb274120")
+	)
+	(fp_line
+		(start 9 9)
+		(end -9 9)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "d23573e5-73e9-43f7-8741-7df41c1397ec")
+	)
+	(pad "1" thru_hole circle
+		(at 0 1.8)
+		(size 1.55 1.55)
+		(drill 1.03)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(solder_mask_margin 0.102)
+		(uuid "cb00c16d-ea1e-4967-8bab-b1a2a8820709")
+	)
+	(pad "2" smd rect
+		(at -9 -9)
+		(size 6.5 6.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.102)
+		(uuid "84df0c3c-b6f4-434c-89a0-c4abbaaaa80d")
+	)
+	(pad "3" smd rect
+		(at 9 -9)
+		(size 6.5 6.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.102)
+		(uuid "154fea47-4e21-4c00-b407-912903e4e39e")
+	)
+	(pad "4" smd rect
+		(at -9 9)
+		(size 6.5 6.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.102)
+		(uuid "f31b3c8a-5aa6-44d8-b866-317553c6fb87")
+	)
+	(pad "5" smd rect
+		(at 9 9)
+		(size 6.5 6.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.102)
+		(uuid "da24e69c-40d7-4b59-87fe-9da51ff1c3a5")
+	)
+	(embedded_fonts no)
+)

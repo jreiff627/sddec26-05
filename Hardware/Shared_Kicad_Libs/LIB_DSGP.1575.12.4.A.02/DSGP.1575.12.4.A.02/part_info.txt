@@ -1,0 +1,9 @@
+Manufacturer=Taoglas
+PartNumber=DSGP.1575.12.4.A.02
+PartCategory=Antenna
+PackageCategory=Other
+PinCount=9
+Version=1.3
+Released=2019-06-25 08:46:48
+Downloaded=2026-03-19 18:57:24
+3D=Y

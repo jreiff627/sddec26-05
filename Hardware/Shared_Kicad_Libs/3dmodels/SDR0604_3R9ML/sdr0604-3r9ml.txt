@@ -1,0 +1,10 @@
+﻿"Symbol";"Value";"Unit";
+"TraceParts.PartNumber";"90-13062022-066180";"";
+"REFERENCE";"SDR0604-3R9ML";"";
+"TraceParts.PartTitle";"Inductor power non-shielded 3.9uH SMD";"";
+"TraceParts.InstanceId";"90-13062022-0661802N3XX9WWY2MK673V115V3T3RA";"";
+"SUPPLIER";"BOURNS";"";
+"DESIGN";"Inductor power non-shielded 3.9uH SMD";"";
+"TRACEPARTS";"TRACEPARTS";"";
+"TraceParts.PartLanguage";"en";"";
+"TraceParts.PartVersion";"1.0.0";"";
