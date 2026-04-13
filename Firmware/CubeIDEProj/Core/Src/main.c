@@ -71,8 +71,8 @@ UART_HandleTypeDef huart8;
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
 
 /* Definitions for LEDTask1 */
-osThreadId_t LEDTask1Handle;
-const osThreadAttr_t LEDTask1_attributes = {
+osThreadId_t LEDTaskHandle;
+const osThreadAttr_t LEDTask_attributes = {
   .name = "LEDTask1",
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityLow,
@@ -260,6 +260,7 @@ static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_TIM3_Init(void);
+void StartLEDTask(void *argument);
 void Start_Arm_Task(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
@@ -331,6 +332,7 @@ int main(void)
   MX_UART8_Init();
   MX_SPI1_Init();
   MX_TIM3_Init();
+  MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
 
   MX_USB_OTG_FS_PCD_Init();
@@ -392,6 +394,9 @@ int main(void)
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
+  /* creation of LED_Task */
+  LEDTaskHandle = osThreadNew(StartLEDTask, NULL, &LEDTask_attributes);
+
   /* creation of Arm_Task */
   Arm_TaskHandle = osThreadNew(Start_Arm_Task, NULL, &Arm_Task_attributes);
 
@@ -1084,6 +1089,30 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 
 /* USER CODE END 4 */
+/* USER CODE BEGIN Header_Start_LED_Task */
+/**
+  * @brief  Function implementing the LED_Task thread.
+  * @param  argument: Not used
+  * @retval None
+  */
+/* USER CODE END Header_Start_LED_Task */
+void StartLEDTask(void *argument)
+{
+	/* USER CODE BEGIN 5 */
+	/* Infinite loop */
+	for(;;)
+	{
+		HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+		osDelay(100);
+		HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+		osDelay(100);
+		HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+		osDelay(100);
+		HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+		osDelay(100);
+	}
+	/* USER CODE END Start_LED_Task */
+}
 
 /* USER CODE BEGIN Header_Start_Arm_Task */
 /**
