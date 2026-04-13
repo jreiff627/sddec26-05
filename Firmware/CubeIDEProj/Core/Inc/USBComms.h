@@ -54,18 +54,17 @@ typedef enum
 
 	// Configuration Stuff  – Configuration Page 0x82xx series
 	e_GetConfigPageData= 		0x8200u,
-	e_GetGyroUpdateFreq= 		0x8201u,  //included on get page data
-	e_GetMaxPIDLoopUpdateFreq = 0x8202u,  //included on get page data
-	e_GetAccelEnable= 			0x8203u,  //included on get page data
-	e_GetBarometerEnable=		0x8204u,  //included on get page data
-	e_GetMagEnable=				0x8205u,  //included on get page data
-	e_GetRollDeg	=			0x8206u,  //included on get page data
-	e_GetPitchDeg=				0x8207u,  //included on get page data
-	e_GetYawDeg	=				0x8208u,  //included on get page data
-	e_GetMagAlign=				0x8209u,  //included on get page data
-	e_GetPilotName = 			0x820Au,  //included on get page data
-	e_GetDroneName = 			0x820Bu,  //included on get page data
-	e_GetGPSEnabled= 			0x820Cu,  //included on get page data
+	e_SetGyroUpdateFreq= 		0x8201u,  //included on get page data
+	e_SetAccelEnable= 			0x8203u,  //included on get page data
+	e_SetBarometerEnable=		0x8204u,  //included on get page data
+	e_SetMagEnable=				0x8205u,  //included on get page data
+	e_SetRollDeg	=			0x8206u,  //included on get page data
+	e_SetPitchDeg=				0x8207u,  //included on get page data
+	e_SetYawDeg	=				0x8208u,  //included on get page data
+	e_SetMagAlign=				0x8209u,  //included on get page data
+	e_SetPilotName = 			0x820Au,  //included on get page data
+	e_SetDroneName = 			0x820Bu,  //included on get page data
+	e_SetGPSEnabled= 			0x820Cu,  //included on get page data
 
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
@@ -102,18 +101,18 @@ typedef enum
 
 	// Configuration Stuff  – Configuration Page 0x52xx series
 	e_ResGetConfigPageData= 		0x5200u,
-	e_ResGetGyroUpdateFreq= 		0x5201u,  //included on get page data
-	e_ResGetMaxPIDLoopUpdateFreq =	0x5202u,  //included on get page data
-	e_ResGetAccelEnable= 			0x5203u,  //included on get page data
-	e_ResGetBarometerEnable=		0x5204u,  //included on get page data
-	e_ResGetMagEnable=				0x5205u,  //included on get page data
-	e_ResGetRollDeg	=				0x5206u,  //included on get page data
-	e_ResGetPitchDeg=				0x5207u,  //included on get page data
-	e_ResGetYawDeg	=				0x5208u,  //included on get page data
-	e_ResGetMagAlign=				0x5209u,  //included on get page data
-	e_ResGetPilotName = 			0x520Au,  //included on get page data
-	e_ResGetDroneName = 			0x520Bu,  //included on get page data
-	e_ResGetGPSEnabled= 			0x520Cu,  //included on get page data
+	e_ResSetGyroUpdateFreq= 		0x5201u,  //included on get page data
+	e_ResSetMaxPIDLoopUpdateFreq =	0x5202u,  //included on get page data
+	e_ResSetAccelEnable= 			0x5203u,  //included on get page data
+	e_ResSetBarometerEnable=		0x5204u,  //included on get page data
+	e_ResSetMagEnable=				0x5205u,  //included on get page data
+	e_ResSetRollDeg	=				0x5206u,  //included on get page data
+	e_ResSetPitchDeg=				0x5207u,  //included on get page data
+	e_ResSetYawDeg	=				0x5208u,  //included on get page data
+	e_ResSetMagAlign=				0x5209u,  //included on get page data
+	e_ResSetPilotName = 			0x520Au,  //included on get page data
+	e_ResSetDroneName = 			0x520Bu,  //included on get page data
+	e_ResSetGPSEnabled= 			0x520Cu,  //included on get page data
 
 	//Second COM port streaming
 	e_ResStartQuaternionStream	=		0x5500u,

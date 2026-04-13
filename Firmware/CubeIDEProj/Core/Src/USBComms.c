@@ -82,7 +82,17 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
+	//Receiving and Storing Data Helpers
+	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
+
+	char payload[payloadLen]; //FIXME init the payload receive
+	for(int i= 0; i < payloadLen; i++){
+
+		payload[i] = RxBuf[6 + i];
+	}
+
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+
 
 	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
 	{
@@ -314,111 +324,138 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 
-			case (e_GetGyroUpdateFreq):
+			case (e_SetGyroUpdateFreq):
 			{
 				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "GyroUpFreq", "Done");
-				ResponseCmd = e_ResGetGyroUpdateFreq;
+				ResponseCmd = e_ResSetGyroUpdateFreq;
 				break;
 			}
 
-			case (e_GetMaxPIDLoopUpdateFreq):
+
+			case (e_SetAccelEnable):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "PIDLoopFreq", "Done");
-				ResponseCmd = e_ResGetMaxPIDLoopUpdateFreq;
+
+				int value = atoi(payload);
+
+				if(value == 0){
+					cJSON_AddStringToObject(ResponseJSON, "AccelDisabled", "Done");
+				}
+
+				else if(value == 1){
+					cJSON_AddStringToObject(ResponseJSON, "AccelEnabled", "Done");
+				}
+				else{
+					cJSON_AddStringToObject(ResponseJSON, "DidNotReceiveProperly", "Done");
+				}
+
+				ResponseCmd = e_ResSetAccelEnable;
 				break;
 			}
 
-			case (e_GetAccelEnable):
+			case (e_SetBarometerEnable):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "AccelEnabled", "Done");
-				ResponseCmd = e_ResGetAccelEnable;
+
+				int value = atoi(payload);
+
+				if(value == 0){
+					cJSON_AddStringToObject(ResponseJSON, "BarDisabled", "Done");
+				}
+				else if(value == 1){
+					cJSON_AddStringToObject(ResponseJSON, "BarEnabled", "Done");
+				}
+
+				ResponseCmd = e_ResSetBarometerEnable;
 				break;
 			}
 
-			case (e_GetBarometerEnable):
+			case (e_SetMagEnable):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "BarEnabled", "Done");
-				ResponseCmd = e_ResGetBarometerEnable;
+
+				int value = atoi(payload);
+
+				if(value == 0){
+					cJSON_AddStringToObject(ResponseJSON, "MagDisabled", "Done");
+				}
+				else if(value == 1){
+					cJSON_AddStringToObject(ResponseJSON, "MagEnabled", "Done");
+				}
+
+				ResponseCmd = e_ResSetMagEnable;
 				break;
 			}
 
-			case (e_GetMagEnable):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "MagEnabled", "Done");
-				ResponseCmd = e_ResGetMagEnable;
-				break;
-			}
-
-			case (e_GetRollDeg):
+			case (e_SetRollDeg):
 			{
 				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "RollDegCal", "Done");
-				ResponseCmd = e_ResGetRollDeg;
+				ResponseCmd = e_ResSetRollDeg;
 				break;
 			}
 
-			case (e_GetPitchDeg):
+			case (e_SetPitchDeg):
 			{
 				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "PitchDegCal", "Done");
-				ResponseCmd = e_ResGetPitchDeg;
+				ResponseCmd = e_ResSetPitchDeg;
 				break;
 			}
 
-			case (e_GetYawDeg):
+			case (e_SetYawDeg):
 			{
 				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "YawDegCal", "Done");
-				ResponseCmd = e_ResGetYawDeg;
+				ResponseCmd = e_ResSetYawDeg;
 				break;
 			}
 
-			case (e_GetMagAlign):
+			case (e_SetMagAlign):
 			{
 				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "MagAlign", "Done");
-				ResponseCmd = e_ResGetMagAlign;
+				ResponseCmd = e_ResSetMagAlign;
 				break;
 			}
 
-			case (e_GetPilotName):
+			case (e_SetPilotName):
 			{
 				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "PilotName", "Done");
-				ResponseCmd = e_ResGetPilotName;
+				ResponseCmd = e_ResSetPilotName;
 				break;
 			}
 
-			case (e_GetDroneName):
+			case (e_SetDroneName):
 			{
 				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "DroneName", "Done");
-				ResponseCmd = e_ResGetDroneName;
+				ResponseCmd = e_ResSetDroneName;
 				break;
 			}
 
-			case (e_GetGPSEnabled):
+			case (e_SetGPSEnabled):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "GPSEnabled", "Done");
-				ResponseCmd = e_ResGetGPSEnabled;
+
+				int value = atoi(payload);
+				if(value == 0){
+					cJSON_AddStringToObject(ResponseJSON, "GPSDisabled", "Done");
+				}
+				else if(value == 1){
+					cJSON_AddStringToObject(ResponseJSON, "GPSEnabled", "Done");
+				}
+
+				ResponseCmd = e_ResSetGPSEnabled;
 				break;
 			}
 
