@@ -798,24 +798,24 @@
       "Root"
     ],
     [
-      "28aaad89-5e29-4f61-8be0-8d1f29081aeb",
-      "Flight Controller Peripherals"
-    ],
-    [
       "525dbb06-ba43-4258-bde6-701bf2548e98",
       "STM32H753VIT6"
-    ],
-    [
-      "3badd8cc-95ba-4824-a6a7-4fcf1a521d01",
-      "JLCPCB Stack-UP"
     ],
     [
       "dbd80470-98b0-4461-9df3-65913df72499",
       "Voltage Regulation"
     ],
     [
+      "28aaad89-5e29-4f61-8be0-8d1f29081aeb",
+      "Flight Controller Peripherals"
+    ],
+    [
       "c298c126-3f19-414a-8ca4-f3fd2ae01a5a",
       "Flight Controller Sensors"
+    ],
+    [
+      "3badd8cc-95ba-4824-a6a7-4fcf1a521d01",
+      "JLCPCB Stack-UP"
     ],
     [
       "afaf6e95-1471-4dbc-b4bb-b2d75db34c9b",

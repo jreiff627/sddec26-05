@@ -58,7 +58,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0"
-					(page "2")
+					(page "4")
 				)
 			)
 		)
@@ -100,7 +100,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0"
-					(page "3")
+					(page "2")
 				)
 			)
 		)
@@ -142,7 +142,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0"
-					(page "7")
+					(page "5")
 				)
 			)
 		)
@@ -183,7 +183,7 @@
 		(instances
 			(project "Flight Controller"
 				(path "/40b6d90a-e121-447b-ae21-7f4d7d12b2f0"
-					(page "5")
+					(page "3")
 				)
 			)
 		)
