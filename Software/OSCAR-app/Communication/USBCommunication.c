@@ -328,15 +328,17 @@ unsigned short map_command(const char* command) {
 
     /* Configuration page */
     if (strcmp(command, "GetConfigPageData") == 0)          return 0x8200;
-    if (strcmp(command, "GetGyroUpdateFreq") == 0)          return 0x8201;
-    if (strcmp(command, "GetPIDLoopUpdateFreq") == 0)       return 0x8202;
-    if (strcmp(command, "GetAccelEnable") == 0)             return 0x8203;
-    if (strcmp(command, "GetBarometerEnable") == 0)         return 0x8204;
-    if (strcmp(command, "GetMagEnable") == 0)               return 0x8205;
-    if (strcmp(command, "GetRollDeg") == 0)                 return 0x8206;
-    if (strcmp(command, "GetPitchDeg") == 0)                return 0x8207;
-    if (strcmp(command, "GetYawDeg") == 0)                  return 0x8208;
-    if (strcmp(command, "GetMagAlign") == 0)                return 0x8209;
+    if (strcmp(command, "SetGyroUpdateFreq") == 0)          return 0x8201;
+    if (strcmp(command, "SetAccelEnable") == 0)             return 0x8203;
+    if (strcmp(command, "SetBarometerEnable") == 0)         return 0x8204;
+    if (strcmp(command, "SetMagEnable") == 0)               return 0x8205;
+    if (strcmp(command, "SetRollDeg") == 0)                 return 0x8206;
+    if (strcmp(command, "SetPitchDeg") == 0)                return 0x8207;
+    if (strcmp(command, "SetYawDeg") == 0)                  return 0x8208;
+    if (strcmp(command, "SetMagAlign") == 0)                return 0x8209;
+    if (strcmp(command, "SetPilotName") == 0)               return 0x820Au;
+    if (strcmp(command, "SetDroneName") == 0)               return 0x820Bu;
+    if (strcmp(command, "SetGPSEnable") == 0)              return 0x820Cu;
 
     /* Motors — page population & general control */
     if (strcmp(command, "GetMotorPage") == 0)               return 0x8400;
