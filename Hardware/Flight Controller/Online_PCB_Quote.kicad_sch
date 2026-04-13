@@ -4,6 +4,12 @@
 	(generator_version "9.0")
 	(uuid "4503828a-8d40-47d2-9631-e158c8b0bdbb")
 	(paper "A4")
+	(title_block
+		(date "2026-04-12")
+		(rev "1.0")
+		(company "sddec26-05")
+		(comment 1 "Matthew Smith")
+	)
 	(lib_symbols)
 	(text "All the Options entered Once you have inserted Gerber Files into JLCPCB"
 		(exclude_from_sim no)

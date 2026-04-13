@@ -4,6 +4,12 @@
 	(generator_version "9.0")
 	(uuid "740bc4f6-a62c-4857-90bc-4268b6e3a3f9")
 	(paper "A4")
+	(title_block
+		(date "2026-04-12")
+		(rev "1.0")
+		(company "sddec26-05")
+		(comment 1 "Matthew Smith")
+	)
 	(lib_symbols)
 	(image
 		(at 88.9 35.56)
