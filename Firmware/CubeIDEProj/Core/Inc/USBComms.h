@@ -13,9 +13,13 @@
 //includes//////////////
 
 #include "cJSON.h"
-#include "usbd_cdc_if.h"
 #include "CRC.h"
 #include "dshot.h"
+#include <string.h>
+#include <stdlib.h>
+#include "tusb.h"
+#include "cmsis_os.h"
+#include "main.h"
 
 
 //Variables/////////////
@@ -52,6 +56,7 @@ typedef enum
 	//Configuration Section - Configuration Page
 	e_GetConfigPageData = 				0x8200u,
 
+
 	//Configuration Section - System Configuration
 	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
 
@@ -80,6 +85,10 @@ typedef enum
 	//Motor Section - Motor Control
 	e_SetMotorControlEnable =			0x840Cu,
 	e_SetMotorControlDisable =			0x840Du,
+
+	//Second COM port streaming
+	e_StartQuaternionStream	=			0x8500u,
+	e_StopQuaternionStream	=			0x8501u,
 
 } RecieveMessageType;
 
@@ -139,8 +148,28 @@ typedef enum
 	//Motor Section - Motor Control
 	e_ResSetMotorControlEnable =		0x540Cu,
 	e_ResSetMotorControlDisable =		0x540Du,
+	
+	//Second COM port streaming
+	e_ResStartQuaternionStream	=		0x5500u,
+	e_ResStopQuaternionStream	=		0x5501u,
 
 } ResponseMessageType;
+
+typedef enum
+{
+	//handshake command
+	e_GetStreamingConnection	=		0x4000u,
+	e_QuaternionData =					0x4001u,
+
+} StreamingMessageType;
+
+typedef enum
+{
+	//handshake command
+	e_ResGetStreamingConnection	=		    0x2000u,
+	e_ResQuaternionData =					0x2001u,
+
+} StreamingResponseMessageType;
 
 
 //Enum to define the message error detected
@@ -158,9 +187,18 @@ typedef enum
 	e_FALSE,
 } BOOL;
 
+typedef enum
+{
+	e_Streaming,
+	e_NotStreaming,
+} QuaternionStreamState;
+
 //prototypes///////////////
 
-BOOL USBComms_MessageHandler(uint8_t* Buf, uint32_t *Len);
+BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf);
+BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf);
+QuaternionStreamState USBComms_GetStreamingState();
+BOOL USBComms_SendQuaterions(cJSON *ResponseJSON);
 
 
 #endif /* USBCOMMS_H_ */

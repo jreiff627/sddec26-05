@@ -3,13 +3,13 @@
     {
       "target_name": "serial_addon",
       "sources": [ 
-        "./Communication/USBCommunication.c",
-        "C:/Users/catwo/dev/libs/libserialport/serialport.c",
-        "C:/Users/catwo/dev/libs/libserialport/windows.c",
-        "C:/Users/catwo/dev/libs/libserialport/timing.c"
+        # "./Communication/USBCommunication.c",
+        # "C:/Users/catwo/dev/libs/libserialport/serialport.c",
+        # "C:/Users/catwo/dev/libs/libserialport/windows.c",
+        # "C:/Users/catwo/dev/libs/libserialport/timing.c"
       ],
       "include_dirs": [
-        "C:/Users/catwo/dev/libs/libserialport"
+        # "C:/Users/catwo/dev/libs/libserialport"
       ],
       "libraries": [
         "-lsetupapi.lib",

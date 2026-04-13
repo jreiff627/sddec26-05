@@ -32,7 +32,9 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "cmsis_os.h"
+#include "USBComms.h"
+#include "cJSON.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
@@ -62,6 +64,7 @@ extern osSemaphoreId_t IdleMotor3SemHandle;
 extern osSemaphoreId_t IdleMotor4SemHandle;
 extern osSemaphoreId_t ArmSemHandle;
 extern osSemaphoreId_t ZeroThrottleSemHandle;
+extern osSemaphoreId_t QuaternionSemHandle;
 
 extern osMessageQueueId_t DShotWrite_QueueHandle;
 extern osMessageQueueId_t DShotWriteMotor1_QueueHandle;

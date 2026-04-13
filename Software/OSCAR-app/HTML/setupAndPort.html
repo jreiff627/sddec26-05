@@ -3,14 +3,26 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
-  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Setup Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
-  <link rel="stylesheet" href="../Styles/ChloeTemp.css">
 </head>
 
 <body>
+
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
+  </div>
 
   <!-- Header section and Navigation bar -->
   <div id="header">
@@ -21,6 +33,9 @@
         <a href="configuration.html">Configuration</a>
         <a href="powerBattery.html">Power & Battery</a>
         <a href="motors.html">Motors</a>
+        <a href="pidTuning.html">PID Tuning</a>
+        <a href="receiver.html">Receiver</a>
+        <a href="gps.html">GPS</a>
       </nav>
     </div>
     <h1>Setup & Ports</h1>
@@ -31,23 +46,23 @@
     <div class="config-box">
       <div class="config-header">Callibration</div>
       <div class="callibration-buttons">
-        <button id="calibrateGyro">Calibrate Gyroscope</button>
+        <button data-setting="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Gyroscope, and ensure platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="calibrateAccel">Calibrate Accelerometer</button>
+        <button data-setting="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Accelerometer, and ensure
           platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="calibrateMag">Calibrate Magnetometer</button>
+        <button data-setting="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
         <p class="paragraph-setup">Move multirotor at least 360 degrees on all axes of rotation. Complete this within 30
           seconds.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="resetToDefault">Reset to Default</button>
+        <button data-setting="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
         <p class="paragraph-setup">Reset all settings to their default values.</p>
       </div>
     </div>
@@ -55,7 +70,7 @@
 
   <!-- Gyro Preview and FC Info -->
   <div class="pb-container gyro-layout">
-    
+
     <!-- Gyro Preview -->
     <div class="config-box">
       <div class="config-header">Gyro Preview</div>
@@ -127,12 +142,24 @@
         <div class="config-header">Ports</div>
         <div class="config-content">
           <div class="status-row">
-            <span>I2C:</span>
-            <span class="status-indicator">--</span>
+            <span>Magnetometer:</span>
+            <span class="status-indicator">I2C</span>
           </div>
           <div class="status-row">
-            <span>UART:</span>
-            <span class="status-indicator">--</span>
+            <span>IMU (ICM40609):</span>
+            <span class="status-indicator">SPI (4-wire connection)</span>
+          </div>
+          <div class="status-row">
+            <span>Barometer (ENS220):</span>
+            <span class="status-indicator">I2C</span>
+          </div>
+          <div class="status-row">
+            <span>GPS Module:</span>
+            <span class="status-indicator">UART</span>
+          </div>
+          <div class="status-row">
+            <span>ExpressLRS:</span>
+            <span class="status-indicator">USART</span>
           </div>
         </div>
       </div>
@@ -159,11 +186,37 @@
           </div>
         </div>
       </div>
+
+      <!-- Telemetry -->
+      <div class="config-box">
+        <div class="config-header">Telemetry</div>
+        <div class="config-content">
+          <div class="status-row">
+            <span>ELRS Connection Strength:</span>
+            <span class="status-indicator" data-telemetry="ELRSConnectionStrength">--</span>
+          </div>
+          <div class="status-row">
+            <span>Baud Rate:</span>
+            <span class="status-indicator">115200 </span>
+          </div>
+        </div>
+      </div>
     </div>
 
-    
+
   </div>
 </body>
 
+<script type="importmap">
+  {
+    "imports": {
+      "three": "../node_modules/three/build/three.module.js",
+      "three/addons/": "../node_modules/three/examples/jsm/"
+    }
+  }
+</script>
+
 <script type="module" src="../Components/setupAndPort.js"></script>
+<script type="module" src="../Components/errorHandler.js"></script>
+
 </html>

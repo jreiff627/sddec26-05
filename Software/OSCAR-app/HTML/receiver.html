@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Receiver Page</title>
+  <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/receiver.css">
+</head>
+
+<body>
+
+  <!-- Header & Nav -->
+  <div id="header">
+    <div id="nav-bar">
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="setupAndPort.html">Setup &amp; Ports</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="powerBattery.html">Power &amp; Battery</a>
+        <a href="motors.html">Motors</a>
+        <a href="pidTuning.html">PID Tuning</a>
+        <a href="receiver.html" class="active">Receiver</a>
+        <a href="gps.html">GPS</a>
+      </nav>
+    </div>
+    <h1>Receiver</h1>
+  </div>
+
+  <!--  Main two-column layout  -->
+  <div class="receiver-page">
+
+    <!--  LEFT COLUMN  -->
+    <div class="receiver-left">
+
+      <!-- Receiver Configuration -->
+      <div class="config-box">
+        <div class="config-header">Receiver Configuration</div>
+        <div class="config-content">
+
+          <!-- Protocol -->
+          <div class="sub-header">Communication Protocol</div>
+          <div class="form-row">
+            <label>Receiver Protocol</label>
+            <select id="receiverProtocol" onchange="updateProtocol()">
+              <option value="" disabled selected>-- Select --</option>
+              <option value="serial">Serial-based (CRSF / SBUS)</option>
+              <option value="spi">SPI (Integrated / ELRS AIO)</option>
+              <option value="ppm">PPM / CPPM</option>
+              <option value="pwm">PWM</option>
+              <option value="msp">MSP</option>
+            </select>
+          </div>
+
+          <!-- Signal strength -->
+          <div class="form-row" style="align-items: flex-start; flex-direction: column; gap: 8px;">
+            <label style="color: var(--fontGrey); font-size: 0.95rem;">
+              Connection Strength
+              <span class="protocol-badge" id="protocolBadge">—</span>
+            </label>
+            <div class="signal-bar-wrap" style="width: 100%;">
+              <div class="signal-bar-track" style="flex:1;">
+                <div class="signal-bar-fill" id="signalFill" style="width:0%;"></div>
+              </div>
+              <span class="signal-label" id="signalLabel">—</span>
+            </div>
+            <div style="font-size:0.78rem; color: var(--fontGrey);" id="signalNote">
+              No protocol selected
+            </div>
+          </div>
+
+          <div class="warning-text" id="protocolWarning" style="display:none;">
+            ⚠ Incorrect protocol selection will result in no signal or misread inputs.
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Serial sub-protocol -->
+          <div id="serialSubRow" style="display:none;">
+            <div class="sub-header">Serial Protocol</div>
+            <div class="form-row">
+              <label>Serial Receiver Provider</label>
+              <select id="serialProvider">
+                <option value="" disabled selected>-- Select --</option>
+                <option>CRSF (ExpressLRS / TBS)</option>
+                <option>SBUS</option>
+                <option>iBUS</option>
+                <option>GHST</option>
+                <option>FPORT</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Telemetry -->
+          <div class="sub-header">Telemetry</div>
+          <div class="toggle-wrapper" style="padding:0; margin-bottom:10px;">
+            <span>Telemetry Output</span>
+            <label class="toggle"><input type="checkbox" id="telemetryToggle"><span class="slider"></span></label>
+            <span class="desc-text">Required for VTX control with ELRS receivers</span>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- RSSI -->
+          <div class="sub-header">RSSI</div>
+          <div class="toggle-wrapper" style="padding:0; margin-bottom:6px;">
+            <span>Analog RSSI Input</span>
+            <label class="toggle"><input type="checkbox" id="rssiToggle" onchange="toggleRSSI()"><span
+                class="slider"></span></label>
+            <span class="desc-text">Legacy – disable for modern receivers</span>
+          </div>
+          <div class="form-row" id="rssiChannelRow" style="opacity:0.4; pointer-events:none;">
+            <label>RSSI Channel</label>
+            <select>
+              <option value="" disabled selected>-- Select --</option>
+              <option>Disabled</option>
+              <option>AUX 1</option>
+              <option>AUX 2</option>
+              <option>AUX 3</option>
+              <option>AUX 4</option>
+              <option>AUX 11 (LQ – ELRS)</option>
+              <option>AUX 12</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Channel Map -->
+      <div class="config-box">
+        <div class="config-header">Channel Map</div>
+        <div class="config-content">
+
+          <div class="form-row">
+            <label>Channel Map Preset</label>
+            <select id="channelMapPreset" onchange="applyPreset()">
+              <option value="" disabled selected>-- Select --</option>
+              <option value="AETR">FrSky / Futaba / Hitec (AETR)</option>
+              <option value="TAER">Spektrum / Graupner / JR (TAER)</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+
+          <div class="sub-header" style="margin-top:10px;">Current Mapping</div>
+          <div class="channel-map-display" id="channelMapDisplay">
+            <div class="ch-pill">CH1 → <span>—</span></div>
+            <div class="ch-pill">CH2 → <span>—</span></div>
+            <div class="ch-pill">CH3 → <span>—</span></div>
+            <div class="ch-pill">CH4 → <span>—</span></div>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Stick settings -->
+          <div class="sub-header">Stick Settings</div>
+          <div class="form-row">
+            <label>Min</label>
+            <input type="number" min="800" max="1200">
+          </div>
+          <div class="form-row">
+            <label>Center</label>
+            <input type="number" min="1400" max="1600">
+          </div>
+          <div class="form-row">
+            <label>Max</label>
+            <input type="number" min="1800" max="2200">
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Deadband -->
+          <div class="sub-header">Deadband</div>
+          <div class="form-row">
+            <label>Deadband</label>
+            <input type="number" min="0" max="32">
+          </div>
+          <div class="form-row">
+            <label>Yaw Deadband</label>
+            <input type="number" min="0" max="32">
+          </div>
+          <div class="form-row">
+            <label>3D Throttle Deadband</label>
+            <input type="number" min="0" max="100">
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- RC Smoothing -->
+          <div class="sub-header">RC Smoothing</div>
+          <div class="toggle-wrapper" style="padding:0;">
+            <span>RC Smoothing Filter</span>
+            <label class="toggle"><input type="checkbox" id="rcSmoothingToggle"><span class="slider"></span></label>
+            <span class="desc-text">Reduces jitter from RC input</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- RIGHT COLUMN -->
+    <div class="receiver-right">
+
+      <!-- Live connection status -->
+      <div class="config-box">
+        <div class="config-header">Link Status</div>
+        <div class="config-content">
+          <div class="status-row">
+            <span>Receiver</span>
+            <span id="statusConnected" class="status-indicator">Disconnected</span>
+          </div>
+          <div class="status-row">
+            <span>Protocol</span>
+            <span id="statusProtocol" style="color: var(--fontGrey);">—</span>
+          </div>
+          <div class="status-row">
+            <span>Link Quality</span>
+            <span id="statusLQ" style="color: var(--fontGrey);">—</span>
+          </div>
+          <div class="status-row">
+            <span>RSSI (dBm)</span>
+            <span id="statusRSSI" style="color: var(--fontGrey);">—</span>
+          </div>
+          <div class="status-row">
+            <span>SNR</span>
+            <span id="statusSNR" style="color: var(--fontGrey);">—</span>
+          </div>
+          <div class="status-row" style="margin-bottom:0;">
+            <span>TX Power</span>
+            <span id="statusTXPower" style="color: var(--fontGrey);">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Channel Output Preview -->
+      <div class="config-box">
+        <div class="config-header" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Channel Output Preview</span>
+          <button onclick="toggleSimulation()" id="simBtn" style="font-size:0.8rem; padding:4px 10px;">▶
+            Simulate</button>
+        </div>
+        <div class="config-content">
+
+          <!-- Attitude indicators -->
+          <div class="attitude-wrap">
+            <div class="attitude-item">
+              <svg viewBox="0 0 60 60" width="60" height="60">
+                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)"
+                  stroke-width="2" />
+                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1" />
+                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1" />
+                <line id="rollLine" x1="10" y1="30" x2="50" y2="30" stroke="var(--accentCoral)" stroke-width="2.5"
+                  stroke-linecap="round" transform-origin="30 30" transform="rotate(0)" />
+                <circle cx="30" cy="30" r="3" fill="var(--accentGreen)" />
+              </svg>
+              <div class="attitude-label">Roll</div>
+              <div class="attitude-val" id="attRoll">—</div>
+            </div>
+
+            <div class="attitude-item">
+              <svg viewBox="0 0 60 60" width="60" height="60">
+                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)"
+                  stroke-width="2" />
+                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1" />
+                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1" />
+                <line id="pitchLine" x1="30" y1="10" x2="30" y2="50" stroke="var(--accentBlue)" stroke-width="2.5"
+                  stroke-linecap="round" transform-origin="30 30" transform="rotate(0)" />
+                <circle cx="30" cy="30" r="3" fill="var(--accentGreen)" />
+              </svg>
+              <div class="attitude-label">Pitch</div>
+              <div class="attitude-val" id="attPitch">—</div>
+            </div>
+
+            <div class="attitude-item">
+              <svg viewBox="0 0 60 60" width="60" height="60">
+                <circle cx="30" cy="30" r="28" fill="var(--backgroundMain)" stroke="var(--pageOutline)"
+                  stroke-width="2" />
+                <line x1="8" y1="30" x2="52" y2="30" stroke="var(--pageOutline)" stroke-width="1" />
+                <line x1="30" y1="8" x2="30" y2="52" stroke="var(--pageOutline)" stroke-width="1" />
+                <polygon id="yawArrow" points="30,14 26,26 30,22 34,26" fill="var(--accentGreen)"
+                  transform-origin="30 30" transform="rotate(0)" />
+              </svg>
+              <div class="attitude-label">Yaw</div>
+              <div class="attitude-val" id="attYaw">—</div>
+            </div>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Per-channel bars — populated by receiver.js -->
+          <div class="channel-grid" id="channelGrid"></div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Script at end of body so DOM is ready -->
+  <script src="../Components/receiver.js"></script>
+</body>
+
+</html>
