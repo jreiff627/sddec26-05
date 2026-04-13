@@ -1,0 +1,227 @@
+(footprint "32kCrystal"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" ""
+		(at -0.2811 -1.9898 0)
+		(layer "F.SilkS")
+		(uuid "5a17b3c0-62c6-4feb-b87f-ffb405b4eea4")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "32kCrystal"
+		(at -0.2811 1.9898 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "83d675e2-27ff-4814-a732-a571ef72f277")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6fbeab78-9890-4374-aa70-b1d6eb671279")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f0ccc8a7-3725-4dc8-92b4-f07de1b0ed83")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "JLC_3DModel" "b374b09d4a6d4557b2ff8af51e7e333f"
+		(at 0 0 0)
+		(layer "Cmts.User")
+		(hide yes)
+		(uuid "11df9aed-401a-4b7a-85c4-50f75154ea29")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "JLC_3D_Size" "3.2 1.5"
+		(at 0 0 0)
+		(layer "Cmts.User")
+		(hide yes)
+		(uuid "2ed5e3c5-e369-4c79-9aba-a940d4777dae")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_line
+		(start -2.0286 -1.0786)
+		(end 2.0286 -1.0786)
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "a383b676-7728-4a7d-8de9-ab13b9f4fd4f")
+	)
+	(fp_line
+		(start -2.0286 1.0786)
+		(end -2.0286 -1.0786)
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "fb612200-d3aa-4778-b03d-93e86fee64e3")
+	)
+	(fp_line
+		(start 2.0286 -1.0786)
+		(end 2.0286 1.0786)
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "9bedc43b-afb8-4310-ba0d-3ab22c765c95")
+	)
+	(fp_line
+		(start 2.0286 1.0786)
+		(end -2.0286 1.0786)
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "af419a6b-7da9-4061-8564-7f90233a46fc")
+	)
+	(fp_circle
+		(center -2.413 0)
+		(end -2.286 0)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "c7d75a20-3786-48d9-8ac0-cc0911926e98")
+	)
+	(fp_rect
+		(start -1.8299 -1.1)
+		(end 1.8299 1.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "e604f19a-5498-4eeb-95cf-1265a0acf243")
+	)
+	(pad "1" smd rect
+		(at -1.1549 0)
+		(size 0.85 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.0508)
+		(solder_paste_margin 0)
+		(thermal_bridge_angle 0)
+		(uuid "0501db50-bb66-48cb-9463-7778e738c421")
+	)
+	(pad "2" smd rect
+		(at 1.1549 0)
+		(size 0.85 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.0508)
+		(solder_paste_margin 0)
+		(thermal_bridge_angle 0)
+		(uuid "490b94d6-1937-4e7c-a40d-ec9442b2cfef")
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layer "User.4")
+		(uuid "93a3c867-c7d7-47f2-8906-330eeb8a3d16")
+		(hatch edge 0.5)
+		(priority 100)
+		(connect_pads yes
+			(clearance 0)
+		)
+		(min_thickness 0)
+		(filled_areas_thickness no)
+		(fill yes
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+		)
+		(polygon
+			(pts
+				(xy -0.85 0.75) (xy -0.85 -0.75) (xy -1.5 -0.75) (xy -1.5 0.75)
+			)
+		)
+		(filled_polygon
+			(layer "User.4")
+			(island)
+			(pts
+				(xy -0.85 0.75) (xy -0.85 -0.75) (xy -1.5 -0.75) (xy -1.5 0.75)
+			)
+		)
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layer "User.4")
+		(uuid "c29e0ff8-2748-4c92-9332-573c2350332f")
+		(hatch edge 0.5)
+		(priority 100)
+		(connect_pads yes
+			(clearance 0)
+		)
+		(min_thickness 0)
+		(filled_areas_thickness no)
+		(fill yes
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+		)
+		(polygon
+			(pts
+				(xy 0.85 0.75) (xy 0.85 -0.75) (xy 1.5 -0.75) (xy 1.5 0.75)
+			)
+		)
+		(filled_polygon
+			(layer "User.4")
+			(island)
+			(pts
+				(xy 0.85 0.75) (xy 0.85 -0.75) (xy 1.5 -0.75) (xy 1.5 0.75)
+			)
+		)
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/EASYEDA_MODELS/OSC-SMD_L3.2-W1.5-H0.8.step"
+		(offset
+			(xyz -0 -0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -0 -0 0)
+		)
+	)
+)

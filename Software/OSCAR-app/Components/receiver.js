@@ -1,4 +1,6 @@
-//  Channel definitions 
+//#region Channel Definitions
+
+//Static config for each RC channel
 const CHANNELS = [
     { label: 'Roll   (AIL)', color: '#FF9F68', value: 1500 },
     { label: 'Pitch  (ELE)', color: '#3B82F6', value: 1500 },
@@ -9,6 +11,11 @@ const CHANNELS = [
     { label: 'AUX 3',        color: '#3DDC97', value: 1000 },
     { label: 'AUX 4',        color: '#3DDC97', value: 1000 },
 ];
+
+//#endregion
+
+
+//#region Channel Bar Rendering
 
 // Build channel bars on page load
 const grid = document.getElementById('channelGrid');
@@ -26,11 +33,42 @@ CHANNELS.forEach((ch, i) => {
         </div>`;
 });
 
-//  Simulation 
+/**
+ * Updates a single channels fill bar and numeric label
+ * @param {number} i - Channel index 
+ * @param {number} val - New value in microseconds
+ */
+function updateChannel(i, val) {
+    const pct = Math.max(0, Math.min(100, ((val - 1000) / 1000) * 100));
+    document.getElementById('chFill' + i).style.width  = pct + '%';
+    document.getElementById('chVal'  + i).textContent  = val;
+}
+
+/**
+ * Resets all channel bars and indicators back to default values
+ *  when simulation is stopped
+ */
+function resetChannels() {
+    CHANNELS.forEach((ch, i) => updateChannel(i, ch.value));
+    ['attRoll', 'attPitch', 'attYaw'].forEach(id =>
+        document.getElementById(id).textContent = '0°');
+    ['rollLine', 'pitchLine', 'yawArrow'].forEach(id =>
+        document.getElementById(id).setAttribute('transform', 'rotate(0)'));
+}
+
+//#endregion
+
+
+//#region Simulation
+
+//  Simulation Variables
 let simRunning = false;
 let simTimer   = null;
-let simTime    = 0;
+let simTime    = 0; //Accumulate time in seconds
 
+/**
+ * Starts or stops the simulation. Resets channel values when stopped
+ */
 function toggleSimulation() {
     simRunning = !simRunning;
     document.getElementById('simBtn').textContent = simRunning ? '■ Stop' : '▶ Simulate';
@@ -42,6 +80,12 @@ function toggleSimulation() {
     }
 }
 
+/**
+ * Advances the simulation by one tick (50ms)
+ * Computers new channel value using independent sine requencies 
+ *  per axis to produce varied, realistic-looking motion.
+ * Also derives roll/pitch/yaw display angles from te channel values
+ */
 function tick() {
     simTime += 0.05;
     const vals = [
@@ -67,21 +111,12 @@ function tick() {
     document.getElementById('yawArrow').setAttribute('transform',  `rotate(${yaw})`);
 }
 
-function updateChannel(i, val) {
-    const pct = Math.max(0, Math.min(100, ((val - 1000) / 1000) * 100));
-    document.getElementById('chFill' + i).style.width  = pct + '%';
-    document.getElementById('chVal'  + i).textContent  = val;
-}
+//#endregion
 
-function resetChannels() {
-    CHANNELS.forEach((ch, i) => updateChannel(i, ch.value));
-    ['attRoll', 'attPitch', 'attYaw'].forEach(id =>
-        document.getElementById(id).textContent = '0°');
-    ['rollLine', 'pitchLine', 'yawArrow'].forEach(id =>
-        document.getElementById(id).setAttribute('transform', 'rotate(0)'));
-}
 
-//  Protocol selector 
+//#region Protocol Selector 
+
+// Maps each receiver protocl option to is signal strength and status
 const protocolMeta = {
     serial: { badge: 'SERIAL', strength: 82, note: 'Strong signal — link quality nominal',      cls: 'strong' },
     spi:    { badge: 'SPI',    strength: 91, note: 'Excellent — integrated receiver on-board',  cls: 'strong' },
@@ -90,6 +125,10 @@ const protocolMeta = {
     msp:    { badge: 'MSP',    strength: 70, note: 'Good — advanced protocol, verify config',   cls: 'medium' },
 };
 
+/**
+ * updates the protocol badge, signal bar, and condition rows to felect currently
+ *  selected receiver protocol on dropdown change
+ */
 function updateProtocol() {
     const val  = document.getElementById('receiverProtocol').value;
     const meta = protocolMeta[val];
@@ -106,7 +145,14 @@ function updateProtocol() {
     document.getElementById('protocolWarning').style.display = (val === 'ppm' || val === 'pwm') ? '' : 'none';
 }
 
-//  RSSI channel toggle 
+//#endregion
+
+
+//#region RSSI Channel Toggle & Presets
+
+/**
+ * Enables or disables the RSSI channel selector row based on toggle state
+ */
 function toggleRSSI() {
     const on  = document.getElementById('rssiToggle').checked;
     const row = document.getElementById('rssiChannelRow');
@@ -120,6 +166,10 @@ const presets = {
     TAER: ['THR', 'AIL', 'ELE', 'RUD'],
 };
 
+/**
+ * Renders the selected channel map reset as a row of CH function 
+ * Called on preset dropdown change
+ */
 function applyPreset() {
     const val = document.getElementById('channelMapPreset').value;
     const map = presets[val];
@@ -129,3 +179,5 @@ function applyPreset() {
         `<div class="ch-pill">CH${i + 1} → <span>${ch}</span></div>`
     ).join('');
 }
+
+//#endregion

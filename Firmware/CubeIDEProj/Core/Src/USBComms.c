@@ -84,8 +84,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	{
+	// if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	// {
 
 		switch(cmd)
 		{
@@ -329,6 +329,372 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			//-------------------- IMU DATA END --------------------
 
+			case(e_GetConfigPageData):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* SystemConfig = cJSON_CreateObject();
+				cJSON* PIDLoopFreq = cJSON_CreateObject();
+				cJSON* Freq = cJSON_CreateNumber(dshot_get_max_pid_loop_frequency());
+
+				// TODO
+				// Figure out where to actually use this value
+				cJSON_AddItemToObject(PIDLoopFreq, "Frequency", Freq);
+				cJSON_AddItemToObject(SystemConfig, "PID Loop Frequency", PIDLoopFreq);
+				cJSON_AddItemToObject(ResponseJSON, "System Configuration", SystemConfig);
+
+				ResponseCmd = e_ResGetConfigPageData;
+				break;
+			}
+
+			case(e_GetMaxPIDLoopUpdateFreq ):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* PIDLoopFreq = cJSON_CreateObject();
+				cJSON* JSONValue = cJSON_CreateNumber(dshot_get_max_pid_loop_frequency());
+
+				cJSON_AddItemToObject(PIDLoopFreq, "Frequency", JSONValue);
+
+				cJSON_AddItemToObject(ResponseJSON, "PID Loop Frequency", PIDLoopFreq);
+				ResponseCmd = e_ResGetMaxPIDLoopUpdateFreq;
+				break;
+			}
+
+			case(e_GetMotorPage):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON* MotorDirection = cJSON_CreateObject();
+				cJSON* Direction = cJSON_CreateNumber(dshot_get_motor_direction());
+
+				cJSON_AddItemToObject(MotorDirection, "Default is 0, Reversed is 1", Direction);
+				cJSON_AddItemToObject(ResponseJSON, "Motor Direction", MotorDirection);
+
+				cJSON* ESCMotorFeatures = cJSON_CreateObject();
+				cJSON* ESCProtocol = cJSON_CreateObject();
+				cJSON* Protocol = cJSON_CreateNumber(dshot_get_type());
+
+				cJSON_AddItemToObject(ESCProtocol, "DShot150 is 0, DShot300 is 1, DShot600 is 2", Protocol);
+				cJSON_AddItemToObject(ESCMotorFeatures, "ESC Protocol", ESCProtocol);
+
+				cJSON* MotorStop = cJSON_CreateObject();
+				cJSON* MotorStopEnabled = cJSON_CreateNumber(dshot_get_motor_stop());
+
+				cJSON_AddItemToObject(MotorStop, "Disabled is 0, Enabled is 1", MotorStopEnabled);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Stop", MotorStop);
+
+				cJSON* USARTTelemetry = cJSON_CreateObject();
+				cJSON* USARTTelemetryEnabled = cJSON_CreateNumber(0);
+
+				cJSON_AddItemToObject(USARTTelemetry, "Disabled is 0, Enabled is 1", USARTTelemetryEnabled);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Separate Telemetry Wire", USARTTelemetry);
+
+				cJSON* BidirectionalDShot = cJSON_CreateObject();
+				cJSON* BidirectionalDShotEnabled = cJSON_CreateNumber(0);
+
+				cJSON_AddItemToObject(BidirectionalDShot, "Disabled is 0, Enabled is 1", BidirectionalDShotEnabled);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Bidirectional DShot", BidirectionalDShot);
+
+				cJSON* MotorPoles = cJSON_CreateObject();
+				cJSON* PoleNumber = cJSON_CreateNumber(14);
+
+				cJSON_AddItemToObject(MotorPoles, "This is a completely fake number with no bearing in reality", PoleNumber);
+				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Poles", MotorPoles);
+
+				cJSON* MotorIdle = cJSON_CreateNumber(dshot_get_idle_percentage());
+
+				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Idle Percentage", MotorIdle);
+				cJSON_AddItemToObject(ResponseJSON, "ESC / Motor Features", ESCMotorFeatures);
+
+				// TODO
+				// I have no idea how to tell if it needs to be rearmed
+				cJSON* MotorControl = cJSON_CreateObject();
+				cJSON* MotorControlEnabled = cJSON_CreateNumber(dshot_get_armed());
+
+				cJSON_AddItemToObject(MotorControl, "Disabled is 0, Enabled is 1 (You cannot edit any other parts of the page until this is enabled)", MotorControlEnabled);
+				cJSON_AddItemToObject(ResponseJSON, "Motor Control Enable", MotorControl);
+
+				cJSON* MotorOutputs = cJSON_CreateObject();
+				cJSON* Motor1 = cJSON_CreateNumber(dshot_get_motor_one_throttle_value());
+				cJSON* Motor2 = cJSON_CreateNumber(dshot_get_motor_two_throttle_value());
+				cJSON* Motor3 = cJSON_CreateNumber(dshot_get_motor_three_throttle_value());
+				cJSON* Motor4 = cJSON_CreateNumber(dshot_get_motor_four_throttle_value());
+				cJSON* Master = cJSON_CreateNumber(dshot_get_master_throttle_value());
+
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor1);
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor2);
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor3);
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Motor4);
+				cJSON_AddItemToObject(MotorOutputs, "This is a throttle value between 48 and 2048)", Master);
+				cJSON_AddItemToObject(ResponseJSON, "Motor Outputs", MotorOutputs);
+
+
+				ResponseCmd = e_ResGetMotorPage;
+				break;
+			}
+
+			case(e_SetDShotSpeed):
+			{
+				// Set the DShot speed that updates the max PID loop frequency
+				uint8_t* data = &Buf[6];
+				dshot_type_e DShotSpeed = (dshot_type_e)data[0];
+				dshot_set_type(DShotSpeed);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetDShotSpeed", "Done");
+				ResponseCmd = e_ResSetDShotSpeed;
+				break;
+			}
+
+			case(e_SetMotorStop):
+			{
+				switch_motor_stop_enabled(MTRSTP_ENABLED);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorStop", "Done");
+				ResponseCmd = e_ResSetMotorStop;
+				break;
+			}
+
+			case(e_ReleaseMotorStop):
+			{
+				switch_motor_stop_enabled(MTRSTP_DISABLED);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ReleaseMotorStop", "Done");
+				ResponseCmd = e_ResSetMotorStop;
+				break;
+			}
+
+			case(e_SetUARTTelemetryLineEnabled):
+			{
+				enable_UART_telemetry();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetUARTTelemetryLineEnabled", "Done");
+				ResponseCmd = e_ResSetUARTTelemetryLineEnabled;
+				break;
+			}
+
+			case(e_SetUARTTelemetryLineDisabled):
+			{
+				disable_UART_telemetry();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetUARTTelemetryLineDisabled", "Done");
+				ResponseCmd = e_ResSetUARTTelemetryLineDisabled;
+				break;
+			}
+
+			case(e_SetMotorIdleValue):
+			{
+				// Get the throttle value sent from software from the buffer, and set it as the idle throttle value
+				uint8_t* data = &Buf[6];
+				uint16_t idle_value = (uint16_t)data[0];
+				dshot_set_idle_motor_value(idle_value);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorIdleValue", "Done");
+				ResponseCmd = e_ResSetMotorIdleValue;
+				break;
+			}
+
+			case(e_SetMotorsReversed):
+			{
+				switch_motor_direction();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorsReversed", "Done");
+				ResponseCmd = e_ResSetMotorsReversed;
+				break;
+			}
+
+			case(e_SetMotorsDefault):
+			{
+				switch_motor_direction();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorsDefault", "Done");
+				ResponseCmd = e_ResSetMotorsDefault;
+				break;
+			}
+
+			case(e_SetMotorOneThrottle):
+			{
+				// Get the throttle value sent from software from the buffer, and write it to motor one
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
+				{
+					dshot_switch_idle_motor_one(IDLE_ENABLED);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the throttle value is greater than the max throttle value, set to the max throttle value
+					if(motor_value > DSHOT_MAX_THROTTLE)
+					{
+						motor_value = DSHOT_MAX_THROTTLE;
+					}
+
+					dshot_switch_idle_motor_one(IDLE_DISABLED);
+					osMessageQueuePut(DShotWriteMotor1_QueueHandle, &motor_value, 0, 0);
+				}
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorOneThrottle", "Done");
+				ResponseCmd = e_ResSetMotorOneThrottle;
+				break;
+			}
+
+			case(e_SetMotorTwoThrottle):
+			{
+				// Get the throttle value sent from software from the buffer, and write it to motor two
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
+				{
+					dshot_switch_idle_motor_two(IDLE_ENABLED);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the throttle value is greater than the max throttle value, set to the max throttle value
+					if(motor_value > DSHOT_MAX_THROTTLE)
+					{
+						motor_value = DSHOT_MAX_THROTTLE;
+					}
+
+					dshot_switch_idle_motor_two(IDLE_DISABLED);
+					osMessageQueuePut(DShotWriteMotor2_QueueHandle, &motor_value, 0, 0);
+				}
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorTwoThrottle", "Done");
+				ResponseCmd = e_ResSetMotorTwoThrottle;
+				break;
+			}
+
+			case(e_SetMotorThreeThrottle):
+			{
+				// Get the throttle value sent from software from the buffer, and write it to motor three
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
+				{
+					dshot_switch_idle_motor_three(IDLE_ENABLED);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the throttle value is greater than the max throttle value, set to the max throttle value
+					if(motor_value > DSHOT_MAX_THROTTLE)
+					{
+						motor_value = DSHOT_MAX_THROTTLE;
+					}
+
+					dshot_switch_idle_motor_three(IDLE_DISABLED);
+					osMessageQueuePut(DShotWriteMotor3_QueueHandle, &motor_value, 0, 0);
+				}
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorThreeThrottle", "Done");
+				ResponseCmd = e_ResSetMotorThreeThrottle;
+				break;
+			}
+
+			case(e_SetMotorFourThrottle):
+			{
+				// Get the throttle value sent from software from the buffer, and write it to motor four
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
+				{
+					dshot_switch_idle_motor_four(IDLE_ENABLED);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the throttle value is greater than the max throttle value, set to the max throttle value
+					if(motor_value > DSHOT_MAX_THROTTLE)
+					{
+						motor_value = DSHOT_MAX_THROTTLE;
+					}
+
+					dshot_switch_idle_motor_four(IDLE_DISABLED);
+					osMessageQueuePut(DShotWriteMotor4_QueueHandle, &motor_value, 0, 0);
+				}
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorFourThrottle", "Done");
+				ResponseCmd = e_ResSetMotorFourThrottle;
+				break;
+			}
+
+			case(e_SetMasterThrottle):
+			{
+				// Get the throttle value sent from software from the buffer, and write it to motors
+				uint8_t* data = &Buf[6];
+				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+
+				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				if(motor_value <= dshot_get_idle_motor_value())
+				{
+					dshot_switch_idle_motors(IDLE_ENABLED);
+				}
+
+				// otherwise, set the throttle value
+				else
+				{
+					// if the throttle value is greater than the max throttle value, set to the max throttle value
+					if(motor_value > DSHOT_MAX_THROTTLE)
+					{
+						motor_value = DSHOT_MAX_THROTTLE;
+					}
+
+					dshot_switch_idle_motors(IDLE_DISABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+				}
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMasterThrottle", "Done");
+				ResponseCmd = e_ResSetMasterThrottle;
+				break;
+			}
+
+			case(e_SetMotorControlEnable):
+			{
+				// arm the drone
+				osSemaphoreRelease(ArmSemHandle);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorControlEnable", "Done");
+				ResponseCmd = e_ResSetMotorControlEnable;
+				break;
+			}
+
+			case(e_SetMotorControlDisable):
+			{
+				// TODO
+				// send zero ?
+				osSemaphoreRelease(ZeroThrottleSemHandle);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMotorControlDisable", "Done");
+				ResponseCmd = e_ResSetMotorControlDisable;
+				break;
+			}
+			
 			case(e_StartQuaternionStream):
 			{
 				CurrentState = e_Streaming;
@@ -358,11 +724,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+//	}
+//	else
+//	{
+//		ResponseCmd = e_CRCFailure;
+//	}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -445,7 +811,7 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
-				ResponseCmd = e_ResGetConnection;
+				ResponseCmd = e_ResGetStreamingConnection;
 				break;
 			}
 
@@ -521,7 +887,7 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 {
 
-	StreamingResponseMessageType QuaternionCmd = e_QuaternionData;
+	StreamingResponseMessageType QuaternionCmd = e_ResQuaternionData;
 	char *JSONAsString;
 	size_t JSONLen;
 	uint16_t CRC_Calculation = 0u;

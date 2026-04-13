@@ -1,0 +1,10 @@
+(unit MM)
+
+(package "DSGP1575124A02"
+    (type UNDEF)
+    (uver 2)
+    (mountForm default
+        (footprintRef "DSGP1575124A02")
+        (spec "default")
+    )
+)
