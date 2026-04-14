@@ -38,3 +38,28 @@ void DSHOTPROCESS_ArmingHandler(uint16_t Throttle)
 	}
 }
 
+void DSHOTPROCESS_CustomCommand(uint16_t Throttle)
+{
+	e_ThrottleCommand Cmd = Throttle;
+
+	if(Cmd >= 1 && Cmd <= 3)
+	{
+		DSHOTPROCESS_ArmingHandler(Throttle);
+	}
+
+	switch(Cmd)
+	{
+		case(e_MotorSpinDirection1):
+		{
+			//command motor direction
+			break;
+		}
+		case(e_MotorSpinDirection2):
+		{
+			//command motor direction
+			break;
+		}
+
+	}
+}
+

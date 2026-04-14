@@ -28,8 +28,15 @@ typedef enum
 	e_Armed		= 0x3,
 } e_ESCState;
 
+typedef enum
+{
+	e_MotorSpinDirection1	=	0x07,
+	e_MotorSpinDirection2	=	0x08,
+} e_ThrottleCommand;
+
 //prototypes///////////////
 
 void DSHOTPROCESS_ArmingHandler(uint16_t Throttle);
+void DSHOTPROCESS_CustomCommand(uint16_t Throttle);
 
 #endif /* DSHOTPROCESS_H_ */
