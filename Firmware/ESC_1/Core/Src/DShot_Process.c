@@ -12,24 +12,24 @@
 //defines/////////////
 
 //variables////////////
-static e_ESCState = e_Beep1;
+static e_ESCState ArmState = e_Beep1;
 
 
-void DSHOTPROCESS_CustomCommandHandler(uint16_t Throttle)
+void DSHOTPROCESS_ArmingHandler(uint16_t Throttle)
 {
-	if(e_ESCState != e_Armed)
+	if(ArmState != e_Armed)
 	{
-		if(1 == Throttle && e_ESCState == e_Beep1)
+		if(1 == Throttle && ArmState == e_Beep1)
 		{
-			e_ESCState = e_Beep2;
+			ArmState = e_Beep2;
 		}
-		else if(2 == Throttle && e_ESCState == e_Beep2)
+		else if(2 == Throttle && ArmState == e_Beep2)
 		{
-			e_ESCState = e_Beep3;
+			ArmState = e_Beep3;
 		}
-		else if(3 = Throttle && e_ESCState == e_Beep3)
+		else if(3 == Throttle && ArmState == e_Beep3)
 		{
-			e_ESCState = e_Armed;
+			ArmState = e_Armed;
 		}
 	}
 	else

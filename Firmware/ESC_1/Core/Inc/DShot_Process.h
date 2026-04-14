@@ -9,7 +9,7 @@
 #define DSHOTPROCESS_H_
 
 //includes//////////////
-
+#include <stdint.h>
 
 
 //Variables/////////////
@@ -30,7 +30,6 @@ typedef enum
 
 //prototypes///////////////
 
-void DSHOTPROCESS_CustomCommandHandler(uint16_t Throttle);
-
+void DSHOTPROCESS_ArmingHandler(uint16_t Throttle);
 
 #endif /* DSHOTPROCESS_H_ */
