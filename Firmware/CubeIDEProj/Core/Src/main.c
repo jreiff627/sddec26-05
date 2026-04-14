@@ -22,16 +22,18 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "INA219.h"
-#include "BMI323.h"
-#include "ENS220.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdio.h>
 #include "String.h"
+#include "INA219.h"
+#include "BMI323.h"
+#include "ENS220.h"
 #include "CRC.h"
-#include "dshot.h"
 #include "tusb.h"
+#include "dshot.h"
+#include "CRSF_Comm.h"
+
 
 /* USER CODE END Includes */
 
@@ -67,6 +69,7 @@ DMA_HandleTypeDef hdma_tim3_ch3;
 DMA_HandleTypeDef hdma_tim3_ch4;
 
 UART_HandleTypeDef huart8;
+UART_HandleTypeDef huart2;
 
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
 
@@ -91,9 +94,16 @@ const osThreadAttr_t SendComms_attributes = {
   .stack_size = 1024 * 4,
   .priority = (osPriority_t) osPriorityAboveNormal1,
 };
+/* Definitions for ELRS_Comms_Task */
+osThreadId_t ELRS_Comms_TaskHandle;
+const osThreadAttr_t ELRS_Comms_Task_attributes = {
+  .name = "ELRS_Comms_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityRealtime7,
+};
 /* Definitions for StreamQuaternio */
-osThreadId_t StreamQuaternioHandle;
-const osThreadAttr_t StreamQuaternio_attributes = {
+osThreadId_t StreamQuaternionHandle;
+const osThreadAttr_t StreamQuaternion_attributes = {
   .name = "StreamQuaternio",
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
@@ -260,6 +270,7 @@ static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_TIM3_Init(void);
+static void MX_USART2_UART_Init(void);
 void StartLEDTask(void *argument);
 void Start_Arm_Task(void *argument);
 void Start_BMI_Task(void *argument);
@@ -275,6 +286,7 @@ void Start_DShot_Write_Motor2_Task(void *argument);
 void Start_DShot_Write_Motor3_Task(void *argument);
 void Start_DShot_Write_Motor4_Task(void *argument);
 void Start_StreamQuaternion(void *argument);
+void Start_Express_LRS_Task(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -335,7 +347,7 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
 
-  MX_USB_OTG_FS_PCD_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -437,7 +449,10 @@ int main(void)
   DShotWriteMotor4_TaskHandle = osThreadNew(Start_DShot_Write_Motor4_Task, NULL, &DShotWriteMotor4_Task_attributes);
   
   /* creation of StreamQuaternio */
-  StreamQuaternioHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternio_attributes);
+  StreamQuaternionHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternion_attributes);
+  
+  /* creation of ELRS_Comms_Task */
+  ELRS_Comms_TaskHandle = osThreadNew(Start_Express_LRS_Task, NULL, &ELRS_Comms_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -983,7 +998,6 @@ static void MX_DMA_Init(void)
   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
 }
 
-
   /* @brief USB_OTG_FS Initialization Function
   * @param None
   * @retval None
@@ -1016,6 +1030,53 @@ static void MX_USB_OTG_FS_PCD_Init(void)
   /* USER CODE BEGIN USB_OTG_FS_Init 2 */
 
   /* USER CODE END USB_OTG_FS_Init 2 */
+}
+
+  /*
+  * @brief USART2 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART2_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART2_Init 0 */
+
+  /* USER CODE END USART2_Init 0 */
+
+  /* USER CODE BEGIN USART2_Init 1 */
+
+  /* USER CODE END USART2_Init 1 */
+  huart2.Instance = USART2;
+  huart2.Init.BaudRate = 420000;
+  huart2.Init.WordLength = UART_WORDLENGTH_8B;
+  huart2.Init.StopBits = UART_STOPBITS_1;
+  huart2.Init.Parity = UART_PARITY_NONE;
+  huart2.Init.Mode = UART_MODE_TX_RX;
+  huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart2.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart2.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart2.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  if (HAL_UART_Init(&huart2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&huart2, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&huart2, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&huart2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART2_Init 2 */
+
+  /* USER CODE END USART2_Init 2 */
 
 }
 
@@ -1032,10 +1093,10 @@ static void MX_GPIO_Init(void)
   /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
-  __HAL_RCC_GPIOE_CLK_ENABLE();
-  __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+  __HAL_RCC_GPIOE_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
@@ -1056,6 +1117,13 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : PB0 */
+  GPIO_InitStruct.Pin = GPIO_PIN_0;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB2 */
   GPIO_InitStruct.Pin = GPIO_PIN_2;
@@ -1147,18 +1215,11 @@ void Start_BMI_Task(void *argument)
 {
   /* USER CODE BEGIN Start_BMI_Task */
   /* Infinite loop */
-  for(;;)
-  {
-	  osDelay(10);
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
-//	osDelay(1000);
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
-//	osDelay(1000);
-
-	//BMI323_readAll();
-	//HAL_Delay(100);
-    //osDelay(100);
-  }
+	  for(;;)
+	  {
+	      // BMI code goes here later
+	      osDelay(100);
+	  }
   /* USER CODE END Start_BMI_Task */
 }
 
@@ -1182,9 +1243,47 @@ void Start_Send_Comms(void *argument)
   tusb_init(0, &dev_init);
   for(;;)
   {
-	tud_task(); //required to be called periodically for TinyUSB
+	  tud_task(); //required to be called periodically for TinyUSB
   }
   /* USER CODE END Start_Send_Comms */
+}
+
+/* USER CODE BEGIN Header_Start_Express_LRS_Task */
+/**
+* @brief Function implementing the ELRS_Comms_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_Express_LRS_Task */
+void Start_Express_LRS_Task(void *argument)
+{
+  /* USER CODE BEGIN Start_Express_LRS_Task */
+  /* Infinite loop */
+  //crsf_uart_init(); DO NOT UNCOMMENT THIS LINE NO MATTER WHAT IT SAYS
+	extern crsf_channels_t crsf_channels;
+	uint8_t byte;
+
+	uint16_t throttle = 0, roll = 0, pitch = 0, yaw = 0;
+
+	for(;;)
+	{
+		if (HAL_UART_Receive(&huart2, &byte, 1, 10) == HAL_OK)
+		{
+			crsf_parse_byte(byte);
+		}
+
+		if (crsf_channels.updated)
+		{
+			crsf_channels.updated = 0;
+
+			throttle = crsf_channels.ch[2];
+			roll     = crsf_channels.ch[0];
+			pitch    = crsf_channels.ch[1];
+			yaw      = crsf_channels.ch[3];
+		}
+		// osDelay(1);
+	}
+	/* USER CODE END Start_Express_LRS_Task */
 }
 
 /* USER CODE BEGIN Start_Idle_Motor1_Task */
@@ -1443,7 +1542,7 @@ void Start_DShot_Write_Motor4_Task(void *argument)
 
 /* USER CODE BEGIN Header_Start_StreamQuaternion */
 /**
-* @brief Function implementing the StreamQuaternio thread.
+* @brief Function implementing the StreamQuaternion thread.
 * @param argument: Not used
 * @retval None
 */

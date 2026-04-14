@@ -745,8 +745,8 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	{
+//	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+//	{
 
 		switch(cmd)
 		{
@@ -770,11 +770,11 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 		}
 
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+//	}
+//	else
+//	{
+//		ResponseCmd = e_CRCFailure;
+//	}
 
 	//clear the transmit buffer before filling
 	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
