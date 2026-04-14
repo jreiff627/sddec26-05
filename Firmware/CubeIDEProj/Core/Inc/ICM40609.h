@@ -6,17 +6,16 @@
 #include <string.h>
 #include "stm32h7xx_hal.h"
 #include "main.h"
-//extern SPI_HandleTypeDef hspi4;
-extern SPI_HandleTypeDef hspi1;
+extern SPI_HandleTypeDef hspi4;
 
 
 //Config Chip Select GPIO output pin
-//#define SPI4_CS_LOW()   HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_RESET)
-//#define SPI4_CS_HIGH()  HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_SET)
+#define SPI4_CS_LOW()   HAL_GPIO_WritePin(GPIOE, SPI4_CS_Pin_Pin, GPIO_PIN_RESET)
+#define SPI4_CS_HIGH()  HAL_GPIO_WritePin(GPIOE, SPI4_CS_Pin_Pin, GPIO_PIN_SET)
 
 //FIXME FOR TESTING ON NUCLEO BOARD
-#define SPI4_CS_LOW()   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET)
-#define SPI4_CS_HIGH()  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET)
+//#define SPI4_CS_LOW()   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET)
+//#define SPI4_CS_HIGH()  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET)
 
 #define ACCEL_SCALE  1024.0f
 #define GYRO_SCALE   16.4f

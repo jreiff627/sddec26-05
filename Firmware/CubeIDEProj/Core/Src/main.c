@@ -31,7 +31,11 @@
 #include "dshot.h"
 #include "ICM40609.h"
 #include "BNO055.h"
-#include "quaternionHelpers.h"#include "tusb.h"
+#include "ENS220.h"
+#include "quaternionHelpers.h"
+#include "tusb.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
 /* USER CODE END Includes */
 
@@ -55,22 +59,17 @@ ADC_HandleTypeDef hadc3;
 
 I2C_HandleTypeDef hi2c1;
 I2C_HandleTypeDef hi2c2;
-I2C_HandleTypeDef hi2c4;
+I2C_HandleTypeDef hi2c3;
 
-SPI_HandleTypeDef hspi1;
 SPI_HandleTypeDef hspi4;
 
 TIM_HandleTypeDef htim3;
 TIM_HandleTypeDef htim12;
-DMA_HandleTypeDef hdma_tim3_ch1;
-DMA_HandleTypeDef hdma_tim3_ch2;
-DMA_HandleTypeDef hdma_tim3_ch3;
-DMA_HandleTypeDef hdma_tim3_ch4;
 
 UART_HandleTypeDef huart8;
+UART_HandleTypeDef huart2;
 
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
-UART_HandleTypeDef huart2;
 
 /* Definitions for LEDTask1 */
 osThreadId_t LEDTask1Handle;
@@ -99,8 +98,7 @@ const osThreadAttr_t StreamQuaternio_attributes = {
   .name = "StreamQuaternio",
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
-};
-/* Definitions for QuaternionSem */
+};/* Definitions for QuaternionSem */
 osSemaphoreId_t QuaternionSemHandle;
 const osSemaphoreAttr_t QuaternionSem_attributes = {
   .name = "QuaternionSem"
@@ -252,32 +250,21 @@ void SystemClock_Config(void);
 void PeriphCommonClock_Config(void);
 static void MPU_Config(void);
 static void MX_GPIO_Init(void);
-static void MX_DMA_Init(void);
 static void MX_I2C2_Init(void);
 static void MX_ADC3_Init(void);
 static void MX_TIM12_Init(void);
 static void MX_UART8_Init(void);
-static void MX_USART2_UART_Init(void);
 static void MX_SPI4_Init(void);
-static void MX_I2C4_Init(void);
-static void MX_I2C1_Init(void);
-static void MX_SPI1_Init(void);
-static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_TIM3_Init(void);
-void Start_Arm_Task(void *argument);
+static void MX_USART2_UART_Init(void);
+static void MX_USB_OTG_FS_PCD_Init(void);
+static void MX_I2C1_Init(void);
+static void MX_I2C3_Init(void);
+void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
-void Start_Idle_Motor1_Task(void *argument);
-void Start_Idle_Motor2_Task(void *argument);
-void Start_Idle_Motor3_Task(void *argument);
-void Start_Idle_Motor4_Task(void *argument);
-void Start_Zero_Throttle_Task(void *argument);
-void Start_DShot_Write_Task(void *argument);
-void Start_DShot_Write_Motor1_Task(void *argument);
-void Start_DShot_Write_Motor2_Task(void *argument);
-void Start_DShot_Write_Motor3_Task(void *argument);
-void Start_DShot_Write_Motor4_Task(void *argument);
 void Start_StreamQuaternion(void *argument);
+
 
 /* USER CODE BEGIN PFP */
 
@@ -326,37 +313,39 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_DMA_Init();
   MX_I2C2_Init();
   MX_ADC3_Init();
   MX_TIM12_Init();
   MX_UART8_Init();
-  MX_USART2_UART_Init();
   MX_SPI4_Init();
-  MX_I2C4_Init();
-  MX_I2C1_Init();
-  MX_SPI1_Init();
   MX_TIM3_Init();
+  MX_USART2_UART_Init();
+  MX_USB_OTG_FS_PCD_Init();
+  MX_I2C1_Init();
+  MX_I2C3_Init();
   /* USER CODE BEGIN 2 */
 
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
  // MX_USB_DEVICE_Init();
 
-//  printf("Scanning I2C bus...");
-//  HAL_StatusTypeDef result;
-//  uint8_t i;
-//  for (i=1; i<128; i++)
-//  {
-//	 HAL_Delay(5);
-//    result = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-//
-//    if (result == HAL_OK) // Sensor responded with ACK!
-//    {
-//        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-//    }
-//  }
-//  printf("Scan complete.\r\n");
+  printf("Scanning I2C bus...");
+  HAL_StatusTypeDef result1, result2,result3 ;
+  uint8_t i;
+  for (i=1; i<128; i++)
+  {
+	 HAL_Delay(5);
+    result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+    result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
+    result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
+
+
+    if (result1 == HAL_OK || result2 == HAL_OK || result3 == HAL_OK) // Sensor responded with ACK!
+    {
+        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+    }
+  }
+  printf("Scan complete.\r\n");
 
 if (ICM40609_checkChipID() != 0){
 	printf("error");
@@ -441,10 +430,6 @@ while (1)
   DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
   /* USER CODE END RTOS_MUTEX */
 
-  /* Create the semaphores(s) */
-  /* creation of QuaternionSem */
-  QuaternionSemHandle = osSemaphoreNew(1, 0, &QuaternionSem_attributes);
-
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* creation of Idle Motor 1 Sem */
   IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
@@ -466,7 +451,7 @@ while (1)
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
-  /* start timers, add new ones, ... */
+//  /* start timers, add new ones, ... */
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
@@ -487,8 +472,8 @@ while (1)
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
-  /* creation of Arm_Task */
-  Arm_TaskHandle = osThreadNew(Start_Arm_Task, NULL, &Arm_Task_attributes);
+  /* creation of LEDTask1 */
+  LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
 
   /* creation of BMI_Task */
   BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
@@ -496,36 +481,6 @@ while (1)
   /* creation of SendComms */
   SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
 
-  /* creation of IdleMotor1 */
-  IdleMotor1Handle = osThreadNew(Start_Idle_Motor1_Task, NULL, &IdleMotor1Handle_attributes);
-
-  /* creation of IdleMotor2 */
-  IdleMotor2Handle = osThreadNew(Start_Idle_Motor2_Task, NULL, &IdleMotor2Handle_attributes);
-
-  /* creation of IdleMotor3 */
-  IdleMotor3Handle = osThreadNew(Start_Idle_Motor3_Task, NULL, &IdleMotor3Handle_attributes);
-
-  /* creation of IdleMotor4 */
-  IdleMotor4Handle = osThreadNew(Start_Idle_Motor4_Task, NULL, &IdleMotor4Handle_attributes);
-
-  /* creation of ZeroThrottle */
-  ZeroThrottle_TaskHandle = osThreadNew(Start_Zero_Throttle_Task, NULL, &ZeroThrottle_Task_attributes);
-
-  /* creation of DShotWrite */
-  DShotWrite_TaskHandle = osThreadNew(Start_DShot_Write_Task, NULL, &DShotWrite_Task_attributes);
-
-  /* creation of DShotWriteMotor1 */
-  DShotWriteMotor1_TaskHandle = osThreadNew(Start_DShot_Write_Motor1_Task, NULL, &DShotWriteMotor1_Task_attributes);
-
-  /* creation of DShotWriteMotor2 */
-  DShotWriteMotor2_TaskHandle = osThreadNew(Start_DShot_Write_Motor2_Task, NULL, &DShotWriteMotor2_Task_attributes);
-
-  /* creation of DShotWriteMotor3 */
-  DShotWriteMotor3_TaskHandle = osThreadNew(Start_DShot_Write_Motor3_Task, NULL, &DShotWriteMotor3_Task_attributes);
-
-  /* creation of DShotWriteMotor4 */
-  DShotWriteMotor4_TaskHandle = osThreadNew(Start_DShot_Write_Motor4_Task, NULL, &DShotWriteMotor4_Task_attributes);
-  
   /* creation of StreamQuaternio */
   StreamQuaternioHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternio_attributes);
 
@@ -757,7 +712,7 @@ static void MX_I2C2_Init(void)
 
   /* USER CODE END I2C2_Init 1 */
   hi2c2.Instance = I2C2;
-  hi2c2.Init.Timing = 0x10707DBC;
+  hi2c2.Init.Timing = 0x10B17DB5;
   hi2c2.Init.OwnAddress1 = 0;
   hi2c2.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
   hi2c2.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
@@ -790,98 +745,50 @@ static void MX_I2C2_Init(void)
 }
 
 /**
-  * @brief I2C4 Initialization Function
+  * @brief I2C3 Initialization Function
   * @param None
   * @retval None
   */
-static void MX_I2C4_Init(void)
+static void MX_I2C3_Init(void)
 {
 
-  /* USER CODE BEGIN I2C4_Init 0 */
+  /* USER CODE BEGIN I2C3_Init 0 */
 
-  /* USER CODE END I2C4_Init 0 */
+  /* USER CODE END I2C3_Init 0 */
 
-  /* USER CODE BEGIN I2C4_Init 1 */
+  /* USER CODE BEGIN I2C3_Init 1 */
 
-  /* USER CODE END I2C4_Init 1 */
-  hi2c4.Instance = I2C4;
-  hi2c4.Init.Timing = 0x307075B1;
-  hi2c4.Init.OwnAddress1 = 0;
-  hi2c4.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
-  hi2c4.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
-  hi2c4.Init.OwnAddress2 = 0;
-  hi2c4.Init.OwnAddress2Masks = I2C_OA2_NOMASK;
-  hi2c4.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
-  hi2c4.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
-  if (HAL_I2C_Init(&hi2c4) != HAL_OK)
+  /* USER CODE END I2C3_Init 1 */
+  hi2c3.Instance = I2C3;
+  hi2c3.Init.Timing = 0x10707DBC;
+  hi2c3.Init.OwnAddress1 = 0;
+  hi2c3.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+  hi2c3.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+  hi2c3.Init.OwnAddress2 = 0;
+  hi2c3.Init.OwnAddress2Masks = I2C_OA2_NOMASK;
+  hi2c3.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+  hi2c3.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
+  if (HAL_I2C_Init(&hi2c3) != HAL_OK)
   {
     Error_Handler();
   }
 
   /** Configure Analogue filter
   */
-  if (HAL_I2CEx_ConfigAnalogFilter(&hi2c4, I2C_ANALOGFILTER_ENABLE) != HAL_OK)
+  if (HAL_I2CEx_ConfigAnalogFilter(&hi2c3, I2C_ANALOGFILTER_ENABLE) != HAL_OK)
   {
     Error_Handler();
   }
 
   /** Configure Digital filter
   */
-  if (HAL_I2CEx_ConfigDigitalFilter(&hi2c4, 0) != HAL_OK)
+  if (HAL_I2CEx_ConfigDigitalFilter(&hi2c3, 0) != HAL_OK)
   {
     Error_Handler();
   }
-  /* USER CODE BEGIN I2C4_Init 2 */
+  /* USER CODE BEGIN I2C3_Init 2 */
 
-  /* USER CODE END I2C4_Init 2 */
-
-}
-
-/**
-  * @brief SPI1 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_SPI1_Init(void)
-{
-
-  /* USER CODE BEGIN SPI1_Init 0 */
-
-  /* USER CODE END SPI1_Init 0 */
-
-  /* USER CODE BEGIN SPI1_Init 1 */
-
-  /* USER CODE END SPI1_Init 1 */
-  /* SPI1 parameter configuration*/
-  hspi1.Instance = SPI1;
-  hspi1.Init.Mode = SPI_MODE_MASTER;
-  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
-  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
-  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
-  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
-  hspi1.Init.NSS = SPI_NSS_SOFT;
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
-  hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
-  hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
-  hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-  hspi1.Init.CRCPolynomial = 0x0;
-  hspi1.Init.NSSPMode = SPI_NSS_PULSE_DISABLE;
-  hspi1.Init.NSSPolarity = SPI_NSS_POLARITY_LOW;
-  hspi1.Init.FifoThreshold = SPI_FIFO_THRESHOLD_01DATA;
-  hspi1.Init.TxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
-  hspi1.Init.RxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
-  hspi1.Init.MasterSSIdleness = SPI_MASTER_SS_IDLENESS_00CYCLE;
-  hspi1.Init.MasterInterDataIdleness = SPI_MASTER_INTERDATA_IDLENESS_00CYCLE;
-  hspi1.Init.MasterReceiverAutoSusp = SPI_MASTER_RX_AUTOSUSP_DISABLE;
-  hspi1.Init.MasterKeepIOState = SPI_MASTER_KEEP_IO_STATE_DISABLE;
-  hspi1.Init.IOSwap = SPI_IO_SWAP_DISABLE;
-  if (HAL_SPI_Init(&hspi1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN SPI1_Init 2 */
-
-  /* USER CODE END SPI1_Init 2 */
+  /* USER CODE END I2C3_Init 2 */
 
 }
 
@@ -904,16 +811,16 @@ static void MX_SPI4_Init(void)
   hspi4.Instance = SPI4;
   hspi4.Init.Mode = SPI_MODE_MASTER;
   hspi4.Init.Direction = SPI_DIRECTION_2LINES;
-  hspi4.Init.DataSize = SPI_DATASIZE_4BIT;
+  hspi4.Init.DataSize = SPI_DATASIZE_8BIT;
   hspi4.Init.CLKPolarity = SPI_POLARITY_LOW;
   hspi4.Init.CLKPhase = SPI_PHASE_1EDGE;
   hspi4.Init.NSS = SPI_NSS_SOFT;
-  hspi4.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
+  hspi4.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
   hspi4.Init.FirstBit = SPI_FIRSTBIT_MSB;
   hspi4.Init.TIMode = SPI_TIMODE_DISABLE;
   hspi4.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
   hspi4.Init.CRCPolynomial = 0x0;
-  hspi4.Init.NSSPMode = SPI_NSS_PULSE_ENABLE;
+  hspi4.Init.NSSPMode = SPI_NSS_PULSE_DISABLE;
   hspi4.Init.NSSPolarity = SPI_NSS_POLARITY_LOW;
   hspi4.Init.FifoThreshold = SPI_FIFO_THRESHOLD_01DATA;
   hspi4.Init.TxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
@@ -947,7 +854,6 @@ static void MX_TIM3_Init(void)
 
   TIM_ClockConfigTypeDef sClockSourceConfig = {0};
   TIM_MasterConfigTypeDef sMasterConfig = {0};
-  TIM_OC_InitTypeDef sConfigOC = {0};
 
   /* USER CODE BEGIN TIM3_Init 1 */
 
@@ -955,7 +861,7 @@ static void MX_TIM3_Init(void)
   htim3.Instance = TIM3;
   htim3.Init.Prescaler = 0;
   htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim3.Init.Period = 399;
+  htim3.Init.Period = 65535;
   htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_Base_Init(&htim3) != HAL_OK)
@@ -967,40 +873,15 @@ static void MX_TIM3_Init(void)
   {
     Error_Handler();
   }
-  if (HAL_TIM_PWM_Init(&htim3) != HAL_OK)
-  {
-    Error_Handler();
-  }
   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
   if (HAL_TIMEx_MasterConfigSynchronization(&htim3, &sMasterConfig) != HAL_OK)
   {
     Error_Handler();
   }
-  sConfigOC.OCMode = TIM_OCMODE_PWM1;
-  sConfigOC.Pulse = 0;
-  sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
-  sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
-  if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_4) != HAL_OK)
-  {
-    Error_Handler();
-  }
   /* USER CODE BEGIN TIM3_Init 2 */
 
   /* USER CODE END TIM3_Init 2 */
-  HAL_TIM_MspPostInit(&htim3);
 
 }
 
@@ -1146,79 +1027,7 @@ static void MX_USART2_UART_Init(void)
 }
 
 /**
-  * @brief USART2 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_USART2_UART_Init(void)
-{
-
-  /* USER CODE BEGIN USART2_Init 0 */
-
-  /* USER CODE END USART2_Init 0 */
-
-  /* USER CODE BEGIN USART2_Init 1 */
-
-  /* USER CODE END USART2_Init 1 */
-  huart2.Instance = USART2;
-  huart2.Init.BaudRate = 115200;
-  huart2.Init.WordLength = UART_WORDLENGTH_8B;
-  huart2.Init.StopBits = UART_STOPBITS_1;
-  huart2.Init.Parity = UART_PARITY_NONE;
-  huart2.Init.Mode = UART_MODE_TX_RX;
-  huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
-  huart2.Init.OverSampling = UART_OVERSAMPLING_16;
-  huart2.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
-  huart2.Init.ClockPrescaler = UART_PRESCALER_DIV1;
-  huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
-  if (HAL_UART_Init(&huart2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_UARTEx_SetTxFifoThreshold(&huart2, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_UARTEx_SetRxFifoThreshold(&huart2, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_UARTEx_DisableFifoMode(&huart2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN USART2_Init 2 */
-
-  /* USER CODE END USART2_Init 2 */
-
-}
-
-/**
-  * Enable DMA controller clock
-  */
-static void MX_DMA_Init(void)
-{
-
-  /* DMA controller clock enable */
-  __HAL_RCC_DMA1_CLK_ENABLE();
-
-  /* DMA interrupt init */
-  /* DMA1_Stream0_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 5, 0);
-  HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
-  /* DMA1_Stream1_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 5, 0);
-  HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
-  /* DMA1_Stream2_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 5, 0);
-  HAL_NVIC_EnableIRQ(DMA1_Stream2_IRQn);
-  /* DMA1_Stream3_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
-  HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
-}
-
-
-  /* @brief USB_OTG_FS Initialization Function
+  * @brief USB_OTG_FS Initialization Function
   * @param None
   * @retval None
   */
@@ -1270,31 +1079,23 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
-  __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|SPI4_CS_Pin_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(SPI4_CS_GPIO_Port, SPI4_CS_Pin, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(GPIOA, GPS_NRST_Pin|GPS_LNEn_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
-
-  /*Configure GPIO pins : GPS_NRST_Pin GPS_LNEn_Pin */
-  //GPIO_InitStruct.Pin = GPS_NRST_Pin|GPS_LNEn_Pin;
+  /*Configure GPIO pins : PE2 PE3 SPI4_CS_Pin_Pin */
+  GPIO_InitStruct.Pin = GPIO_PIN_2|GPIO_PIN_3|SPI4_CS_Pin_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : GPS_NRST_Pin GPS_LNEn_Pin */
-  //GPIO_InitStruct.Pin = GPS_NRST_Pin|GPS_LNEn_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  /*Configure GPIO pins : PA5 PA6 */
+  GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_6;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB2 */
@@ -1304,20 +1105,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF7_SPI3;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : SPI4_CS_Pin */
-  GPIO_InitStruct.Pin = SPI4_CS_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(SPI4_CS_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : PD14 */
-  GPIO_InitStruct.Pin = GPIO_PIN_14;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
   /*Configure GPIO pins : PB3 PB4 */
   GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_4;
@@ -1336,26 +1123,22 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE END 4 */
 
-/* USER CODE BEGIN Header_Start_Arm_Task */
+/* USER CODE BEGIN Header_StartLEDTask */
 /**
-  * @brief  Function implementing the Arm_Task thread.
+  * @brief  Function implementing the LEDTask1 thread.
   * @param  argument: Not used
   * @retval None
   */
-/* USER CODE END Header_Start_Arm_Task */
-void Start_Arm_Task(void *argument)
+/* USER CODE END Header_StartLEDTask */
+void StartLEDTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
-	dshot_init(DSHOT600);
-
   /* Infinite loop */
   for(;;)
   {
-	 // arm the drone
-	 osSemaphoreAcquire(ArmSemHandle, osWaitForever);
-	 arm();
+    osDelay(1);
   }
-  /* USER CODE END Start_Arm_Task */
+  /* USER CODE END 5 */
 }
 
 /* USER CODE BEGIN Header_Start_BMI_Task */
@@ -1407,260 +1190,6 @@ void Start_Send_Comms(void *argument)
 	tud_task(); //required to be called periodically for TinyUSB
   }
   /* USER CODE END Start_Send_Comms */
-}
-
-/* USER CODE BEGIN Start_Idle_Motor1_Task */
-/**
-* @brief Function implementing the Idle_Motor1_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_Idle_Motor1_Task */
-void Start_Idle_Motor1_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_Idle_Motor1_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor1SemHandle, osWaitForever);
-
-	  while(1)
-	  {
-		  // if idle disabled, don't idle the motors
-		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
-		  {
-			  break;
-		  }
-
-		  dshot_idle_motor_one();
-		  osDelay(60);
-	  }
-  }
-  /* USER CODE END Start_Idle_Motor1_Task */
-}
-
-/* USER CODE BEGIN Start_Idle_Motor2_Task */
-/**
-* @brief Function implementing the Idle_Motor2_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_Idle_Motor2_Task */
-void Start_Idle_Motor2_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_Idle_Motor2_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor2SemHandle, osWaitForever);
-
-	  while(1)
-	  {
-		  // if idle disabled, don't idle the motors
-		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
-		  {
-			  break;
-		  }
-
-		  dshot_idle_motor_two();
-		  osDelay(60);
-	  }
-  }
-  /* USER CODE END Start_Idle_Motor2_Task */
-}
-
-/* USER CODE BEGIN Start_Idle_Motor3_Task */
-/**
-* @brief Function implementing the Idle_Motor3_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_Idle_Motor3_Task */
-void Start_Idle_Motor3_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_Idle_Motor3_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor3SemHandle, osWaitForever);
-
-	  while(1)
-	  {
-		  // if idle disabled, don't idle the motors
-		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
-		  {
-			  break;
-		  }
-
-		  dshot_idle_motor_three();
-		  osDelay(60);
-	  }
-  }
-  /* USER CODE END Start_Idle_Motor3_Task */
-}
-
-/* USER CODE BEGIN Start_Idle_Motor3_Task */
-/**
-* @brief Function implementing the Idle_Motor4_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_Idle_Motor4_Task */
-void Start_Idle_Motor4_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_Idle_Motor4_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor4SemHandle, osWaitForever);
-
-	  while(1)
-	  {
-		  // if idle disabled, don't idle the motors
-		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
-		  {
-			  break;
-		  }
-
-		  dshot_idle_motor_four();
-		  osDelay(60);
-	  }
-  }
-  /* USER CODE END Start_Idle_Motor4_Task */
-}
-
-/* USER CODE BEGIN Start_Zero_Throttle_Task */
-/**
-* @brief Function implementing the Zero_Throttle_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_Zero_Throttle_Task */
-void Start_Zero_Throttle_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_Zero_Throttle_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  osSemaphoreAcquire(ZeroThrottleSemHandle, osWaitForever);
-	  zero_throttle();
-  }
-  /* USER CODE END Start_Zero_Throttle_Task */
-}
-
-/* USER CODE BEGIN Start_DShot_Write_Task */
-/**
-* @brief Function implementing the DShot_Write_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_DShot_Write_Task */
-void Start_DShot_Write_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_DShot_Write_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  // write to the motors
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotWrite_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  uint16_t throttle[] = {throttle_value, throttle_value, throttle_value, throttle_value};
-	  dshot_write(throttle);
-
-  }
-  /* USER CODE END Start_DShot_Write_Task */
-}
-
-/* USER CODE BEGIN Start_DShot_Write_Motor1_Task */
-/**
-* @brief Function implementing the DShot_Write_Motor1_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_DShot_Write_Motor1_Task */
-void Start_DShot_Write_Motor1_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_DShot_Write_Motor1_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  // write to the motor 1
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotWriteMotor1_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_one(throttle_value);
-
-  }
-  /* USER CODE END Start_DShot_Write_Motor1_Task */
-}
-
-/* USER CODE BEGIN Start_DShot_Write_Motor2_Task */
-/**
-* @brief Function implementing the DShot_Write_Motor2_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_DShot_Write_Motor2_Task */
-void Start_DShot_Write_Motor2_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_DShot_Write_Motor2_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  // write to the motor 2
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotWriteMotor2_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_two(throttle_value);
-
-  }
-  /* USER CODE END Start_DShot_Write_Motor2_Task */
-}
-
-/* USER CODE BEGIN Start_DShot_Write_Motor3_Task */
-/**
-* @brief Function implementing the DShot_Write_Motor3_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_DShot_Write_Motor3_Task */
-void Start_DShot_Write_Motor3_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_DShot_Write_Motor3_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  // write to the motor 3
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotWriteMotor3_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_three(throttle_value);
-
-  }
-  /* USER CODE END Start_DShot_Write_Motor3_Task */
-}
-
-/* USER CODE BEGIN Start_DShot_Write_Motor4_Task */
-/**
-* @brief Function implementing the DShot_Write_Motor4_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Start_DShot_Write_Motor4_Task */
-void Start_DShot_Write_Motor4_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_DShot_Write_Motor4_Task */
-  /* Infinite loop */
-  for(;;)
-  {
-	  // write to the motor 4
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotWriteMotor4_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_four(throttle_value);
-
-  }
-  /* USER CODE END Start_DShot_Write_Motor4_Task */
 }
 
 /* USER CODE BEGIN Header_Start_StreamQuaternion */

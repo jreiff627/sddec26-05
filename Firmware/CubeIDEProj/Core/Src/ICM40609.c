@@ -94,7 +94,7 @@ int ICM40609_checkConnectivity(void)
     SPI4_CS_LOW();
     HAL_Delay(1);
 
-    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi1, txBuf, rxBuf, TEST_SIZE, 100);
+    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, TEST_SIZE, 100);
 
     HAL_Delay(1);
     SPI4_CS_HIGH();
@@ -124,7 +124,7 @@ void SPI_LoopbackTest(void)
 
     SPI4_CS_LOW();
     HAL_Delay(1);
-    HAL_SPI_TransmitReceive(&hspi1, txBuf, rxBuf, 8, 100);
+    HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, 8, 100);
     HAL_Delay(1);
     SPI4_CS_HIGH();
 
@@ -377,10 +377,7 @@ int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 
     SPI4_CS_LOW();
 
-    //HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi4, txBuf, size + 1, HAL_MAX_DELAY);
-
-    //FIXME FOR NUCLEO TESTING
-    HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi1, txBuf, size + 1, HAL_MAX_DELAY);
+    HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi4, txBuf, size + 1, HAL_MAX_DELAY);
 
 
     SPI4_CS_HIGH();
@@ -422,10 +419,8 @@ int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 
     SPI4_CS_LOW();
 
-    //HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, size + 1, HAL_MAX_DELAY);
+    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, size + 1, HAL_MAX_DELAY);
 
-    //FIXME FOR TESTING ON NUCLEO
-    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi1, txBuf, rxBuf, size + 1, HAL_MAX_DELAY);
 
 
     SPI4_CS_HIGH();

@@ -85,22 +85,22 @@ typedef enum
 	//Motor Section - Motor Control
 	e_SetMotorControlEnable =			0x840Cu,
 	e_SetMotorControlDisable =			0x840Du,
-
-	e_GetConfigPageData= 		0x8200u,
-	e_GetGyroUpdateFreq= 		0x8201u, //included on get page data
-	e_GetMaxPIDLoopUpdateFreq = 	0x8202u,  //included on get page data
-	e_GetAccelEnable= 			0x8203u,  //included on get page data
-	e_GetBarometerEnable=		 0x8204u,  //included on get page data
-	e_GetMagEnable=			0x8205u,  //included on get page data
-	e_GetRollDeg	=			0x8206u,  //included on get page data
-	e_GetPitchDeg=			0x8207u,  //included on get page data
-	e_GetYawDeg	=			0x8208u,  //included on get page data
-	e_GetMagAlign=			0x8209u,  //included on get page data
-	e_GetSetupPortPageData = 		0x8100u,
-	e_GetAccelCal = 			0x8101u,
-	e_GetGyroCal = 			0x8102u,
-	e_GetMagCal = 			0x8103u,
-	e_GetResetCalToDefault =                0x8104u,
+//
+//	e_GetConfigPageData= 		0x8200u,
+//	e_GetGyroUpdateFreq= 		0x8201u, //included on get page data
+//	e_GetMaxPIDLoopUpdateFreq = 	0x8202u,  //included on get page data
+//	e_GetAccelEnable= 			0x8203u,  //included on get page data
+//	e_GetBarometerEnable=		 0x8204u,  //included on get page data
+//	e_GetMagEnable=			0x8205u,  //included on get page data
+//	e_GetRollDeg	=			0x8206u,  //included on get page data
+//	e_GetPitchDeg=			0x8207u,  //included on get page data
+//	e_GetYawDeg	=			0x8208u,  //included on get page data
+//	e_GetMagAlign=			0x8209u,  //included on get page data
+//	e_GetSetupPortPageData = 		0x8100u,
+//	e_GetAccelCal = 			0x8101u,
+//	e_GetGyroCal = 			0x8102u,
+//	e_GetMagCal = 			0x8103u,
+//	e_GetResetCalToDefault =                0x8104u,
 
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
@@ -149,10 +149,10 @@ typedef enum
 
 
 	//Configuration Section - Configuration Page
-	e_ResGetConfigPageData = 			0x5200u,
+	//e_ResGetConfigPageData = 			0x5200u,
 
 	//Configuration Section - System Configuration
-	e_ResGetMaxPIDLoopUpdateFreq =		0x5202u,
+	//e_ResGetMaxPIDLoopUpdateFreq =		0x5202u,
 
 	//Motor Section - Motor Page
 	e_ResGetMotorPage = 				0x5400u,

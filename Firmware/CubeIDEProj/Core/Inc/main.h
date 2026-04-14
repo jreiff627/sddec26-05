@@ -28,7 +28,6 @@ extern "C" {
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm32h7xx_hal.h"
-#include "cmsis_os.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -52,8 +51,6 @@ extern "C" {
 
 /* USER CODE END EM */
 
-void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
-
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -76,16 +73,8 @@ extern osMutexId_t DShotWrite_MutexHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define SPI4_CS_Pin GPIO_PIN_15
-#define SPI4_CS_GPIO_Port GPIOE
-#define DSHOT_CH4_Pin GPIO_PIN_1
-#define DSHOT_CH4_GPIO_Port GPIOB
-#define DSHOT_CH1_Pin GPIO_PIN_6
-#define DSHOT_CH1_GPIO_Port GPIOC
-#define DSHOT_CH2_Pin GPIO_PIN_7
-#define DSHOT_CH2_GPIO_Port GPIOC
-#define DSHOT_CH3_Pin GPIO_PIN_8
-#define DSHOT_CH3_GPIO_Port GPIOC
+#define SPI4_CS_Pin_Pin GPIO_PIN_15
+#define SPI4_CS_Pin_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 
