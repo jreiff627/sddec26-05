@@ -327,79 +327,81 @@ int main(void)
 
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
+  if (BNO055_checkChipID() != 0)return -1;
+
+  if (BNO055_Quat_Init() != 0)return -1;
  // MX_USB_DEVICE_Init();
 
-  printf("Scanning I2C bus...");
-  HAL_StatusTypeDef result1, result2,result3 ;
-  uint8_t i;
-  for (i=1; i<128; i++)
-  {
-	 HAL_Delay(5);
-    result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-    result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
-    result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
+//  printf("Scanning I2C bus...");
+//  HAL_StatusTypeDef result1, result2,result3 ;
+//  uint8_t i;
+//  for (i=1; i<128; i++)
+//  {
+//	 HAL_Delay(5);
+//    result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+//    result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
+//    result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
+//
+//
+//    if (result1 == HAL_OK || result2 == HAL_OK || result3 == HAL_OK) // Sensor responded with ACK!
+//    {
+//        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+//    }
+//  }
+//  printf("Scan complete.\r\n");
+//
+//if (ICM40609_checkChipID() != 0){
+//	printf("error");
+//}
+//
+//if (ICM40609_Init() != 0){
+//	printf("error");
+//}
+//
+//if (BNO055_checkChipID() != 0){
+//	printf("error");
+//}
+//
+//
+//if (BNO055_Quat_Init() != 0){
+//	printf("error");
+//}
 
-
-    if (result1 == HAL_OK || result2 == HAL_OK || result3 == HAL_OK) // Sensor responded with ACK!
-    {
-        printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-    }
-  }
-  printf("Scan complete.\r\n");
-
-if (ICM40609_checkChipID() != 0){
-	printf("error");
-}
-
-if (ICM40609_Init() != 0){
-	printf("error");
-}
-
-if (BNO055_checkChipID() != 0){
-	printf("error");
-}
-
-
-if (BNO055_Quat_Init() != 0){
-	printf("error");
-}
-
-int16_t raw[7] = {0};
-float imuData[7] = {0};
+//int16_t raw[7] = {0};
+//float imuData[7] = {0};
 //uint8_t buf[6];
 //int16_t mx,my,mz;
 //float BNO_mx, BNO_my, BNO_mz;
-float gx_rad, gy_rad, gz_rad;
-float q[4];
-float roll, pitch, yaw;
-float bno_roll, bno_pitch, bno_yaw;
-int16_t bno_quat_raw[4];
-float bno_quat[4];
-initQuaternion(q);
-uint32_t lastTick = HAL_GetTick();
+//float gx_rad, gy_rad, gz_rad, mx, my, mz;
+//float q[4];
+//float roll, pitch, yaw;
+//float bno_roll, bno_pitch, bno_yaw;
+//int16_t bno_quat_raw[4];
+//float bno_quat[4];
+//initQuaternion(q);
+//uint32_t lastTick = HAL_GetTick();
 
-
-while (1)
-{
+//while (1)
+//{
 	//timing for quat
-    uint32_t now = HAL_GetTick();
-    float dt = (now - lastTick) / 1000.0f;
-    lastTick = now;
-
-    //get ICM accel and gyro
-	uint8_t status = ICM40609_readByte(INT_STATUS);
-	if (status & 0x08)  // DATA_RDY_INT
-	{
-	    IMU_ReadDataDirect(raw);
-		IMU_ScaleData(raw, imuData);
-	}
-
-	//switch from deg to rad
-     gx_rad = imuData[3] * (M_PI / 180.0f);
-     gy_rad = imuData[4] * (M_PI / 180.0f);
-     gz_rad = imuData[5] * (M_PI / 180.0f);
-
-     madgwickUpdateIMU(q, gx_rad, gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.1f, dt);
+//    uint32_t now = HAL_GetTick();
+//    float dt = (now - lastTick) / 1000.0f;
+//    lastTick = now;
+//
+//    //get ICM accel and gyro
+//	uint8_t status = ICM40609_readByte(INT_STATUS);
+//	if (status & 0x08)  // DATA_RDY_INT
+//	{
+//	    IMU_ReadDataDirect(raw);
+//		IMU_ScaleData(raw, imuData);
+//	}
+//
+//	//switch from deg to rad
+//     gx_rad = imuData[3] * (M_PI / 180.0f);
+//     gy_rad = imuData[4] * (M_PI / 180.0f);
+//     gz_rad = imuData[5] * (M_PI / 180.0f);
+//
+//     madgwickUpdateIMU(q, gx_rad, gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.1f, dt);
 
      //read mag
 //    BNO055_ReadBytes(0x0E, buf, 6);
@@ -410,16 +412,16 @@ while (1)
 //     BNO_mx = mx / 16.0f;
 //     BNO_my = my / 16.0f;
 //     BNO_mz = mz / 16.0f;
+//
+//     quatToEuler(q, &roll, &pitch, &yaw);
 
-     quatToEuler(q, &roll, &pitch, &yaw);
-
-     // --- BNO quaternion ---
-     BNO055_ReadQuaternion(bno_quat_raw);
-     BNO055_ScaleQuat(bno_quat_raw, bno_quat);
-     quatToEuler(bno_quat, &bno_roll, &bno_pitch, &bno_yaw);
-
-    HAL_Delay(100);
-}
+//     // --- BNO quaternion ---
+//     BNO055_ReadQuaternion(bno_quat_raw);
+//     BNO055_ScaleQuat(bno_quat_raw, bno_quat);
+//     quatToEuler(bno_quat, &bno_roll, &bno_pitch, &bno_yaw);
+//
+//    HAL_Delay(100);
+//}
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -1223,18 +1225,19 @@ void Start_StreamQuaternion(void *argument)
 
     	//Create the overall JSON object
     	ResponseJSON = cJSON_CreateObject();
-		cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
 
 		//create the JSON object that will hold all the data
 		cJSON* QuaternionJSON = cJSON_CreateObject();
 
-		//Create a JSON object for all the numbers to be used
-		//These JSON names can be changed..
-		cJSON* QuaternionValueJSON = cJSON_CreateNumber(i);
-		cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(i + 1);
-		cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(i + 2);
-		cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(i + 3);
+		float bno_quat[4];
 
+		if (BNO055_GetQuatValues(bno_quat) != 0) return -1;
+			//Create a JSON object for all the numbers to be used
+			//These JSON names can be changed..
+			cJSON* QuaternionValueJSON = cJSON_CreateNumber(bno_quat[0]); // bno_quat[0] = w
+			cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(bno_quat[1]); // bno_quat[1] = x
+			cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(bno_quat[2]); // bno_quat[2] = y
+			cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(bno_quat[3]); // bno_quat[3] = z
 
 		//Add each number with a name to the JSON that holds all the data
 		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionValueJSON);

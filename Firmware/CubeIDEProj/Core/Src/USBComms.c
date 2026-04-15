@@ -695,26 +695,26 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 			
-//			case(e_StartQuaternionStream):
-//			{
-//				CurrentState = e_Streaming;
-//				osSemaphoreRelease(QuaternionSemHandle);
-//				ResponseJSON = cJSON_CreateObject();
-//				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
-//				ResponseCmd = e_ResStartQuaternionStream;
-//				tud_cdc_n_write_flush(1);
-//				break;
-//			}
-//
-//			case(e_StopQuaternionStream):
-//			{
-//				CurrentState = e_NotStreaming;
-//				tud_cdc_n_write_flush(1);
-//				ResponseJSON = cJSON_CreateObject();
-//				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
-//				ResponseCmd = e_ResStopQuaternionStream;
-//				break;
-//			}
+			case(e_StartQuaternionStream):
+			{
+				CurrentState = e_Streaming;
+				osSemaphoreRelease(QuaternionSemHandle);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
+				ResponseCmd = e_ResStartQuaternionStream;
+				tud_cdc_n_write_flush(1);
+				break;
+			}
+
+			case(e_StopQuaternionStream):
+			{
+				CurrentState = e_NotStreaming;
+				tud_cdc_n_write_flush(1);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
+				ResponseCmd = e_ResStopQuaternionStream;
+				break;
+			}
 
 
 			default:

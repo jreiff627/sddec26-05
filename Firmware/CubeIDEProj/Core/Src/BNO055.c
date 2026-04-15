@@ -119,6 +119,7 @@ int BNO055_ReadQuaternion(int16_t *quat)
     quat[2] = (int16_t)((uint16_t)buf[5] << 8 | buf[4]) ;  // y
     quat[3] = (int16_t)((uint16_t)buf[7] << 8 | buf[6]) ;  // z
 
+
     return 0;
 }
 
@@ -154,6 +155,18 @@ int BNO055_ReadEuler(BNO055_Euler_t *euler)
     euler->heading = raw_heading * scale;
     euler->roll    = raw_roll    * scale;
     euler->pitch   = raw_pitch   * scale;
+
+    return 0;
+}
+
+int BNO055_GetQuatValues(float *quat)
+{
+    int16_t raw[4];
+
+    if (BNO055_ReadQuaternion(raw) != 0)
+        return -1;
+
+    BNO055_ScaleQuat(raw, quat);
 
     return 0;
 }
