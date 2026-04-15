@@ -28,7 +28,6 @@ extern "C" {
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm32h7xx_hal.h"
-#include "cmsis_os.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -52,8 +51,6 @@ extern "C" {
 
 /* USER CODE END EM */
 
-void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
-
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -64,13 +61,13 @@ extern osSemaphoreId_t IdleMotor3SemHandle;
 extern osSemaphoreId_t IdleMotor4SemHandle;
 extern osSemaphoreId_t ArmSemHandle;
 extern osSemaphoreId_t ZeroThrottleSemHandle;
-extern osSemaphoreId_t QuaternionSemHandle;
+extern osSemaphoreId_t QuaternioSemHandle;
 
 extern osMessageQueueId_t DShotWrite_QueueHandle;
-extern osMessageQueueId_t DShotWriteMotor1_QueueHandle;
-extern osMessageQueueId_t DShotWriteMotor2_QueueHandle;
-extern osMessageQueueId_t DShotWriteMotor3_QueueHandle;
-extern osMessageQueueId_t DShotWriteMotor4_QueueHandle;
+extern osMessageQueueId_t DShotMotor1_QueueHandle;
+extern osMessageQueueId_t DShotMotor2_QueueHandle;
+extern osMessageQueueId_t DShotMotor3_QueueHandle;
+extern osMessageQueueId_t DShotMotor4_QueueHandle;
 
 extern osMutexId_t DShotWrite_MutexHandle;
 /* USER CODE END EFP */
@@ -80,14 +77,6 @@ extern osMutexId_t DShotWrite_MutexHandle;
 #define GPS_NRST_GPIO_Port GPIOA
 #define GPS_LNEn_Pin GPIO_PIN_3
 #define GPS_LNEn_GPIO_Port GPIOA
-#define DSHOT_CH4_Pin GPIO_PIN_1
-#define DSHOT_CH4_GPIO_Port GPIOB
-#define DSHOT_CH1_Pin GPIO_PIN_6
-#define DSHOT_CH1_GPIO_Port GPIOC
-#define DSHOT_CH2_Pin GPIO_PIN_7
-#define DSHOT_CH2_GPIO_Port GPIOC
-#define DSHOT_CH3_Pin GPIO_PIN_8
-#define DSHOT_CH3_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
 
