@@ -24,6 +24,189 @@
     --fontBlack: #111111;
 }
 
+/* HOME PAGE */
+.cta-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+}
+
+.btn {
+    padding: 12px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-block;
+    cursor: pointer;
+    border: none;
+    font-size: 1rem;
+}
+
+.btn-primary {
+    background-color: var(--accentCoral);
+    color: var(--fontBlack);
+}
+
+.btn-primary:hover {
+    background-color: #c2932f;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(61, 220, 151, 0.4);
+}
+
+.btn-secondary {
+    background-color: var(--accentBlue);
+    color: var(--fontWhite);
+}
+
+.btn-secondary:hover {
+    background-color: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+}
+
+/* Team Carousel Section */
+.team-carousel-section {
+    padding: 40px 30px !important;
+}
+
+.carousel-container {
+    position: relative;
+    width: 100%;
+    padding: 30px 0;
+}
+
+.carousel-inner {
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+}
+
+.carousel-slide {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    animation: fadeIn 0.5s ease-in;
+}
+
+.carousel-slide.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.carousel-image {
+    width: 250px;
+    height: 250px;
+    border-radius: 8px;
+    object-fit: cover;
+    margin-bottom: 15px;
+    border: 3px solid var(--accentGreen);
+}
+
+.carousel-team-image {
+    width: 550px;
+    height: 350px;
+    border-radius: 8px;
+    object-fit: cover;
+    margin-bottom: 15px;
+    border: 3px solid var(--accentGreen);
+}
+
+.carousel-slide h3 {
+    color: var(--fontWhite);
+    margin: 15px 0 5px 0;
+    font-size: 1.3rem;
+}
+
+.carousel-slide .role {
+    color: var(--accentGreen);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.carousel-slide p {
+    color: var(--fontGrey);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    max-width: 600px;
+    margin: 15px auto 0 auto;
+}
+
+/* Carousel Navigation Buttons */
+.carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: var(--accentGreen);
+    color: var(--fontBlack);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.carousel-btn:hover {
+    background-color: #2fc279;
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 4px 12px rgba(61, 220, 151, 0.4);
+}
+
+.carousel-btn.prev {
+    left: 20px;
+}
+
+.carousel-btn.next {
+    right: 20px;
+}
+
+/* Carousel Indicators */
+.carousel-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--fontGrey);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.indicator.active {
+    background-color: var(--accentGreen);
+    width: 30px;
+    border-radius: 5px;
+}
+
+.indicator:hover {
+    background-color: var(--accentGreen);
+}
+
 /* Setup & Ports */
 .sp-container {
     display: grid;
@@ -227,7 +410,6 @@
 /* Home Page */
 .paragraph-home {
     background-color: var(--unselectedTab);
-    padding: 10px;
 }
 
 .img-home {
