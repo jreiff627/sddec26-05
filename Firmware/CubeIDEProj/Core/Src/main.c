@@ -85,7 +85,7 @@ osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
   .stack_size = 1024 * 4,
-  .priority = (osPriority_t) osPriorityAboveNormal1,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for StreamQuaternio */
 osThreadId_t StreamQuaternioHandle;
@@ -98,28 +98,28 @@ const osThreadAttr_t StreamQuaternio_attributes = {
 osThreadId_t IdleMotor1Handle;
 const osThreadAttr_t IdleMotor1_attributes = {
   .name = "IdleMotor1",
-  .stack_size = 512 * 4,
+  .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for IdleMotor2 */
 osThreadId_t IdleMotor2Handle;
 const osThreadAttr_t IdleMotor2_attributes = {
   .name = "IdleMotor2",
-  .stack_size = 512 * 4,
+  .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for IdleMotor3 */
 osThreadId_t IdleMotor3Handle;
 const osThreadAttr_t IdleMotor3_attributes = {
   .name = "IdleMotor3",
-  .stack_size = 512 * 4,
+  .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityBelowNormal,
 };
 /* Definitions for IdleMotor4 */
 osThreadId_t IdleMotor4Handle;
 const osThreadAttr_t IdleMotor4_attributes = {
   .name = "IdleMotor4",
-  .stack_size = 512 * 4,
+  .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for Arm_Task */
@@ -364,7 +364,7 @@ int main(void)
   ZeroThrottleSemHandle = osSemaphoreNew(1, 0, &ZeroThrottleSem_attributes);
 
   /* creation of QuaternioSem */
-  QuaternioSemHandle = osSemaphoreNew(1, 1, &QuaternioSem_attributes);
+  QuaternioSemHandle = osSemaphoreNew(1, 0, &QuaternioSem_attributes);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* creation of Idle Motor 1 Sem */
@@ -1083,7 +1083,11 @@ void StartLEDTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+	  osDelay(1000);
+	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+	  osDelay(1000);
+
   }
   /* USER CODE END 5 */
 }
@@ -1099,14 +1103,15 @@ void Start_BMI_Task(void *argument)
 {
   /* USER CODE BEGIN Start_BMI_Task */
   /* Infinite loop */
+
   for(;;)
   {
-	  osDelay(10);
+	  osDelay(100);
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
 //	osDelay(1000);
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
 //	osDelay(1000);
-
+	  break;
 	//BMI323_readAll();
 	//HAL_Delay(100);
     //osDelay(100);
@@ -1125,7 +1130,10 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
-
+	HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+	osDelay(100);
+	HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+	osDelay(100);
   tusb_rhport_init_t dev_init = {
 	.role = TUSB_ROLE_DEVICE,
 	.speed = TUSB_SPEED_AUTO
@@ -1134,7 +1142,9 @@ void Start_Send_Comms(void *argument)
   tusb_init(0, &dev_init);
   for(;;)
   {
+
 	tud_task(); //required to be called periodically for TinyUSB
+
   }
   /* USER CODE END Start_Send_Comms */
 }
@@ -1211,9 +1221,25 @@ void EnterIdleMotor1(void *argument)
 {
   /* USER CODE BEGIN EnterIdleMotor1 */
   /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+	  osSemaphoreAcquire(IdleMotor1SemHandle, osWaitForever);
+
+	  	  while(1)
+	  	  {
+	  		  // if idle disabled, don't idle the motors
+	  		  // if the drone isn't armed, don't idle the motors
+	  		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
+	  		  {
+	  			  break;
+	  		  }
+
+	  		  dshot_idle_motor_one();
+	  		  osDelay(60);
+	  	  }
+
+    break;
   }
   /* USER CODE END EnterIdleMotor1 */
 }
@@ -1229,9 +1255,25 @@ void EnterIdleMotor2(void *argument)
 {
   /* USER CODE BEGIN EnterIdleMotor2 */
   /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+	  osSemaphoreAcquire(IdleMotor2SemHandle, osWaitForever);
+
+		  while(1)
+		  {
+			  // if idle disabled, don't idle the motors
+			  // if the drone isn't armed, don't idle the motors
+			  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
+			  {
+				  break;
+			  }
+
+			  dshot_idle_motor_two();
+			  osDelay(60);
+		  }
+
+    break;
   }
   /* USER CODE END EnterIdleMotor2 */
 }
@@ -1249,7 +1291,22 @@ void EnterIdleMotor3(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+	  osSemaphoreAcquire(IdleMotor3SemHandle, osWaitForever);
+
+	  while(1)
+	  {
+		  // if idle disabled, don't idle the motors
+		  // if the drone isn't armed, don't idle the motors
+		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
+		  {
+			  break;
+		  }
+
+		  dshot_idle_motor_three();
+		  osDelay(60);
+	  }
+
+
   }
   /* USER CODE END EnterIdleMotor3 */
 }
@@ -1265,9 +1322,24 @@ void EnterIdleMotor4(void *argument)
 {
   /* USER CODE BEGIN EnterIdleMotor4 */
   /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+	  osSemaphoreAcquire(IdleMotor4SemHandle, osWaitForever);
+
+	  while(1)
+	  {
+		  // if idle disabled, don't idle the motors
+		  // if the drone isn't armed, don't idle the motors
+		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
+		  {
+			  break;
+		  }
+
+		  dshot_idle_motor_four();
+		  osDelay(60);
+	  }
+
   }
   /* USER CODE END EnterIdleMotor4 */
 }
@@ -1283,9 +1355,11 @@ void EnterArmTask(void *argument)
 {
   /* USER CODE BEGIN EnterArmTask */
   /* Infinite loop */
+	dshot_init(DSHOT600);
   for(;;)
   {
-    osDelay(1);
+	  osSemaphoreAcquire(ArmSemHandle, osWaitForever);
+	  arm();
   }
   /* USER CODE END EnterArmTask */
 }
@@ -1301,9 +1375,12 @@ void EnterZeroThrottle(void *argument)
 {
   /* USER CODE BEGIN EnterZeroThrottle */
   /* Infinite loop */
+	osDelay(500000000000000);
   for(;;)
   {
-    osDelay(1);
+	  osSemaphoreAcquire(ZeroThrottleSemHandle, osWaitForever);
+	  zero_throttle();
+
   }
   /* USER CODE END EnterZeroThrottle */
 }
@@ -1319,9 +1396,16 @@ void EnterDShotWrite_Task(void *argument)
 {
   /* USER CODE BEGIN EnterDShotWrite_Task */
   /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+	  // write to the motors
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotWrite_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  uint16_t throttle[] = {throttle_value, throttle_value, throttle_value, throttle_value};
+	  dshot_write(throttle);
+	  osDelay(10); //temporary
+
   }
   /* USER CODE END EnterDShotWrite_Task */
 }
@@ -1337,9 +1421,14 @@ void EnterWriteMotor1(void *argument)
 {
   /* USER CODE BEGIN EnterWriteMotor1 */
   /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+	  // write to the motor 1
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotMotor1_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  dshot_write_motor_one(throttle_value);
+
   }
   /* USER CODE END EnterWriteMotor1 */
 }
@@ -1355,9 +1444,14 @@ void EnterWriteMotor2(void *argument)
 {
   /* USER CODE BEGIN EnterWriteMotor2 */
   /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+	  // write to the motor 2
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotMotor2_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  dshot_write_motor_two(throttle_value);
+
   }
   /* USER CODE END EnterWriteMotor2 */
 }
@@ -1373,9 +1467,14 @@ void EnterWriteMotor3(void *argument)
 {
   /* USER CODE BEGIN EnterWriteMotor3 */
   /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+	  // write to the motor 3
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotMotor3_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  dshot_write_motor_three(throttle_value);
+
   }
   /* USER CODE END EnterWriteMotor3 */
 }
@@ -1391,9 +1490,14 @@ void EnterWriteMotor4(void *argument)
 {
   /* USER CODE BEGIN EnterWriteMotor4 */
   /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+	  // write to the motor 4
+	  uint16_t throttle_value;
+	  osMessageQueueGet(DShotMotor4_QueueHandle, &throttle_value, NULL, osWaitForever);
+	  dshot_write_motor_four(throttle_value);
+
   }
   /* USER CODE END EnterWriteMotor4 */
 }
