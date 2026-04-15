@@ -1,3 +1,4 @@
+/* USB COMMUNICATION */
 function setDropdownByText(selectEl, text) {
   for (let option of selectEl.options) {
     if (option.text === text) {
@@ -85,6 +86,7 @@ async function refreshBackendStatus() {
   populateSettings(data.VoltagePageValues);
 }
 
+// Initialize page once DOM is loaded
 document.addEventListener("DOMContentLoaded", () => {
   refreshBackendStatus();
   attachUpdateListeners();

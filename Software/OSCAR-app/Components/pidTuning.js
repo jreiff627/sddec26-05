@@ -1,11 +1,11 @@
-// ----------- SCROLL BEHAVIOR ----------- //
+/* SCROLL BEHAVIOR */
 history.scrollRestoration = 'manual';
 // Scroll to top on page load
 window.addEventListener('load', () => {
     window.scrollTo(0, 0);
 });
 
-// ----------- FUNCTIONS ----------- //
+/* FUNCTIONS */
 function openTab(tabName, clickedButton) {
     let tabcontent = document.getElementsByClassName("tabcontent");
     let tabbuttons = document.querySelectorAll(".tab button");
@@ -17,9 +17,9 @@ function openTab(tabName, clickedButton) {
     clickedButton.classList.add("active");
 }
 
-// ----------- MAIN ----------- //
+/* MAIN */
 window.onload = function () {
-    // ----------- TAB BEHAVIOR ----------- //
+    /*TAB BEHAVIOR */
     const buttons = document.querySelectorAll(".tab button");
     // Attach click listeners
     buttons.forEach(button => {
@@ -46,7 +46,7 @@ window.onload = function () {
         openTab(activeButton.dataset.tab, activeButton);
     }
 
-    // ----------- SLIDER BEHAVIOR ----------- //
+    /* SLIDER BEHAVIOR */
     const sliders = document.querySelectorAll('.range-control input[type="range"]');
     // Add event listeners to all range sliders to update their value display
     sliders.forEach(slider => {
@@ -59,7 +59,7 @@ window.onload = function () {
         });
     });
 
-    // ----------- RATEPROFILE MAX RATE / MAX VELOCITY BEHAVIOR ----------- //
+    /*RATEPROFILE MAX RATE / MAX VELOCITY BEHAVIOR */
     const maxRateInputs = document.querySelectorAll('input[id*="MaxRate"]');
     // Add event listeners to MaxRate inputs to update their Max Vel display
     maxRateInputs.forEach(input => {
@@ -79,7 +79,7 @@ window.onload = function () {
         }
     });
 
-    // ----------- GYRO / D TERM LOWPASS FILTER ENABLING BEHAVIOR ----------- //
+    /* GYRO / D TERM LOWPASS FILTER ENABLING BEHAVIOR */
     const useGyroSlider = document.getElementById('useGyroSlider');
     const gyroSlider = document.querySelector('input[data-setting="GyroFilterMultiplier"]');
     const useDTermSlider = document.getElementById('useDTermSlider');
@@ -99,3 +99,97 @@ window.onload = function () {
         });
     }
 };
+
+/* USB COMMUNICATION */ // Will be uncommented when backend is ready to be integrated
+// function setDropdownByText(selectEl, text) {
+//     for (let option of selectEl.options) {
+//         if (option.text === text) {
+//             selectEl.value = option.value;
+//             return;
+//         }
+//     }
+//     console.warn("No matching option for:", text, "in", selectEl.id);
+// }
+
+// function populateSettings(data) {
+//     if (!data) return;
+//     document.querySelectorAll("[data-setting]").forEach(el => {
+//         const key = el.dataset.setting;
+//         if (data[key] !== undefined) {
+//             if (el.tagName === "SELECT") {
+//                 setDropdownByText(el, String(data[key]));
+//             } else if (el.type === "checkbox") {
+//                 el.checked = data[key] === true || data[key] === "True" || data[key] === "true";
+//             } else {
+//                 el.value = String(data[key]);
+//             }
+//         }
+//     });
+// }
+
+// // Debounce helper - waits until user stops firing events for `delay` ms
+// function debounce(fn, delay) {
+//     let timer = null;
+//     return function (...args) {
+//         clearTimeout(timer);
+//         timer = setTimeout(() => fn.apply(this, args), delay);
+//     };
+// }
+
+// function attachUpdateListeners() {
+//     const fields = document.querySelectorAll("[data-setting]");
+
+//     fields.forEach(el => {
+//         const debouncedUpdate = debounce(sendUpdate, 300); // 300ms after last change
+
+//         el.addEventListener("change", () => {
+//             debouncedUpdate(el);
+//         })
+//     });
+// }
+
+// async function sendUpdate(element) {
+//     const settingKey = element.dataset.setting;
+//     var newValue = element.value;
+
+//     if (element.type === "checkbox") {
+//         newValue = element.checked ? "1" : "0";
+//     }
+
+//     if (element.dataset.lastValue === newValue) return;
+//     element.dataset.lastValue = newValue;
+
+//     // debounce handles the throttling
+//     console.log("Updating:", settingKey, "=", newValue);
+//     const response = await window.backendAPI.updateValue(settingKey, newValue);
+
+//     if (response && response.ERROR) {
+//         showError(response.ERROR);
+//         return;
+//     }
+
+//     console.log("Update response:", response);
+// }
+
+// async function refreshBackendStatus() {
+//     if (!window.backendAPI) {
+//         console.error("Backend API not available!");
+//         return;
+//     }
+
+//     const data = await window.backendAPI.populateAll("GetGPSPageData");
+//     if (!data) return;
+
+//     if (data.ERROR) {
+//         showError(data.ERROR);
+//         return;
+//     }
+
+//     populateSettings(data.VoltagePageValues);
+// }
+
+// // Initialize page once DOM is loaded
+// document.addEventListener("DOMContentLoaded", () => {
+//     refreshBackendStatus();
+//     attachUpdateListeners();
+// });

@@ -1,3 +1,4 @@
+/* CAROUSEL LOGIC */
 let currentSlideIndex = 0;
 
 function moveCarousel(n) {
@@ -28,6 +29,7 @@ function showSlide(n) {
   indicators[currentSlideIndex].classList.add('active');
 }
 
+/* INITIALIZATION */
 // Add event listeners after DOM is loaded
 document.addEventListener("DOMContentLoaded", async () => {
   // Carousel button listeners

@@ -9,9 +9,26 @@
     <link rel="stylesheet" href="../Styles/mainStyles.css">
     <link rel="stylesheet" href="../Styles/gracieTemp.css">
     <script src="../Components/pidTuning.js"></script>
+    <script src="../Components/errorHandler.js"></script>
 </head>
 
 <body>
+
+    <!-- Error popup section -->
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                Connection Error
+                <span class="close">&times;</span>
+            </div>
+
+            <div class="modal-body">
+                <p id="errorMessage"></p>
+            </div>
+
+        </div>
+    </div>
 
     <!-- Header section and Navigation bar -->
     <div id="header">

@@ -1,3 +1,4 @@
+/* 3D VIEWPORT */
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
@@ -43,8 +44,7 @@ scene.add(grid);
 const axes = new THREE.AxesHelper(5);
 scene.add(axes);
 
-/** Drone Object */
-
+/* Drone Object */
 let droneObject = null;
 
 const loader = new FBXLoader();
@@ -128,10 +128,6 @@ const light = new THREE.DirectionalLight(0xffffff, 1);
 light.position.set(5, 5, 5);
 scene.add(light);
 
-// const light2 = new THREE.DirectionalLight(0xffffff, 0.5);
-// light2.position.set(-5, -5, -5);  // light from the other side too
-// scene.add(light2);
-
 const ambient = new THREE.AmbientLight(0xffffff, 0.4);
 scene.add(ambient);
 
@@ -163,7 +159,7 @@ viewSelect.addEventListener("change", (event) => {
   }
 });
 
-/** USB Communication */
+/* USB COMMUNICATION */
 function populateSettings(data) {
   if (!data) return;
   document.querySelectorAll("[data-setting]").forEach(el => {
