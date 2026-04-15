@@ -394,6 +394,10 @@ async function sendUpdate(element) {
         return;
     }
 
+    if((command === "motorIdle" || command === "SetMotorIdle") && el.type !== "checkbox"){
+      newValue = String(Number(newValue) / 100);
+    }
+
     console.log("Sending command:", command, "value:", newValue);
 
     const raw = await window.backendAPI.updateValue(command, newValue);
