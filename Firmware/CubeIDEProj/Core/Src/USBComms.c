@@ -695,6 +695,68 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 			
+			case(e_GetSetupPortPageData):
+			{
+				//create the over-arching JSON object
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetupPortPageValues", "Initial Values");
+
+				//create the JSON object that will hold all the data
+				cJSON* SetupPortnJSON = cJSON_CreateObject();
+
+				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", "BNO055, ENS220"); // FIXME DUMMY DATA
+				cJSON_AddStringToObject(SetupPortnJSON, "SPIPorts", "ICM40609"); // FIXME DUMMY DATA
+				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", "EP1 (420000)"); // FIXME DUMMY DATA
+
+
+				//add to over-arching JSON object
+				cJSON_AddItemToObject(ResponseJSON, "SetupPortPageValues", SetupPortnJSON);
+				ResponseCmd = e_ResGetSetupPortPageData;
+				break;
+
+			}
+
+			case(e_SetAccelCal):
+			{
+				//FIXME ACTUALLY CALIBRATE
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetAccelCal", "Done");
+				ResponseCmd = e_ResSetAccelCal;
+				break;
+			}
+
+			case(e_SetGyroCal):
+			{
+				//FIXME ACTUALLY CALIBRATE
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetGyroCal", "Done");
+				ResponseCmd = e_ResSetGyroCal;
+				break;
+			}
+
+			case(e_SetMagCal):
+			{
+				//FIXME ACTUALLY CALIBRATE
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetMagCal", "Done");
+				ResponseCmd = e_ResSetMagCal;
+				break;
+			}
+
+
+			case(e_SetResetCalToDefault):
+			{
+				//FIXME ACTUALLY CALIBRATE
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetResetCalToDefault", "Done");
+				ResponseCmd = e_ResSetResetCalToDefault;
+				break;
+			}
+
 			case(e_StartQuaternionStream):
 			{
 				CurrentState = e_Streaming;

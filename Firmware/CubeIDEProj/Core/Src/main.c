@@ -1234,10 +1234,10 @@ void Start_StreamQuaternion(void *argument)
 		if (BNO055_GetQuatValues(bno_quat) != 0) return -1;
 			//Create a JSON object for all the numbers to be used
 			//These JSON names can be changed..
-			cJSON* QuaternionValueJSON = cJSON_CreateNumber(bno_quat[0]); // bno_quat[0] = w
-			cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(bno_quat[1]); // bno_quat[1] = x
-			cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(bno_quat[2]); // bno_quat[2] = y
-			cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(bno_quat[3]); // bno_quat[3] = z
+		cJSON* QuaternionValueJSON = cJSON_CreateNumber(bno_quat[0]); // bno_quat[0] = w
+		cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(bno_quat[1]); // bno_quat[1] = x
+		cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(bno_quat[2]); // bno_quat[2] = y
+		cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(bno_quat[3]); // bno_quat[3] = z
 
 		//Add each number with a name to the JSON that holds all the data
 		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionValueJSON);

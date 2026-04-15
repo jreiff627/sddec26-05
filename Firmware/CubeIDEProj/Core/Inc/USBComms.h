@@ -53,9 +53,15 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
+	//Setup and Ports
+	e_GetSetupPortPageData = 0x8100u,
+	e_SetAccelCal 		   = 0x8101u,
+	e_SetGyroCal		   = 0x8102u,
+	e_SetMagCal			   = 0x8103u,
+	e_SetResetCalToDefault = 0x8104u,
+
 	//Configuration Section - Configuration Page
 	e_GetConfigPageData = 				0x8200u,
-
 
 	//Configuration Section - System Configuration
 	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
@@ -102,6 +108,7 @@ typedef enum
 //	e_GetMagCal = 			0x8103u,
 //	e_GetResetCalToDefault =                0x8104u,
 
+
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
 	e_StopQuaternionStream	=			0x8501u,
@@ -132,27 +139,33 @@ typedef enum
 	e_ResGetPowerStateBatVolt = 		0x500Bu,
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
-	e_ResGetConfigPageData= 		0x5200u,
-	e_ResGyroUpdateFreqR= 		0x5201u, //included on get page data
-	e_ResGetMaxPIDLoopUpdateFreq =	0x5202u,  //included on get page data
-	e_ResGetAccelEnable= 			0x5203u,  //included on get page data
-	e_ResGetBarometerEnable=		0x5204u,  //included on get page data
-	e_ResGetMagEnable=			0x5205u,  //included on get page data
-	e_ResGetRollDeg	=			0x5206u,  //included on get page data
-	e_ResGetPitchDeg=			0x5207u,  //included on get page data
-	e_ResGetYawDeg	=			0x5208u,  //included on get page data
-	e_ResGetMagAlign=			0x5209u,  //included on get page data
-	e_ResGetSendSetupPortPageData = 	0x5100u,
-	e_ResGetAccelCal = 			0x5101u,
-	e_ResGetGyroCal = 			0x5102u,
-	e_ResGetMagCal = 			0x5103u,
 
+	e_ResGetSetupPortPageData 		= 0x5100u,
+	e_ResSetAccelCal 		  	 	= 0x5101u,
+	e_ResSetGyroCal		   			= 0x5102u,
+	e_ResSetMagCal			 	 	= 0x5103u,
+	e_ResSetResetCalToDefault 		= 0x5104u,
+
+//	e_ResGetConfigPageData= 		0x5200u,
+//	e_ResGyroUpdateFreqR= 		0x5201u, //included on get page data
+//	e_ResGetMaxPIDLoopUpdateFreq =	0x5202u,  //included on get page data
+//	e_ResGetAccelEnable= 			0x5203u,  //included on get page data
+//	e_ResGetBarometerEnable=		0x5204u,  //included on get page data
+//	e_ResGetMagEnable=			0x5205u,  //included on get page data
+//	e_ResGetRollDeg	=			0x5206u,  //included on get page data
+//	e_ResGetPitchDeg=			0x5207u,  //included on get page data
+//	e_ResGetYawDeg	=			0x5208u,  //included on get page data
+//	e_ResGetMagAlign=			0x5209u,  //included on get page data
+//	e_ResGetSendSetupPortPageData = 	0x5100u,
+//	e_ResGetAccelCal = 			0x5101u,
+//	e_ResGetGyroCal = 			0x5102u,
+//	e_ResGetMagCal = 			0x5103u,
 
 	//Configuration Section - Configuration Page
-	//e_ResGetConfigPageData = 			0x5200u,
+	e_ResGetConfigPageData = 			0x5200u,
 
 	//Configuration Section - System Configuration
-	//e_ResGetMaxPIDLoopUpdateFreq =		0x5202u,
+	e_ResGetMaxPIDLoopUpdateFreq =		0x5202u,
 
 	//Motor Section - Motor Page
 	e_ResGetMotorPage = 				0x5400u,
@@ -179,7 +192,7 @@ typedef enum
 	//Motor Section - Motor Control
 	e_ResSetMotorControlEnable =		0x540Cu,
 	e_ResSetMotorControlDisable =		0x540Du,
-	
+
 	//Second COM port streaming
 	e_ResStartQuaternionStream	=		0x5500u,
 	e_ResStopQuaternionStream	=		0x5501u,
