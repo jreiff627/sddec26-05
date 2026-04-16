@@ -1137,12 +1137,14 @@ void StartLEDTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
   /* Infinite loop */
+
   for(;;)
   {
 	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 	  osDelay(1000);
 	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
 	  osDelay(1000);
+
 
   }
   /* USER CODE END 5 */
@@ -1185,10 +1187,7 @@ void Start_Send_Comms(void *argument)
 {
   /* USER CODE BEGIN Start_Send_Comms */
   /* Infinite loop */
-	HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-	osDelay(100);
-	HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-	osDelay(100);
+
   tusb_rhport_init_t dev_init = {
 	.role = TUSB_ROLE_DEVICE,
 	.speed = TUSB_SPEED_AUTO
