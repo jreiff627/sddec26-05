@@ -284,7 +284,7 @@ function flattenMotorData(data) {
         flat.escSensor          = Object.values(esc["Separate Telemetry Wire"])[0];
         flat.biDirectionalDshot = Object.values(esc["Bidirectional DShot"] )[0];
         flat.motorPoles         = Object.values(esc["Motor Poles"]         )[0];
-        flat.motorIdle          = Object.values(esc["Motor Idle"]          )[0];
+        flat.motorIdle          = esc["Motor Idle Percentage"];
     }
 
     //Motor control enable
@@ -313,6 +313,7 @@ function flattenMotorData(data) {
  */
 function populateSettings(flat) {
     if (!flat) return;
+    console.log("populateSettings flat:", flat);
     document.querySelectorAll("[data-setting]").forEach(el => {
         const key = el.dataset.setting;
         if (flat[key] === undefined) return;
@@ -371,7 +372,7 @@ async function refreshBackendStatus() {
  */
 async function sendUpdate(element) {
     const settingKey = element.dataset.setting;
-    const newValue   = element.type === "checkbox" ? (element.checked ? "1" : "0") : element.value;
+    let newValue   = element.type === "checkbox" ? (element.checked ? "1" : "0") : element.value;
 
     //Skip if the values hasn't actually changed
     if (element.dataset.lastValue === newValue) return;
@@ -394,7 +395,7 @@ async function sendUpdate(element) {
         return;
     }
 
-    if((command === "motorIdle" || command === "SetMotorIdle") && el.type !== "checkbox"){
+    if((command === "motorIdle" || command === "SetMotorIdle") && element.type !== "checkbox"){
       newValue = String(Number(newValue) / 100);
     }
 
