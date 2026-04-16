@@ -84,7 +84,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
+<<<<<<< HEAD
  if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+=======
+	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+>>>>>>> main
 	 {
 
 		switch(cmd)
@@ -539,7 +543,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_one(IDLE_DISABLED);
-					osMessageQueuePut(DShotWriteMotor1_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotMotor1_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -570,7 +574,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_two(IDLE_DISABLED);
-					osMessageQueuePut(DShotWriteMotor2_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotMotor2_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -601,7 +605,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_three(IDLE_DISABLED);
-					osMessageQueuePut(DShotWriteMotor3_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotMotor3_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -632,7 +636,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_four(IDLE_DISABLED);
-					osMessageQueuePut(DShotWriteMotor4_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotMotor4_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -760,7 +764,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case(e_StartQuaternionStream):
 			{
 				CurrentState = e_Streaming;
-				osSemaphoreRelease(QuaternionSemHandle);
+				osSemaphoreRelease(QuaternioSemHandle);
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
 				ResponseCmd = e_ResStartQuaternionStream;
@@ -786,7 +790,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
+<<<<<<< HEAD
 	}
+=======
+	 }
+>>>>>>> main
 	else
 	{
 		ResponseCmd = e_CRCFailure;

@@ -61,20 +61,27 @@ extern osSemaphoreId_t IdleMotor3SemHandle;
 extern osSemaphoreId_t IdleMotor4SemHandle;
 extern osSemaphoreId_t ArmSemHandle;
 extern osSemaphoreId_t ZeroThrottleSemHandle;
-extern osSemaphoreId_t QuaternionSemHandle;
+extern osSemaphoreId_t QuaternioSemHandle;
 
 extern osMessageQueueId_t DShotWrite_QueueHandle;
-extern osMessageQueueId_t DShotWriteMotor1_QueueHandle;
-extern osMessageQueueId_t DShotWriteMotor2_QueueHandle;
-extern osMessageQueueId_t DShotWriteMotor3_QueueHandle;
-extern osMessageQueueId_t DShotWriteMotor4_QueueHandle;
+extern osMessageQueueId_t DShotMotor1_QueueHandle;
+extern osMessageQueueId_t DShotMotor2_QueueHandle;
+extern osMessageQueueId_t DShotMotor3_QueueHandle;
+extern osMessageQueueId_t DShotMotor4_QueueHandle;
 
 extern osMutexId_t DShotWrite_MutexHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+<<<<<<< HEAD
 #define SPI4_CS_Pin_Pin GPIO_PIN_15
 #define SPI4_CS_Pin_GPIO_Port GPIOE
+=======
+#define GPS_NRST_Pin GPIO_PIN_2
+#define GPS_NRST_GPIO_Port GPIOA
+#define GPS_LNEn_Pin GPIO_PIN_3
+#define GPS_LNEn_GPIO_Port GPIOA
+>>>>>>> main
 
 /* USER CODE BEGIN Private defines */
 
