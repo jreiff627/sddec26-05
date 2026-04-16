@@ -328,7 +328,6 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
 
-  MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -1111,7 +1110,6 @@ void Start_BMI_Task(void *argument)
 //	osDelay(1000);
 //	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
 //	osDelay(1000);
-	  break;
 	//BMI323_readAll();
 	//HAL_Delay(100);
     //osDelay(100);
@@ -1239,7 +1237,6 @@ void EnterIdleMotor1(void *argument)
 	  		  osDelay(60);
 	  	  }
 
-    break;
   }
   /* USER CODE END EnterIdleMotor1 */
 }
@@ -1273,7 +1270,6 @@ void EnterIdleMotor2(void *argument)
 			  osDelay(60);
 		  }
 
-    break;
   }
   /* USER CODE END EnterIdleMotor2 */
 }
@@ -1375,7 +1371,6 @@ void EnterZeroThrottle(void *argument)
 {
   /* USER CODE BEGIN EnterZeroThrottle */
   /* Infinite loop */
-	osDelay(500000000000000);
   for(;;)
   {
 	  osSemaphoreAcquire(ZeroThrottleSemHandle, osWaitForever);
