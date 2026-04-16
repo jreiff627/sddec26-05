@@ -1230,25 +1230,35 @@ void Start_StreamQuaternion(void *argument)
 		cJSON* QuaternionJSON = cJSON_CreateObject();
 
 		float bno_quat[4];
+		float bno_roll, bno_pitch, bno_yaw;
 
 		if (BNO055_GetQuatValues(bno_quat) != 0) return -1;
-			//Create a JSON object for all the numbers to be used
-			//These JSON names can be changed..
-		cJSON* QuaternionValueJSON = cJSON_CreateNumber(bno_quat[0]); // bno_quat[0] = w
-		cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(bno_quat[1]); // bno_quat[1] = x
-		cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(bno_quat[2]); // bno_quat[2] = y
-		cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(bno_quat[3]); // bno_quat[3] = z
+		quatToEuler(bno_quat, &bno_roll, &bno_pitch, &bno_yaw);
+
+		//Create a JSON object for all the numbers to be used
+		//These JSON names can be changed..
+		cJSON* QuaternionWValue= cJSON_CreateNumber(bno_quat[0]); // bno_quat[0] = w
+		cJSON* QuaternionXValue = cJSON_CreateNumber(bno_quat[1]); // bno_quat[1] = x
+		cJSON* QuaternionYValue = cJSON_CreateNumber(bno_quat[2]); // bno_quat[2] = y
+		cJSON* QuaternionZValue = cJSON_CreateNumber(bno_quat[3]); // bno_quat[3] = z
+		cJSON* RollValue = cJSON_CreateNumber(bno_roll);
+		cJSON* PitchValue = cJSON_CreateNumber(bno_pitch);
+		cJSON* YawValue = cJSON_CreateNumber(bno_yaw);
+		cJSON* HeadingValue = cJSON_CreateNumber(bno_yaw); //FIXME Dummy Data
 
 		//Add each number with a name to the JSON that holds all the data
-		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionValueJSON);
-		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionValueJSON2);
-		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionValueJSON3);
-		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionValueJSON4);
-		cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
+		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
+		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionXValue);
+		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionYValue);
+		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionZValue);
+		cJSON_AddItemToObject(QuaternionJSON, "Roll", RollValue);
+		cJSON_AddItemToObject(QuaternionJSON, "Pitch", PitchValue);
+		cJSON_AddItemToObject(QuaternionJSON, "Yaw", YawValue);
+		cJSON_AddItemToObject(QuaternionJSON, "Heading", HeadingValue);
+		cJSON_AddItemToObject(ResponseJSON, "SetupAndPortsStream", QuaternionJSON);
 
 		//Send the Quaternion values over COM port 2
 		USBComms_SendQuaterions(ResponseJSON);
-		i++; //increment dummy data
 
 		osDelay(10); //delay may or may not be needed. Testing will verify
     }
