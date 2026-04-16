@@ -709,7 +709,6 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(SetupPortnJSON, "SPIPorts", "ICM40609"); // FIXME DUMMY DATA
 				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", "EP1 (420000)"); // FIXME DUMMY DATA
 
-
 				//add to over-arching JSON object
 				cJSON_AddItemToObject(ResponseJSON, "SetupPortPageValues", SetupPortnJSON);
 				ResponseCmd = e_ResGetSetupPortPageData;

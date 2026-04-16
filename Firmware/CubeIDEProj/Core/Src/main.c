@@ -1326,8 +1326,6 @@ void Start_StreamQuaternion(void *argument)
   /* USER CODE BEGIN Start_StreamQuaternion */
   /* Infinite loop */
 
-  int i = 1; //dummy data variable
-
   //create the object for the response
   cJSON *ResponseJSON;
   for(;;)
@@ -1352,7 +1350,11 @@ void Start_StreamQuaternion(void *argument)
 		float bno_quat[4];
 		float bno_roll, bno_pitch, bno_yaw;
 
-		if (BNO055_GetQuatValues(bno_quat) != 0) return -1;
+		if (BNO055_GetQuatValues(bno_quat) != 0)
+		{
+			printf("perror");
+		}
+
 		quatToEuler(bno_quat, &bno_roll, &bno_pitch, &bno_yaw);
 
 		//Create a JSON object for all the numbers to be used
