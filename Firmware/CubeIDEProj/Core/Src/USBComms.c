@@ -84,11 +84,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-<<<<<<< HEAD
- if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-=======
+
 	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
->>>>>>> main
 	 {
 
 		switch(cmd)
@@ -790,11 +787,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-<<<<<<< HEAD
-	}
-=======
 	 }
->>>>>>> main
 	else
 	{
 		ResponseCmd = e_CRCFailure;

@@ -51,6 +51,8 @@ extern "C" {
 
 /* USER CODE END EM */
 
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -73,15 +75,8 @@ extern osMutexId_t DShotWrite_MutexHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-<<<<<<< HEAD
 #define SPI4_CS_Pin_Pin GPIO_PIN_15
 #define SPI4_CS_Pin_GPIO_Port GPIOE
-=======
-#define GPS_NRST_Pin GPIO_PIN_2
-#define GPS_NRST_GPIO_Port GPIOA
-#define GPS_LNEn_Pin GPIO_PIN_3
-#define GPS_LNEn_GPIO_Port GPIOA
->>>>>>> main
 
 /* USER CODE BEGIN Private defines */
 
