@@ -34,13 +34,15 @@
       "packagerConfig": {
         "asar": {
           "unpack": "**/*.{node,dll}"
-        }
+        },
+        "icon": "./images/oscarLogoRounded"
       },
       "makers": [
         {
           "name": "@electron-forge/maker-squirrel",
           "config": {
-            "name": "oscarapp"
+            "name": "oscarapp",
+            "setupIcon": "./images/oscarLogoRounded.ico"
           }
         },
         {
