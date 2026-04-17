@@ -51,15 +51,15 @@ const loader = new FBXLoader();
 const textureLoader = new THREE.TextureLoader();
 
 loader.load(
-  '../models/drone.fbx',
+  '../models/droneFinal.fbx',
   (fbx) => {
     droneObject = fbx;
 
     // Load textures
-    const baseColor = textureLoader.load('../models/textures/Copter_BaseColor.png');
-    const metallic = textureLoader.load('../models/textures/Copter_Metallic.png');
-    const normal = textureLoader.load('../models/textures/Copter_Normal.png');
-    const roughness = textureLoader.load('../models/textures/Copter_Roughness.png');
+    const baseColor = textureLoader.load('../models/texturesNew/Copter_BaseColor.png');
+    const metallic = textureLoader.load('../models/texturesNew/Copter_Metallic.png');
+    const normal = textureLoader.load('../models/texturesNew/Copter_Normal.png');
+    const roughness = textureLoader.load('../models/texturesNew/Copter_Roughness.png');
 
     droneObject.traverse((child) => {
       if (child.isMesh) {
@@ -93,7 +93,7 @@ loader.load(
       }
     });
 
-    droneObject.scale.setScalar(2);
+    droneObject.scale.setScalar(.05);
     droneObject.rotation.x = -Math.PI / 2;  // corrects Blender Z-up
 
     // Center at origin
@@ -118,10 +118,10 @@ function updateQuaternion(w, x, y, z) {
 }
 
 // Example incoming data
-const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
+// const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
 
 // can be used to test default orientation of the drone
-// const data = { w: 1.0, x: 0.0, y: 0.0, z: 0.0 };
+const data = { w: 1.0, x: 0.0, y: 0.0, z: 0.0 };
 
 updateQuaternion(data.w, data.x, data.y, data.z);
 
