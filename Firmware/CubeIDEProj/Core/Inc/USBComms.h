@@ -53,6 +53,10 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
+	//Setup and  Port Page
+	e_GetSetupPortPageData = 0x8100u,
+
+
 	//Configuration Section - Configuration Page
 	e_GetConfigPageData = 				0x8200u,
 
@@ -116,6 +120,9 @@ typedef enum
 	e_ResGetPowerStateBatVolt = 		0x500Bu,
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
+
+	e_ResGetSetupPortPageData = 0x5100u,
+
 
 	//Configuration Section - Configuration Page
 	e_ResGetConfigPageData = 			0x5200u,
