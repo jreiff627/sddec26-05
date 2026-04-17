@@ -33,7 +33,8 @@
 #include "dshot.h"
 #include "tusb.h"
 #include "BNO055.h"
-
+#include "quaternionHelpers.h"
+#include "ICM40609.h"
 
 /* USER CODE END Includes */
 
@@ -60,6 +61,7 @@ I2C_HandleTypeDef hi2c2;
 I2C_HandleTypeDef hi2c3;
 
 SPI_HandleTypeDef hspi1;
+SPI_HandleTypeDef hspi4;
 
 TIM_HandleTypeDef htim3;
 TIM_HandleTypeDef htim12;
@@ -261,7 +263,7 @@ static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
-
+static void MX_SPI4_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
@@ -335,66 +337,80 @@ int main(void)
   MX_SPI1_Init();
   MX_TIM3_Init();
   MX_USB_OTG_FS_PCD_Init();
+  MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE BEGIN 2 */
-    printf("Scanning I2C bus...");
-    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+//    printf("Scanning I2C bus...");
+//    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 
-    HAL_StatusTypeDef result1, result2,result3 ;
-    uint8_t i;
-    for (i=1; i<128; i++)
-    {
-  	 HAL_Delay(5);
-      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
-      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
-
-
-      if (result1 == HAL_OK) // Sensor responded with ACK!
-      {
-          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-          HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-      }
-    }
-    printf("Scan complete.\r\n");
-
-    HAL_Delay(500);
-
-
-  uint32_t timeout = 0;
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-
-  while (timeout < 200)
-  {
-      if (BNO055_checkChipID() == 0)
-      {
-    	  break;
-      }
-      timeout++;
-      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-      HAL_Delay(100);
-      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-  }
-
-  timeout = 0;
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-
-  while (timeout < 200)
-  {
-      if (BNO055_Quat_Init() == 0)
-      {
-    	  break;
-      }
-      timeout++;
-      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-      HAL_Delay(100);
-      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-  }
-
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+//    HAL_StatusTypeDef result1, result2,result3 ;
+//    uint8_t i;
+//    for (i=1; i<128; i++)
+//    {
+//  	 HAL_Delay(5);
+//      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+//      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
+//      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
+//
+//
+//      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
+//      {
+//          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+//          HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+//      }
+//    }
+//    printf("Scan complete.\r\n");
+//
+//    HAL_Delay(500);
+//
+//
+//  uint32_t timeout = 0;
+//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+//
+//  while (timeout < 200)
+//  {
+//      if (BNO055_checkChipID() == 0)
+//      {
+//    	  break;
+//      }
+//      timeout++;
+//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+//      HAL_Delay(100);
+//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+//  }
+//
+//  timeout = 0;
+//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+//
+//  while (timeout < 200)
+//  {
+//      if (BNO055_Quat_Init() == 0)
+//      {
+//    	  break;
+//      }
+//      timeout++;
+//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+//      HAL_Delay(100);
+//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+//  }
+//
+//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+//
+//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+  HAL_Delay(500);
 
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+
+
+  if (ICM40609_checkChipID() != 0){
+	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+  }
+
+  if (ICM40609_Init() != 0){
+	 HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+  }
 
 
   /* USER CODE END 2 */
@@ -891,6 +907,54 @@ static void MX_SPI1_Init(void)
 }
 
 /**
+  * @brief SPI4 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_SPI4_Init(void)
+{
+
+  /* USER CODE BEGIN SPI4_Init 0 */
+
+  /* USER CODE END SPI4_Init 0 */
+
+  /* USER CODE BEGIN SPI4_Init 1 */
+
+  /* USER CODE END SPI4_Init 1 */
+  /* SPI4 parameter configuration*/
+  hspi4.Instance = SPI4;
+  hspi4.Init.Mode = SPI_MODE_MASTER;
+  hspi4.Init.Direction = SPI_DIRECTION_2LINES;
+  hspi4.Init.DataSize = SPI_DATASIZE_8BIT;
+  hspi4.Init.CLKPolarity = SPI_POLARITY_LOW;
+  hspi4.Init.CLKPhase = SPI_PHASE_1EDGE;
+  hspi4.Init.NSS = SPI_NSS_SOFT;
+  hspi4.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
+  hspi4.Init.FirstBit = SPI_FIRSTBIT_MSB;
+  hspi4.Init.TIMode = SPI_TIMODE_DISABLE;
+  hspi4.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  hspi4.Init.CRCPolynomial = 0x0;
+  hspi4.Init.NSSPMode = SPI_NSS_PULSE_ENABLE;
+  hspi4.Init.NSSPolarity = SPI_NSS_POLARITY_LOW;
+  hspi4.Init.FifoThreshold = SPI_FIFO_THRESHOLD_01DATA;
+  hspi4.Init.TxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
+  hspi4.Init.RxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
+  hspi4.Init.MasterSSIdleness = SPI_MASTER_SS_IDLENESS_00CYCLE;
+  hspi4.Init.MasterInterDataIdleness = SPI_MASTER_INTERDATA_IDLENESS_00CYCLE;
+  hspi4.Init.MasterReceiverAutoSusp = SPI_MASTER_RX_AUTOSUSP_DISABLE;
+  hspi4.Init.MasterKeepIOState = SPI_MASTER_KEEP_IO_STATE_DISABLE;
+  hspi4.Init.IOSwap = SPI_IO_SWAP_DISABLE;
+  if (HAL_SPI_Init(&hspi4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN SPI4_Init 2 */
+
+  /* USER CODE END SPI4_Init 2 */
+
+}
+
+/**
   * @brief TIM3 Initialization Function
   * @param None
   * @retval None
@@ -1101,16 +1165,16 @@ static void MX_DMA_Init(void)
 
   /* DMA interrupt init */
   /* DMA1_Stream0_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
   /* DMA1_Stream1_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
   /* DMA1_Stream2_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream2_IRQn);
   /* DMA1_Stream3_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
 
 }
@@ -1134,13 +1198,16 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11
+                          |SPI4_CS_Pin_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOA, GPS_NRST_Pin|GPS_LNEn_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : PE2 PE3 PE10 PE11 */
-  GPIO_InitStruct.Pin = GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11;
+  /*Configure GPIO pins : PE2 PE3 PE10 PE11
+                           SPI4_CS_Pin_Pin */
+  GPIO_InitStruct.Pin = GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11
+                          |SPI4_CS_Pin_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -1160,14 +1227,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF7_SPI3;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PE12 PE13 PE14 */
-  GPIO_InitStruct.Pin = GPIO_PIN_12|GPIO_PIN_13|GPIO_PIN_14;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF5_SPI4;
-  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
   /*Configure GPIO pins : PB3 PB4 */
   GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_4;
@@ -1200,9 +1259,9 @@ void StartLEDTask(void *argument)
 
   for(;;)
   {
-	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+	  //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 	  osDelay(1000);
-	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+	  //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
 	  osDelay(1000);
 
 
@@ -1258,6 +1317,8 @@ void Start_Send_Comms(void *argument)
   {
 
 	tud_task(); //required to be called periodically for TinyUSB
+	osDelay(1);
+
 
   }
   /* USER CODE END Start_Send_Comms */
@@ -1275,7 +1336,8 @@ void Start_StreamQuaternion(void *argument)
   /* USER CODE BEGIN Start_StreamQuaternion */
   /* Infinite loop */
 
-  //int i = 1; //dummy data variable
+    float q[4] = {1.0f, 0.0f, 0.0f, 0.0f};
+    uint32_t lastTick = HAL_GetTick();
 
   //create the object for the response
   cJSON *ResponseJSON;
@@ -1283,60 +1345,88 @@ void Start_StreamQuaternion(void *argument)
   {
 	//wait on semaphore
     osSemaphoreAcquire(QuaternioSemHandle, osWaitForever);
+    q[0] = 1.0f; q[1] = 0.0f; q[2] = 0.0f; q[3] = 0.0f;
+    lastTick = HAL_GetTick();
 
     while(1)
     {
+
     	//If the streaming state is set to not stream stop the stream
     	if(USBComms_GetStreamingState() == e_NotStreaming)
     	{
     		break;
     	}
+        HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 
     	//Create the overall JSON object
     	ResponseJSON = cJSON_CreateObject();
+
 		cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
 
 		//create the JSON object that will hold all the data
 		cJSON* QuaternionJSON = cJSON_CreateObject();
 
 		//Create a JSON object for all the numbers to be used
-		//These JSON names can be changed..
-//		cJSON* QuaternionValueJSON = cJSON_CreateNumber(i);
-//		cJSON* QuaternionValueJSON2 = cJSON_CreateNumber(i + 1);
-//		cJSON* QuaternionValueJSON3 = cJSON_CreateNumber(i + 2);
-//		cJSON* QuaternionValueJSON4 = cJSON_CreateNumber(i + 3);
+        int16_t raw[7] = {0};
+        float imuData[7] = {0};
 
-		float bno_quat[4];
-		float bno_roll, bno_pitch, bno_yaw;
+        uint32_t now = HAL_GetTick();
+        float dt = (now - lastTick) / 1000.0f;
+        if (dt <= 0.0f) dt = 0.001f;
+        lastTick = now;
 
-		if (BNO055_GetQuatValues(bno_quat) != 0)
-		{
-			printf("perror");
-		}
+//		float bno_quat[4];
+//		float bno_roll, bno_pitch, bno_yaw;
 
-		//quatToEuler(bno_quat, &bno_roll, &bno_pitch, &bno_yaw);
+//		if (BNO055_GetQuatValues(bno_quat) != 0)
+//		{
+//			printf("perror");
+//			continue; //skip to not send garbage values
+//		}
+//
+//		quatToEuler(bno_quat, &bno_roll, &bno_pitch, &bno_yaw);
+//
+//		//Create a JSON object for all the numbers to be used
+//		//These JSON names can be changed..
+//		cJSON* QuaternionWValue= cJSON_CreateNumber(bno_quat[0]); // bno_quat[0] = w
+//		cJSON* QuaternionXValue = cJSON_CreateNumber(bno_quat[1]); // bno_quat[1] = x
+//		cJSON* QuaternionYValue = cJSON_CreateNumber(bno_quat[2]); // bno_quat[2] = y
+//		cJSON* QuaternionZValue = cJSON_CreateNumber(bno_quat[3]); // bno_quat[3] = z
+//		cJSON* RollValue = cJSON_CreateNumber(bno_roll);
+//		cJSON* PitchValue = cJSON_CreateNumber(bno_pitch);
+//		cJSON* YawValue = cJSON_CreateNumber(bno_yaw);
+//		cJSON* HeadingValue = cJSON_CreateNumber(bno_yaw); //FIXME Dummy Data
+        IMU_ReadDataDirect(raw);
 
-		//Create a JSON object for all the numbers to be used
-		//These JSON names can be changed..
-		cJSON* QuaternionWValue= cJSON_CreateNumber(bno_quat[0]); // bno_quat[0] = w
-		cJSON* QuaternionXValue = cJSON_CreateNumber(bno_quat[1]); // bno_quat[1] = x
-		cJSON* QuaternionYValue = cJSON_CreateNumber(bno_quat[2]); // bno_quat[2] = y
-		cJSON* QuaternionZValue = cJSON_CreateNumber(bno_quat[3]); // bno_quat[3] = z
+        IMU_ScaleData(raw, imuData);
 
+        float gx_rad = imuData[3] * (M_PI / 180.0f);
+        float gy_rad = imuData[4] * (M_PI / 180.0f);
+        float gz_rad = imuData[5] * (M_PI / 180.0f);
 
+		madgwickUpdateIMU(q, gx_rad, gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.1f, dt);
+
+		cJSON* QuaternionWValue= cJSON_CreateNumber(imuData[0]); // bno_quat[0] = w
+		cJSON* QuaternionXValue = cJSON_CreateNumber(imuData[1]); // bno_quat[1] = x
+		cJSON* QuaternionYValue = cJSON_CreateNumber(imuData[2]); // bno_quat[2] = y
+		cJSON* QuaternionZValue = cJSON_CreateNumber(imuData[3]); // bno_quat[3] = z
 
 		//Add each number with a name to the JSON that holds all the data
 		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
 		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionXValue);
 		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionYValue);
 		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionZValue);
+		//cJSON_AddItemToObject(QuaternionJSON, "Roll", RollValue);
+		//cJSON_AddItemToObject(QuaternionJSON, "Pitch", PitchValue);
+		//cJSON_AddItemToObject(QuaternionJSON, "Yaw", YawValue);
+		//cJSON_AddItemToObject(QuaternionJSON, "Heading", HeadingValue);
 		cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
 
 		//Send the Quaternion values over COM port 2
 		USBComms_SendQuaterions(ResponseJSON);
-		//i++; //increment dummy data
-
-		osDelay(10); //delay may or may not be needed. Testing will verify
+        HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+		cJSON_Delete(ResponseJSON);
+		osDelay(50); //delay may or may not be needed. Testing will verify
     }
   }
   /* USER CODE END Start_StreamQuaternion */
