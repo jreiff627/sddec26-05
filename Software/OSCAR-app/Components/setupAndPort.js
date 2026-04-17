@@ -120,6 +120,9 @@ function updateQuaternion(w, x, y, z) {
 // Example incoming data
 const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
 
+// can be used to test default orientation of the drone
+// const data = { w: 1.0, x: 0.0, y: 0.0, z: 0.0 };
+
 updateQuaternion(data.w, data.x, data.y, data.z);
 
 /** Lighting Section */
