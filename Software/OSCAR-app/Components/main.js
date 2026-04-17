@@ -326,9 +326,18 @@ function createWindow() {
       }
     });
   });
+  // This opens the webpages in the systems default browser so that the user has
+    //full access to the pdfs on our websites
+  const { shell } = require('electron');
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
 
   mainWindow.loadFile(path.join(__dirname, '../HTML/index.html'));
 }
+
 
 //#endregion
 
