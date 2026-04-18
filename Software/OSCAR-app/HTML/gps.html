@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <title>GPS Page</title>
+    <link rel="stylesheet" href="../Styles/mainStyles.css">
+    <link rel="stylesheet" href="../Styles/gps.css">
+</head>
+
+<body>
+
+    <!-- Error popup section -->
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                Connection Error
+                <span class="close">&times;</span>
+            </div>
+
+            <div class="modal-body">
+                <p id="errorMessage"></p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Custom Mag Declination Modal -->
+    <div id="customMagModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                Custom Magnetometer Declination
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Enter the declination angle in decimal format (e.g., 12.5 for 12° 30')</p>
+                <input type="number" id="customMagInput" step="0.5" placeholder="Enter declination angle">
+                <p style="font-size: 0.85rem; color: var(--fontGrey); margin-top: 8px;">Range: -180° to +180°</p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelMagBtn"
+                    style="background-color: var(--pageOutline); color: var(--fontWhite);">Cancel</button>
+                <button id="saveMagBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Nav -->
+    <div id="header">
+        <div id="nav-bar">
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="setupAndPort.html">Setup &amp; Ports</a>
+                <a href="configuration.html">Configuration</a>
+                <a href="powerBattery.html">Power &amp; Battery</a>
+                <a href="motors.html">Motors</a>
+                <a href="pidTuning.html">PID Tuning</a>
+                <a href="receiver.html">Receiver</a>
+                <a href="gps.html" class="active">GPS</a>
+            </nav>
+        </div>
+        <h1>GPS</h1>
+    </div>
+
+    <div class="gps-page">
+        <div class="gps-left">
+            <div class="config-box">
+                <div class="config-header">GPS Configuration</div>
+                <div class="config-content">
+                    <div class="form-row">
+                        <label for="GPSProtocol">Protocol</label>
+                        <select id="GPSProtocol">
+                            <option>Select</option>
+                            <option>UBLOX</option>
+                            <option>NMEA</option>
+                            <option>MSP</option>
+                        </select>
+                    </div>
+
+                    <div class="toggle-wrapper">
+                        <label class="toggle">
+                            <input type="checkbox" id="AutoConfigEnable" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span>Auto Configuration</span>
+                    </div>
+
+                    <div class="toggle-wrapper">
+                        <label class="toggle">
+                            <input type="checkbox" id="UseGalileoEnable" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span>Use Galileo</span>
+                    </div>
+
+                    <div class="toggle-wrapper">
+                        <label class="toggle">
+                            <input type="checkbox" id="SetHomePointOnceEnable" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span>Set Home Point Once</span>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="GPSGroundAssistanceType">Ground Assistance Type</label>
+                        <select id="GPSGroundAssistanceType">
+                            <option>Select</option>
+                            <option title="Assisted GPS">A-GPS</option>
+                            <option title="Differential GPS">DGPS</option>
+                            <option title="Satellite Based Augmentation System">SBAS</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="GPSMagDeclination">Magnetometer Declination</label>
+                        <select id="GPSMagDeclination">
+                            <option>Select region / value</option>
+                            <option value="auto">Auto (based on GPS location)</option>
+                            <option value="14">Far West USA (Seattle) | 14°</option>
+                            <option value="11">West USA (Los Angeles) | 11°</option>
+                            <option value="9">Southwest USA (Phoenix) | 9°</option>
+                            <option value="7">West USA (Denver) | 7°</option>
+                            <option value="0">Midwest USA (Minneapolis) | 0°</option>
+                            <option value="-4">Central USA (Chicago) | -4°</option>
+                            <option value="-5">Southeast USA (Atlanta) | -5°</option>
+                            <option value="-7">Southeast USA (Charleston) | -7°</option>
+                            <option value="-12">Northeast USA (New York) | -12°</option>
+                            <option value="-14">Northeast USA / East Canada (Augusta) | -14°</option>
+                            <option title="Enter custom declination value" value="custom">Custom</option>
+                        </select>
+                        <div class="mag-display">
+                            <span id="magDeclAngle">--</span>°
+                            <span id="magDeclMinutes">--</span>'
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-box">
+                <div class="config-header">GPS Signal Strength</div>
+                <div class="config-content">
+                    <table class="signal-strength-table">
+                        <thead>
+                            <tr>
+                                <th>Gnss ID</th>
+                                <th>Sat ID</th>
+                                <th>Signal Strength</th>
+                                <th>Status</th>
+                                <th>Quality</th>
+                            </tr>
+                        </thead>
+                        <tbody id="signalStrengthBody">
+                            <!-- Dynamically populated rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="gps-right">
+            <div class="config-box">
+                <div class="config-header">GPS</div>
+                <div class="config-content">
+                    <div class="form-row">
+                        <label for="GPSNumSatellites">Number of Satellites:</label>
+                        <div class="mag-display">
+                            <span id="NumSatellites" data-telemetry="NumSatellites">--</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="GPSAltitude">Altitude:</label>
+                        <div class="mag-display">
+                            <span id="Altitude" data-telemetry="Altitude">--</span>m
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="GPSSpeed">Speed:</label>
+                        <div class="mag-display">
+                            <span id="Speed" data-telemetry="Speed">--</span>cm/s
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="GPSHeading">Heading IMU / GPS:</label>
+                        <div class="mag-display">
+                            <span id="GPSHeading" data-telemetry="GPSHeading">--</span>°
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="GPSLatLong">Current Latitude / Longitude:</label>
+                        <div class="mag-display">
+                            <span id="GPSLatLong" data-telemetry="GPSLatLong">--</span>°
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="DistanceToHome">Distance to Home:</label>
+                        <div class="mag-display">
+                            <span id="DistanceToHome" data-telemetry="DistanceToHome">--</span>m
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="GPSPositionalDOP">Positional DOP:</label>
+                        <div class="mag-display">
+                            <span id="GPSPositionalDOP" data-telemetry="GPSPositionalDOP">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-box">
+                <div class="config-header">Current GPS Location</div>
+                <div class="config-content">
+                    <img src="../images/googlemaps.png" alt="GPS Location Map">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../Components/gps.js"></script>
+    <script src="../Components/errorHandler.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,176 @@
+/* requires mainStyles.css to be loaded first */
+
+/* Page layout */
+.receiver-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 24px;
+}
+
+.receiver-left,
+.receiver-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Sub-section header (small all-caps label within a config box) */
+.sub-header {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--fontGrey);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+/* Horizontal rule divider between sub-sections */
+.section-divider {
+    border: none;
+    border-top: 1px solid var(--pageOutline);
+    margin: 14px 0;
+}
+
+/* Italic helper text beside toggles */
+.desc-text {
+    font-size: 0.8rem;
+    color: #666;
+    font-style: italic;
+}
+
+/*  Signal strength bar  */
+.signal-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.signal-bar-track {
+    flex: 1;
+    height: 10px;
+    background-color: var(--backgroundMain);
+    border-radius: 99px;
+    border: 1px solid var(--pageOutline);
+    overflow: hidden;
+}
+
+.signal-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accentGreen);
+    transition: width 0.4s ease, background 0.4s ease;
+}
+
+.signal-bar-fill.weak   { background: var(--accentCoral); }
+.signal-bar-fill.medium { background: #f0c040; }
+.signal-bar-fill.strong { background: var(--accentGreen); }
+
+.signal-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accentGreen);
+    min-width: 48px;
+    text-align: right;
+}
+
+/* Protocol badge */
+.protocol-badge {
+    display: inline-block;
+    background-color: var(--backgroundMain);
+    border: 1px solid var(--accentGreen);
+    color: var(--accentGreen);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-left: 8px;
+}
+
+/*  Channel output preview  */
+.channel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 24px;
+}
+
+.channel-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.channel-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--fontGrey);
+}
+
+.channel-track {
+    height: 8px;
+    background-color: var(--backgroundMain);
+    border-radius: 99px;
+    border: 1px solid var(--pageOutline);
+    overflow: hidden;
+}
+
+.channel-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accentBlue);
+    transition: width 0.15s linear;
+}
+
+/*  Attitude indicators (Roll / Pitch / Yaw SVG row)  */
+.attitude-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    padding: 10px 0;
+}
+
+.attitude-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.attitude-label {
+    font-size: 0.75rem;
+    color: var(--fontGrey);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.attitude-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--fontWhite);
+}
+
+/*  Channel map pills  */
+.channel-map-display {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.ch-pill {
+    background-color: var(--backgroundMain);
+    border: 1px solid var(--pageOutline);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    color: var(--fontWhite);
+}
+
+.ch-pill span {
+    color: var(--accentGreen);
+    font-weight: 700;
+}

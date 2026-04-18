@@ -31,7 +31,9 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "cmsis_os.h"
+#include "USBComms.h"
+#include "cJSON.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
@@ -49,11 +51,27 @@ extern "C" {
 
 /* USER CODE END EM */
 
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
+extern osSemaphoreId_t IdleMotor1SemHandle;
+extern osSemaphoreId_t IdleMotor2SemHandle;
+extern osSemaphoreId_t IdleMotor3SemHandle;
+extern osSemaphoreId_t IdleMotor4SemHandle;
+extern osSemaphoreId_t ArmSemHandle;
+extern osSemaphoreId_t ZeroThrottleSemHandle;
+extern osSemaphoreId_t QuaternioSemHandle;
 
+extern osMessageQueueId_t DShotWrite_QueueHandle;
+extern osMessageQueueId_t DShotMotor1_QueueHandle;
+extern osMessageQueueId_t DShotMotor2_QueueHandle;
+extern osMessageQueueId_t DShotMotor3_QueueHandle;
+extern osMessageQueueId_t DShotMotor4_QueueHandle;
+
+extern osMutexId_t DShotWrite_MutexHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
