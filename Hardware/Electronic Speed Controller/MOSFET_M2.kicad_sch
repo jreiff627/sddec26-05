@@ -491,7 +491,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "sd_dec_5:STL165N4F8AG"
+		(symbol "sd_dec_5_ESC:STL165N4F8AG"
 			(pin_names
 				(offset 0.254)
 			)
@@ -8546,7 +8546,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:STL165N4F8AG")
+		(lib_id "sd_dec_5_ESC:STL165N4F8AG")
 		(at 229.87 83.82 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -8570,7 +8570,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sd_dec_6:STL165N4F8AG"
+		(property "Footprint" "POWERFLAT_5X6_Type-B_STM"
 			(at 229.87 83.82 0)
 			(effects
 				(font
@@ -8836,7 +8836,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:STL165N4F8AG")
+		(lib_id "sd_dec_5_ESC:STL165N4F8AG")
 		(at 151.13 43.18 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -8860,7 +8860,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sd_dec_6:STL165N4F8AG"
+		(property "Footprint" "POWERFLAT_5X6_Type-B_STM"
 			(at 151.13 43.18 0)
 			(effects
 				(font
@@ -9195,7 +9195,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:STL165N4F8AG")
+		(lib_id "sd_dec_5_ESC:STL165N4F8AG")
 		(at 231.14 43.18 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9219,7 +9219,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sd_dec_6:STL165N4F8AG"
+		(property "Footprint" "POWERFLAT_5X6_Type-B_STM"
 			(at 231.14 43.18 0)
 			(effects
 				(font
@@ -9349,7 +9349,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:STL165N4F8AG")
+		(lib_id "sd_dec_5_ESC:STL165N4F8AG")
 		(at 69.85 78.74 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9373,7 +9373,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sd_dec_6:STL165N4F8AG"
+		(property "Footprint" "POWERFLAT_5X6_Type-B_STM"
 			(at 69.85 78.74 0)
 			(effects
 				(font
@@ -9638,7 +9638,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:STL165N4F8AG")
+		(lib_id "sd_dec_5_ESC:STL165N4F8AG")
 		(at 151.13 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9662,7 +9662,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sd_dec_6:STL165N4F8AG"
+		(property "Footprint" "POWERFLAT_5X6_Type-B_STM"
 			(at 151.13 80.01 0)
 			(effects
 				(font
@@ -9858,7 +9858,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:STL165N4F8AG")
+		(lib_id "sd_dec_5_ESC:STL165N4F8AG")
 		(at 71.12 43.18 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9882,7 +9882,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sd_dec_6:STL165N4F8AG"
+		(property "Footprint" "POWERFLAT_5X6_Type-B_STM"
 			(at 71.12 43.18 0)
 			(effects
 				(font

@@ -1264,7 +1264,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "sd_dec_5:AP63201WU-7"
+		(symbol "sd_dec_5_ESC:AP63201WU-7"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -1483,7 +1483,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "sd_dec_5:AZ1117CH-3.3TRG1"
+		(symbol "sd_dec_5_ESC:AZ1117CH-3.3TRG1"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -7004,7 +7004,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:AZ1117CH-3.3TRG1")
+		(lib_id "sd_dec_5_ESC:AZ1117CH-3.3TRG1")
 		(at 189.23 50.8 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -7764,7 +7764,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:AP63201WU-7")
+		(lib_id "sd_dec_5_ESC:AP63201WU-7")
 		(at 74.93 132.08 0)
 		(unit 1)
 		(exclude_from_sim no)

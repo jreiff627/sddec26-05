@@ -924,7 +924,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "sd_dec_5:DRV8300DRGER"
+		(symbol "sd_dec_5_ESC:DRV8300DRGER"
 			(pin_names
 				(offset 0.254)
 			)
@@ -1504,7 +1504,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "sd_dec_5:INA180A2IDBVR"
+		(symbol "sd_dec_5_ESC:INA180A2IDBVR"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -1705,7 +1705,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "sd_dec_5:STM32G071KBU6"
+		(symbol "sd_dec_5_ESC:STM32G071KBU6"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -10312,7 +10312,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:STM32G071KBU6")
+		(lib_id "sd_dec_5_ESC:STM32G071KBU6")
 		(at 76.2 58.42 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -10364,7 +10364,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer Part" "STM32G071KBU3"
+		(property "Manufacturer Part" "STM32G071KBT6N"
 			(at 76.2 58.42 0)
 			(effects
 				(font
@@ -12085,7 +12085,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:INA180A2IDBVR")
+		(lib_id "sd_dec_5_ESC:INA180A2IDBVR")
 		(at 321.31 63.5 90)
 		(unit 1)
 		(exclude_from_sim no)
@@ -13459,7 +13459,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:DRV8300DRGER")
+		(lib_id "sd_dec_5_ESC:DRV8300DRGER")
 		(at 179.07 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -13484,7 +13484,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sd_dec_6:DRV8300DRGER"
+		(property "Footprint" "RGE0024B-IPC_A"
 			(at 179.07 45.72 0)
 			(effects
 				(font

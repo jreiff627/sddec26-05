@@ -1217,7 +1217,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "sd_dec_5:battery_pad"
+		(symbol "sd_dec_5_ESC:battery_pad"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -1952,7 +1952,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:battery_pad")
+		(lib_id "sd_dec_5_ESC:battery_pad")
 		(at 124.46 39.37 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -3038,7 +3038,7 @@
 		)
 	)
 	(symbol
-		(lib_id "sd_dec_5:battery_pad")
+		(lib_id "sd_dec_5_ESC:battery_pad")
 		(at 115.57 39.37 0)
 		(unit 1)
 		(exclude_from_sim no)
