@@ -1317,7 +1317,7 @@ void Start_Send_Comms(void *argument)
   {
 
 	tud_task(); //required to be called periodically for TinyUSB
-	osDelay(1);
+	osDelay(10);
 
 
   }
@@ -1406,10 +1406,10 @@ void Start_StreamQuaternion(void *argument)
 
 		madgwickUpdateIMU(q, gx_rad, gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.1f, dt);
 
-		cJSON* QuaternionWValue= cJSON_CreateNumber(imuData[0]); // bno_quat[0] = w
-		cJSON* QuaternionXValue = cJSON_CreateNumber(imuData[1]); // bno_quat[1] = x
-		cJSON* QuaternionYValue = cJSON_CreateNumber(imuData[2]); // bno_quat[2] = y
-		cJSON* QuaternionZValue = cJSON_CreateNumber(imuData[3]); // bno_quat[3] = z
+		cJSON* QuaternionWValue= cJSON_CreateNumber(-q[0]); //  w
+		cJSON* QuaternionXValue = cJSON_CreateNumber(q[1]); // x
+		cJSON* QuaternionYValue = cJSON_CreateNumber(q[2]); //  y
+		cJSON* QuaternionZValue = cJSON_CreateNumber(-q[3]); // z
 
 		//Add each number with a name to the JSON that holds all the data
 		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
@@ -1425,8 +1425,7 @@ void Start_StreamQuaternion(void *argument)
 		//Send the Quaternion values over COM port 2
 		USBComms_SendQuaterions(ResponseJSON);
         HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-		cJSON_Delete(ResponseJSON);
-		osDelay(50); //delay may or may not be needed. Testing will verify
+		osDelay(100); //delay may or may not be needed. Testing will verify
     }
   }
   /* USER CODE END Start_StreamQuaternion */
