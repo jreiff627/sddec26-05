@@ -99,8 +99,8 @@ const osThreadAttr_t SendComms_attributes = {
 osThreadId_t StreamQuaternioHandle;
 const osThreadAttr_t StreamQuaternio_attributes = {
   .name = "StreamQuaternio",
-  .stack_size = 1024 * 2,
-  .priority = (osPriority_t) osPriorityNormal1,
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal,
 };
 /* Definitions for IdleMotor1 */
 osThreadId_t IdleMotor1Handle;
@@ -245,6 +245,7 @@ const osSemaphoreAttr_t QuaternioSem_attributes = {
   .name = "QuaternioSem"
 };
 /* USER CODE BEGIN PV */
+volatile uint8_t resetQuatFlag = 0;
 
 /* USER CODE END PV */
 
@@ -341,6 +342,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   /* USER CODE BEGIN 2 */
+
 //    printf("Scanning I2C bus...");
 //    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 
@@ -1317,7 +1319,7 @@ void Start_Send_Comms(void *argument)
   {
 
 	tud_task(); //required to be called periodically for TinyUSB
-	osDelay(10);
+	osDelay(1);
 
 
   }
@@ -1345,7 +1347,7 @@ void Start_StreamQuaternion(void *argument)
   {
 	//wait on semaphore
     osSemaphoreAcquire(QuaternioSemHandle, osWaitForever);
-    q[0] = 1.0f; q[1] = 0.0f; q[2] = 0.0f; q[3] = 0.0f;
+    alignQuaternionToGravity(q);
     lastTick = HAL_GetTick();
 
     while(1)
@@ -1356,6 +1358,7 @@ void Start_StreamQuaternion(void *argument)
     	{
     		break;
     	}
+
         HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 
     	//Create the overall JSON object
@@ -1375,27 +1378,15 @@ void Start_StreamQuaternion(void *argument)
         if (dt <= 0.0f) dt = 0.001f;
         lastTick = now;
 
-//		float bno_quat[4];
-//		float bno_roll, bno_pitch, bno_yaw;
+        if (resetQuatFlag)
+        {
+            HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+            alignQuaternionToGravity(q);
+            lastTick = HAL_GetTick();
+            resetQuatFlag = 0;
+        }
 
-//		if (BNO055_GetQuatValues(bno_quat) != 0)
-//		{
-//			printf("perror");
-//			continue; //skip to not send garbage values
-//		}
-//
-//		quatToEuler(bno_quat, &bno_roll, &bno_pitch, &bno_yaw);
-//
-//		//Create a JSON object for all the numbers to be used
-//		//These JSON names can be changed..
-//		cJSON* QuaternionWValue= cJSON_CreateNumber(bno_quat[0]); // bno_quat[0] = w
-//		cJSON* QuaternionXValue = cJSON_CreateNumber(bno_quat[1]); // bno_quat[1] = x
-//		cJSON* QuaternionYValue = cJSON_CreateNumber(bno_quat[2]); // bno_quat[2] = y
-//		cJSON* QuaternionZValue = cJSON_CreateNumber(bno_quat[3]); // bno_quat[3] = z
-//		cJSON* RollValue = cJSON_CreateNumber(bno_roll);
-//		cJSON* PitchValue = cJSON_CreateNumber(bno_pitch);
-//		cJSON* YawValue = cJSON_CreateNumber(bno_yaw);
-//		cJSON* HeadingValue = cJSON_CreateNumber(bno_yaw); //FIXME Dummy Data
+
         IMU_ReadDataDirect(raw);
 
         IMU_ScaleData(raw, imuData);
@@ -1404,7 +1395,7 @@ void Start_StreamQuaternion(void *argument)
         float gy_rad = imuData[4] * (M_PI / 180.0f);
         float gz_rad = imuData[5] * (M_PI / 180.0f);
 
-		madgwickUpdateIMU(q, gx_rad, gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.1f, dt);
+		madgwickUpdateIMU(q, gx_rad, gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.2f, dt);
 
 		cJSON* QuaternionWValue= cJSON_CreateNumber(-q[0]); //  w
 		cJSON* QuaternionXValue = cJSON_CreateNumber(q[1]); // x
@@ -1425,7 +1416,7 @@ void Start_StreamQuaternion(void *argument)
 		//Send the Quaternion values over COM port 2
 		USBComms_SendQuaterions(ResponseJSON);
         HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-		osDelay(100); //delay may or may not be needed. Testing will verify
+		osDelay(60); //can not be less than 20 (found in testing)
     }
   }
   /* USER CODE END Start_StreamQuaternion */

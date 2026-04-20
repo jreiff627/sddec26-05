@@ -1,6 +1,7 @@
 
 
 #include "quaternionHelpers.h"
+#include "ICM40609.h"
 
 ///////////////////////////////////////////////////////////////
 /// Function: initQuaternion
@@ -212,4 +213,68 @@ void quatToEuler(float q[4], float *roll, float *pitch, float *yaw)
     float siny_cosp = 2.0f * (q[0]*q[3] + q[1]*q[2]);
     float cosy_cosp = 1.0f - 2.0f * (q[2]*q[2] + q[3]*q[3]);
     *yaw = atan2f(siny_cosp, cosy_cosp);
+}
+
+
+
+void alignQuaternionToGravity(float q[4])
+{
+    int16_t raw[7] = {0};
+    float imuData[7] = {0};
+
+    // Average a few readings to get stable gravity vector
+    float ax_avg = 0, ay_avg = 0, az_avg = 0;
+    const int NUM_SAMPLES = 20;
+
+    for (int i = 0; i < NUM_SAMPLES; i++)
+    {
+        IMU_ReadDataDirect(raw);
+        IMU_ScaleData(raw, imuData);
+        ax_avg += imuData[0];
+        ay_avg += imuData[1];
+        az_avg += imuData[2];
+        HAL_Delay(5); // wait for fresh samples
+    }
+
+    ax_avg /= NUM_SAMPLES;
+    ay_avg /= NUM_SAMPLES;
+    az_avg /= NUM_SAMPLES;
+
+    // Normalize gravity vector
+    float norm = sqrtf(ax_avg*ax_avg + ay_avg*ay_avg + az_avg*az_avg);
+    if (norm < 0.1f) {
+        // Accel unusable, fall back to identity
+        q[0]=1.0f; q[1]=0.0f; q[2]=0.0f; q[3]=0.0f;
+        return;
+    }
+    ax_avg /= norm;
+    ay_avg /= norm;
+    az_avg /= norm;
+
+    // Compute the rotation from world-Z [0,0,1] to measured gravity
+    // Using the half-angle formula for this specific case
+    // cross product of [0,0,1] and [ax,ay,az] gives rotation axis
+    float cx = -ay_avg; // cross(world_z, gravity)
+    float cy =  ax_avg;
+    float cz =  0.0f;
+    float dot = az_avg; // dot([0,0,1], [ax,ay,az])
+
+    // dot = cos(angle), build quaternion
+    q[0] = sqrtf(fmaxf(0.0f, (1.0f + dot) * 0.5f)); // cos(angle/2)
+    float s = sqrtf(fmaxf(0.0f, (1.0f - dot) * 0.5f));
+    float axis_norm = sqrtf(cx*cx + cy*cy + cz*cz);
+
+    if (axis_norm < 1e-6f) {
+        // Already aligned or flipped 180 degrees
+        if (dot > 0.0f) {
+            q[0]=1.0f; q[1]=0.0f; q[2]=0.0f; q[3]=0.0f; // identity
+        } else {
+            q[0]=0.0f; q[1]=1.0f; q[2]=0.0f; q[3]=0.0f; // 180 flip
+        }
+        return;
+    }
+
+    q[1] = s * cx / axis_norm;
+    q[2] = s * cy / axis_norm;
+    q[3] = s * cz / axis_norm;
 }

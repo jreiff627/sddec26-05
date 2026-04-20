@@ -661,6 +661,16 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			}
 
+			case(e_SetResetCalToDefault):
+			{
+			    resetQuatFlag = 1;
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ResetCalToDefault", "Done");
+				ResponseCmd = e_ResSetResetCalToDefault;
+				break;
+			}
+
 
 			case(e_StartQuaternionStream):
 			{
@@ -861,7 +871,7 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 	uint32_t TransmissionLength = 0u;
 
 	//clear the transmit buffer before filling
-	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
+	memset(QuaternionTxBuf, 0, sizeof(QuaternionTxBuf));
 
 	//Load the command header for the response
 	QuaternionTxBuf[0] = (uint8_t)(QuaternionCmd >> 8);

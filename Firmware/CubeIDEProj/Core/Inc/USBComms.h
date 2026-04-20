@@ -23,7 +23,7 @@
 
 
 //Variables/////////////
-
+extern volatile uint8_t resetQuatFlag;
 
 //Structs///////////////
 
@@ -55,6 +55,7 @@ typedef enum
 
 	//Setup and  Port Page
 	e_GetSetupPortPageData = 0x8100u,
+	e_SetResetCalToDefault = 0x8104u,
 
 
 	//Configuration Section - Configuration Page
@@ -122,6 +123,7 @@ typedef enum
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
 	e_ResGetSetupPortPageData = 0x5100u,
+	e_ResSetResetCalToDefault = 0x5104u,
 
 
 	//Configuration Section - Configuration Page

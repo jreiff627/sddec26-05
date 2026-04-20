@@ -13,5 +13,5 @@ void quatMultiply(float a[4], float b[4], float out[4]);
 void madgwickUpdateIMU(float q[4], float gx, float gy, float gz, float ax, float ay, float az,float beta, float dt);
 
 void quatToEuler(float q[4], float *roll, float *pitch, float *yaw);
-
+void alignQuaternionToGravity(float q[4]);
 #endif /* QUATERNIONHELPERS_H_ */
