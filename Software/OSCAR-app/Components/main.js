@@ -297,6 +297,10 @@ ipcMain.handle("stopStreaming", async () => {
 
 //#region Window Creation
 
+
+const iconPath = app.isPackaged
+  ? path.join(process.resourcesPath, 'images/oscarLogoRounded.ico')
+  : path.join(__dirname, '../images/oscarLogoRounded.ico');
 /**
  * Creates the main BrowserWindow with strict Content
  *  secutiry policy and context isolation enabled to 
@@ -306,6 +310,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
+    icon: path.join(__dirname, '../images/oscarLogoRounded.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, //Isolates renderer from main-process APIs
@@ -326,9 +331,18 @@ function createWindow() {
       }
     });
   });
+  // This opens the webpages in the systems default browser so that the user has
+    //full access to the pdfs on our websites
+  const { shell } = require('electron');
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
 
   mainWindow.loadFile(path.join(__dirname, '../HTML/index.html'));
 }
+
 
 //#endregion
 
