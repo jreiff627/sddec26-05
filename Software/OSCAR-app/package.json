@@ -35,14 +35,18 @@
         "asar": {
           "unpack": "**/*.{node,dll}"
         },
-        "icon": "./images/oscarLogoRounded"
+        "icon": "./images/oscarLogoRounded",
+        "extraResources": [
+          "./images"
+        ]
       },
       "makers": [
         {
           "name": "@electron-forge/maker-squirrel",
           "config": {
             "name": "oscarapp",
-            "setupIcon": "./images/oscarLogoRounded.ico"
+            "setupIcon": "./images/oscarLogoRounded.ico",
+            "iconURL": "./images/oscarLogoRounded.ico"
           }
         },
         {
