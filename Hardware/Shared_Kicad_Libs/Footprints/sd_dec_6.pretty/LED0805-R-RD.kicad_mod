@@ -226,15 +226,6 @@
 		(uuid "d69c0863-15c8-4a08-8548-1e5b9d815698")
 	)
 	(pad "1" smd rect
-		(at 1.0503 0 180)
-		(size 1 1.3995)
-		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin 0)
-		(thermal_bridge_angle 0)
-		(uuid "c3d3f2c9-e60d-4cd2-83bc-6ddb3fd2667c")
-	)
-	(pad "2" smd rect
 		(at -1.0503 0 180)
 		(size 1 1.3995)
 		(layers "F.Cu" "F.Mask" "F.Paste")
@@ -242,6 +233,15 @@
 		(solder_paste_margin 0)
 		(thermal_bridge_angle 0)
 		(uuid "085416db-64ff-428e-9f87-20e91f5d5276")
+	)
+	(pad "2" smd rect
+		(at 1.0503 0 180)
+		(size 1 1.3995)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.0508)
+		(solder_paste_margin 0)
+		(thermal_bridge_angle 0)
+		(uuid "c3d3f2c9-e60d-4cd2-83bc-6ddb3fd2667c")
 	)
 	(zone
 		(net 0)

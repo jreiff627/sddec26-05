@@ -412,6 +412,26 @@
     [
       "2eccf064-b267-49ef-ba18-ed65aaab31f4",
       "Root"
+    ],
+    [
+      "5a097acf-4d56-4c4c-b586-b58017a2173a",
+      "MOSFETS Motor 1"
+    ],
+    [
+      "117dae76-4694-415d-afaa-acc9a0f4abef",
+      "Drive Circuit 1"
+    ],
+    [
+      "2327df53-2ce9-4b50-bb11-95eb8ef9316b",
+      "Drive Circuit 2"
+    ],
+    [
+      "491567cf-37c7-44e0-b635-a687834379c5",
+      "MOSFETS Motor 2"
+    ],
+    [
+      "2bd38265-2776-45a8-9464-3817ffbfc4f2",
+      "Power Regulation"
     ]
   ],
   "text_variables": {}

@@ -4,7 +4,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
-  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Configuration Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
   <script src="../Components/errorHandler.js"></script>
@@ -51,7 +50,7 @@
       <div class="config-content">
         <div class="form-row">
           <label for="GyroUpdateFreq">Gyro Update Frequency (degrees per second)</label>
-          <select id="GyroUpdateFreq" data-setting="GetGyroUpdateFreq" value="2000">
+          <select id="GyroUpdateFreq" data-setting="SetGyroUpdateFreq" value="2000">
             <option value="2000">2000 deg/s</option>
             <option value="1000">1000 deg/s</option>
             <option value="500">500 deg/s</option>
@@ -63,30 +62,26 @@
           </select>
         </div>
         <div class="form-row">
-          <label for="PIDLoopFreq">PID Loop Frequency (KHz)</label>
-          <select id="PIDLoopFreq" data-setting="GetPIDLoopUpdateFreq" value="8">
-            <option value="8">8 KHz</option>
-            <option value="4">4 KHz</option>
-            <option value="2">2 KHz</option>
-          </select>
+          <label for="PIDLoopFreq">PID Loop Frequency</label>
+          <span class="status-indicator">8 KHz</span>
         </div>
         <div class="toggle-wrapper">
           <label class="toggle">
-            <input type="checkbox" id="AccelerometerEnable" data-setting="GetAccelEnable" checked>
+            <input type="checkbox" id="AccelerometerEnable" data-setting="SetAccelEnable" value="1" checked>
             <span class="slider"></span>
           </label>
           <span>Accelerometer</span>
         </div>
         <div class="toggle-wrapper">
           <label class="toggle">
-            <input type="checkbox" id="BarometerEnable" data-setting="GetBarometerEnable" checked>
+            <input type="checkbox" id="BarometerEnable" data-setting="SetBarometerEnable" value="1" checked>
             <span class="slider"></span>
           </label>
           <span>Barometer</span>
         </div>
         <div class="toggle-wrapper">
           <label class="toggle">
-            <input type="checkbox" id="MagnetometerEnable" data-setting="GetMagEnable" checked>
+            <input type="checkbox" id="MagnetometerEnable" data-setting="SetMagEnable" value="1" checked>
             <span class="slider"></span>
           </label>
           <span>Magnetometer</span>
@@ -98,19 +93,19 @@
       <div class="config-content">
         <div class="form-row">
           <label for="Roll">Roll (degrees)</label>
-          <input type="number" id="Roll" data-setting="GetRollDeg" min="-180" max="180" step="1" value="0">
+          <input type="number" id="Roll" data-setting="SetRollDeg" min="-180" max="180" step="1" value="0">
         </div>
         <div class="form-row">
           <label for="Pitch">Pitch (degrees)</label>
-          <input type="number" id="Pitch" data-setting="GetPitchDeg" min="-180" max="180" step="1" value="0">
+          <input type="number" id="Pitch" data-setting="SetPitchDeg" min="-180" max="180" step="1" value="0">
         </div>
         <div class="form-row">
           <label for="Yaw">Yaw (degrees)</label>
-          <input type="number" id="Yaw" data-setting="GetYawDeg" min="-180" max="180" step="1" value="0">
+          <input type="number" id="Yaw" data-setting="SetYawDeg" min="-180" max="180" step="1" value="0">
         </div>
         <div class="form-row">
           <label for="magAlignment">MAG Alignment</label>
-          <select id="magAlignmentSelect" data-setting="GetMagAlign">
+          <select id="magAlignmentSelect" data-setting="SetMagAlign">
             <option value="0">Default</option>
             <option value="1">None</option>
             <option value="2">Calibrate</option>
@@ -123,11 +118,11 @@
       <div class="config-content">
         <div class="form-row">
           <label for="pilotName">Pilot Name</label>
-          <input type="text" id="pilotName" data-setting="pilotName" placeholder="Enter your name">
+          <input type="text" id="pilotName" data-setting="SetPilotName" placeholder="Enter your name">
         </div>
         <div class="form-row">
           <label for="droneNickname">Drone Nickname</label>
-          <input type="text" id="droneNickname" data-setting="droneNickname" placeholder="Enter your drone's nickname">
+          <input type="text" id="droneNickname" data-setting="SetDroneName" placeholder="Enter your drone's nickname">
         </div>
       </div>
     </div>
@@ -136,7 +131,7 @@
       <div class="config-content">
         <div class="toggle-wrapper">
           <label class="toggle">
-            <input type="checkbox" id="GPSEnable" data-setting="GetGPSEnable" checked>
+            <input type="checkbox" id="GPSEnable" data-setting="SetGPSEnable" value="1" checked>
             <span class="slider"></span>
           </label>
           <span>GPS</span>

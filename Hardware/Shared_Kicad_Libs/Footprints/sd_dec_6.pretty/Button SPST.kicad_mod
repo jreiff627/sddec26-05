@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "9.0")
 	(layer "F.Cu")
-	(property "Reference" ""
+	(property "Reference" "Ref**"
 		(at 0 -3.2121 0)
 		(layer "F.SilkS")
 		(uuid "93125bd8-fe40-471f-b0e3-75f9daafad7d")
@@ -166,6 +166,15 @@
 		(thermal_bridge_angle 0)
 		(uuid "456b2b13-40bc-419d-bd54-67dc13353fb4")
 	)
+	(pad "1" smd rect
+		(at -3.2499 1.5)
+		(size 1.4 1.1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.0508)
+		(solder_paste_margin 0)
+		(thermal_bridge_angle 0)
+		(uuid "f60c99d6-1c9c-4028-a0dd-2b1bba2f0f7e")
+	)
 	(pad "2" smd rect
 		(at 3.2499 -1.5)
 		(size 1.4 1.1)
@@ -175,16 +184,7 @@
 		(thermal_bridge_angle 0)
 		(uuid "508a8e6e-c6e9-41a9-bb22-36b3fd0c9796")
 	)
-	(pad "3" smd rect
-		(at -3.2499 1.5)
-		(size 1.4 1.1)
-		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.0508)
-		(solder_paste_margin 0)
-		(thermal_bridge_angle 0)
-		(uuid "f60c99d6-1c9c-4028-a0dd-2b1bba2f0f7e")
-	)
-	(pad "4" smd rect
+	(pad "2" smd rect
 		(at 3.2499 1.5)
 		(size 1.4 1.1)
 		(layers "F.Cu" "F.Mask" "F.Paste")

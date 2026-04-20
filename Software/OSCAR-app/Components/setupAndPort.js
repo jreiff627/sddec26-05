@@ -51,7 +51,7 @@ const loader = new FBXLoader();
 const textureLoader = new THREE.TextureLoader();
 
 loader.load(
-  '../models/drone.fbx',
+  '../models/droneFinal.fbx',
   (fbx) => {
     droneObject = fbx;
 
@@ -93,7 +93,7 @@ loader.load(
       }
     });
 
-    droneObject.scale.setScalar(2);
+    droneObject.scale.setScalar(.05);
     droneObject.rotation.x = -Math.PI / 2;  // corrects Blender Z-up
 
     // Center at origin
@@ -118,19 +118,18 @@ function updateQuaternion(w, x, y, z) {
 }
 
 // Example incoming data
-const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
+// const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
 
-updateQuaternion(data.w, data.x, data.y, data.z);
+// can be used to test default orientation of the drone
+//const data = { w: 1.0, x: 0.0, y: 0.0, z: 0.0 };
+
+//updateQuaternion(data.w, data.x, data.y, data.z);
 
 /** Lighting Section */
 
 const light = new THREE.DirectionalLight(0xffffff, 1);
 light.position.set(5, 5, 5);
 scene.add(light);
-
-// const light2 = new THREE.DirectionalLight(0xffffff, 0.5);
-// light2.position.set(-5, -5, -5);  // light from the other side too
-// scene.add(light2);
 
 const ambient = new THREE.AmbientLight(0xffffff, 0.4);
 scene.add(ambient);
@@ -140,12 +139,8 @@ scene.add(ambient);
 function animate() {
   requestAnimationFrame(animate);
 
-  // Temporary rotation so it can be seen rotating
-  droneObject.rotation.x += 0.01;
-  droneObject.rotation.y += 0.01;
-
   // To apply the most recent quaternion
-  // droneObject.quaternion.copy(currentQuat);
+  droneObject.quaternion.copy(currentQuat);
 
   renderer.render(scene, camera);
 }
@@ -259,16 +254,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   refreshBackendStatus();
   attachUpdateListeners();
 
-  // Register listener
-  // window.backendAPI.onStreamData((packet) => {
-  //   console.log(Date.now(), "W:", packet.Quaternions?.W,
-  //     "X:", packet.Quaternions?.X,
-  //     "Y:", packet.Quaternions?.Y,
-  //     "Z:", packet.Quaternions?.Z);
-  // });
-  //Prints all not just W, X, Y, Z
+  // Register listener for incoming stream data
   window.backendAPI.onStreamData((packet) => {
     console.log(Date.now(), packet);
+    // Update the quaternion with incoming data
+    updateQuaternion(packet.Quaternions?.W, packet.Quaternions?.X, packet.Quaternions?.Y, packet.Quaternions?.Z);
+    //updateQuaternion(1, 0, 0, 0);
   });
 
   // start streaming

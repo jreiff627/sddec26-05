@@ -14,6 +14,7 @@
 
 #include "cJSON.h"
 #include "CRC.h"
+#include "dshot.h"
 #include <string.h>
 #include <stdlib.h>
 #include "tusb.h"
@@ -32,25 +33,58 @@
 typedef enum
 {
 	//general connection check command
-	e_GetConnection =				0x8000u,
+	e_GetConnection =					0x8000u,
 
 	//Power and Battery Section
-	e_SetVoltMeterSource =			0x8001u,
-	e_SetCurrentMeterSource =		0x8002u,
-	e_SetMinCellVoltage =			0x8003u,
-	e_SetWarningCellVoltage =		0x8004u,
-	e_SetBatteryCapacity =			0x8005u,
-	e_SetVoltageCalibrationOffset =	0x8006u,
-	e_SetCurrentScale =				0x8007u,
-	e_SetCurrentOffset =			0x8008u,
+	e_SetVoltMeterSource =				0x8001u,
+	e_SetCurrentMeterSource =			0x8002u,
+	e_SetMinCellVoltage =				0x8003u,
+	e_SetWarningCellVoltage =			0x8004u,
+	e_SetBatteryCapacity =				0x8005u,
+	e_SetVoltageCalibrationOffset =		0x8006u,
+	e_SetCurrentScale =					0x8007u,
+	e_SetCurrentOffset =				0x8008u,
 
-	e_GetInitalValuesVolt =			0x8009u,
+	e_GetInitalValuesVolt =				0x8009u,
 
 	//Power and Battery Section - Power State info
-	e_GetPowerStateConnection =		0x800Au,
-	e_GetPowerStateBatVolt = 		0x800Bu,
-	e_GetPowerStatemAhUsed =  		0x800Cu,
-	e_GetPowerStateCurrentDraw =	0x800Du,
+	e_GetPowerStateConnection =			0x800Au,
+	e_GetPowerStateBatVolt = 			0x800Bu,
+	e_GetPowerStatemAhUsed =  			0x800Cu,
+	e_GetPowerStateCurrentDraw =		0x800Du,
+
+	//Configuration Section - Configuration Page
+	e_GetConfigPageData = 				0x8200u,
+
+
+	//Configuration Section - System Configuration
+	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
+
+	//Motor Section - Motor Page
+	e_GetMotorPage = 					0x8400u,
+
+	//Motor Section - ESC / Motor Features
+	e_SetDShotSpeed =					0x8401u,
+	e_SetMotorStop =					0x8402u,
+	e_ReleaseMotorStop =				0x8403u,
+	e_SetUARTTelemetryLineEnabled =		0x8404u,
+	e_SetUARTTelemetryLineDisabled =	0x8405u,
+	e_SetMotorIdleValue =				0x840Eu,
+
+	//Motor Section - Motor Direction
+	e_SetMotorsReversed = 				0x8406u,
+	e_SetMotorsDefault = 				0x8407u,
+
+	//Motor Section - Motor Outputs
+	e_SetMotorOneThrottle =				0x8408u,
+	e_SetMotorTwoThrottle =				0x8409u,
+	e_SetMotorThreeThrottle =			0x840Au,
+	e_SetMotorFourThrottle =			0x840Bu,
+	e_SetMasterThrottle=				0x840Fu,
+
+	//Motor Section - Motor Control
+	e_SetMotorControlEnable =			0x840Cu,
+	e_SetMotorControlDisable =			0x840Du,
 
 	// Configuration Stuff  – Configuration Page 0x82xx series
 	e_GetConfigPageData= 		0x8200u,
@@ -69,8 +103,6 @@ typedef enum
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
 	e_StopQuaternionStream	=			0x8501u,
-
-
 
 } RecieveMessageType;
 
@@ -114,6 +146,33 @@ typedef enum
 	e_ResSetDroneName = 			0x520Bu,  //included on get page data
 	e_ResSetGPSEnabled= 			0x520Cu,  //included on get page data
 
+
+	//Motor Section - Motor Page
+	e_ResGetMotorPage = 				0x5400u,
+
+	//Motor Section - ESC / Motor Features
+	e_ResSetDShotSpeed =				0x5401u,
+	e_ResSetMotorStop =					0x5402u,
+	e_ResReleaseMotorStop =				0x5403u,
+	e_ResSetUARTTelemetryLineEnabled =	0x5404u,
+	e_ResSetUARTTelemetryLineDisabled =	0x5405u,
+	e_ResSetMotorIdleValue =			0x540Eu,
+
+	//Motor Section - Motor Direction
+	e_ResSetMotorsReversed = 			0x5406u,
+	e_ResSetMotorsDefault = 			0x5407u,
+
+	//Motor Section - Motor Outputs
+	e_ResSetMotorOneThrottle =			0x5408u,
+	e_ResSetMotorTwoThrottle =			0x5409u,
+	e_ResSetMotorThreeThrottle =		0x540Au,
+	e_ResSetMotorFourThrottle =			0x540Bu,
+	e_ResSetMasterThrottle=				0x540Fu,
+
+	//Motor Section - Motor Control
+	e_ResSetMotorControlEnable =		0x540Cu,
+	e_ResSetMotorControlDisable =		0x540Du,
+	
 	//Second COM port streaming
 	e_ResStartQuaternionStream	=		0x5500u,
 	e_ResStopQuaternionStream	=		0x5501u,
@@ -123,16 +182,16 @@ typedef enum
 typedef enum
 {
 	//handshake command
-	e_GetStreamingConnection	=		0x2000u,
-	e_QuaternionData =					0x2001u,
+	e_GetStreamingConnection	=		0x4000u,
+	e_QuaternionData =					0x4001u,
 
 } StreamingMessageType;
 
 typedef enum
 {
 	//handshake command
-	e_ResGetStreamingConnection	=		    0x4000u,
-	e_ResQuaternionData =					0x4001u,
+	e_ResGetStreamingConnection	=		    0x2000u,
+	e_ResQuaternionData =					0x2001u,
 
 } StreamingResponseMessageType;
 
