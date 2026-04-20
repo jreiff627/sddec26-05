@@ -86,6 +86,20 @@ typedef enum
 	e_SetMotorControlEnable =			0x840Cu,
 	e_SetMotorControlDisable =			0x840Du,
 
+	// Configuration Stuff  – Configuration Page 0x82xx series
+	e_GetConfigPageData= 		0x8200u,
+	e_SetGyroUpdateFreq= 		0x8201u,  //included on get page data
+	e_SetAccelEnable= 			0x8203u,  //included on get page data
+	e_SetBarometerEnable=		0x8204u,  //included on get page data
+	e_SetMagEnable=				0x8205u,  //included on get page data
+	e_SetRollDeg	=			0x8206u,  //included on get page data
+	e_SetPitchDeg=				0x8207u,  //included on get page data
+	e_SetYawDeg	=				0x8208u,  //included on get page data
+	e_SetMagAlign=				0x8209u,  //included on get page data
+	e_SetPilotName = 			0x820Au,  //included on get page data
+	e_SetDroneName = 			0x820Bu,  //included on get page data
+	e_SetGPSEnabled= 			0x820Cu,  //included on get page data
+
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
 	e_StopQuaternionStream	=			0x8501u,
@@ -117,11 +131,21 @@ typedef enum
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
-	//Configuration Section - Configuration Page
-	e_ResGetConfigPageData = 			0x5200u,
+	// Configuration Stuff  – Configuration Page 0x52xx series
+	e_ResGetConfigPageData= 		0x5200u,
+	e_ResSetGyroUpdateFreq= 		0x5201u,  //included on get page data
+	e_ResSetMaxPIDLoopUpdateFreq =	0x5202u,  //included on get page data
+	e_ResSetAccelEnable= 			0x5203u,  //included on get page data
+	e_ResSetBarometerEnable=		0x5204u,  //included on get page data
+	e_ResSetMagEnable=				0x5205u,  //included on get page data
+	e_ResSetRollDeg	=				0x5206u,  //included on get page data
+	e_ResSetPitchDeg=				0x5207u,  //included on get page data
+	e_ResSetYawDeg	=				0x5208u,  //included on get page data
+	e_ResSetMagAlign=				0x5209u,  //included on get page data
+	e_ResSetPilotName = 			0x520Au,  //included on get page data
+	e_ResSetDroneName = 			0x520Bu,  //included on get page data
+	e_ResSetGPSEnabled= 			0x520Cu,  //included on get page data
 
-	//Configuration Section - System Configuration
-	e_ResGetMaxPIDLoopUpdateFreq =		0x5202u,
 
 	//Motor Section - Motor Page
 	e_ResGetMotorPage = 				0x5400u,
