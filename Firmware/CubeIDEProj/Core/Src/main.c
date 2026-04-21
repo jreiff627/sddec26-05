@@ -343,64 +343,64 @@ int main(void)
 
   /* USER CODE BEGIN 2 */
 
-    printf("Scanning I2C bus...");
-    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-
-    HAL_StatusTypeDef result1, result2,result3 ;
-    uint8_t i;
-    for (i=1; i<128; i++)
-    {
-  	 HAL_Delay(5);
-      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
-      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
-
-
-      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
-      {
-          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-      }
-    }
-    printf("Scan complete.\r\n");
-
-    HAL_Delay(500);
-
-
-  uint32_t timeout = 0;
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-
-  while (timeout < 200)
-  {
-      if (BNO055_checkChipID() == 0)
-      {
-    	  break;
-      }
-      timeout++;
-      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-      HAL_Delay(100);
-      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-  }
-
-  timeout = 0;
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-
-  while (timeout < 200)
-  {
-      if (BNO055_Quat_Init() == 0)
-      {
-    	  break;
-      }
-      timeout++;
-      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-      HAL_Delay(100);
-      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-  }
-
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-  HAL_Delay(500);
+//    printf("Scanning I2C bus...");
+//    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+//
+//    HAL_StatusTypeDef result1, result2,result3 ;
+//    uint8_t i;
+//    for (i=1; i<128; i++)
+//    {
+//  	 HAL_Delay(5);
+//      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+//      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
+//      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
+//
+//
+//      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
+//      {
+//          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+//          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+//      }
+//    }
+//    printf("Scan complete.\r\n");
+//
+//    HAL_Delay(500);
+//
+//
+//  uint32_t timeout = 0;
+//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+//
+//  while (timeout < 200)
+//  {
+//      if (BNO055_checkChipID() == 0)
+//      {
+//    	  break;
+//      }
+//      timeout++;
+//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+//      HAL_Delay(100);
+//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+//  }
+//
+//  timeout = 0;
+//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+//
+//  while (timeout < 200)
+//  {
+//      if (BNO055_Quat_Init() == 0)
+//      {
+//    	  break;
+//      }
+//      timeout++;
+//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+//      HAL_Delay(100);
+//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+//  }
+//
+//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+//
+//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+//  HAL_Delay(500);
 
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
@@ -1405,55 +1405,36 @@ void Start_StreamQuaternion(void *argument)
 		float pitch_deg = pitch * (180.0f / M_PI);
 		float yaw_deg   = yaw   * (180.0f / M_PI);
 
+		//limit output to only have 4 decimal places and be a float
 		snprintf(buf, sizeof(buf), "%.4f", -q[0]);
-		cJSON* QuaternionWValue = cJSON_CreateNumber(atof(buf));
+		cJSON* QuaternionWValue = cJSON_CreateRaw(buf);
 
 		snprintf(buf, sizeof(buf), "%.4f", q[1]);
-		cJSON* QuaternionXValue = cJSON_CreateNumber(atof(buf));
+		cJSON* QuaternionXValue = cJSON_CreateRaw(buf);
 
 		snprintf(buf, sizeof(buf), "%.4f", q[2]);
-		cJSON* QuaternionYValue = cJSON_CreateNumber(atof(buf));
+		cJSON* QuaternionYValue = cJSON_CreateRaw(buf);
 
 		snprintf(buf, sizeof(buf), "%.4f", -q[3]);
-		cJSON* QuaternionZValue = cJSON_CreateNumber(atof(buf));
+		cJSON* QuaternionZValue = cJSON_CreateRaw(buf);
 
 
-		snprintf(buf, sizeof(buf), "%.2f", roll_deg);
-		cJSON* RollValue = cJSON_CreateNumber(atof(buf));
+		snprintf(buf, sizeof(buf), "%.4f", roll_deg);
+		cJSON* RollValue = cJSON_CreateRaw(buf);
 
-		snprintf(buf, sizeof(buf), "%.2f", pitch_deg);
-		cJSON* PitchValue = cJSON_CreateNumber(atof(buf));
+		snprintf(buf, sizeof(buf), "%.4f", pitch_deg);
+		cJSON* PitchValue = cJSON_CreateRaw(buf);
 
-		snprintf(buf, sizeof(buf), "%.2f", yaw_deg);
-		cJSON* YawValue = cJSON_CreateNumber(atof(buf));
+		snprintf(buf, sizeof(buf), "%.4f", yaw_deg);
+		cJSON* YawValue = cJSON_CreateRaw(buf);
 
-//		cJSON* QuaternionWValue= cJSON_CreateNumber(-q[0]); //  w
-//		cJSON* QuaternionXValue = cJSON_CreateNumber(q[1]); //  x
-//		cJSON* QuaternionYValue = cJSON_CreateNumber(q[2]); //  y
-//		cJSON* QuaternionZValue = cJSON_CreateNumber(-q[3]);//  z
-//
-//		cJSON* RollValue= cJSON_CreateNumber(roll_deg); //  roll
-//		cJSON* PitchValue = cJSON_CreateNumber(pitch_deg); //  pitch
-//		cJSON* YawValue = cJSON_CreateNumber(yaw_deg); //  yaw
-//		cJSON* HeadingValue = cJSON_CreateNumber(10);//  FIXME MAG STUFF
-//
-//		cJSON* QuaternionWValue= cJSON_CreateNumber(i+1); //  w
-//		cJSON* QuaternionXValue = cJSON_CreateNumber(i+1); //  x
-//		cJSON* QuaternionYValue = cJSON_CreateNumber(i+1); //  y
-//		cJSON* QuaternionZValue = cJSON_CreateNumber(i+1);//  z
-//
-//		cJSON* RollValue= cJSON_CreateNumber(i+1); //  roll
-//		cJSON* PitchValue = cJSON_CreateNumber(i+1); //  pitch
-//		cJSON* YawValue = cJSON_CreateNumber(i+1); //  yaw
-		cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
-
+		cJSON* HeadingValue = cJSON_CreateNumber(10.0005);//  FIXME MAG STUFF
 
 		//Add each number with a name to the JSON that holds all the data
 		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
 		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionXValue);
 		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionYValue);
 		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionZValue);
-		//DEGREES PLEASE
 		cJSON_AddItemToObject(QuaternionJSON, "Roll", RollValue);
 		cJSON_AddItemToObject(QuaternionJSON, "Pitch", PitchValue);
 		cJSON_AddItemToObject(QuaternionJSON, "Yaw", YawValue);
