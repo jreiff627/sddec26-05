@@ -847,7 +847,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     stream_in_loop = 1;
 
     /* Main data loop: read packets until stopped */
-    unsigned char buffer[1024];
+    unsigned char buffer[2048];
 
     while (stream_running) {
 

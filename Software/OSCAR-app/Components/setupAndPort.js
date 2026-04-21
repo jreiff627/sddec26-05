@@ -260,6 +260,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Update the quaternion with incoming data
     updateQuaternion(packet.Quaternions?.W, packet.Quaternions?.X, packet.Quaternions?.Y, packet.Quaternions?.Z);
     //updateQuaternion(1, 0, 0, 0);
+
+    updateTelemetry(packet.Quaternions);
   });
 
   // start streaming
