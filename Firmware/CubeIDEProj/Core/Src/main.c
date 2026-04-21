@@ -1341,7 +1341,8 @@ void Start_StreamQuaternion(void *argument)
     float q[4] = {1.0f, 0.0f, 0.0f, 0.0f};
     float roll, pitch, yaw;
     uint32_t lastTick = HAL_GetTick();
-    int i = 0;
+    float i = 0;
+    char buf[64];
 
   //create the object for the response
   cJSON *ResponseJSON;
@@ -1404,6 +1405,28 @@ void Start_StreamQuaternion(void *argument)
 		float pitch_deg = pitch * (180.0f / M_PI);
 		float yaw_deg   = yaw   * (180.0f / M_PI);
 
+		snprintf(buf, sizeof(buf), "%.4f", -q[0]);
+		cJSON* QuaternionWValue = cJSON_CreateNumber(atof(buf));
+
+		snprintf(buf, sizeof(buf), "%.4f", q[1]);
+		cJSON* QuaternionXValue = cJSON_CreateNumber(atof(buf));
+
+		snprintf(buf, sizeof(buf), "%.4f", q[2]);
+		cJSON* QuaternionYValue = cJSON_CreateNumber(atof(buf));
+
+		snprintf(buf, sizeof(buf), "%.4f", -q[3]);
+		cJSON* QuaternionZValue = cJSON_CreateNumber(atof(buf));
+
+
+		snprintf(buf, sizeof(buf), "%.2f", roll_deg);
+		cJSON* RollValue = cJSON_CreateNumber(atof(buf));
+
+		snprintf(buf, sizeof(buf), "%.2f", pitch_deg);
+		cJSON* PitchValue = cJSON_CreateNumber(atof(buf));
+
+		snprintf(buf, sizeof(buf), "%.2f", yaw_deg);
+		cJSON* YawValue = cJSON_CreateNumber(atof(buf));
+
 //		cJSON* QuaternionWValue= cJSON_CreateNumber(-q[0]); //  w
 //		cJSON* QuaternionXValue = cJSON_CreateNumber(q[1]); //  x
 //		cJSON* QuaternionYValue = cJSON_CreateNumber(q[2]); //  y
@@ -1413,16 +1436,16 @@ void Start_StreamQuaternion(void *argument)
 //		cJSON* PitchValue = cJSON_CreateNumber(pitch_deg); //  pitch
 //		cJSON* YawValue = cJSON_CreateNumber(yaw_deg); //  yaw
 //		cJSON* HeadingValue = cJSON_CreateNumber(10);//  FIXME MAG STUFF
-
-		cJSON* QuaternionWValue= cJSON_CreateNumber(i+1); //  w
-		cJSON* QuaternionXValue = cJSON_CreateNumber(i+1); //  x
-		cJSON* QuaternionYValue = cJSON_CreateNumber(i+1); //  y
-		cJSON* QuaternionZValue = cJSON_CreateNumber(i+1);//  z
-
-		cJSON* RollValue= cJSON_CreateNumber(i+1); //  roll
-		cJSON* PitchValue = cJSON_CreateNumber(i+1); //  pitch
-		cJSON* YawValue = cJSON_CreateNumber(i+1); //  yaw
-		cJSON* HeadingValue = cJSON_CreateNumber(10);//  FIXME MAG STUFF
+//
+//		cJSON* QuaternionWValue= cJSON_CreateNumber(i+1); //  w
+//		cJSON* QuaternionXValue = cJSON_CreateNumber(i+1); //  x
+//		cJSON* QuaternionYValue = cJSON_CreateNumber(i+1); //  y
+//		cJSON* QuaternionZValue = cJSON_CreateNumber(i+1);//  z
+//
+//		cJSON* RollValue= cJSON_CreateNumber(i+1); //  roll
+//		cJSON* PitchValue = cJSON_CreateNumber(i+1); //  pitch
+//		cJSON* YawValue = cJSON_CreateNumber(i+1); //  yaw
+		cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
 
 
 		//Add each number with a name to the JSON that holds all the data
