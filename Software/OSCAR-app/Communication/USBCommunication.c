@@ -900,7 +900,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
         int json_len = total_bytes - 8;
         if (json_len > 0) {
-            char json_buf[1024];
+            char json_buf[2048];
             memcpy(json_buf, &buffer[6], json_len);
             json_buf[json_len] = '\0';
             printf("%s\n", json_buf);
