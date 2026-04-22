@@ -46,23 +46,23 @@
     <div class="config-box">
       <div class="config-header">Callibration</div>
       <div class="callibration-buttons">
-        <button data-setting="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
+        <button data-action="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Gyroscope, and ensure platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button data-setting="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
+        <button data-action="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Accelerometer, and ensure
           platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button data-setting="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
+        <button data-action="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
         <p class="paragraph-setup">Move multirotor at least 360 degrees on all axes of rotation. Complete this within 30
           seconds.</p>
       </div>
       <div class="callibration-buttons">
-        <button data-setting="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
+        <button data-action="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
         <p class="paragraph-setup">Reset all settings to their default values.</p>
       </div>
     </div>
@@ -104,6 +104,14 @@
             <span class="status-indicator" data-telemetry="Heading">--</span>
           </div>
 
+          <div class="form-row">
+            <label for="SelectAngleMode">Angle Mode:</label>
+            <select id="SelectAngleMode">
+              <option id="degrees">Degrees</option>
+              <option id="radians">Radians</option>
+            </select>
+          </div>
+
           <div class="status-row">
             <span>Roll:</span>
             <span class="status-indicator" data-telemetry="Roll">--</span>
@@ -121,17 +129,17 @@
 
           <div class="status-row">
             <span>Battery Voltage:</span>
-            <span class="status-indicator" data-telemetry="batteryVoltage">--</span>
+            <span class="status-indicator" data-telemetry="BatteryVoltage">--</span>
           </div>
 
           <div class="status-row">
             <span>Current Drawn:</span>
-            <span class="status-indicator" data-telemetry="currentDrawn">--</span>
+            <span class="status-indicator" data-telemetry="CurrentDrawn">--</span>
           </div>
 
           <div class="status-row">
             <span>Firmware Version:</span>
-            <span class="status-indicator" data-telemetry="firmwareVersion">--</span>
+            <span class="status-indicator" data-telemetry="FirmwareVersion">--</span>
           </div>
 
         </div>
@@ -139,33 +147,25 @@
 
       <!-- Ports -->
       <div class="config-box ports-box">
-        <div class="config-header">Ports</div>
+        <div class="config-header">Ports and Peripherals</div>
         <div class="config-content">
           <div class="status-row">
-            <span>Magnetometer:</span>
-            <span class="status-indicator">I2C</span>
+            <span>I2C Ports:</span>
+            <span data-telemetry="I2CPorts" class="status-indicator">--</span>
           </div>
           <div class="status-row">
-            <span>IMU (ICM40609):</span>
-            <span class="status-indicator">SPI (4-wire connection)</span>
+            <span>SPI Ports:</span>
+            <span data-telemetry="SPIPorts" class="status-indicator">--</span>
           </div>
           <div class="status-row">
-            <span>Barometer (ENS220):</span>
-            <span class="status-indicator">I2C</span>
-          </div>
-          <div class="status-row">
-            <span>GPS Module:</span>
-            <span class="status-indicator">UART</span>
-          </div>
-          <div class="status-row">
-            <span>ExpressLRS:</span>
-            <span class="status-indicator">USART</span>
+            <span>UART Ports:</span>
+            <span data-telemetry="UARTPorts" class="status-indicator">--</span>
           </div>
         </div>
       </div>
 
-      <!-- GPS -->
-      <div class="config-box">
+      <!-- GPS: Second Semester -->
+      <!-- <div class="config-box">
         <div class="config-header">GPS</div>
         <div class="config-content">
           <div class="status-row">
@@ -185,10 +185,10 @@
             <span class="status-indicator" data-telemetry="longitude">--</span>
           </div>
         </div>
-      </div>
+      </div> -->
 
-      <!-- Telemetry -->
-      <div class="config-box">
+      <!-- Telemetry: Second Semester -->
+      <!-- <div class="config-box">
         <div class="config-header">Telemetry</div>
         <div class="config-content">
           <div class="status-row">
@@ -200,7 +200,7 @@
             <span class="status-indicator">115200 </span>
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
 
 
