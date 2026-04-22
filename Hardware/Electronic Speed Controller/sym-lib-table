@@ -1,0 +1,5 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "sd_dec_5_FC")(type "KiCad")(uri "${KIPRJMOD}/../Shared_Kicad_Libs/Symbols/sd_dec_5_FC.kicad_sym")(options "")(descr ""))
+  (lib (name "sd_dec_5_ESC")(type "KiCad")(uri "${KIPRJMOD}/../Shared_Kicad_Libs/Symbols/sd_dec_5_ESC.kicad_sym")(options "")(descr ""))
+)

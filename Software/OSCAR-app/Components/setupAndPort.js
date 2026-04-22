@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { MathUtils } from 'three';
+
+// tracks whether we display angles in degrees or radians - default to degrees
+let angleMode = "Degrees";
 
 //Chage default up axis to z
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
@@ -51,7 +55,7 @@ const loader = new FBXLoader();
 const textureLoader = new THREE.TextureLoader();
 
 loader.load(
-  '../models/drone.fbx',
+  '../models/droneFinal.fbx',
   (fbx) => {
     droneObject = fbx;
 
@@ -93,7 +97,7 @@ loader.load(
       }
     });
 
-    droneObject.scale.setScalar(2);
+    droneObject.scale.setScalar(.05);
     droneObject.rotation.x = -Math.PI / 2;  // corrects Blender Z-up
 
     // Center at origin
@@ -117,20 +121,44 @@ function updateQuaternion(w, x, y, z) {
   currentQuat.set(x, y, z, w);
 }
 
-// Example incoming data
-const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
+// Helper function to update an element with a value, using a custom formatter
+function updateElement(el, value, formatter) {
+  if (el && typeof value === 'number') {
+    el.textContent = formatter(value);
+  } else {
+    el.textContent = "--";
+  }
+}
 
-updateQuaternion(data.w, data.x, data.y, data.z);
+function updateFCInfo(roll, pitch, yaw, heading) {
+  const rollEl = document.querySelector("[data-telemetry='Roll']");
+  const pitchEl = document.querySelector("[data-telemetry='Pitch']");
+  const yawEl = document.querySelector("[data-telemetry='Yaw']");
+  const headingEl = document.querySelector("[data-telemetry='Heading']");
+
+  // Formatter for angles
+  const angleFormatter = (val) => {
+    if (angleMode === "Radians") {
+      return (MathUtils.degToRad(val) / Math.PI).toFixed(2) + " π rad";
+    } else {
+      return val.toFixed(2) + "°";
+    }
+  };
+
+  // Formatter for heading
+  const headingFormatter = (val) => val.toFixed(2);
+
+  // Update each element
+  updateElement(rollEl, roll, angleFormatter);
+  updateElement(pitchEl, pitch, angleFormatter);
+  updateElement(yawEl, yaw, angleFormatter);
+  updateElement(headingEl, heading, headingFormatter);
+}
 
 /** Lighting Section */
-
 const light = new THREE.DirectionalLight(0xffffff, 1);
 light.position.set(5, 5, 5);
 scene.add(light);
-
-// const light2 = new THREE.DirectionalLight(0xffffff, 0.5);
-// light2.position.set(-5, -5, -5);  // light from the other side too
-// scene.add(light2);
 
 const ambient = new THREE.AmbientLight(0xffffff, 0.4);
 scene.add(ambient);
@@ -140,12 +168,8 @@ scene.add(ambient);
 function animate() {
   requestAnimationFrame(animate);
 
-  // Temporary rotation so it can be seen rotating
-  droneObject.rotation.x += 0.01;
-  droneObject.rotation.y += 0.01;
-
   // To apply the most recent quaternion
-  // droneObject.quaternion.copy(currentQuat);
+  droneObject.quaternion.copy(currentQuat);
 
   renderer.render(scene, camera);
 }
@@ -217,6 +241,36 @@ function attachUpdateListeners() {
   });
 }
 
+function attachOnClickListeners() {
+  const buttons = document.querySelectorAll("[data-action]");
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const actionKey = btn.dataset.action;
+      console.log("Button clicked for action:", actionKey);
+      const response = await window.backendAPI.updateValue(actionKey, "");
+    });
+  });
+
+}
+
+function attachAngleModeListener() {
+  const angleModeSelect = document.getElementById("SelectAngleMode");
+  if (!angleModeSelect) return;
+
+  angleModeSelect.addEventListener("change", (event) => {
+    const selected = event.target.value;
+    console.log("Angle mode changed to:", selected);
+    const modeValue = (selected === "Radians") ? "Radians" : "Degrees";
+    if (modeValue == "Radians") {
+      angleMode = "Radians";
+    } else {
+      angleMode = "Degrees";
+    }
+  });
+
+}
+
 async function sendUpdate(element) {
   const settingKey = element.dataset.setting;
   const newValue = element.value;
@@ -250,31 +304,38 @@ async function refreshBackendStatus() {
     return;
   }
 
-  populateSettings(data.VoltagePageValues);
-  updateTelemetry(data.VoltagePageValues);
+  populateSettings(data.SetupPortPageValues);
+  updateTelemetry(data.SetupPortPageValues);
 }
 
 /** ----------Only added stuff past this point during streaming implementation --------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", async () => {
-  refreshBackendStatus();
-  attachUpdateListeners();
+  try {
+    refreshBackendStatus();
+    attachUpdateListeners();
+    attachOnClickListeners();
+    attachAngleModeListener();
 
-  // Register listener
-  // window.backendAPI.onStreamData((packet) => {
-  //   console.log(Date.now(), "W:", packet.Quaternions?.W,
-  //     "X:", packet.Quaternions?.X,
-  //     "Y:", packet.Quaternions?.Y,
-  //     "Z:", packet.Quaternions?.Z);
-  // });
-  //Prints all not just W, X, Y, Z
-  window.backendAPI.onStreamData((packet) => {
-    console.log(Date.now(), packet);
-  });
-
-  // start streaming
-  console.log("Starting quaternion stream...");
-  const started = await window.backendAPI.startStreaming("StartStreamingQuaternionData");
-  console.log("startStreaming result:", started);
+    // Register listener for incoming stream data
+    window.backendAPI.onStreamData((packet) => {
+      try {
+        console.log(Date.now(), packet);
+        // Update the quaternion with incoming data
+        if (packet && packet.Quaternions) {
+          updateQuaternion(packet.Quaternions?.W, packet.Quaternions?.X, packet.Quaternions?.Y, packet.Quaternions?.Z);
+          updateFCInfo(packet.Quaternions?.Roll, packet.Quaternions?.Pitch, packet.Quaternions?.Yaw, packet.Quaternions?.Heading);
+        }
+      } catch (err) {
+        console.error("Error processing stream packet:", err);
+      }
+    });
+    // start streaming
+    console.log("Starting quaternion stream...");
+    const started = await window.backendAPI.startStreaming("StartStreamingQuaternionData");
+    console.log("startStreaming result:", started);
+  } catch (err) {
+    console.error("Error during DOMContentLoaded setup:", err);
+  }
 });
 
 window.addEventListener("pagehide", async () => {
