@@ -65,8 +65,8 @@ DMA_HandleTypeDef hdma_tim3_ch2;
 DMA_HandleTypeDef hdma_tim3_ch3;
 DMA_HandleTypeDef hdma_tim3_ch4;
 
-UART_HandleTypeDef huart2;
 UART_HandleTypeDef huart8;
+UART_HandleTypeDef huart2;
 
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
 
@@ -103,14 +103,7 @@ osThreadId_t IdleMotor1Handle;
 const osThreadAttr_t IdleMotor1_attributes = {
   .name = "IdleMotor1",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityBelowNormal,
-};
-/* Definitions for ELRS_Comms_Task */
-osThreadId_t ELRS_Comms_TaskHandle;
-const osThreadAttr_t ELRS_Comms_Task_attributes = {
-  .name = "ELRS_Comms_Task",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityRealtime7,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for IdleMotor2 */
 osThreadId_t IdleMotor2Handle;
@@ -181,6 +174,13 @@ const osThreadAttr_t DSWriteMotor4_attributes = {
   .name = "DSWriteMotor4",
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for ELRS_Comms_Task */
+osThreadId_t ELRS_Comms_TaskHandle;
+const osThreadAttr_t ELRS_Comms_Task_attributes = {
+  .name = "ELRS_Comms_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityRealtime,
 };
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
@@ -271,7 +271,6 @@ void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
-void Start_ELRS_Task(void *argument);
 void EnterIdleMotor1(void *argument);
 void EnterIdleMotor2(void *argument);
 void EnterIdleMotor3(void *argument);
@@ -283,6 +282,7 @@ void EnterWriteMotor1(void *argument);
 void EnterWriteMotor2(void *argument);
 void EnterWriteMotor3(void *argument);
 void EnterWriteMotor4(void *argument);
+void Start_ELRS_Task(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -338,10 +338,10 @@ int main(void)
   MX_I2C3_Init();
   MX_TIM12_Init();
   MX_UART8_Init();
-  MX_USART2_UART_Init();
   MX_SPI1_Init();
   MX_TIM3_Init();
   MX_USB_OTG_FS_PCD_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
 
 //  //-------Fixme checking connections---------
@@ -1123,16 +1123,16 @@ static void MX_DMA_Init(void)
 
   /* DMA interrupt init */
   /* DMA1_Stream0_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
   /* DMA1_Stream1_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
   /* DMA1_Stream2_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream2_IRQn);
   /* DMA1_Stream3_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
 
 }
@@ -1150,11 +1150,11 @@ static void MX_GPIO_Init(void)
   /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOE_CLK_ENABLE();
+  __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
-  __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOD_CLK_ENABLE();
-  __HAL_RCC_GPIOE_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11, GPIO_PIN_RESET);
@@ -1175,13 +1175,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : PB0 */
-  GPIO_InitStruct.Pin = GPIO_PIN_0;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB2 */
   GPIO_InitStruct.Pin = GPIO_PIN_2;
@@ -1206,15 +1199,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF6_SPI3;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PD5 PD6 */
-  GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_6;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
-  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
-
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
@@ -1687,7 +1671,7 @@ void Start_ELRS_Task(void *argument)
 			dshot_switch_idle_motors(IDLE_DISABLED);
 			osMessageQueuePut(DShotWrite_QueueHandle, &throttle, 0, 0);
 		}
-		//	osDelay(1);
+			//osDelay(1);
 	}
   /* USER CODE END Start_ELRS_Task */
 }

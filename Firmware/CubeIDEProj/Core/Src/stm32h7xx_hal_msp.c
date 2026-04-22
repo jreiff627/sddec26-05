@@ -458,7 +458,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* htim_base)
     hdma_tim3_ch1.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
     hdma_tim3_ch1.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
     hdma_tim3_ch1.Init.Mode = DMA_NORMAL;
-    hdma_tim3_ch1.Init.Priority = DMA_PRIORITY_HIGH;
+    hdma_tim3_ch1.Init.Priority = DMA_PRIORITY_LOW;
     hdma_tim3_ch1.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
     hdma_tim3_ch1.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
     hdma_tim3_ch1.Init.MemBurst = DMA_MBURST_SINGLE;
@@ -479,7 +479,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* htim_base)
     hdma_tim3_ch2.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
     hdma_tim3_ch2.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
     hdma_tim3_ch2.Init.Mode = DMA_NORMAL;
-    hdma_tim3_ch2.Init.Priority = DMA_PRIORITY_HIGH;
+    hdma_tim3_ch2.Init.Priority = DMA_PRIORITY_LOW;
     hdma_tim3_ch2.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
     hdma_tim3_ch2.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
     hdma_tim3_ch2.Init.MemBurst = DMA_MBURST_SINGLE;
@@ -500,7 +500,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* htim_base)
     hdma_tim3_ch3.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
     hdma_tim3_ch3.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
     hdma_tim3_ch3.Init.Mode = DMA_NORMAL;
-    hdma_tim3_ch3.Init.Priority = DMA_PRIORITY_HIGH;
+    hdma_tim3_ch3.Init.Priority = DMA_PRIORITY_LOW;
     hdma_tim3_ch3.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
     hdma_tim3_ch3.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
     hdma_tim3_ch3.Init.MemBurst = DMA_MBURST_SINGLE;
@@ -521,7 +521,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* htim_base)
     hdma_tim3_ch4.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
     hdma_tim3_ch4.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
     hdma_tim3_ch4.Init.Mode = DMA_NORMAL;
-    hdma_tim3_ch4.Init.Priority = DMA_PRIORITY_HIGH;
+    hdma_tim3_ch4.Init.Priority = DMA_PRIORITY_LOW;
     hdma_tim3_ch4.Init.FIFOMode = DMA_FIFOMODE_ENABLE;
     hdma_tim3_ch4.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_1QUARTERFULL;
     hdma_tim3_ch4.Init.MemBurst = DMA_MBURST_SINGLE;
@@ -646,7 +646,7 @@ void HAL_UART_MspInit(UART_HandleTypeDef* huart)
   /** Initializes the peripherals clock
   */
     PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_UART8;
-    PeriphClkInitStruct.Usart234578ClockSelection = RCC_USART234578CLKSOURCE_D2PCLK1;
+    PeriphClkInitStruct.Usart234578ClockSelection = RCC_USART234578CLKSOURCE_HSI;
     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK)
     {
       Error_Handler();
