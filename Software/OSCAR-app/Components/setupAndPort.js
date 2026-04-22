@@ -280,7 +280,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Error processing stream packet:", err);
       }
     });
-
     // start streaming
     console.log("Starting quaternion stream...");
     const started = await window.backendAPI.startStreaming("StartStreamingQuaternionData");
