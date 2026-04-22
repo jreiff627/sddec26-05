@@ -103,7 +103,7 @@ osThreadId_t IdleMotor1Handle;
 const osThreadAttr_t IdleMotor1_attributes = {
   .name = "IdleMotor1",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityRealtime7,
+  .priority = (osPriority_t) osPriorityBelowNormal,
 };
 /* Definitions for ELRS_Comms_Task */
 osThreadId_t ELRS_Comms_TaskHandle;
@@ -356,10 +356,10 @@ int main(void)
 //      // UART is working
 //	  rx_data = 0xAB;
 //  }
-//  //------------------------------------------
+  //------------------------------------------
 
 
-  //
+
 //  while(1)
 //  {
 //	    crsf_poll_test();
@@ -1036,6 +1036,7 @@ static void MX_USART2_UART_Init(void)
 {
 
   /* USER CODE BEGIN USART2_Init 0 */
+	__HAL_RCC_USART2_CLK_ENABLE();
 
   /* USER CODE END USART2_Init 0 */
 
@@ -1211,6 +1212,7 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
 
@@ -1661,7 +1663,7 @@ void Start_ELRS_Task(void *argument)
 {
   /* USER CODE BEGIN Start_ELRS_Task */
   /* Infinite loop */
-	//crsf_uart_init(); DO NOT UNCOMMENT THIS LINE NO MATTER WHAT IT SAYS
+	//crsf_uart_init(); //DO NOT UNCOMMENT THIS LINE NO MATTER WHAT IT SAYS
 	extern crsf_channels_t crsf_channels;
 	uint8_t byte;
 	uint16_t throttle = 0, roll = 0, pitch = 0, yaw = 0;
@@ -1685,7 +1687,7 @@ void Start_ELRS_Task(void *argument)
 			dshot_switch_idle_motors(IDLE_DISABLED);
 			osMessageQueuePut(DShotWrite_QueueHandle, &throttle, 0, 0);
 		}
-	   // osDelay(1);
+		//	osDelay(1);
 	}
   /* USER CODE END Start_ELRS_Task */
 }
