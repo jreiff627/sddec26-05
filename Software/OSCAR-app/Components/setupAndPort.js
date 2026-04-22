@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { MathUtils } from 'three';
+
+// tracks whether we display angles in degrees or radians - default to degrees
+let angleMode = "Degrees";
 
 //Chage default up axis to z
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
@@ -117,28 +121,41 @@ function updateQuaternion(w, x, y, z) {
   currentQuat.set(x, y, z, w);
 }
 
+// Helper function to update an element with a value, using a custom formatter
+function updateElement(el, value, formatter) {
+  if (el && typeof value === 'number') {
+    el.textContent = formatter(value);
+  } else {
+    el.textContent = "--";
+  }
+}
+
 function updateFCInfo(roll, pitch, yaw, heading) {
   const rollEl = document.querySelector("[data-telemetry='Roll']");
   const pitchEl = document.querySelector("[data-telemetry='Pitch']");
   const yawEl = document.querySelector("[data-telemetry='Yaw']");
   const headingEl = document.querySelector("[data-telemetry='Heading']");
 
-  if (rollEl) rollEl.textContent = (typeof roll === 'number') ? roll.toFixed(2) : "--";
-  if (pitchEl) pitchEl.textContent = (typeof pitch === 'number') ? pitch.toFixed(2) : "--";
-  if (yawEl) yawEl.textContent = (typeof yaw === 'number') ? yaw.toFixed(2) : "--";
-  if (headingEl) headingEl.textContent = (typeof heading === 'number') ? heading.toFixed(2) : "--";
+  // Formatter for angles
+  const angleFormatter = (val) => {
+    if (angleMode === "Radians") {
+      return (MathUtils.degToRad(val) / Math.PI).toFixed(2) + " π rad";
+    } else {
+      return val.toFixed(2) + "°";
+    }
+  };
+
+  // Formatter for heading
+  const headingFormatter = (val) => val.toFixed(2);
+
+  // Update each element
+  updateElement(rollEl, roll, angleFormatter);
+  updateElement(pitchEl, pitch, angleFormatter);
+  updateElement(yawEl, yaw, angleFormatter);
+  updateElement(headingEl, heading, headingFormatter);
 }
 
-// Example incoming data
-// const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
-
-// can be used to test default orientation of the drone
-//const data = { w: 1.0, x: 0.0, y: 0.0, z: 0.0 };
-
-//updateQuaternion(data.w, data.x, data.y, data.z);
-
 /** Lighting Section */
-
 const light = new THREE.DirectionalLight(0xffffff, 1);
 light.position.set(5, 5, 5);
 scene.add(light);
@@ -224,6 +241,36 @@ function attachUpdateListeners() {
   });
 }
 
+function attachOnClickListeners() {
+  const buttons = document.querySelectorAll("[data-action]");
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const actionKey = btn.dataset.action;
+      console.log("Button clicked for action:", actionKey);
+      const response = await window.backendAPI.updateValue(actionKey, "");
+    });
+  });
+
+}
+
+function attachAngleModeListener() {
+  const angleModeSelect = document.getElementById("SelectAngleMode");
+  if (!angleModeSelect) return;
+
+  angleModeSelect.addEventListener("change", (event) => {
+    const selected = event.target.value;
+    console.log("Angle mode changed to:", selected);
+    const modeValue = (selected === "Radians") ? "Radians" : "Degrees";
+    if (modeValue == "Radians") {
+      angleMode = "Radians";
+    } else {
+      angleMode = "Degrees";
+    }
+  });
+
+}
+
 async function sendUpdate(element) {
   const settingKey = element.dataset.setting;
   const newValue = element.value;
@@ -266,6 +313,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     refreshBackendStatus();
     attachUpdateListeners();
+    attachOnClickListeners();
+    attachAngleModeListener();
 
     // Register listener for incoming stream data
     window.backendAPI.onStreamData((packet) => {

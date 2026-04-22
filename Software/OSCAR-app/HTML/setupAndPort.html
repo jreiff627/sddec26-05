@@ -46,23 +46,23 @@
     <div class="config-box">
       <div class="config-header">Callibration</div>
       <div class="callibration-buttons">
-        <button data-setting="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
+        <button data-action="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Gyroscope, and ensure platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button data-setting="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
+        <button data-action="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Accelerometer, and ensure
           platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button data-setting="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
+        <button data-action="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
         <p class="paragraph-setup">Move multirotor at least 360 degrees on all axes of rotation. Complete this within 30
           seconds.</p>
       </div>
       <div class="callibration-buttons">
-        <button data-setting="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
+        <button data-action="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
         <p class="paragraph-setup">Reset all settings to their default values.</p>
       </div>
     </div>
@@ -102,6 +102,14 @@
           <div class="status-row">
             <span>Heading:</span>
             <span class="status-indicator" data-telemetry="Heading">--</span>
+          </div>
+
+          <div class="form-row">
+            <label for="SelectAngleMode">Angle Mode:</label>
+            <select id="SelectAngleMode">
+              <option id="degrees">Degrees</option>
+              <option id="radians">Radians</option>
+            </select>
           </div>
 
           <div class="status-row">
@@ -156,7 +164,7 @@
         </div>
       </div>
 
-      <!-- GPS -->
+      <!-- GPS: Second Semester -->
       <!-- <div class="config-box">
         <div class="config-header">GPS</div>
         <div class="config-content">
@@ -179,7 +187,7 @@
         </div>
       </div> -->
 
-      <!-- Telemetry -->
+      <!-- Telemetry: Second Semester -->
       <!-- <div class="config-box">
         <div class="config-header">Telemetry</div>
         <div class="config-content">
