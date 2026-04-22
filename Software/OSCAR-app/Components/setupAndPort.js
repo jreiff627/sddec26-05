@@ -117,6 +117,18 @@ function updateQuaternion(w, x, y, z) {
   currentQuat.set(x, y, z, w);
 }
 
+function updateFCInfo(roll, pitch, yaw, heading) {
+  const rollEl = document.querySelector("[data-telemetry='Roll']");
+  const pitchEl = document.querySelector("[data-telemetry='Pitch']");
+  const yawEl = document.querySelector("[data-telemetry='Yaw']");
+  const headingEl = document.querySelector("[data-telemetry='Heading']");
+
+  if (rollEl) rollEl.textContent = (typeof roll === 'number') ? roll.toFixed(2) : "--";
+  if (pitchEl) pitchEl.textContent = (typeof pitch === 'number') ? pitch.toFixed(2) : "--";
+  if (yawEl) yawEl.textContent = (typeof yaw === 'number') ? yaw.toFixed(2) : "--";
+  if (headingEl) headingEl.textContent = (typeof heading === 'number') ? heading.toFixed(2) : "--";
+}
+
 // Example incoming data
 // const data = { w: 0.923, x: 0.0, y: 0.382, z: 0.0 };
 
@@ -245,27 +257,37 @@ async function refreshBackendStatus() {
     return;
   }
 
-  populateSettings(data.VoltagePageValues);
-  updateTelemetry(data.VoltagePageValues);
+  populateSettings(data.SetupPortPageValues);
+  updateTelemetry(data.SetupPortPageValues);
 }
 
 /** ----------Only added stuff past this point during streaming implementation --------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", async () => {
-  refreshBackendStatus();
-  attachUpdateListeners();
+  try {
+    refreshBackendStatus();
+    attachUpdateListeners();
 
-  // Register listener for incoming stream data
-  window.backendAPI.onStreamData((packet) => {
-    console.log(Date.now(), packet);
-    // Update the quaternion with incoming data
-    updateQuaternion(packet.Quaternions?.W, packet.Quaternions?.X, packet.Quaternions?.Y, packet.Quaternions?.Z);
-    //updateQuaternion(1, 0, 0, 0);
-  });
+    // Register listener for incoming stream data
+    window.backendAPI.onStreamData((packet) => {
+      try {
+        console.log(Date.now(), packet);
+        // Update the quaternion with incoming data
+        if (packet && packet.Quaternions) {
+          updateQuaternion(packet.Quaternions?.W, packet.Quaternions?.X, packet.Quaternions?.Y, packet.Quaternions?.Z);
+          updateFCInfo(packet.Quaternions?.Roll, packet.Quaternions?.Pitch, packet.Quaternions?.Yaw, packet.Quaternions?.Heading);
+        }
+      } catch (err) {
+        console.error("Error processing stream packet:", err);
+      }
+    });
 
-  // start streaming
-  console.log("Starting quaternion stream...");
-  const started = await window.backendAPI.startStreaming("StartStreamingQuaternionData");
-  console.log("startStreaming result:", started);
+    // start streaming
+    console.log("Starting quaternion stream...");
+    const started = await window.backendAPI.startStreaming("StartStreamingQuaternionData");
+    console.log("startStreaming result:", started);
+  } catch (err) {
+    console.error("Error during DOMContentLoaded setup:", err);
+  }
 });
 
 window.addEventListener("pagehide", async () => {
