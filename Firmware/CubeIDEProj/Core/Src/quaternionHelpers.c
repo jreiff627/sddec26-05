@@ -278,3 +278,70 @@ void alignQuaternionToGravity(float q[4])
     q[2] = s * cy / axis_norm;
     q[3] = s * cz / axis_norm;
 }
+
+
+///////////////////////////////////////////////////////////////
+/// Function: slerpQuaternion
+///
+/// Description: Spherical linear interpolation between two quaternions.
+/// Used as a low-pass filter on orientation output before streaming.
+///
+/// Inputs:
+/// qa[4]  - Current (smoothed) quaternion
+/// qb[4]  - New raw quaternion from Madgwick
+/// t      - Blend factor [0.0 = no update, 1.0 = full snap]
+///           Typical range: 0.05 – 0.2 for smoothing
+///
+/// Outputs:
+/// out[4] - Interpolated quaternion
+///
+///////////////////////////////////////////////////////////////
+void slerpQuaternion(float qa[4], float qb[4], float t, float out[4])
+{
+    float dot = qa[0]*qb[0] + qa[1]*qb[1] + qa[2]*qb[2] + qa[3]*qb[3];
+
+    // If dot is negative, negate qb to take the shorter arc
+    float qb_[4];
+    if (dot < 0.0f)
+    {
+        dot = -dot;
+        qb_[0] = -qb[0];
+        qb_[1] = -qb[1];
+        qb_[2] = -qb[2];
+        qb_[3] = -qb[3];
+    }
+    else
+    {
+        qb_[0] = qb[0];
+        qb_[1] = qb[1];
+        qb_[2] = qb[2];
+        qb_[3] = qb[3];
+    }
+
+    // Clamp dot to valid acos range
+    if (dot > 0.9995f)
+    {
+        // use linear interpolation to avoid div/0
+        out[0] = qa[0] + t * (qb_[0] - qa[0]);
+        out[1] = qa[1] + t * (qb_[1] - qa[1]);
+        out[2] = qa[2] + t * (qb_[2] - qa[2]);
+        out[3] = qa[3] + t * (qb_[3] - qa[3]);
+        normalizeQuaternion(out);
+        return;
+    }
+
+    float theta_0 = acosf(dot);          // angle between quaternions
+    float theta   = theta_0 * t;         // scaled angle
+    float sin_t   = sinf(theta);
+    float sin_t0  = sinf(theta_0);
+
+    float s0 = cosf(theta) - dot * sin_t / sin_t0;
+    float s1 = sin_t / sin_t0;
+
+    out[0] = s0*qa[0] + s1*qb_[0];
+    out[1] = s0*qa[1] + s1*qb_[1];
+    out[2] = s0*qa[2] + s1*qb_[2];
+    out[3] = s0*qa[3] + s1*qb_[3];
+
+    normalizeQuaternion(out);
+}

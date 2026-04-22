@@ -20,6 +20,9 @@
 #include "tusb.h"
 #include "cmsis_os.h"
 #include "main.h"
+#include "ICM40609.h"
+#include "BNO055.h"
+#include "ENS220.h"
 
 
 //Variables/////////////
@@ -54,8 +57,11 @@ typedef enum
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
 	//Setup and  Port Page
-	e_GetSetupPortPageData = 0x8100u,
-	e_SetResetCalToDefault = 0x8104u,
+	e_GetSetupPortPageData = 			0x8100u,
+	e_SetAccelCal = 					0x8101u,
+	e_SetGyroCal = 						0x8102u,
+	e_SetMagCal = 						0x8103u,
+	e_SetResetCalToDefault = 			0x8104u,
 
 
 	//Configuration Section - Configuration Page
@@ -122,8 +128,11 @@ typedef enum
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
-	e_ResGetSetupPortPageData = 0x5100u,
-	e_ResSetResetCalToDefault = 0x5104u,
+	e_ResGetSetupPortPageData = 		0x5100u,
+	e_ResSetAccelCal = 					0x5101u,
+	e_ResSetGyroCal = 					0x5102u,
+	e_ResSetMagCal = 					0x5103u,
+	e_ResSetResetCalToDefault = 		0x5104u,
 
 
 	//Configuration Section - Configuration Page

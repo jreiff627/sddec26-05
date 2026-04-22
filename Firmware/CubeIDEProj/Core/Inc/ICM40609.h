@@ -69,6 +69,13 @@ extern int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 #define FIFO_DATA 0x30
 #define INT_STATUS 0x2D
 
+typedef struct {
+    float biasX;
+    float biasY;
+    float biasZ;
+} GyroBias;
+
+
 //Init Functions
 int ICM40609_checkConnectivity(void);
 int ICM40609_checkChipID(void);
@@ -85,6 +92,7 @@ uint8_t ICM40609_readByte(uint8_t reg);
 int ICM40609_writeByte(uint8_t reg, uint8_t* value);
 int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size);
 int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size);
+void calibrateGyroBias(GyroBias *bias);
 
 //Data Functions
 uint16_t ICM40609_getFIFOCount(void);

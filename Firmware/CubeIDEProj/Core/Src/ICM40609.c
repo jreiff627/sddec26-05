@@ -214,9 +214,9 @@ int ICM40609_accelConfig(void)
 {
 	uint8_t accelConfig = 0;
 
-	//32g and 16kHz
+	//32g and 32kHz
 	accelConfig = ICM40609_readByte(ACC_CONFIG0) & 0x10;
-	accelConfig |= 0x02;
+	accelConfig |= 0x01;
 
     if (ICM40609_writeByte(ACC_CONFIG0, &accelConfig) != 0)
         return -1;
@@ -240,9 +240,9 @@ int ICM40609_gyroConfig(void)
 {
 	uint8_t gyroConfig = 0;
 
-	//2000dps and  16kHz
+	//2000dps and  32kHz
 	gyroConfig = ICM40609_readByte(GYR_CONFIG0) & 0x10;
-	gyroConfig |= 0x02;
+	gyroConfig |= 0x01;
 
     if (ICM40609_writeByte(GYR_CONFIG0, &gyroConfig) != 0)
         return -1;
