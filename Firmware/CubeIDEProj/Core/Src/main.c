@@ -343,64 +343,64 @@ int main(void)
 
   /* USER CODE BEGIN 2 */
 
-//    printf("Scanning I2C bus...");
-//    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-//
-//    HAL_StatusTypeDef result1, result2,result3 ;
-//    uint8_t i;
-//    for (i=1; i<128; i++)
-//    {
-//  	 HAL_Delay(5);
-//      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-//      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
-//      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
-//
-//
-//      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
-//      {
-//          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-//          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-//      }
-//    }
-//    printf("Scan complete.\r\n");
-//
-//    HAL_Delay(500);
-//
-//
-//  uint32_t timeout = 0;
-//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-//
-//  while (timeout < 200)
-//  {
-//      if (BNO055_checkChipID() == 0)
-//      {
-//    	  break;
-//      }
-//      timeout++;
-//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-//      HAL_Delay(100);
-//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-//  }
-//
-//  timeout = 0;
-//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-//
-//  while (timeout < 200)
-//  {
-//      if (BNO055_Quat_Init() == 0)
-//      {
-//    	  break;
-//      }
-//      timeout++;
-//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-//      HAL_Delay(100);
-//      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-//  }
-//
-//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-//
-//  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-//  HAL_Delay(500);
+    printf("Scanning I2C bus...");
+    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+
+    HAL_StatusTypeDef result1, result2,result3 ;
+    uint8_t i;
+    for (i=1; i<128; i++)
+    {
+  	 HAL_Delay(5);
+      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
+      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
+
+
+      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
+      {
+          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+      }
+    }
+    printf("Scan complete.\r\n");
+
+    HAL_Delay(500);
+
+
+  uint32_t timeout = 0;
+  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+
+  while (timeout < 200)
+  {
+      if (BNO055_checkChipID() == 0)
+      {
+    	  break;
+      }
+      timeout++;
+      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+      HAL_Delay(100);
+      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+  }
+
+  timeout = 0;
+  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+
+  while (timeout < 200)
+  {
+      if (BNO055_Quat_Init() == 0)
+      {
+    	  break;
+      }
+      timeout++;
+      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+      HAL_Delay(100);
+      HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+  }
+
+  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+
+  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+  HAL_Delay(500);
 
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
