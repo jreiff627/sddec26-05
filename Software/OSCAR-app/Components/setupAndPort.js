@@ -59,41 +59,79 @@ loader.load(
   (fbx) => {
     droneObject = fbx;
 
-    // Load textures
-    const baseColor = textureLoader.load('../models/textures/Copter_BaseColor.png');
-    const metallic = textureLoader.load('../models/textures/Copter_Metallic.png');
-    const normal = textureLoader.load('../models/textures/Copter_Normal.png');
-    const roughness = textureLoader.load('../models/textures/Copter_Roughness.png');
+    const materials = {
+      pinkLight: new THREE.MeshStandardMaterial({
+        color: 0xFFD7E6,
+        emissive: 0xF8D7E4,
+        emissiveIntensity: 0.25,
+        roughness: 0.35,
+        metalness: 0.12
+      }),
 
+      pinkMedium: new THREE.MeshStandardMaterial({
+        color: 0xFFB3C7,
+        emissive: 0xF6C1D3,
+        emissiveIntensity: 0.28,
+        roughness: 0.32,
+        metalness: 0.14
+      }),
+
+      pinkDark: new THREE.MeshStandardMaterial({
+        color: 0xD99AAE,
+        emissive: 0xE3A4B7,
+        emissiveIntensity: 0.22,
+        roughness: 0.4,
+        metalness: 0.1
+      }),
+
+      white: new THREE.MeshStandardMaterial({
+        color: 0xFFFFFF,
+        emissive: 0xF8F8FF,
+        emissiveIntensity: 0.2,
+        roughness: 0.15,
+        metalness: 0.05
+      }),
+
+      darkFrame: new THREE.MeshStandardMaterial({
+        color: 0x050505,
+        roughness: 0.2,
+        metalness: 0.9
+      })
+    };
+
+    // MESH NAMES //
+    /*WingBot_front_LP
+      Upper_wing_LP
+      propeller_back_LP
+      Engine_LP
+      kr_front_LP
+      WingBot_back_LP
+      kr_back_LP
+      Bottom_wing_LP
+      Bottom_wingD_LP
+      Cam_LP
+      Body_LP
+      connection_LP
+      Design
+      propeller_Front_LP*/
     droneObject.traverse((child) => {
       if (child.isMesh) {
-        // MESH NAMES //
-        /*WingBot_front_LP
-          Upper_wing_LP
-          propeller_back_LP
-          Engine_LP
-          kr_front_LP
-          WingBot_back_LP
-          kr_back_LP
-          Bottom_wing_LP
-          Bottom_wingD_LP
-          Cam_LP
-          Body_LP
-          connection_LP
-          Design
-          propeller_Front_LP*/
-
         const name = child.name.toLowerCase();
 
         if (name.includes('body')) {
-          child.material = new THREE.MeshPhongMaterial({ map: baseColor, shininess: 80 });
-        } else if (name.includes('prop')) {
-          child.material = new THREE.MeshPhongMaterial({ map: metallic, shininess: 40 });
+          child.material = materials.pinkMedium;
         } else if (name.includes('wing')) {
-          child.material = new THREE.MeshPhongMaterial({ map: normal, shininess: 40 });
-        } else if (name.includes('connection')) {
-          child.material = new THREE.MeshPhongMaterial({ map: roughness, shininess: 40 });
+          child.material = materials.pinkLight;
+        } else if (name.includes('propeller') || name.includes('prop')) {
+          child.material = materials.pinkDark;
+        } else if (name.includes('connection') || name.includes('cam') || name.includes('design')) {
+          child.material = materials.white;
+        } else {
+          child.material = materials.darkFrame;
         }
+
+        child.castShadow = true;
+        child.receiveShadow = true;
       }
     });
 
