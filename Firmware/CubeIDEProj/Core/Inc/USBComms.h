@@ -20,10 +20,13 @@
 #include "tusb.h"
 #include "cmsis_os.h"
 #include "main.h"
+#include "ICM40609.h"
+#include "BNO055.h"
+#include "ENS220.h"
 
 
 //Variables/////////////
-
+extern volatile uint8_t resetQuatFlag;
 
 //Structs///////////////
 
@@ -52,6 +55,14 @@ typedef enum
 	e_GetPowerStateBatVolt = 			0x800Bu,
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
+
+	//Setup and  Port Page
+	e_GetSetupPortPageData = 			0x8100u,
+	e_SetAccelCal = 					0x8101u,
+	e_SetGyroCal = 						0x8102u,
+	e_SetMagCal = 						0x8103u,
+	e_SetResetCalToDefault = 			0x8104u,
+
 
 	//Configuration Section - Configuration Page
 	e_GetConfigPageData = 				0x8200u,
@@ -131,6 +142,12 @@ typedef enum
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
+	e_ResGetSetupPortPageData = 		0x5100u,
+	e_ResSetAccelCal = 					0x5101u,
+	e_ResSetGyroCal = 					0x5102u,
+	e_ResSetMagCal = 					0x5103u,
+	e_ResSetResetCalToDefault = 		0x5104u,
+
 	// Configuration Stuff  – Configuration Page 0x52xx series
 	e_ResGetConfigPageData= 		0x5200u,
 	e_ResSetGyroUpdateFreq= 		0x5201u,  //included on get page data
@@ -145,7 +162,6 @@ typedef enum
 	e_ResSetPilotName = 			0x520Au,  //included on get page data
 	e_ResSetDroneName = 			0x520Bu,  //included on get page data
 	e_ResSetGPSEnabled= 			0x520Cu,  //included on get page data
-
 
 	//Motor Section - Motor Page
 	e_ResGetMotorPage = 				0x5400u,
