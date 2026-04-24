@@ -101,8 +101,8 @@ const osThreadAttr_t SendComms_attributes = {
 osThreadId_t StreamQuaternioHandle;
 const osThreadAttr_t StreamQuaternio_attributes = {
   .name = "StreamQuaternio",
-  .stack_size = 512 * 4,
-  .priority = (osPriority_t) osPriorityBelowNormal,
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityNormal1,
 };
 /* Definitions for IdleMotor1 */
 osThreadId_t IdleMotor1Handle;
@@ -186,7 +186,7 @@ osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .name = "ELRS_Comms_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityAboveNormal,
+  .priority = (osPriority_t) osPriorityRealtime,
 };
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
@@ -273,8 +273,8 @@ static void MX_UART8_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
-static void MX_USART2_UART_Init(void);
 static void MX_I2C4_Init(void);
+static void MX_USART2_UART_Init(void);
 static void MX_SPI4_Init(void);
 void StartLEDTask(void *argument);
 void Start_BMI_Task(void *argument);
@@ -350,7 +350,9 @@ int main(void)
   MX_SPI1_Init();
   MX_TIM3_Init();
   MX_USB_OTG_FS_PCD_Init();
+  MX_I2C4_Init();
   MX_USART2_UART_Init();
+  MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
 
 //  //-------Fixme checking connections---------
@@ -1310,9 +1312,6 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11
                           |SPI4_CS_Pin_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPS_NRST_Pin|GPS_LNEn_Pin, GPIO_PIN_RESET);
-
   /*Configure GPIO pins : PE2 PE3 PE10 PE11
                            SPI4_CS_Pin_Pin */
   GPIO_InitStruct.Pin = GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11
@@ -1321,13 +1320,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : GPS_NRST_Pin GPS_LNEn_Pin */
-  GPIO_InitStruct.Pin = GPS_NRST_Pin|GPS_LNEn_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB2 */
   GPIO_InitStruct.Pin = GPIO_PIN_2;
