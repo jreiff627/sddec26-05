@@ -1,0 +1,39 @@
+{
+  "head": {
+    "docType": "2",
+    "editorVersion": "6.5.51",
+    "c_para": {
+      "pre": "U?",
+      "name": "AZ1117CH-3.3TRG1",
+      "package": "SOT-223-3_L6.5-W3.4-P2.30-LS7.0-BR",
+      "Supplier": "LCSC",
+      "Manufacturer": "DIODES(美台)",
+      "Manufacturer Part": "AZ1117CH-3.3TRG1",
+      "Supplier Part": "C92102",
+      "JLCPCB Part Class": "Extended Part"
+    },
+    "x": 400,
+    "y": 300,
+    "importFlag": 0,
+    "c_spiceCmd": null,
+    "puuid": "02ae667aca734971be8a5f58143dd564",
+    "uuid": "c55cd391438f4339a3aec53bd1ecbf3f",
+    "utime": 1732284364,
+    "hasIdFlag": true
+  },
+  "canvas": "CA~1000~1000~#FFFFFF~yes~#CCCCCC~5~1000~1000~line~5~pixel~5~400~300",
+  "shape": [
+    "R~370~270~2~2~60~50~#880000~1~0~none~gge2~0~",
+    "P~show~0~1~400~330~270~gge3~0^^400~330^^M 400 330 v -10~#000000^^1~403~317~270~ADJ/GND~start~~~#000000^^1~399~326~270~1~end~~~#000000^^0~400~323^^0~M 403 320 L 400 317 L 397 320",
+    "P~show~0~2~440~280~0~gge10~0^^440~280^^M 440 280 h -10~#880000^^1~427~283~0~Vout~end~~~#0000FF^^1~436~279~0~2~start~~~#0000FF^^0~433~280^^0~M 430 277 L 427 280 L 430 283",
+    "P~show~4~3~360~280~180~gge19~0^^360~280^^M 360 280 h 10~#880000^^1~373~283~0~Vin~start~~~#0000FF^^1~364~279~0~3~end~~~#0000FF^^0~367~280^^0~M 370 283 L 373 280 L 370 277",
+    "P~show~0~4~440~290~0~gge26~0^^440~290^^M 440 290 h -10~#880000^^1~427~293~0~Vout~end~~~#0000FF^^1~436~289~0~4~start~~~#0000FF^^0~433~290^^0~M 430 287 L 427 290 L 430 293"
+  ],
+  "BBox": {
+    "x": 358.1,
+    "y": 269.6,
+    "width": 83.9,
+    "height": 62.3
+  },
+  "colors": {}
+}
