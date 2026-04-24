@@ -64,10 +64,6 @@ typedef enum
 	e_SetResetCalToDefault = 			0x8104u,
 
 
-	//Configuration Section - Configuration Page
-	e_GetConfigPageData = 				0x8200u,
-
-
 	//Configuration Section - System Configuration
 	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
 
