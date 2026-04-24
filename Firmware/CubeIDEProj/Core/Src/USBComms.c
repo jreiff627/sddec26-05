@@ -797,6 +797,99 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 			
+			// -------------------------------- SETUP AND PORT PAGE START --------------------------------
+			case(e_GetSetupPortPageData):
+			{
+				char i2cStr[128] = "";
+				char spiStr[64] = "";
+				char uartStr[64] = "";
+
+				int first = 1;
+				if (BNO055_checkChipID() == 0) {
+				    strcat(i2cStr, "BNO055");
+				    first = 0;
+				}
+				if (ENS220_checkChipID() == 0) {
+				    if (!first) strcat(i2cStr, ", ");
+					strcat(i2cStr, "ENS220");
+				}
+				if (ICM40609_checkChipID() == 0) {
+				    strcat(spiStr, "ICM40609");
+				}
+				if (ICM40609_checkChipID() == 0) {
+				    strcat(uartStr, "EP1 (420000)");
+				}
+
+				//create the over-arching JSON object
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetupPortPageValues", "Initial Values");
+
+				//create the JSON object that will hold all the data
+				cJSON* SetupPortnJSON = cJSON_CreateObject();
+
+				cJSON* JSONValue = cJSON_CreateNumber(3.3);
+				cJSON* JSONValue2 = cJSON_CreateNumber(10);
+
+				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", i2cStr);
+				cJSON_AddStringToObject(SetupPortnJSON, "SPIPorts", spiStr);
+				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr); // FIXME DUMMY DATA
+				cJSON_AddItemToObject(SetupPortnJSON, "BattVolt", JSONValue); // FIXME DUMMY DATA
+				cJSON_AddItemToObject(SetupPortnJSON, "CurrDrawn", JSONValue2); // FIXME DUMMY DATA
+				cJSON_AddStringToObject(SetupPortnJSON, "FirmwareVersion", "1.0"); // FIXME DUMMY DATA
+
+				//add to over-arching JSON object
+				cJSON_AddItemToObject(ResponseJSON, "SetupPortPageValues", SetupPortnJSON);
+				ResponseCmd = e_ResGetSetupPortPageData;
+				break;
+
+			}
+			case(e_SetAccelCal):
+			{
+				ICM40609_Init();
+				 HAL_Delay(10);
+
+			    resetQuatFlag = 1;
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ResetCalToDefault", "Done");
+				ResponseCmd = e_ResSetResetCalToDefault;
+				break;
+			}
+			case(e_SetGyroCal):
+			{
+				ICM40609_Init();
+				 HAL_Delay(10);
+			    resetQuatFlag = 1;
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ResetCalToDefault", "Done");
+				ResponseCmd = e_ResSetResetCalToDefault;
+				break;
+			}
+			case(e_SetMagCal):
+			{
+			    resetQuatFlag = 1;
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ResetCalToDefault", "Done");
+				ResponseCmd = e_ResSetResetCalToDefault;
+				break;
+			}
+
+
+			case(e_SetResetCalToDefault):
+			{
+			    resetQuatFlag = 1;
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ResetCalToDefault", "Done");
+				ResponseCmd = e_ResSetResetCalToDefault;
+				break;
+			}
+
+			// -------------------------------- SETUP AND PORT PAGE END --------------------------------
+
+
 			case(e_StartQuaternionStream):
 			{
 				CurrentState = e_Streaming;
@@ -996,7 +1089,7 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 	uint32_t TransmissionLength = 0u;
 
 	//clear the transmit buffer before filling
-	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
+	memset(QuaternionTxBuf, 0, sizeof(QuaternionTxBuf));
 
 	//Load the command header for the response
 	QuaternionTxBuf[0] = (uint8_t)(QuaternionCmd >> 8);
