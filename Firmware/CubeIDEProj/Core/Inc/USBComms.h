@@ -53,8 +53,6 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
-	//Configuration Section - Configuration Page
-	e_GetConfigPageData = 				0x8200u,
 
 
 	//Configuration Section - System Configuration
