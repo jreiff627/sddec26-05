@@ -67,6 +67,7 @@ DMA_HandleTypeDef hdma_tim3_ch4;
 
 UART_HandleTypeDef huart8;
 UART_HandleTypeDef huart2;
+DMA_HandleTypeDef hdma_usart2_rx;
 
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
 
@@ -180,7 +181,7 @@ osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .name = "ELRS_Comms_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityRealtime,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
@@ -1120,6 +1121,7 @@ static void MX_DMA_Init(void)
 
   /* DMA controller clock enable */
   __HAL_RCC_DMA1_CLK_ENABLE();
+  __HAL_RCC_DMA2_CLK_ENABLE();
 
   /* DMA interrupt init */
   /* DMA1_Stream0_IRQn interrupt configuration */
@@ -1134,6 +1136,9 @@ static void MX_DMA_Init(void)
   /* DMA1_Stream3_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
+  /* DMA2_Stream0_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn);
 
 }
 
@@ -1647,14 +1652,14 @@ void Start_ELRS_Task(void *argument)
 {
   /* USER CODE BEGIN Start_ELRS_Task */
   /* Infinite loop */
-	//crsf_uart_init(); //DO NOT UNCOMMENT THIS LINE NO MATTER WHAT IT SAYS
+	crsf_uart_init(); //DO NOT UNCOMMENT THIS LINE NO MATTER WHAT IT SAYS
 	extern crsf_channels_t crsf_channels;
 	uint8_t byte;
 	uint16_t throttle = 0, roll = 0, pitch = 0, yaw = 0;
 
 	for(;;)
 	{
-		if (HAL_UART_Receive(&huart2, &byte, 1, 10) == HAL_OK)
+		if (HAL_UART_Receive_DMA(&huart2, &byte, 1) == HAL_OK)
 		{
 			crsf_parse_byte(byte);
 		}
@@ -1668,10 +1673,11 @@ void Start_ELRS_Task(void *argument)
 			pitch    = crsf_channels.ch[1];
 			yaw      = crsf_channels.ch[3];
 
+			throttle = 2 * throttle - 1952;
 			dshot_switch_idle_motors(IDLE_DISABLED);
 			osMessageQueuePut(DShotWrite_QueueHandle, &throttle, 0, 0);
 		}
-			//osDelay(1);
+			osDelay(10);
 	}
   /* USER CODE END Start_ELRS_Task */
 }
