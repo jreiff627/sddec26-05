@@ -53,10 +53,13 @@ let droneObject = null;
 
 const loader = new FBXLoader();
 const textureLoader = new THREE.TextureLoader();
+const originalWarn = console.warn;
+console.warn = () => {}; //Suppresses warnings during loading of FBX
 
 loader.load(
   '../models/droneFinal.fbx',
   (fbx) => {
+    console.warn = originalWarn; //Ignore material warning
     droneObject = fbx;
 
     const materials = {
@@ -148,6 +151,7 @@ loader.load(
   },
   undefined,          // onProgress (can leave undefined)
   (err) => {
+    console.warn = originalWarn; //Restores warnings expect material ones
     console.error('FBX load error:', err);
   }
 );
