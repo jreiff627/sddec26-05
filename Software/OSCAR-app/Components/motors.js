@@ -65,115 +65,115 @@ document.getElementById('masterMotor').addEventListener('input', function () {
 //#endregion
 
 
-//#region Telemtry Graph UI Section
+// //#region Telemtry Graph UI Section
 
-//Line colors and configurations
-const MOTOR_COLORS = ['#3DDC97', '#3B82F6', '#FF9F68', '#c084fc'];
-const MAX_POINTS   = 120;
-const METRIC_CONFIG = {
-  rpm:     { label: 'RPM',  min: 0, max: 10000 },
-  current: { label: 'A',    min: 0, max: 30    },
-  temp:    { label: '°C',   min: 0, max: 120   },
-};
+// //Line colors and configurations
+// const MOTOR_COLORS = ['#3DDC97', '#3B82F6', '#FF9F68', '#c084fc'];
+// const MAX_POINTS   = 120;
+// const METRIC_CONFIG = {
+//   rpm:     { label: 'RPM',  min: 0, max: 10000 },
+//   current: { label: 'A',    min: 0, max: 30    },
+//   temp:    { label: '°C',   min: 0, max: 120   },
+// };
 
-const telemetryData = [
-  Array(MAX_POINTS).fill(0),
-  Array(MAX_POINTS).fill(0),
-  Array(MAX_POINTS).fill(0),
-  Array(MAX_POINTS).fill(0),
-];
+// const telemetryData = [
+//   Array(MAX_POINTS).fill(0),
+//   Array(MAX_POINTS).fill(0),
+//   Array(MAX_POINTS).fill(0),
+//   Array(MAX_POINTS).fill(0),
+// ];
 
-let hasRealData  = false;
-let currentMetric = 'rpm';
+// let hasRealData  = false;
+// let currentMetric = 'rpm';
 
 
-//Graph layout
-const canvas      = document.getElementById('telemetryCanvas');
-const ctx         = canvas.getContext('2d');
-const overlay     = document.getElementById('telemetryOverlay');
-const liveEl      = document.getElementById('liveIndicator');
-const liveLabel   = liveEl.querySelector('.live-label');
-const yAxisEl     = document.getElementById('yAxis');
-const metricSel   = document.getElementById('telemetryMetric');
-const resetBtn    = document.getElementById('telemetryResetBtn');
+// //Graph layout
+// const canvas      = document.getElementById('telemetryCanvas');
+// const ctx         = canvas.getContext('2d');
+// const overlay     = document.getElementById('telemetryOverlay');
+// const liveEl      = document.getElementById('liveIndicator');
+// const liveLabel   = liveEl.querySelector('.live-label');
+// const yAxisEl     = document.getElementById('yAxis');
+// const metricSel   = document.getElementById('telemetryMetric');
+// const resetBtn    = document.getElementById('telemetryResetBtn');
 
-/**
- * Allows for auto resizing depending on screen size
- */
-function resizeCanvas() {
-  const rect = canvas.getBoundingClientRect();
-  canvas.width  = rect.width  * devicePixelRatio;
-  canvas.height = rect.height * devicePixelRatio;
-  ctx.scale(devicePixelRatio, devicePixelRatio);
-}
+// /**
+//  * Allows for auto resizing depending on screen size
+//  */
+// function resizeCanvas() {
+//   const rect = canvas.getBoundingClientRect();
+//   canvas.width  = rect.width  * devicePixelRatio;
+//   canvas.height = rect.height * devicePixelRatio;
+//   ctx.scale(devicePixelRatio, devicePixelRatio);
+// }
 
-/**
- * Builds the Y axis
- */
-function buildYAxis() {
-  const cfg   = METRIC_CONFIG[currentMetric];
-  const ticks = 5;
-  yAxisEl.innerHTML = '';
+// /**
+//  * Builds the Y axis
+//  */
+// function buildYAxis() {
+//   const cfg   = METRIC_CONFIG[currentMetric];
+//   const ticks = 5;
+//   yAxisEl.innerHTML = '';
 
-  //Configures ticks on y axis
-  for (let i = ticks; i >= 0; i--) {
-    const val  = Math.round(cfg.min + (cfg.max - cfg.min) * (i / ticks));
-    const span = document.createElement('span');
-    span.textContent = val;
-    yAxisEl.appendChild(span);
-  }
-}
+//   //Configures ticks on y axis
+//   for (let i = ticks; i >= 0; i--) {
+//     const val  = Math.round(cfg.min + (cfg.max - cfg.min) * (i / ticks));
+//     const span = document.createElement('span');
+//     span.textContent = val;
+//     yAxisEl.appendChild(span);
+//   }
+// }
 
-/**
- * Draws the actual chart
- */
-function drawChart() {
-  const cfg    = METRIC_CONFIG[currentMetric];
-  const W      = canvas.getBoundingClientRect().width;
-  const H      = canvas.getBoundingClientRect().height;
-  const points = MAX_POINTS;
+// /**
+//  * Draws the actual chart
+//  */
+// function drawChart() {
+//   const cfg    = METRIC_CONFIG[currentMetric];
+//   const W      = canvas.getBoundingClientRect().width;
+//   const H      = canvas.getBoundingClientRect().height;
+//   const points = MAX_POINTS;
 
-  ctx.clearRect(0, 0, W, H);
+//   ctx.clearRect(0, 0, W, H);
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-  ctx.lineWidth   = 1;
-  const gridLines = 5;
-  for (let i = 0; i <= gridLines; i++) {
-    const y = H * (i / gridLines);
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-    ctx.stroke();
-  }
+//   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+//   ctx.lineWidth   = 1;
+//   const gridLines = 5;
+//   for (let i = 0; i <= gridLines; i++) {
+//     const y = H * (i / gridLines);
+//     ctx.beginPath();
+//     ctx.moveTo(0, y);
+//     ctx.lineTo(W, y);
+//     ctx.stroke();
+//   }
 
-  //Will eventually populate data here. Pretty sure we need data
-    //streaming for this to show actually useful information
-  telemetryData.forEach((data, motorIdx) => {
-    ctx.strokeStyle = MOTOR_COLORS[motorIdx];
-    ctx.lineWidth   = 1.5;
-    ctx.beginPath();
+//   //Will eventually populate data here. Pretty sure we need data
+//     //streaming for this to show actually useful information
+//   telemetryData.forEach((data, motorIdx) => {
+//     ctx.strokeStyle = MOTOR_COLORS[motorIdx];
+//     ctx.lineWidth   = 1.5;
+//     ctx.beginPath();
 
-    data.forEach((val, i) => {
-      const x = (i / (points - 1)) * W;
-      const y = H - ((val - cfg.min) / (cfg.max - cfg.min)) * H;
-      if (i === 0) ctx.moveTo(x, y);
-      else         ctx.lineTo(x, y);
-    });
+//     data.forEach((val, i) => {
+//       const x = (i / (points - 1)) * W;
+//       const y = H - ((val - cfg.min) / (cfg.max - cfg.min)) * H;
+//       if (i === 0) ctx.moveTo(x, y);
+//       else         ctx.lineTo(x, y);
+//     });
 
-    ctx.stroke();
-  });
-}
+//     ctx.stroke();
+//   });
+// }
 
-/**
- * Sets up canvas
- */
-function tick() {
-  resizeCanvas();
-  drawChart();
-  requestAnimationFrame(tick);
-}
+// /**
+//  * Sets up canvas
+//  */
+// function tick() {
+//   resizeCanvas();
+//   drawChart();
+//   requestAnimationFrame(tick);
+// }
 
-//#endregion
+// //#endregion
 
 
 /* --------------Backend Connection Functionalities--------------*/
@@ -204,23 +204,23 @@ window.pushTelemetry = function(packet) {
   }
 };
 
-//Re-build the Y-axis scale when the user switches the displayed metric
-metricSel.addEventListener('change', () => {
-  currentMetric = metricSel.value;
-  buildYAxis();
-});
+// //Re-build the Y-axis scale when the user switches the displayed metric
+// metricSel.addEventListener('change', () => {
+//   currentMetric = metricSel.value;
+//   buildYAxis();
+// });
 
-//Clear all channel buffers and return char to its not data waiting state
-resetBtn.addEventListener('click', () => {
-  telemetryData.forEach((arr, i) => { telemetryData[i] = Array(MAX_POINTS).fill(0); });
-  hasRealData = false;
-  overlay.classList.remove('hidden');
-  liveEl.classList.remove('active');
-  liveLabel.textContent = 'NO DATA';
-});
+// //Clear all channel buffers and return char to its not data waiting state
+// resetBtn.addEventListener('click', () => {
+//   telemetryData.forEach((arr, i) => { telemetryData[i] = Array(MAX_POINTS).fill(0); });
+//   hasRealData = false;
+//   overlay.classList.remove('hidden');
+//   liveEl.classList.remove('active');
+//   liveLabel.textContent = 'NO DATA';
+// });
 
-buildYAxis();
-requestAnimationFrame(tick);
+// buildYAxis();
+// requestAnimationFrame(tick);
 
 /**
  * Writes telemtry value into every DOM element that declares a 
