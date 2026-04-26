@@ -82,6 +82,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
+
 	//Receiving and Storing Data Helpers
 	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
 
@@ -93,8 +94,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-//	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-//	 {
+	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	 {
 
 		switch(cmd)
 		{
@@ -805,10 +806,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char uartStr[64] = "";
 
 				int first = 1;
-				if (BNO055_checkChipID() == 0) {
-				    strcat(i2cStr, "BNO055");
-				    first = 0;
-				}
+//				if (BNO055_checkChipID() == 0) {
+//				    strcat(i2cStr, "BNO055");
+//				    first = 0;
+//				}
 				if (ENS220_checkChipID() == 0) {
 				    if (!first) strcat(i2cStr, ", ");
 					strcat(i2cStr, "ENS220");
@@ -827,14 +828,14 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				//create the JSON object that will hold all the data
 				cJSON* SetupPortnJSON = cJSON_CreateObject();
 
-				cJSON* JSONValue = cJSON_CreateNumber(3.3);
-				cJSON* JSONValue2 = cJSON_CreateNumber(10);
+//				cJSON* JSONValue = cJSON_CreateNumber(3.3);
+//				cJSON* JSONValue2 = cJSON_CreateNumber(10);
 
 				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", i2cStr);
 				cJSON_AddStringToObject(SetupPortnJSON, "SPIPorts", spiStr);
 				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr); // FIXME DUMMY DATA
-				cJSON_AddItemToObject(SetupPortnJSON, "BattVolt", JSONValue); // FIXME DUMMY DATA
-				cJSON_AddItemToObject(SetupPortnJSON, "CurrDrawn", JSONValue2); // FIXME DUMMY DATA
+				//cJSON_AddItemToObject(SetupPortnJSON, "BattVolt", JSONValue); // FIXME DUMMY DATA
+				//cJSON_AddItemToObject(SetupPortnJSON, "CurrDrawn", JSONValue2); // FIXME DUMMY DATA
 				cJSON_AddStringToObject(SetupPortnJSON, "FirmwareVersion", "1.0"); // FIXME DUMMY DATA
 
 				//add to over-arching JSON object
@@ -919,11 +920,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-//	 }
-//	else
-//	{
-//		ResponseCmd = e_CRCFailure;
-//	}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
+	}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -995,8 +996,8 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-//	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-//	{
+	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	{
 
 		switch(cmd)
 		{
@@ -1020,11 +1021,11 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 		}
 
-//	}
-//	else
-//	{
-//		ResponseCmd = e_CRCFailure;
-//	}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
+	}
 
 	//clear the transmit buffer before filling
 	memset(QuaternionTxBuf, 0, sizeof(TxBuf));

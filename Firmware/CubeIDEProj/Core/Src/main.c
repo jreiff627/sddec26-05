@@ -83,13 +83,6 @@ const osThreadAttr_t LEDTask1_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
-/* Definitions for BMI_Task */
-osThreadId_t BMI_TaskHandle;
-const osThreadAttr_t BMI_Task_attributes = {
-  .name = "BMI_Task",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
 /* Definitions for SendComms */
 osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
@@ -101,7 +94,7 @@ const osThreadAttr_t SendComms_attributes = {
 osThreadId_t StreamQuaternioHandle;
 const osThreadAttr_t StreamQuaternio_attributes = {
   .name = "StreamQuaternio",
-  .stack_size = 256 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
 /* Definitions for IdleMotor1 */
@@ -186,7 +179,7 @@ osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .name = "ELRS_Comms_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityRealtime,
+  .priority = (osPriority_t) osPriorityNormal1,
 };
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
@@ -277,7 +270,6 @@ static void MX_I2C4_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_SPI4_Init(void);
 void StartLEDTask(void *argument);
-void Start_BMI_Task(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
 void EnterIdleMotor1(void *argument);
@@ -354,7 +346,7 @@ int main(void)
   MX_USART2_UART_Init();
   MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
-
+  //MX_USB_OTG_FS_PCD_Init();
 //  //-------Fixme checking connections---------
 //  uint8_t tx_data = 0xAB;
 //  uint8_t rx_data = 0x00;
@@ -376,8 +368,8 @@ int main(void)
 //	    crsf_poll_test();
 //  }
 
-  MX_I2C4_Init();
-  MX_SPI4_Init();
+ // MX_I2C4_Init();
+ // MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
 
 
@@ -404,16 +396,16 @@ int main(void)
 //    }
 //    printf("Scan complete.\r\n");
 
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
+ // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+ // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
 
 
   if (ICM40609_checkChipID() != 0){
-	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+	 // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
   }
 
   if (ICM40609_Init() != 0){
-	 HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+	// HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
   }
 
   HAL_Delay(100);
@@ -514,9 +506,6 @@ int main(void)
   /* Create the thread(s) */
   /* creation of LEDTask1 */
   LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
-
-  /* creation of BMI_Task */
-  BMI_TaskHandle = osThreadNew(Start_BMI_Task, NULL, &BMI_Task_attributes);
 
   /* creation of SendComms */
   SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
@@ -1360,40 +1349,14 @@ void StartLEDTask(void *argument)
 
   for(;;)
   {
-	  //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 	  osDelay(1000);
-	  //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+	  HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
 	  osDelay(1000);
 
 
   }
   /* USER CODE END 5 */
-}
-
-/* USER CODE BEGIN Header_Start_BMI_Task */
-/**
-* @brief Function implementing the BMI_Task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_Start_BMI_Task */
-void Start_BMI_Task(void *argument)
-{
-  /* USER CODE BEGIN Start_BMI_Task */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  osDelay(100);
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
-//	osDelay(1000);
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
-//	osDelay(1000);
-	//BMI323_readAll();
-	//HAL_Delay(100);
-    //osDelay(100);
-  }
-  /* USER CODE END Start_BMI_Task */
 }
 
 /* USER CODE BEGIN Header_Start_Send_Comms */
@@ -1413,6 +1376,7 @@ void Start_Send_Comms(void *argument)
 	.speed = TUSB_SPEED_AUTO
   };
 
+  //MX_USB_OTG_FS_PCD_Init();
   tusb_init(0, &dev_init);
   for(;;)
   {
@@ -1461,7 +1425,7 @@ void Start_StreamQuaternion(void *argument)
     		break;
     	}
 
-        HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+        //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 
     	//Create the overall JSON object
     	ResponseJSON = cJSON_CreateObject();
@@ -1543,7 +1507,7 @@ void Start_StreamQuaternion(void *argument)
 
 		//Send the Quaternion values over COM port 2
 		USBComms_SendQuaterions(ResponseJSON);
-        HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+        //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
 		osDelay(60); //can not be less than 20 (found in testing)
     }
   }
@@ -1857,6 +1821,7 @@ void Start_ELRS_Task(void *argument)
 
 	for(;;)
 	{
+		HAL_GPIO_TogglePin(GPIOE, GPIO_PIN_3);
 		if (HAL_UART_Receive_DMA(&huart2, &byte, 1) == HAL_OK)
 		{
 			crsf_parse_byte(byte);
@@ -1911,7 +1876,7 @@ void MPU_Config(void)
 
 /**
   * @brief  Period elapsed callback in non blocking mode
-  * @note   This function is called  when TIM6 interrupt took place, inside
+  * @note   This function is called  when TIM8 interrupt took place, inside
   * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
   * a global variable "uwTick" used as application time base.
   * @param  htim : TIM handle
@@ -1922,7 +1887,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   /* USER CODE BEGIN Callback 0 */
 
   /* USER CODE END Callback 0 */
-  if (htim->Instance == TIM6)
+  if (htim->Instance == TIM8)
   {
     HAL_IncTick();
   }
