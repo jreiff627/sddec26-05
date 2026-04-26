@@ -9,7 +9,7 @@
 #ifndef REVISION_H_
 #define REVISION_H_
 
-#define REVISION 0.1
+#define REVISION 0.2
 
 
 #endif /* REVISION_H_ */
