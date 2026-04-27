@@ -23,6 +23,7 @@
 #include "ICM40609.h"
 #include "BNO055.h"
 #include "ENS220.h"
+#include "Revision.h"
 
 
 //Variables/////////////
@@ -55,6 +56,8 @@ typedef enum
 	e_GetPowerStateBatVolt = 			0x800Bu,
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
+
+	e_GetFirmwareVersion = 				0x800Eu,
 
 	//Setup and  Port Page
 	e_GetSetupPortPageData = 			0x8100u,
@@ -137,6 +140,8 @@ typedef enum
 	e_ResGetPowerStateBatVolt = 		0x500Bu,
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
+
+	e_ResFirmwareVersion = 				0x500Eu,
 
 	e_ResGetSetupPortPageData = 		0x5100u,
 	e_ResSetAccelCal = 					0x5101u,

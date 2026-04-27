@@ -11,6 +11,7 @@
 
 #include "USBComms.h"
 
+
 //defines/////////////
 #define SIZE_OF_COMMAND_IN_BYTES 2
 #define SIZE_OF_CRC_IN_BYTES 2
@@ -104,6 +105,16 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
 				ResponseCmd = e_ResGetConnection;
+				break;
+			}
+
+			case(e_GetFirmwareVersion):
+			{
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Firmware", "Version");
+				cJSON* JSONValue = cJSON_CreateNumber(REVISION);
+				cJSON_AddItemToObject(ResponseJSON, "VersionNumber", JSONValue);
+				ResponseCmd = e_ResFirmwareVersion;
 				break;
 			}
 
