@@ -396,7 +396,7 @@ async function sendUpdate(element) {
     }
 
     if((command === "motorIdle" || command === "SetMotorIdle") && element.type !== "checkbox"){
-      newValue = String(Number(newValue) / 100);
+      newValue = String(Number(newValue));
     }
 
     console.log("Sending command:", command, "value:", newValue);
