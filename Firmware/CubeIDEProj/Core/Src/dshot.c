@@ -605,6 +605,8 @@ static uint16_t dshot_prepare_packet(uint16_t value)
 	// if the value sent is less than the minimum throttle value, set to the min throttle value
 	else if (value < DSHOT_MIN_THROTTLE)
 	{
+		// TODO
+		// Do we want the minimum value to actually be the idle value?
 		value = DSHOT_MIN_THROTTLE;
 	}
 
