@@ -11,6 +11,7 @@
 
 #include "USBComms.h"
 
+
 //defines/////////////
 #define SIZE_OF_COMMAND_IN_BYTES 2
 #define SIZE_OF_CRC_IN_BYTES 2
@@ -86,16 +87,16 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	//Receiving and Storing Data Helpers
 	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
 
-	char payload[payloadLen]; //FIXME init the payload receive
-	for(int i = 0; i < payloadLen; i++){
+	char payload[1];//payloadLen]; //FIXME init the payload receive
+//	for(int i = 0; i < payloadLen; i++){
+//
+//		payload[i] = RxBuf[6 + i];
+//	}
 
-		payload[i] = RxBuf[6 + i];
-	}
+	//CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
-
-	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	 {
+//	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+//	 {
 
 		switch(cmd)
 		{
@@ -789,11 +790,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+//	}
+//	else
+//	{
+//		ResponseCmd = e_CRCFailure;
+//	}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -863,10 +864,10 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
-	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
-
-	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	{
+//	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+//
+//	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+//	{
 
 		switch(cmd)
 		{
@@ -890,11 +891,11 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 		}
 
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+//	}
+//	else
+//	{
+//		ResponseCmd = e_CRCFailure;
+//	}
 
 	//clear the transmit buffer before filling
 	memset(QuaternionTxBuf, 0, sizeof(TxBuf));

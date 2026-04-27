@@ -25,6 +25,7 @@
 #include "ENS220.h"
 #include "MMC5983MA.h"
 #include "droneInfo.h"
+#include "Revision.h"
 
 
 //Variables/////////////
@@ -64,7 +65,6 @@ typedef enum
 	e_SetGyroCal = 						0x8102u,
 	e_SetMagCal = 						0x8103u,
 	e_SetResetCalToDefault = 			0x8104u,
-
 
 	//Configuration Section - System Configuration
 	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
