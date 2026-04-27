@@ -31,6 +31,10 @@ static idle_enabled_e idle_motor_one_enabled;
 static idle_enabled_e idle_motor_two_enabled;
 static idle_enabled_e idle_motor_three_enabled;
 static idle_enabled_e idle_motor_four_enabled;
+static USB_motor_enabled_e usb_motor_one_enabled;
+static USB_motor_enabled_e usb_motor_two_enabled;
+static USB_motor_enabled_e usb_motor_three_enabled;
+static USB_motor_enabled_e usb_motor_four_enabled;
 
 /* Static functions */
 // dshot init
@@ -78,6 +82,10 @@ void dshot_init(dshot_type_e dshot_type)
 	idle_motor_two_enabled = IDLE_DISABLED;
 	idle_motor_three_enabled = IDLE_DISABLED;
 	idle_motor_four_enabled = IDLE_DISABLED;
+	usb_motor_one_enabled = USB_MTR_DISABLED;
+	usb_motor_two_enabled = USB_MTR_DISABLED;
+	usb_motor_three_enabled = USB_MTR_DISABLED;
+	usb_motor_four_enabled = USB_MTR_DISABLED;
 	is_armed = false;
 
 	dshot_set_timer(dshot_type);
@@ -303,6 +311,9 @@ void dshot_switch_idle_motors(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motors(USB_MTR_DISABLED);
+
 		if (idle_motor_one_enabled == IDLE_DISABLED)
 		{
 			idle_motor_one_enabled = enabled;
@@ -338,6 +349,8 @@ void dshot_switch_idle_motor_one(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_one_enabled == IDLE_DISABLED)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motor_one(USB_MTR_DISABLED);
 		idle_motor_one_enabled = enabled;
 		osSemaphoreRelease(IdleMotor1SemHandle);
 	}
@@ -352,6 +365,8 @@ void dshot_switch_idle_motor_two(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_two_enabled == IDLE_DISABLED)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motor_two(USB_MTR_DISABLED);
 		idle_motor_two_enabled = enabled;
 		osSemaphoreRelease(IdleMotor2SemHandle);
 	}
@@ -366,6 +381,8 @@ void dshot_switch_idle_motor_three(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_three_enabled == IDLE_DISABLED)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motor_three(USB_MTR_DISABLED);
 		idle_motor_three_enabled = enabled;
 		osSemaphoreRelease(IdleMotor3SemHandle);
 	}
@@ -380,6 +397,8 @@ void dshot_switch_idle_motor_four(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_four_enabled == IDLE_DISABLED)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motor_four(USB_MTR_DISABLED);
 		idle_motor_four_enabled = enabled;
 		osSemaphoreRelease(IdleMotor4SemHandle);
 	}
@@ -387,6 +406,34 @@ void dshot_switch_idle_motor_four(idle_enabled_e enabled)
 	{
 		idle_motor_four_enabled = enabled;
 	}
+}
+
+void dshot_switch_usb_motors(USB_motor_enabled_e enabled)
+{
+	usb_motor_one_enabled = enabled;
+	usb_motor_two_enabled = enabled;
+	usb_motor_three_enabled = enabled;
+	usb_motor_four_enabled = enabled;
+}
+
+void dshot_switch_usb_motor_one(USB_motor_enabled_e enabled)
+{
+	usb_motor_one_enabled = enabled;
+}
+
+void dshot_switch_usb_motor_two(USB_motor_enabled_e enabled)
+{
+	usb_motor_two_enabled = enabled;
+}
+
+void dshot_switch_usb_motor_three(USB_motor_enabled_e enabled)
+{
+	usb_motor_three_enabled = enabled;
+}
+
+void dshot_switch_usb_motor_four(USB_motor_enabled_e enabled)
+{
+	usb_motor_four_enabled = enabled;
 }
 
 void switch_motor_stop_enabled(motor_stop_enabled_e enabled)
@@ -492,6 +539,39 @@ idle_enabled_e dshot_get_idle_motor_three_enabled()
 idle_enabled_e dshot_get_idle_motor_four_enabled()
 {
 	return idle_motor_four_enabled;
+}
+
+
+USB_motor_enabled_e dshot_get_usb_motors_enabled()
+{
+	if ((usb_motor_one_enabled && usb_motor_two_enabled && usb_motor_three_enabled && usb_motor_four_enabled) == USB_MTR_DISABLED)
+	{
+		return USB_MTR_DISABLED;
+	}
+	else
+	{
+		return USB_MTR_ENABLED;
+	}
+}
+
+USB_motor_enabled_e dshot_get_usb_motor_one_enabled()
+{
+	return usb_motor_one_enabled;
+}
+
+USB_motor_enabled_e dshot_get_usb_motor_two_enabled()
+{
+	return usb_motor_two_enabled;
+}
+
+USB_motor_enabled_e dshot_get_usb_motor_three_enabled()
+{
+	return usb_motor_three_enabled;
+}
+
+USB_motor_enabled_e dshot_get_usb_motor_four_enabled()
+{
+	return usb_motor_four_enabled;
 }
 
 

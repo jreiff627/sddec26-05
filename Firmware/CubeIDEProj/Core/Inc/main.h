@@ -66,10 +66,6 @@ extern osSemaphoreId_t ZeroThrottleSemHandle;
 extern osSemaphoreId_t QuaternioSemHandle;
 
 extern osMessageQueueId_t DShotWrite_QueueHandle;
-extern osMessageQueueId_t DShotMotor1_QueueHandle;
-extern osMessageQueueId_t DShotMotor2_QueueHandle;
-extern osMessageQueueId_t DShotMotor3_QueueHandle;
-extern osMessageQueueId_t DShotMotor4_QueueHandle;
 
 extern osMutexId_t DShotWrite_MutexHandle;
 /* USER CODE END EFP */

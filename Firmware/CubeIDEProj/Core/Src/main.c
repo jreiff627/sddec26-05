@@ -146,34 +146,6 @@ const osThreadAttr_t DShotWrite_Task_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-/* Definitions for DSWriteMotor1 */
-osThreadId_t DSWriteMotor1Handle;
-const osThreadAttr_t DSWriteMotor1_attributes = {
-  .name = "DSWriteMotor1",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for DSWriteMotor2 */
-osThreadId_t DSWriteMotor2Handle;
-const osThreadAttr_t DSWriteMotor2_attributes = {
-  .name = "DSWriteMotor2",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for DSWriteMotor3 */
-osThreadId_t DSWriteMotor3Handle;
-const osThreadAttr_t DSWriteMotor3_attributes = {
-  .name = "DSWriteMotor3",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for DSWriteMotor4 */
-osThreadId_t DSWriteMotor4Handle;
-const osThreadAttr_t DSWriteMotor4_attributes = {
-  .name = "DSWriteMotor4",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
 /* Definitions for ELRS_Comms_Task */
 osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
@@ -279,10 +251,6 @@ void EnterIdleMotor4(void *argument);
 void EnterArmTask(void *argument);
 void EnterZeroThrottle(void *argument);
 void EnterDShotWrite_Task(void *argument);
-void EnterWriteMotor1(void *argument);
-void EnterWriteMotor2(void *argument);
-void EnterWriteMotor3(void *argument);
-void EnterWriteMotor4(void *argument);
 void Start_ELRS_Task(void *argument);
 
 /* USER CODE BEGIN PFP */
@@ -474,18 +442,6 @@ int main(void)
   /* creation of DShotWrite_Queue */
   DShotWrite_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotWrite_Queue_attributes);
 
-  /* creation of DShotMotor1_Queue */
-  DShotMotor1_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor1_Queue_attributes);
-
-  /* creation of DShotMotor2_Queue */
-  DShotMotor2_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor2_Queue_attributes);
-
-  /* creation of DShotMotor3_Queue */
-  DShotMotor3_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor3_Queue_attributes);
-
-  /* creation of DShotMotor4_Queue */
-  DShotMotor4_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor4_Queue_attributes);
-
   /* USER CODE BEGIN RTOS_QUEUES */
   /* creation of DShot Write Queue */
  // DShotWrite_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWrite_Queue_attributes);
@@ -533,18 +489,6 @@ int main(void)
 
   /* creation of DShotWrite_Task */
   DShotWrite_TaskHandle = osThreadNew(EnterDShotWrite_Task, NULL, &DShotWrite_Task_attributes);
-
-  /* creation of DSWriteMotor1 */
-  DSWriteMotor1Handle = osThreadNew(EnterWriteMotor1, NULL, &DSWriteMotor1_attributes);
-
-  /* creation of DSWriteMotor2 */
-  DSWriteMotor2Handle = osThreadNew(EnterWriteMotor2, NULL, &DSWriteMotor2_attributes);
-
-  /* creation of DSWriteMotor3 */
-  DSWriteMotor3Handle = osThreadNew(EnterWriteMotor3, NULL, &DSWriteMotor3_attributes);
-
-  /* creation of DSWriteMotor4 */
-  DSWriteMotor4Handle = osThreadNew(EnterWriteMotor4, NULL, &DSWriteMotor4_attributes);
 
   /* creation of ELRS_Comms_Task */
   ELRS_Comms_TaskHandle = osThreadNew(Start_ELRS_Task, NULL, &ELRS_Comms_Task_attributes);
@@ -1534,7 +1478,7 @@ void EnterIdleMotor1(void *argument)
 	  	  {
 	  		  // if idle disabled, don't idle the motors
 	  		  // if the drone isn't armed, don't idle the motors
-	  		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
+	  		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED || dshot_get_armed() == false)
 	  		  {
 	  			  break;
 	  		  }
@@ -1567,7 +1511,7 @@ void EnterIdleMotor2(void *argument)
 		  {
 			  // if idle disabled, don't idle the motors
 			  // if the drone isn't armed, don't idle the motors
-			  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
+			  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED || dshot_get_armed() == false)
 			  {
 				  break;
 			  }
@@ -1599,7 +1543,7 @@ void EnterIdleMotor3(void *argument)
 	  {
 		  // if idle disabled, don't idle the motors
 		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
+		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED || dshot_get_armed() == false)
 		  {
 			  break;
 		  }
@@ -1633,7 +1577,7 @@ void EnterIdleMotor4(void *argument)
 	  {
 		  // if idle disabled, don't idle the motors
 		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
+		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED || dshot_get_armed() == false)
 		  {
 			  break;
 		  }
@@ -1704,103 +1648,51 @@ void EnterDShotWrite_Task(void *argument)
 	  uint16_t throttle_value;
 	  osMessageQueueGet(DShotWrite_QueueHandle, &throttle_value, NULL, osWaitForever);
 	  uint16_t throttle[] = {throttle_value, throttle_value, throttle_value, throttle_value};
-	  dshot_write(throttle);
-	  osDelay(10); //temporary
+
+	  if (dshot_get_usb_motor_one_enabled())
+	  {
+		  while(dshot_get_usb_motor_one_enabled() == USB_MTR_ENABLED)
+		  {
+			  dshot_write_motor_one(throttle_value);
+			  osDelay(10);
+		  }
+	  }
+
+	  if (dshot_get_usb_motor_two_enabled())
+	  {
+		  while(dshot_get_usb_motor_two_enabled() == USB_MTR_ENABLED)
+		  {
+			  dshot_write_motor_two(throttle_value);
+			  osDelay(10);
+		  }
+	  }
+
+	  if (dshot_get_usb_motor_three_enabled())
+	  {
+		  while(dshot_get_usb_motor_three_enabled() == USB_MTR_ENABLED)
+		  {
+			  dshot_write_motor_three(throttle_value);
+			  osDelay(10);
+		  }
+	  }
+
+	  if (dshot_get_usb_motor_four_enabled())
+	  {
+		  while(dshot_get_usb_motor_four_enabled() == USB_MTR_ENABLED)
+		  {
+			  dshot_write_motor_four(throttle_value);
+			  osDelay(10);
+		  }
+	  }
+
+	  if(dshot_get_usb_motors_enabled() == USB_MTR_DISABLED)
+	  {
+		  dshot_write(throttle);
+		  osDelay(10); //temporary
+	  }
 
   }
   /* USER CODE END EnterDShotWrite_Task */
-}
-
-/* USER CODE BEGIN Header_EnterWriteMotor1 */
-/**
-* @brief Function implementing the DSWriteMotor1 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterWriteMotor1 */
-void EnterWriteMotor1(void *argument)
-{
-  /* USER CODE BEGIN EnterWriteMotor1 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  // write to the motor 1
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotMotor1_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_one(throttle_value);
-
-  }
-  /* USER CODE END EnterWriteMotor1 */
-}
-
-/* USER CODE BEGIN Header_EnterWriteMotor2 */
-/**
-* @brief Function implementing the DSWriteMotor2 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterWriteMotor2 */
-void EnterWriteMotor2(void *argument)
-{
-  /* USER CODE BEGIN EnterWriteMotor2 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  // write to the motor 2
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotMotor2_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_two(throttle_value);
-
-  }
-  /* USER CODE END EnterWriteMotor2 */
-}
-
-/* USER CODE BEGIN Header_EnterWriteMotor3 */
-/**
-* @brief Function implementing the DSWriteMotor3 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterWriteMotor3 */
-void EnterWriteMotor3(void *argument)
-{
-  /* USER CODE BEGIN EnterWriteMotor3 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  // write to the motor 3
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotMotor3_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_three(throttle_value);
-
-  }
-  /* USER CODE END EnterWriteMotor3 */
-}
-
-/* USER CODE BEGIN Header_EnterWriteMotor4 */
-/**
-* @brief Function implementing the DSWriteMotor4 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterWriteMotor4 */
-void EnterWriteMotor4(void *argument)
-{
-  /* USER CODE BEGIN EnterWriteMotor4 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  // write to the motor 4
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotMotor4_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_four(throttle_value);
-
-  }
-  /* USER CODE END EnterWriteMotor4 */
 }
 
 /* USER CODE BEGIN Header_Start_ELRS_Task */
