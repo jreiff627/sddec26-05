@@ -255,11 +255,11 @@ void switch_motor_direction()
 
 }
 
-void dshot_set_idle_motor_value(uint16_t idle_percentage)
+void dshot_set_idle_motor_value(float idle_percentage)
 {
 	// TODO
 	// might need to be rounded to a whole number
-	uint16_t idle_value = (((float)idle_percentage / 100.0) * 2000.0) + 48;
+	uint16_t idle_value = ((idle_percentage / 100.0) * 2000.0) + 48;
 
 	// if the value sent is greater than the max throttle value, set to the max throttle value
 	if (idle_value > DSHOT_MAX_THROTTLE)
@@ -452,7 +452,7 @@ uint16_t dshot_get_motor_four_throttle_value()
 	return motor_four_throttle_value;
 }
 
-uint32_t dshot_get_idle_percentage()
+float dshot_get_idle_percentage()
 {
 	if (idle_throttle_value == 48)
 	{
@@ -464,7 +464,7 @@ uint32_t dshot_get_idle_percentage()
 	}
 }
 
-uint32_t dshot_get_idle_motor_value()
+uint16_t dshot_get_idle_motor_value()
 {
 	return idle_throttle_value;
 }
@@ -596,6 +596,19 @@ static void dshot_start_pwm()
 static uint16_t dshot_prepare_packet(uint16_t value)
 {
 	uint16_t packet;
+
+	// if the value sent is greater than the max throttle value, set to the max throttle value
+	if (value > DSHOT_MAX_THROTTLE)
+	{
+		value = DSHOT_MAX_THROTTLE;
+	}
+	// if the value sent is less than the minimum throttle value, set to the min throttle value
+	else if (value < DSHOT_MIN_THROTTLE)
+	{
+		// TODO
+		// Do we want the minimum value to actually be the idle value?
+		value = DSHOT_MIN_THROTTLE;
+	}
 
 	packet = (value << 1) | (telemetry_enabled);
 

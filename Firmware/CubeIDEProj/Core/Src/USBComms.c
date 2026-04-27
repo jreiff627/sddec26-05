@@ -87,7 +87,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
 
 	char payload[payloadLen]; //FIXME init the payload receive
-	for(int i= 0; i < payloadLen; i++){
+	for(int i = 0; i < payloadLen; i++){
 
 		payload[i] = RxBuf[6 + i];
 	}
@@ -462,6 +462,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			//------------------------------- END CONFIGURATION PAGES -------------------------------
 
+			//------------------------------- START MOTOR PAGES -------------------------------------
 			case(e_GetMotorPage):
 			{
 				ResponseJSON = cJSON_CreateObject();
@@ -537,8 +538,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case(e_SetDShotSpeed):
 			{
 				// Set the DShot speed that updates the max PID loop frequency
-				uint8_t* data = &Buf[6];
-				dshot_type_e DShotSpeed = (dshot_type_e)data[0];
+				int data = atoi(payload);
+				dshot_type_e DShotSpeed = (dshot_type_e)data;
 				dshot_set_type(DShotSpeed);
 
 				ResponseJSON = cJSON_CreateObject();
@@ -589,10 +590,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case(e_SetMotorIdleValue):
 			{
-				// Get the throttle value sent from software from the buffer, and set it as the idle throttle value
-				uint8_t* data = &Buf[6];
-				uint16_t idle_value = (uint16_t)data[0];
-				dshot_set_idle_motor_value(idle_value);
+				// Get the throttle value sent from software and set it as the idle throttle percentage
+				float idle_percentage = atof(payload);
+				dshot_set_idle_motor_value(idle_percentage);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorIdleValue", "Done");
@@ -623,8 +623,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case(e_SetMotorOneThrottle):
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motor one
-				uint8_t* data = &Buf[6];
-				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+				int data = atoi(payload);
+				uint16_t motor_value = (uint16_t)data;
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -654,8 +654,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case(e_SetMotorTwoThrottle):
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motor two
-				uint8_t* data = &Buf[6];
-				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+				int data = atoi(payload);
+				uint16_t motor_value = (uint16_t)data;
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -685,8 +685,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case(e_SetMotorThreeThrottle):
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motor three
-				uint8_t* data = &Buf[6];
-				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+				int data = atoi(payload);
+				uint16_t motor_value = (uint16_t)data;
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -716,8 +716,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case(e_SetMotorFourThrottle):
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motor four
-				uint8_t* data = &Buf[6];
-				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+				int data = atoi(payload);
+				uint16_t motor_value = (uint16_t)data;
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -747,8 +747,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case(e_SetMasterThrottle):
 			{
 				// Get the throttle value sent from software from the buffer, and write it to motors
-				uint8_t* data = &Buf[6];
-				uint16_t motor_value = ((uint16_t)data[0] << 8) | ((uint16_t)data[1]);
+				int data = atoi(payload);
+				uint16_t motor_value = (uint16_t)data;
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -797,6 +797,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResSetMotorControlDisable;
 				break;
 			}
+			//--------------------------------- END MOTOR PAGES ------------------------------------------
 			
 			// -------------------------------- SETUP AND PORT PAGE START --------------------------------
 			case(e_GetSetupPortPageData):
