@@ -215,10 +215,7 @@ void arm()
 	// if motor stop is disabled after arming, idle the motors
 	if (motor_stop_enabled == MTRSTP_DISABLED)
 	{
-		osSemaphoreRelease(IdleMotor1SemHandle);
-		osSemaphoreRelease(IdleMotor2SemHandle);
-		osSemaphoreRelease(IdleMotor3SemHandle);
-		osSemaphoreRelease(IdleMotor4SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 }
 
@@ -317,23 +314,21 @@ void dshot_switch_idle_motors(idle_enabled_e enabled)
 		if (idle_motor_one_enabled == IDLE_DISABLED)
 		{
 			idle_motor_one_enabled = enabled;
-			osSemaphoreRelease(IdleMotor1SemHandle);
 		}
 		if (idle_motor_two_enabled == IDLE_DISABLED)
 		{
 			idle_motor_two_enabled = enabled;
-			osSemaphoreRelease(IdleMotor2SemHandle);
 		}
 		if (idle_motor_three_enabled == IDLE_DISABLED)
 		{
 			idle_motor_three_enabled = enabled;
-			osSemaphoreRelease(IdleMotor3SemHandle);
 		}
 		if (idle_motor_four_enabled == IDLE_DISABLED)
 		{
 			idle_motor_four_enabled = enabled;
-			osSemaphoreRelease(IdleMotor4SemHandle);
 		}
+
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
@@ -352,7 +347,7 @@ void dshot_switch_idle_motor_one(idle_enabled_e enabled)
 		// make sure the USB isn't driving the motors, and if it is, turn it off
 		dshot_switch_usb_motor_one(USB_MTR_DISABLED);
 		idle_motor_one_enabled = enabled;
-		osSemaphoreRelease(IdleMotor1SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
@@ -368,7 +363,7 @@ void dshot_switch_idle_motor_two(idle_enabled_e enabled)
 		// make sure the USB isn't driving the motors, and if it is, turn it off
 		dshot_switch_usb_motor_two(USB_MTR_DISABLED);
 		idle_motor_two_enabled = enabled;
-		osSemaphoreRelease(IdleMotor2SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
@@ -384,7 +379,7 @@ void dshot_switch_idle_motor_three(idle_enabled_e enabled)
 		// make sure the USB isn't driving the motors, and if it is, turn it off
 		dshot_switch_usb_motor_three(USB_MTR_DISABLED);
 		idle_motor_three_enabled = enabled;
-		osSemaphoreRelease(IdleMotor3SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
@@ -400,7 +395,7 @@ void dshot_switch_idle_motor_four(idle_enabled_e enabled)
 		// make sure the USB isn't driving the motors, and if it is, turn it off
 		dshot_switch_usb_motor_four(USB_MTR_DISABLED);
 		idle_motor_four_enabled = enabled;
-		osSemaphoreRelease(IdleMotor4SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{

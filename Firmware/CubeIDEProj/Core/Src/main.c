@@ -97,31 +97,10 @@ const osThreadAttr_t StreamQuaternio_attributes = {
   .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
-/* Definitions for IdleMotor1 */
-osThreadId_t IdleMotor1Handle;
-const osThreadAttr_t IdleMotor1_attributes = {
-  .name = "IdleMotor1",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for IdleMotor2 */
-osThreadId_t IdleMotor2Handle;
-const osThreadAttr_t IdleMotor2_attributes = {
-  .name = "IdleMotor2",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for IdleMotor3 */
-osThreadId_t IdleMotor3Handle;
-const osThreadAttr_t IdleMotor3_attributes = {
-  .name = "IdleMotor3",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityBelowNormal,
-};
-/* Definitions for IdleMotor4 */
-osThreadId_t IdleMotor4Handle;
-const osThreadAttr_t IdleMotor4_attributes = {
-  .name = "IdleMotor4",
+/* Definitions for IdleMotors */
+osThreadId_t IdleMotorsHandle;
+const osThreadAttr_t IdleMotors_attributes = {
+  .name = "IdleMotors",
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
@@ -183,25 +162,10 @@ osMutexId_t DShotWrite_MutexHandle;
 const osMutexAttr_t DShotWrite_Mutex_attributes = {
   .name = "DShotWrite_Mutex"
 };
-/* Definitions for IdleMotor1Sem */
-osSemaphoreId_t IdleMotor1SemHandle;
-const osSemaphoreAttr_t IdleMotor1Sem_attributes = {
-  .name = "IdleMotor1Sem"
-};
-/* Definitions for IdleMotor2Sem */
-osSemaphoreId_t IdleMotor2SemHandle;
-const osSemaphoreAttr_t IdleMotor2Sem_attributes = {
-  .name = "IdleMotor2Sem"
-};
-/* Definitions for IdleMotor3Sem */
-osSemaphoreId_t IdleMotor3SemHandle;
-const osSemaphoreAttr_t IdleMotor3Sem_attributes = {
-  .name = "IdleMotor3Sem"
-};
-/* Definitions for IdleMotor4Sem */
-osSemaphoreId_t IdleMotor4SemHandle;
-const osSemaphoreAttr_t IdleMotor4Sem_attributes = {
-  .name = "IdleMotor4Sem"
+/* Definitions for IdleMotorsSem */
+osSemaphoreId_t IdleMotorsSemHandle;
+const osSemaphoreAttr_t IdleMotorsSem_attributes = {
+  .name = "IdleMotorsSem"
 };
 /* Definitions for ArmSem */
 osSemaphoreId_t ArmSemHandle;
@@ -244,10 +208,7 @@ static void MX_SPI4_Init(void);
 void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
-void EnterIdleMotor1(void *argument);
-void EnterIdleMotor2(void *argument);
-void EnterIdleMotor3(void *argument);
-void EnterIdleMotor4(void *argument);
+void EnterIdleMotors(void *argument);
 void EnterArmTask(void *argument);
 void EnterZeroThrottle(void *argument);
 void EnterDShotWrite_Task(void *argument);
@@ -393,17 +354,8 @@ int main(void)
   /* USER CODE END RTOS_MUTEX */
 
   /* Create the semaphores(s) */
-  /* creation of IdleMotor1Sem */
-  IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
-
-  /* creation of IdleMotor2Sem */
-  IdleMotor2SemHandle = osSemaphoreNew(1, 0, &IdleMotor2Sem_attributes);
-
-  /* creation of IdleMotor3Sem */
-  IdleMotor3SemHandle = osSemaphoreNew(1, 0, &IdleMotor3Sem_attributes);
-
-  /* creation of IdleMotor4Sem */
-  IdleMotor4SemHandle = osSemaphoreNew(1, 0, &IdleMotor4Sem_attributes);
+  /* creation of IdleMotorsSem */
+  IdleMotorsSemHandle = osSemaphoreNew(1, 0, &IdleMotorsSem_attributes);
 
   /* creation of ArmSem */
   ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
@@ -469,17 +421,8 @@ int main(void)
   /* creation of StreamQuaternio */
   StreamQuaternioHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternio_attributes);
 
-  /* creation of IdleMotor1 */
-  IdleMotor1Handle = osThreadNew(EnterIdleMotor1, NULL, &IdleMotor1_attributes);
-
-  /* creation of IdleMotor2 */
-  IdleMotor2Handle = osThreadNew(EnterIdleMotor2, NULL, &IdleMotor2_attributes);
-
-  /* creation of IdleMotor3 */
-  IdleMotor3Handle = osThreadNew(EnterIdleMotor3, NULL, &IdleMotor3_attributes);
-
-  /* creation of IdleMotor4 */
-  IdleMotor4Handle = osThreadNew(EnterIdleMotor4, NULL, &IdleMotor4_attributes);
+  /* creation of IdleMotors */
+  IdleMotorsHandle = osThreadNew(EnterIdleMotors, NULL, &IdleMotors_attributes);
 
   /* creation of Arm_Task */
   Arm_TaskHandle = osThreadNew(EnterArmTask, NULL, &Arm_Task_attributes);
@@ -1460,134 +1403,78 @@ void Start_StreamQuaternion(void *argument)
 
 /* USER CODE BEGIN Header_EnterIdleMotor1 */
 /**
-* @brief Function implementing the IdleMotor1 thread.
+* @brief Function implementing the IdleMotors thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_EnterIdleMotor1 */
-void EnterIdleMotor1(void *argument)
+/* USER CODE END EnterIdleMotors */
+void EnterIdleMotors(void *argument)
 {
-  /* USER CODE BEGIN EnterIdleMotor1 */
+  /* USER CODE BEGIN EnterIdleMotors */
   /* Infinite loop */
 
   for(;;)
   {
-	  osSemaphoreAcquire(IdleMotor1SemHandle, osWaitForever);
+	  osSemaphoreAcquire(IdleMotorsSemHandle, osWaitForever);
 
 	  	  while(1)
 	  	  {
-	  		  // if idle disabled, don't idle the motors
 	  		  // if the drone isn't armed, don't idle the motors
-	  		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED || dshot_get_armed() == false)
+	  		  if (dshot_get_armed() == false)
 	  		  {
 	  			  break;
 	  		  }
+	  		  else
+	  		  {
+		  		  // if idle disabled, don't idle the motors
+		  		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED)
+		  		  {
+		  			  break;
+		  		  }
+		  		  else
+		  		  {
+		  			  dshot_idle_motor_one();
+		  			  osDelay(60);
+		  		  }
 
-	  		  dshot_idle_motor_one();
-	  		  osDelay(60);
+		  		  // if idle disabled, don't idle the motors
+		  		  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED)
+		  		  {
+		  			  break;
+		  		  }
+		  		  else
+		  		  {
+		  			  dshot_idle_motor_two();
+		  			  osDelay(60);
+		  		  }
+
+		  		  // if idle disabled, don't idle the motors
+		  		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED)
+		  		  {
+		  			  break;
+		  		  }
+		  		  else
+		  		  {
+		  			  dshot_idle_motor_three();
+		  			  osDelay(60);
+		  		  }
+
+		  		  // if idle disabled, don't idle the motors
+		  		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED)
+		  		  {
+		  			  break;
+		  		  }
+		  		  else
+		  		  {
+		  			  dshot_idle_motor_four();
+		  			  osDelay(60);
+		  		  }
+
+	  		  }
 	  	  }
 
   }
-  /* USER CODE END EnterIdleMotor1 */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor2 */
-/**
-* @brief Function implementing the IdleMotor2 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor2 */
-void EnterIdleMotor2(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor2 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor2SemHandle, osWaitForever);
-
-		  while(1)
-		  {
-			  // if idle disabled, don't idle the motors
-			  // if the drone isn't armed, don't idle the motors
-			  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED || dshot_get_armed() == false)
-			  {
-				  break;
-			  }
-
-			  dshot_idle_motor_two();
-			  osDelay(60);
-		  }
-
-  }
-  /* USER CODE END EnterIdleMotor2 */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor3 */
-/**
-* @brief Function implementing the IdleMotor3 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor3 */
-void EnterIdleMotor3(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor3 */
-  /* Infinite loop */
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor3SemHandle, osWaitForever);
-
-	  while(1)
-	  {
-		  // if idle disabled, don't idle the motors
-		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED || dshot_get_armed() == false)
-		  {
-			  break;
-		  }
-
-		  dshot_idle_motor_three();
-		  osDelay(60);
-	  }
-
-
-  }
-  /* USER CODE END EnterIdleMotor3 */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor4 */
-/**
-* @brief Function implementing the IdleMotor4 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor4 */
-void EnterIdleMotor4(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor4 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor4SemHandle, osWaitForever);
-
-	  while(1)
-	  {
-		  // if idle disabled, don't idle the motors
-		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED || dshot_get_armed() == false)
-		  {
-			  break;
-		  }
-
-		  dshot_idle_motor_four();
-		  osDelay(60);
-	  }
-
-  }
-  /* USER CODE END EnterIdleMotor4 */
+  /* USER CODE END EnterIdleMotors */
 }
 
 /* USER CODE BEGIN Header_EnterArmTask */
