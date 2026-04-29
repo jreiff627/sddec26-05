@@ -1,5 +1,6 @@
 #include "ICM40609.h"
 int16_t imu_data[7];  // [ax ay az gx gy gz temp]
+float gx_bias = 0, gy_bias = 0, gz_bias = 0;
 
 //----------------------------------  INIT Functions  ----------------------------------
 
@@ -240,7 +241,7 @@ int ICM40609_gyroConfig(void)
 {
 	uint8_t gyroConfig = 0;
 
-	//2000dps and  32kHz
+	//2000dps and 32kHz
 	gyroConfig = ICM40609_readByte(GYR_CONFIG0) & 0x10;
 	gyroConfig |= 0x01;
 
@@ -575,4 +576,21 @@ void ICM40609_parsePacket(uint8_t *buf, int16_t *data)
     data[5] = (int16_t)((buf[11] << 8) | buf[12]); // gz
 
     data[6] = (int16_t)((buf[13] << 8) | buf[14]); // temp
+}
+
+
+void calibrateGyro() {
+    int16_t raw[7];
+    float data[7];
+    for (int i = 0; i < CALIB_SAMPLES; i++) {
+        IMU_ReadDataDirect(raw);
+        IMU_ScaleData(raw, data);
+        gx_bias += data[3];
+        gy_bias += data[4];
+        gz_bias += data[5];
+        HAL_Delay(5);
+    }
+    gx_bias /= CALIB_SAMPLES;
+    gy_bias /= CALIB_SAMPLES;
+    gz_bias /= CALIB_SAMPLES;
 }

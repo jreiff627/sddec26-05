@@ -1404,6 +1404,10 @@ void Start_StreamQuaternion(void *argument)
     float q[4] = {1.0f, 0.0f, 0.0f, 0.0f};
     float qSmoothed[4] = {1.0f, 0.0f, 0.0f, 0.0f};
     float roll, pitch, yaw;
+    float imuDataPrev[7] = {0};
+    float imuDataRaw[7] = {0};
+    float imuDataPrevPrev[7] = {0};
+    int collectedData = 0;
     uint32_t lastTick = HAL_GetTick();
     char buf[16];
 
@@ -1425,7 +1429,6 @@ void Start_StreamQuaternion(void *argument)
     		break;
     	}
 
-        //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 
     	//Create the overall JSON object
     	ResponseJSON = cJSON_CreateObject();
@@ -1450,19 +1453,30 @@ void Start_StreamQuaternion(void *argument)
             alignQuaternionToGravity(q);
             alignQuaternionToGravity(qSmoothed);
             lastTick = HAL_GetTick();
+            collectedData = 0;
             resetQuatFlag = 0;
         }
 
         IMU_ReadDataDirect(raw);
+        collectedData++;
         IMU_ScaleData(raw, imuData);
+        memcpy(imuDataRaw, imuData, sizeof(imuData));
+        //ADD SMOOTHING FILTER HERE FOR GURO AND ACCEL DATA -- NEED TO STORE PAST 2 READING VALUES
+
+        if(collectedData > 2){
+        	//smooth data
+        	for(int i = 3; i < 6; i++){
+        		imuData[i] = (imuData[i] + imuDataPrev[i] + imuDataPrevPrev[i])/3.0;
+        	}
+        }
 
         float gx_rad = imuData[3] * (M_PI / 180.0f);
         float gy_rad = imuData[4] * (M_PI / 180.0f);
         float gz_rad = imuData[5] * (M_PI / 180.0f);
 
-		madgwickUpdateIMU(q, gx_rad , gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.25f, dt);
+		madgwickUpdateIMU(q, gx_rad , gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.1f, dt);
 		slerpQuaternion(qSmoothed, q, 0.3f, qSmoothed);
-
+		//memcpy(qSmoothed, q, sizeof(q));
 		quatToEuler(qSmoothed, &roll,  &pitch,  &yaw);
 
 		float roll_deg  = roll  * (180.0f / M_PI);
@@ -1507,7 +1521,11 @@ void Start_StreamQuaternion(void *argument)
 
 		//Send the Quaternion values over COM port 2
 		USBComms_SendQuaterions(ResponseJSON);
-        //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+
+		//update arrays
+		memcpy(imuDataPrevPrev, imuDataPrev, sizeof(imuDataPrevPrev));
+		memcpy(imuDataPrev, imuDataRaw, sizeof(imuDataPrev));
+
 		osDelay(60); //can not be less than 20 (found in testing)
     }
   }

@@ -8,6 +8,7 @@
 #include "main.h"
 extern SPI_HandleTypeDef hspi4;
 
+#define CALIB_SAMPLES 200
 
 //Config Chip Select GPIO output pin
 #define SPI4_CS_LOW()   HAL_GPIO_WritePin(GPIOE, SPI4_CS_Pin_Pin, GPIO_PIN_RESET)
@@ -75,7 +76,6 @@ typedef struct {
     float biasZ;
 } GyroBias;
 
-
 //Init Functions
 int ICM40609_checkConnectivity(void);
 int ICM40609_checkChipID(void);
@@ -92,7 +92,7 @@ uint8_t ICM40609_readByte(uint8_t reg);
 int ICM40609_writeByte(uint8_t reg, uint8_t* value);
 int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size);
 int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size);
-void calibrateGyroBias(GyroBias *bias);
+void calibrateGyro();
 
 //Data Functions
 uint16_t ICM40609_getFIFOCount(void);
