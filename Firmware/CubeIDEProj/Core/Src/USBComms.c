@@ -807,18 +807,23 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char uartStr[64] = "";
 
 				int first = 1;
-//				if (BNO055_checkChipID() == 0) {
-//				    strcat(i2cStr, "BNO055");
-//				    first = 0;
-//				}
+				if (BNO055_checkChipID() == 0) {
+				    strcat(i2cStr, "BNO055");
+				    first = 0;
+				}
 				if (ENS220_checkChipID() == 0) {
 				    if (!first) strcat(i2cStr, ", ");
 					strcat(i2cStr, "ENS220");
+				    first = 0;
+				}
+				if (MMC5983MA_checkChipID() == 0) {
+				    if (!first) strcat(i2cStr, ", ");
+					strcat(i2cStr, "MMC5983MA");
 				}
 				if (ICM40609_checkChipID() == 0) {
 				    strcat(spiStr, "ICM40609");
 				}
-				if (ICM40609_checkChipID() == 0) {
+				if (ELRSCommFlag == 1) {
 				    strcat(uartStr, "EP1 (420000)");
 				}
 
@@ -829,7 +834,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				//create the JSON object that will hold all the data
 				cJSON* SetupPortnJSON = cJSON_CreateObject();
 
-//				cJSON* JSONValue = cJSON_CreateNumber(3.3);
+				cJSON* JSONValueFirmwareRevision = cJSON_CreateNumber(REVISION);
 //				cJSON* JSONValue2 = cJSON_CreateNumber(10);
 
 				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", i2cStr);
@@ -837,7 +842,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr); // FIXME DUMMY DATA
 				//cJSON_AddItemToObject(SetupPortnJSON, "BattVolt", JSONValue); // FIXME DUMMY DATA
 				//cJSON_AddItemToObject(SetupPortnJSON, "CurrDrawn", JSONValue2); // FIXME DUMMY DATA
-				cJSON_AddStringToObject(SetupPortnJSON, "FirmwareVersion", "1.0"); // FIXME DUMMY DATA
+				cJSON_AddItemToObject(SetupPortnJSON, "FirmwareVersion", JSONValueFirmwareRevision);
 
 				//add to over-arching JSON object
 				cJSON_AddItemToObject(ResponseJSON, "SetupPortPageValues", SetupPortnJSON);

@@ -23,10 +23,12 @@
 #include "ICM40609.h"
 #include "BNO055.h"
 #include "ENS220.h"
-
+#include "MMC5983MA.h"
+#include "Revision.h"
 
 //Variables/////////////
 extern volatile uint8_t resetQuatFlag;
+extern volatile uint8_t ELRSCommFlag;
 
 //Structs///////////////
 

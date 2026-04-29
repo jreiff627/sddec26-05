@@ -8,6 +8,8 @@ volatile uint32_t first_byte_seen = 0;
 volatile uint8_t raw_byte_log[64];
 volatile uint8_t raw_log_idx = 0;
 
+volatile uint8_t ELRSCommFlag = 0;
+
 
 //-------------------------- Processing Data/Packets Functions --------------------------
  crsf_channels_t   crsf_channels;
@@ -99,6 +101,7 @@ void crsf_parse_byte(uint8_t byte)
         	first_byte_seen = byte;
             if (byte == CRSF_SYNC_BYTE)
             {
+            	ELRSCommFlag = 1;
                 frame.sync = byte;
                 state = CRSF_STATE_READ_LEN;
             }
