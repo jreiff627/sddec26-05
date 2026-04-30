@@ -805,6 +805,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char i2cStr[128] = "";
 				char spiStr[64] = "";
 				char uartStr[64] = "";
+			    char buf[16];
 
 				int first = 1;
 				if (BNO055_checkChipID() == 0) {
@@ -833,8 +834,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 				//create the JSON object that will hold all the data
 				cJSON* SetupPortnJSON = cJSON_CreateObject();
-
-				cJSON* JSONValueFirmwareRevision = cJSON_CreateNumber(REVISION);
+				snprintf(buf, sizeof(buf), "%.1f", REVISION);
+				cJSON* JSONValueFirmwareRevision = cJSON_CreateRaw(buf);
 //				cJSON* JSONValue2 = cJSON_CreateNumber(10);
 
 				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", i2cStr);
