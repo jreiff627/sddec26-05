@@ -14,10 +14,13 @@
 #define COMP2_SEL_ACOMP 0b0111 //pin PB7
 #define COMP2_SEL_BCOMP 0b0110 //pin PB3
 #define COMP2_SEL_CCOMP 0b1000 //pin PA2
+#define COMP2_SEL_BEMFREF 0b10 //pin PA3
 
 
 volatile uint8_t g_step = 0u;
 volatile uint16_t g_pwm_duty = 0u;
+volatile uint32_t  g_last_zc_us = 0u;
+volatile uint32_t  g_comm_delay_us = 0u;
 
 //This commutation table defines the 6 steps that are gone through for motor control
 //One phase is high, another low, and the third is floating
@@ -247,4 +250,65 @@ uint16_t Motors_throttle_to_duty(uint16_t throttle)
 
 	//convert based on the PWM setup of the timers
 	return (uint16_t)(((uint32_t)(throttle - 48U) * PWM_ARR) / (2047U - 48U));
+}
+
+
+//#define COMP2_SEL_ACOMP 0b0111 //pin PB7
+//#define COMP2_SEL_BCOMP 0b0110 //pin PB3
+//#define COMP2_SEL_CCOMP 0b1000 //pin PA2
+//#define COMP2_SEL_BEMFREF 0b10 //pin PA3
+void Motors_comparator2_init(void)
+{
+	COMP2->CSR = (COMP2_SEL_BEMFREF << COMP_CSR_INPSEL_Pos)
+				| (COMP2_SEL_CCOMP << COMP_CSR_INPSEL_Pos)
+				| COMP_CSR_POLARITY
+				| COMP_CSR_PWRMODE_0
+				| COMP_CSR_EN;
+
+	EXTI->RTSR1 |= (1ul << 18);
+	EXTI->FTSR1 &= ~(1ul << 18);
+	EXTI->IMR1 &= ~(1ul << 18);
+}
+
+void Motors_comparator2_set_phase(uint8_t step)
+{
+	const s_CommutationStep *s = &COMMUTATION_TABLE[step];
+
+	COMP2->CSR &= ~COMP_CSR_EN;
+	COMP2->CSR &= ~(COMP_CSR_INMSEL_Msk | COMP_CSR_POLARITY);
+	COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos)
+			   | (s->ZeroCrossingRising ? COMP_CSR_POLARITY : 0u)
+			   | COMP_CSR_EN;
+
+	for(volatile uint32_t i = 0; i < 64u; i++)
+	{
+		__NOP();
+	}
+
+}
+
+void Motors_comparator2_arm(void)
+{
+	EXTI->RPR1 = (1ul << 18);
+	EXTI->IMR1 |= (1ul << 18);
+	NVIC_EnableIRQ(ADC1_COMP_IRQn);
+
+}
+
+void Motors_comparator2_disarm(void)
+{
+	NVIC_DisableIRQ(ADC1_COMP_IRQn);
+	EXTI->IMR1 &= ~(1ul << 18);
+	EXTI->RPR1 = (1ul << 18);
+
+}
+
+
+void Motors_tim14_start(uint32_t delay_us)
+{
+	TIM14->CR1 &= ~TIM_CR1_CEN;
+	TIM14->ARR = (delay_us > 0u) ? (delay_us - 1u) : 0u;
+	TIM14->EGR = TIM_EGR_UG;
+	TIM14->SR = 0u;
+	TIM14->CR1 |= TIM_CR1_CEN;
 }

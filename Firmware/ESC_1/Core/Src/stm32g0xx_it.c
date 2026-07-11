@@ -22,6 +22,7 @@
 #include "stm32g0xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "Motors.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -55,9 +56,11 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
+extern COMP_HandleTypeDef hcomp2;
 extern DMA_HandleTypeDef hdma_tim3_ch1;
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim3;
+extern TIM_HandleTypeDef htim14;
 /* USER CODE BEGIN EV */
 
 /* USER CODE END EV */
@@ -157,6 +160,44 @@ void DMA1_Channel1_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles ADC1, COMP1 and COMP2 interrupts (COMP interrupts through EXTI lines 17 and 18).
+  */
+void ADC1_COMP_IRQHandler(void)
+{
+  /* USER CODE BEGIN ADC1_COMP_IRQn 0 */
+	if(!(EXTI->RPR1 & (1ul << 18)))
+		{
+			return;
+		}
+
+		EXTI->RPR1 = (1ul << 18);
+		Motors_comparator2_disarm();
+
+		uint32_t now = micros();
+		uint32_t period = now - g_last_zc_us;
+		g_last_zc_us = now;
+
+		g_comm_delay_us = period/2u;
+		if(g_comm_delay_us < 100u)
+		{
+			g_comm_delay_us = 100u;
+		}
+
+		if(g_comm_delay_us > 5000u)
+		{
+			g_comm_delay_us = 5000u;
+		}
+
+		Motors_tim14_start(g_comm_delay_us);
+		return;
+  /* USER CODE END ADC1_COMP_IRQn 0 */
+  HAL_COMP_IRQHandler(&hcomp2);
+  /* USER CODE BEGIN ADC1_COMP_IRQn 1 */
+
+  /* USER CODE END ADC1_COMP_IRQn 1 */
+}
+
+/**
   * @brief This function handles TIM2 global interrupt.
   */
 void TIM2_IRQHandler(void)
@@ -182,6 +223,33 @@ void TIM3_IRQHandler(void)
   /* USER CODE BEGIN TIM3_IRQn 1 */
 
   /* USER CODE END TIM3_IRQn 1 */
+}
+
+/**
+  * @brief This function handles TIM14 global interrupt.
+  */
+void TIM14_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM14_IRQn 0 */
+
+  //clear update flag
+  TIM14->SR &= ~TIM_SR_UIF;
+
+  //move to next commutation step keeping in bounds
+  g_step = (g_step + 1u) % 6u;
+  Motors_commutation_step(g_step, g_pwm_duty);
+
+  //set the comparator phase
+  Motors_comparator2_set_phase(g_step);
+
+  //rearm the comparator to get the next zero crossing
+  Motors_comparator2_arm();
+  return;
+  /* USER CODE END TIM14_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim14);
+  /* USER CODE BEGIN TIM14_IRQn 1 */
+
+  /* USER CODE END TIM14_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */

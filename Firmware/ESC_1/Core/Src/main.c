@@ -130,6 +130,7 @@ int main(void)
   MX_TIM1_Init();
   MX_TIM2_Init();
   MX_COMP2_Init();
+  MX_TIM14_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
   HAL_TIM_Base_Start_IT(&htim2);
@@ -340,7 +341,7 @@ static uint16_t DSHOT_CRC_calc(uint16_t value)
 	return csum & 0xf;
 }
 
-
+uint32_t micros(void) { return TIM16->CNT; }
 
 /* USER CODE END 4 */
 

@@ -20,6 +20,8 @@
 //Variables/////////////
 extern volatile uint8_t   g_step;
 extern volatile uint16_t  g_pwm_duty;
+extern volatile uint32_t  g_last_zc_us;
+extern volatile uint32_t  g_comm_delay_us;
 
 //Structs///////////////
 
@@ -73,5 +75,12 @@ static inline void Motors_phase_C_set(e_PhaseMode mode, uint16_t duty);
 void Motors_commutation_step(uint8_t step, uint16_t duty);
 void Motors_commutate(void);
 uint16_t Motors_throttle_to_duty(uint16_t throttle);
+
+void Motors_comparator2_init(void);
+void Motors_comparator2_set_phase(uint8_t step);
+void Motors_comparator2_arm(void);
+void Motors_comparator2_disarm(void);
+
+void Motors_tim14_start(uint32_t delay_us);
 
 #endif /* MOTORS_H_ */
