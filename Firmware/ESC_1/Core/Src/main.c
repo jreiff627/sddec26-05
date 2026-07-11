@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "comp.h"
 #include "dma.h"
 #include "tim.h"
 #include "gpio.h"
@@ -49,20 +50,6 @@
 #define CRC_POS_LEN 16 //bits 13-16 are the checksum
 #define DSHOT_THRESHOLD_TICKS 20
 
-#define TWO_PI (2.0f * M_PI)
-#define PHASE_SHIFT (TWO_PI / 3.0f)
-#define SQRT3_OVER_2 0.86602540378f
-#define ADC_EOC 0x01
-#define MIN_DTHETA 35 //15 //5
-#define MAX_DTHETA 100 //20
-#define MIN_T 1
-#define MAX_T 5
-#define RECALCULATE_PWM_UPDATE_TIME		100
-#define UPDATE_PWM_TIMER				0
-#define NUMBER_OF_TIMERS			4
-#define RECALCULATE_PWM_UPDATE_TIMER	1
-#define THROTTLE_MAGNITUDE 0.1f
-
 
 /* USER CODE END PD */
 
@@ -78,9 +65,6 @@ volatile uint16_t DShotRxBuf[DSHOT_RX_LEN] = {0u};
 uint8_t DSohotFrameReady = e_FALSE;
 
 unsigned short flags = 0;
-float cos_table[360];
-float sin_table[360];
-unsigned short sTimer[NUMBER_OF_TIMERS];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -88,10 +72,6 @@ void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
 static uint16_t DSHOT_CRC_calc(uint16_t value);
 
-
-static void ComputeSVPWMDuties(int theta, float magnitude, uint16_t *pdutyA, uint16_t *pdutyB, uint16_t *pdutyC);
-static void SetDutyCycles(uint16_t dutyA, uint16_t dutyB, uint16_t dutyC);
-static void Recalculate_Update_Time(float mv_input, uint16_t *update_time, int *dtheta);
 
 
 /* USER CODE END PFP */
@@ -149,6 +129,7 @@ int main(void)
   MX_TIM3_Init();
   MX_TIM1_Init();
   MX_TIM2_Init();
+  MX_COMP2_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
   HAL_TIM_Base_Start_IT(&htim2);
@@ -184,46 +165,7 @@ int main(void)
 
   htim1.Instance->BDTR |= TIM_BDTR_MOE;
 
-    uint32_t adcResult;
-    char buff[10];
-    float mv = 0.0f;
 
-    for(int i=0;i<360;i++){
-      cos_table[i] = cosf((float)i * M_PI / 180.0f);
-      sin_table[i] = sinf((float)i * M_PI / 180.0f);
-    }
-
-    const uint32_t channels[3] = {TIM_CHANNEL_1, TIM_CHANNEL_2, TIM_CHANNEL_3};
-    for (int i = 0; i < 3; ++i)
-    {
-      uint32_t ch = channels[i];
-      HAL_TIM_PWM_Start(&htim1, ch);
-      HAL_TIMEx_PWMN_Start(&htim1, ch);
-    }
-
-    int dtheta = MIN_DTHETA;
-    int theta = 0.0f;
-    uint16_t dutyA, dutyB, dutyC;
-    uint16_t update_time = 1; //1000;
-
-    ComputeSVPWMDuties(0, 0.11f, &dutyA, &dutyB, &dutyC);
-    SetDutyCycles(dutyA, dutyB, dutyC);
-    HAL_Delay(1000);  // let rotor settle to theta=0
-
-    theta = 0;
-    int target_dtheta = MIN_DTHETA;
-    float startup_magnitude = 0.1f;  // higher during startup
-    for (int current_dtheta = 1; current_dtheta <= target_dtheta; current_dtheta++)
-    {
-        // Dwell at each dtheta long enough for the rotor to accelerate to match
-        for (int step = 0; step < 40; step++)
-        {
-            theta = (theta + current_dtheta) % 360;
-            ComputeSVPWMDuties(theta, startup_magnitude, &dutyA, &dutyB, &dutyC);
-            SetDutyCycles(dutyA, dutyB, dutyC);
-            HAL_Delay(1);
-        }
-    }
 
 
   while (1)
@@ -231,39 +173,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-//	  if (sTimer[RECALCULATE_PWM_UPDATE_TIMER] == 0)
-//	     {
-//	       Recalculate_Update_Time(mv, &update_time, &dtheta);
-//	       sTimer[RECALCULATE_PWM_UPDATE_TIMER] = RECALCULATE_PWM_UPDATE_TIME;
-//	     }
-
-	     if (sTimer[UPDATE_PWM_TIMER] == 0)
-	     {
-	       HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
-	       theta += dtheta;
-	       theta %= 360;
-	       ComputeSVPWMDuties(theta, THROTTLE_MAGNITUDE, &dutyA, &dutyB, &dutyC);
-	       SetDutyCycles(dutyA, dutyB, dutyC);
-	       sTimer[UPDATE_PWM_TIMER] = update_time;
-	     }
 
 
-//
-//	     if (flags & ADC_EOC)
-//	     {
-//	       adcResult = HAL_ADC_GetValue(&hadc1);
-//	       mv = ((float)adcResult) * 3300.0f / 4095.0f;
-//
-//	       if (sTimer[UPDATE_LCD_TIMER] == 0) {
-//	     	  sprintf(buff, "%7.2f", mv);
-//	     	  LcdGoto(1, 0);
-//	     	  LcdPutS(buff);
-//	     	  sTimer[UPDATE_LCD_TIMER] = UPDATE_LCD_TIME;
-//	       }
-//
-//	       flags &= ~ADC_EOC;
-//	       HAL_ADC_Start_IT(&hadc1);
-//	     }
 
 //	  if(DSohotFrameReady)
 //	  {
@@ -430,84 +341,6 @@ static uint16_t DSHOT_CRC_calc(uint16_t value)
 }
 
 
-static void ComputeSVPWMDuties(int theta, float magnitude, uint16_t *pdutyA, uint16_t *pdutyB, uint16_t *pdutyC)
-{
-  // Inverse Park to generate alpha and beta components from angle with vd=m, vq=0
-  float v_alpha = magnitude * cos_table[theta];
-  float v_beta = magnitude * sin_table[theta];
-
-  // Inverse Clarke to get raw phases
-  float va = v_alpha;
-  float vb = -0.5f * v_alpha + SQRT3_OVER_2 * v_beta;
-  float vc = -0.5f * v_alpha - SQRT3_OVER_2 * v_beta;
-
-  // shift all three so that the min goes to -1 and max to 1
-  float vmax = fmaxf(fmaxf(va, vb), vc);
-  float vmin = fminf(fminf(va, vb), vc);
-  float v0 = 0.5f * (vmax + vmin);
-  va -= v0;
-  vb -= v0;
-  vc -= v0;
-
-  // Scale [–1, +1] to duty [0, 100]
-  // duty = (voltage_fraction + 1)/2 * 100
-  *pdutyA = (uint16_t)((va + 1.0f) * 50.0f);
-  *pdutyB = (uint16_t)((vb + 1.0f) * 50.0f);
-  *pdutyC = (uint16_t)((vc + 1.0f) * 50.0f);
-}
-
-static void SetDutyCycles(uint16_t dutyA_pct, uint16_t dutyB_pct, uint16_t dutyC_pct)
-{
-  // Read the auto-reload (ARR) so we know full-scale
-  uint32_t arr = __HAL_TIM_GET_AUTORELOAD(&htim1);
-
-  // Compute compare values
-  uint16_t cmpA = (uint16_t)((arr * dutyA_pct) / 100.0f);
-  uint16_t cmpB = (uint16_t)((arr * dutyB_pct) / 100.0f);
-  uint16_t cmpC = (uint16_t)((arr * dutyC_pct) / 100.0f);
-
-  // Write them into TIM1 channels 1–3
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, cmpA);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, cmpB);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, cmpC);
-}
-
-static void Recalculate_Update_Time(float mv_input,
-                                    uint16_t *update_time,
-                                    int *dtheta)
-{
-  // mv_input clamped from 0 to 3300
-  if (mv_input < 0.0f)
-  {
-    mv_input = 0.0f;
-  }
-  else if (mv_input > 3300.0f)
-    mv_input = 3300.0f;
-
-  // normalize to [0, 1]
-  float ratio = mv_input / 3300.0f;
-
-  // time is proportionaly to negative mv_input
-  *update_time = MAX_T - (uint16_t)(ratio * (MAX_T - MIN_T));
-  // dtheta is proportional to mv_input
-  *dtheta = MIN_DTHETA + (int)(ratio * (MAX_DTHETA - MIN_DTHETA));
-}
-
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
-{
-	if(htim->Instance != TIM2) return;
-	unsigned short sIndex;
-	//__disable_irq();
-
-	for (sIndex=0; sIndex < NUMBER_OF_TIMERS; sIndex++)
-	{
-		if (sTimer[sIndex] != 0)
-		{
-			sTimer[sIndex]--;
-		}
-
-	}
-}
 
 /* USER CODE END 4 */
 
