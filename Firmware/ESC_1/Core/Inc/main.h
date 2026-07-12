@@ -60,6 +60,9 @@ enum
 	e_TRUE  = 1u,
 	e_FALSE = 0u,
 };
+
+void Main_ProcessDshotFrame();
+
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/

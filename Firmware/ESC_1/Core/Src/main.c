@@ -30,6 +30,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include "Motors.h"
 
 /* USER CODE END Includes */
 
@@ -90,20 +91,7 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
 
-	//looping variables
-	int i = 0u;
-	int j = 0u;
 
-	//variables to hold recieved information
-	uint16_t DecodedDShotBuf[16] = {0u};
-	uint32_t Throttle = 0u;
-	uint8_t Telemetry = 0u;
-	uint16_t RxChecksum = 0u;
-
-	//variables used in calculations on received info
-	uint32_t ValueToCalcCRC = 0u;
-	uint16_t CalculatedChecksum = 0u;
-	float TimeDifference = 0.0f;
 
   /* USER CODE END 1 */
 
@@ -175,75 +163,8 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 
-
-
-//	  if(DSohotFrameReady)
-//	  {
-//
-//		  Throttle = 0u;
-//		  RxChecksum = 0u;
-//		  j = 0;
-//
-//		  //run through the RX buffer from DMA
-//		  for(i = 1; i < DSHOT_RX_LEN; i+= 2)
-//		  {
-//
-//			  //grab the time difference between rising and falling edges
-//			  TimeDifference = DShotRxBuf[i] - DShotRxBuf[i-1];
-//
-//			  //check how long the rising edge was
-//			  if(TimeDifference < DSHOT_THRESHOLD_TICKS)
-//			  {
-//				  //set bit to 0
-//				  DecodedDShotBuf[j] = 0u;
-//				  j++;
-//			  }
-//			  else
-//			  {
-//				  //set bit to 1
-//				  DecodedDShotBuf[j] = 1u;
-//				  j++;
-//			  }
-//		  }
-//
-//		  //iterate through the throttle bits
-//		  for(i = 0; i < THROTTLE_POS_LEN ; i++)
-//		  {
-//			  Throttle = ((Throttle << 1) | DecodedDShotBuf[i]); //converts to decimal
-//		  }
-//
-//		  //get Telemetry bit
-//		  Telemetry = DecodedDShotBuf[TELEMETRY_POS_LEN];
-//
-//		  //iterate through the checksum bits
-//		  for(i = CRC_START_POS; i < CRC_POS_LEN ; i++)
-//		  {
-//			  RxChecksum = ((RxChecksum << 1) | DecodedDShotBuf[i]); //converts to decimal
-//		  }
-//
-//		  //Gather bits 0 - 11 (throttle and telemetry) to use in calculating CRC
-//		  ValueToCalcCRC = (Throttle << 1) | Telemetry;
-//
-//		  //Formula from Beta Flight description of DSHOT
-//		  CalculatedChecksum = DSHOT_CRC_calc(ValueToCalcCRC);
-//				  //(ValueToCalcCRC ^ (ValueToCalcCRC >> 4) ^ (ValueToCalcCRC >> 8)) & 0x0F;
-//
-//		  if(CalculatedChecksum != RxChecksum)
-//		  {
-//			  break; //bad transmission
-//		  }
-//		  else
-//		  {
-//			  if(Throttle <= 47)
-//			  {
-//
-//			  }
-//		  }
-//
-	  }
-
-  //}
   /* USER CODE END 3 */
+  }
 }
 
 /**
@@ -294,6 +215,95 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 
+
+void Main_ProcessDshotFrame()
+{
+
+	//looping variables
+	int i = 0u;
+	int j = 0u;
+
+	//variables to hold recieved information
+	uint16_t DecodedDShotBuf[16] = {0u};
+	uint32_t Throttle = 0u;
+	uint8_t Telemetry = 0u;
+	uint16_t RxChecksum = 0u;
+
+	//variables used in calculations on received info
+	uint32_t ValueToCalcCRC = 0u;
+	uint16_t CalculatedChecksum = 0u;
+	float TimeDifference = 0.0f;
+
+	 if(DSohotFrameReady)
+		  {
+
+			  Throttle = 0u;
+			  RxChecksum = 0u;
+			  j = 0;
+
+			  //run through the RX buffer from DMA
+			  for(i = 1; i < DSHOT_RX_LEN; i+= 2)
+			  {
+
+				  //grab the time difference between rising and falling edges
+				  TimeDifference = DShotRxBuf[i] - DShotRxBuf[i-1];
+
+				  //check how long the rising edge was
+				  if(TimeDifference < DSHOT_THRESHOLD_TICKS)
+				  {
+					  //set bit to 0
+					  DecodedDShotBuf[j] = 0u;
+					  j++;
+				  }
+				  else
+				  {
+					  //set bit to 1
+					  DecodedDShotBuf[j] = 1u;
+					  j++;
+				  }
+			  }
+
+			  //iterate through the throttle bits
+			  for(i = 0; i < THROTTLE_POS_LEN ; i++)
+			  {
+				  Throttle = ((Throttle << 1) | DecodedDShotBuf[i]); //converts to decimal
+			  }
+
+			  //get Telemetry bit
+			  Telemetry = DecodedDShotBuf[TELEMETRY_POS_LEN];
+
+			  //iterate through the checksum bits
+			  for(i = CRC_START_POS; i < CRC_POS_LEN ; i++)
+			  {
+				  RxChecksum = ((RxChecksum << 1) | DecodedDShotBuf[i]); //converts to decimal
+			  }
+
+			  //Gather bits 0 - 11 (throttle and telemetry) to use in calculating CRC
+			  ValueToCalcCRC = (Throttle << 1) | Telemetry;
+
+			  //Formula from Beta Flight description of DSHOT
+			  CalculatedChecksum = DSHOT_CRC_calc(ValueToCalcCRC);
+					  //(ValueToCalcCRC ^ (ValueToCalcCRC >> 4) ^ (ValueToCalcCRC >> 8)) & 0x0F;
+
+			  if(CalculatedChecksum != RxChecksum)
+			  {
+				  //bad transmission
+			  }
+			  else
+			  {
+				  if(Throttle <= 47)
+				  {
+
+				  }
+				  else
+				  {
+					  g_throttle = Throttle;
+				  }
+			  }
+
+		  }
+}
+
 ////////////////////////////////////////
 //
 // weakly defined in stm32g0xx_hal_tim.c
@@ -307,6 +317,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 	if(htim->Instance == TIM3)
 	{
 		DSohotFrameReady = e_TRUE;
+		Main_ProcessDshotFrame();
 	}
 }
 
@@ -324,7 +335,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 ///
 ///
 ///////////////////////////////////////////////////////////////
-static uint16_t DSHOT_CRC_calc(uint16_t value)
+uint16_t DSHOT_CRC_calc(uint16_t value)
 {
 
 	// compute checksum

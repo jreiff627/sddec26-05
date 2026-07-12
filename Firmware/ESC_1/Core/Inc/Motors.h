@@ -22,6 +22,7 @@ extern volatile uint8_t   g_step;
 extern volatile uint16_t  g_pwm_duty;
 extern volatile uint32_t  g_last_zc_us;
 extern volatile uint32_t  g_comm_delay_us;
+extern volatile uint16_t  g_throttle;
 
 //Structs///////////////
 
