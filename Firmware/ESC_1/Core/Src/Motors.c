@@ -22,6 +22,8 @@ volatile uint16_t g_pwm_duty = 0u;
 volatile uint32_t  g_last_zc_us = 0u;
 volatile uint32_t  g_comm_delay_us = 0u;
 volatile uint16_t  g_throttle = 0u;
+volatile e_MotorState  g_esc_state = e_MotorIDLE;
+volatile uint32_t g_ms;
 
 //This commutation table defines the 6 steps that are gone through for motor control
 //One phase is high, another low, and the third is floating

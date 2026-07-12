@@ -17,12 +17,16 @@
 #define PWM_FREQ_HZ             20000UL
 #define PWM_ARR                 ((SYSCLK_HZ / PWM_FREQ_HZ) - 1U)  // 3199
 
-//Variables/////////////
-extern volatile uint8_t   g_step;
-extern volatile uint16_t  g_pwm_duty;
-extern volatile uint32_t  g_last_zc_us;
-extern volatile uint32_t  g_comm_delay_us;
-extern volatile uint16_t  g_throttle;
+#define ALIGN_DUTY_PCT          10U
+#define ALIGN_DUTY              ((PWM_ARR * ALIGN_DUTY_PCT) / 100U)
+#define ALIGN_HOLD_MS           200U
+
+#define OPEN_LOOP_START_US      8000U
+#define OPEN_LOOP_MIN_US        1500U
+#define OPEN_LOOP_RAMP_US       50U
+#define STALL_TIMEOUT_MULT      10U
+
+
 
 //Structs///////////////
 
@@ -66,6 +70,15 @@ typedef struct {
 
 	uint8_t ZeroCrossingRising; // 1 = zero crossing is rising on the floating phase
 } s_CommutationStep;
+
+//Variables/////////////
+extern volatile uint8_t   g_step;
+extern volatile uint16_t  g_pwm_duty;
+extern volatile uint32_t  g_last_zc_us;
+extern volatile uint32_t  g_comm_delay_us;
+extern volatile uint16_t  g_throttle;
+extern volatile e_MotorState  g_esc_state;
+extern volatile uint32_t g_ms;
 
 
 //prototypes///////////////

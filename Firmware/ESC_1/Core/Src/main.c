@@ -66,6 +66,7 @@ volatile uint16_t DShotRxBuf[DSHOT_RX_LEN] = {0u};
 uint8_t DSohotFrameReady = e_FALSE;
 
 unsigned short flags = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -154,9 +155,6 @@ int main(void)
 
   htim1.Instance->BDTR |= TIM_BDTR_MOE;
 
-
-
-
   while (1)
   {
     /* USER CODE END WHILE */
@@ -215,6 +213,131 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 
+
+void Main_ESCUpdate()
+{
+	static uint32_t align_start_ms = 0u;
+	static uint32_t ol_last_comm_us = 0u;
+	static uint32_t ol_step_period = OPEN_LOOP_START_US;
+
+	//grab the start times for later reference in calculations
+	uint32_t now_us = micros();
+	uint32_t now_ms = millis();
+
+	//get the duty cycle from the most recent received DSHOT throttle capture
+	g_pwm_duty = Motors_throttle_to_duty(g_throttle);
+
+	//start a state machine for the ESC
+	switch (g_esc_state)
+	{
+	    //motors are in idle
+		case(e_MotorIDLE):
+		{
+			//everything should be turned off
+			Motors_comparator2_disarm();
+			TIM1->CCR1 = 0u;
+			TIM1->CCR2 = 0u;
+			TIM1->CCR3 = 0u;
+			TIM1->CCER &= ~( TIM_CCER_CC1E  | TIM_CCER_CC1NE
+			                 | TIM_CCER_CC2E  | TIM_CCER_CC2NE
+			                 | TIM_CCER_CC3E  | TIM_CCER_CC3NE );
+
+
+			//check for valid movement throttle that wouldn't be a special command
+			if(g_throttle >= 48u)
+			{
+				//start from the beginning of commutation coming out of idle
+				g_step = 0u;
+				align_start_ms = now_ms;
+				g_esc_state = e_MotorALIGN;
+
+				//start commutation with the known duty cycle for allignment
+				Motors_commutation_step(0u, ALIGN_DUTY);
+			}
+			break;
+		}
+
+		//motors need to be alligned
+		case(e_MotorALIGN):
+		{
+			//if the throttle a special command one idle the motors
+			if(g_throttle < 48u)
+			{
+				g_esc_state = e_MotorIDLE;
+				break;
+			}
+
+			//if the motor have been aligned
+			if((now_ms - align_start_ms) >= ALIGN_HOLD_MS)
+			{
+				ol_step_period = OPEN_LOOP_START_US;
+				ol_last_comm_us = now_us;
+				g_esc_state = e_MotorOPENLOOP;
+			}
+			break;
+
+		}
+
+		//motor need to ramp in open loop until fast enough for BEMF
+		case(e_MotorOPENLOOP):
+		{
+			//if the throttle is a special command kick back to idle
+			if(g_throttle < 48u)
+			{
+				g_esc_state = e_MotorIDLE;
+				break;
+			}
+
+			//setup high enough throttle to get the motor going
+			uint16_t ol_duty = (g_pwm_duty < ALIGN_DUTY) ? ALIGN_DUTY : g_pwm_duty;
+
+			uint32_t elapsed = now_us - ol_last_comm_us;
+			if(elapsed >= ol_step_period)
+			{
+				g_step = (g_step + 1u) % 6u;
+				Motors_commutation_step(g_step, ol_duty);
+				ol_last_comm_us = now_us;
+
+
+				//ramp the speed up
+				if(ol_step_period > OPEN_LOOP_MIN_US + OPEN_LOOP_RAMP_US)
+				{
+					ol_step_period = OPEN_LOOP_RAMP_US;
+				}
+				else
+				{
+					ol_step_period = OPEN_LOOP_MIN_US;
+				}
+			}
+
+			//move to closed loop after enough speed has been gained
+			if(ol_step_period <= OPEN_LOOP_MIN_US)
+			{
+				g_last_zc_us = now_us;
+				g_comm_delay_us = OPEN_LOOP_MIN_US / 2u;
+				Motors_comparator2_set_phase(g_step);
+				Motors_comparator2_arm();
+				g_esc_state = e_MotorCLOSEDLOOP;
+			}
+
+			break;
+		}
+
+		//Motors have reached sufficient speed for the interrupt dirven BEMF commutation to take over
+		case(e_MotorCLOSEDLOOP):
+		{
+				if(g_throttle < 48u)
+				{
+					Motors_comparator2_disarm();
+					g_esc_state = e_MotorIDLE;
+				}
+				break;
+		}
+
+
+	}
+
+}
 
 void Main_ProcessDshotFrame()
 {
@@ -352,7 +475,15 @@ uint16_t DSHOT_CRC_calc(uint16_t value)
 	return csum & 0xf;
 }
 
-uint32_t micros(void) { return TIM16->CNT; }
+uint32_t micros(void)
+{
+	return TIM16->CNT;
+}
+
+uint32_t millis(void)
+{
+	return g_ms;
+}
 
 /* USER CODE END 4 */
 

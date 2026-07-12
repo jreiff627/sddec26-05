@@ -62,6 +62,9 @@ enum
 };
 
 void Main_ProcessDshotFrame();
+void Main_ESCUpdate();
+uint32_t micros(void);
+uint32_t millis(void);
 
 /* USER CODE END EFP */
 
