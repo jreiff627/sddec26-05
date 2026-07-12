@@ -155,14 +155,28 @@ int main(void)
 
   htim1.Instance->BDTR |= TIM_BDTR_MOE;
 
+  //test throttle
+  g_throttle = 67u;
+
+  //start all the PWM channels
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
+
   while (1)
   {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+	  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+	  HAL_Delay(500);
 
-  /* USER CODE END 3 */
+	  Main_ESCUpdate();
   }
+  /* USER CODE END 3 */
 }
 
 /**
