@@ -120,6 +120,7 @@ int main(void)
   MX_TIM2_Init();
   MX_COMP2_Init();
   MX_TIM14_Init();
+  MX_TIM16_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
   HAL_TIM_Base_Start_IT(&htim2);
@@ -154,6 +155,7 @@ int main(void)
 //  htim1.Instance->BDTR |= TIM_BDTR_MOE;
 
   htim1.Instance->BDTR |= TIM_BDTR_MOE;
+  HAL_TIM_Base_Start(&htim16);
 
   //test throttle
   g_throttle = 67u;
