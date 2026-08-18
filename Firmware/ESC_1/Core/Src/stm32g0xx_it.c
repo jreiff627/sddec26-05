@@ -61,6 +61,7 @@ extern DMA_HandleTypeDef hdma_tim3_ch1;
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim3;
 extern TIM_HandleTypeDef htim14;
+extern TIM_HandleTypeDef htim16;
 /* USER CODE BEGIN EV */
 
 /* USER CODE END EV */
@@ -165,27 +166,41 @@ void DMA1_Channel1_IRQHandler(void)
 void ADC1_COMP_IRQHandler(void)
 {
   /* USER CODE BEGIN ADC1_COMP_IRQn 0 */
-	if(!(EXTI->RPR1 & (1ul << 18)))
-		{
-			return;
-		}
+		uint32_t rpr = EXTI->RPR1 & (1UL << 18);
+	    uint32_t fpr = EXTI->FPR1 & (1UL << 18);
 
-		EXTI->RPR1 = (1ul << 18);
+	    if (!rpr && !fpr) return;
+
+	    EXTI->RPR1 = (1UL << 18);
+	    EXTI->FPR1 = (1UL << 18);
+
+
+
+
+		const s_CommutationStep *s = &COMMUTATION_TABLE[g_step];
+
+		uint8_t edge_is_rising = rpr ? 1U : 0U;
+
+		    /* Only process if this is the correct crossing direction for this step */
+		    if (edge_is_rising != s->ZeroCrossingRising) return;
+
 		Motors_comparator2_disarm();
+
+		zc_count++;
 
 		uint32_t now = micros();
 		uint32_t period = now - g_last_zc_us;
 		g_last_zc_us = now;
 
 		g_comm_delay_us = period/2u;
-		if(g_comm_delay_us < 100u)
+		if(g_comm_delay_us < 50u)
 		{
-			g_comm_delay_us = 100u;
+			g_comm_delay_us = 50u;
 		}
 
-		if(g_comm_delay_us > 5000u)
+		if(g_comm_delay_us > 3000u)
 		{
-			g_comm_delay_us = 5000u;
+			g_comm_delay_us = 3000u;
 		}
 
 		Motors_tim14_start(g_comm_delay_us);
@@ -233,23 +248,46 @@ void TIM14_IRQHandler(void)
   /* USER CODE BEGIN TIM14_IRQn 0 */
 
   //clear update flag
+  TIM14->CR1 &= ~TIM_CR1_CEN;
   TIM14->SR &= ~TIM_SR_UIF;
+    tim14_count++;
 
-  //move to next commutation step keeping in bounds
-  g_step = (g_step + 1u) % 6u;
-  Motors_commutation_step(g_step, g_pwm_duty);
+    if (g_tim14_purpose == e_TIM14_COMMUTATE)
+    {
+        g_step = (g_step + 1u) % 6u;
+        Motors_commutation_step(g_step, g_pwm_duty);
+        Motors_comparator2_set_phase(g_step);
 
-  //set the comparator phase
-  Motors_comparator2_set_phase(g_step);
-
-  //rearm the comparator to get the next zero crossing
-  Motors_comparator2_arm();
-  return;
+        g_tim14_purpose = e_TIM14_BLANK_DONE;
+        Motors_tim14_start(BEMF_BLANK_US);   // schedule end of blanking, non-blocking
+    }
+    else /* e_TIM14_BLANK_DONE */
+    {
+        Motors_comparator2_arm();
+        g_tim14_purpose = e_TIM14_COMMUTATE;
+    }
+    return;
   /* USER CODE END TIM14_IRQn 0 */
   HAL_TIM_IRQHandler(&htim14);
   /* USER CODE BEGIN TIM14_IRQn 1 */
 
   /* USER CODE END TIM14_IRQn 1 */
+}
+
+/**
+  * @brief This function handles TIM16 global interrupt.
+  */
+void TIM16_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM16_IRQn 0 */
+	TIM16->SR &= ~TIM_SR_UIF;
+	g_tim16_overflow++;
+	return;
+  /* USER CODE END TIM16_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim16);
+  /* USER CODE BEGIN TIM16_IRQn 1 */
+
+  /* USER CODE END TIM16_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */

@@ -17,14 +17,15 @@
 #define PWM_FREQ_HZ             20000UL
 #define PWM_ARR                 ((SYSCLK_HZ / PWM_FREQ_HZ) - 1U)  // 3199
 
-#define ALIGN_DUTY_PCT          10U
+#define ALIGN_DUTY_PCT          8u //20u //10U
 #define ALIGN_DUTY              ((PWM_ARR * ALIGN_DUTY_PCT) / 100U)
-#define ALIGN_HOLD_MS           200U
+#define ALIGN_HOLD_MS           300u //200U
 
-#define OPEN_LOOP_START_US      8000U
-#define OPEN_LOOP_MIN_US        1500U
-#define OPEN_LOOP_RAMP_US       50U
-#define STALL_TIMEOUT_MULT      10U
+#define OPEN_LOOP_START_US      5000u //2000u //8000U
+#define OPEN_LOOP_MIN_US        700u //400u //1500U
+#define OPEN_LOOP_RAMP_US       10u //20u //50U
+#define STALL_TIMEOUT_MULT      20u //8u //10U
+#define BEMF_BLANK_US           60u
 
 
 
@@ -57,6 +58,11 @@ typedef enum {
 	e_Phase_FLOAT,
 } e_PhaseMode;
 
+typedef enum {
+    e_TIM14_COMMUTATE = 0u,
+    e_TIM14_BLANK_DONE
+} e_Tim14Purpose;
+
 
 //Struct to define the needed parameters during a commutation step
 typedef struct {
@@ -79,7 +85,12 @@ extern volatile uint32_t  g_comm_delay_us;
 extern volatile uint16_t  g_throttle;
 extern volatile e_MotorState  g_esc_state;
 extern volatile uint32_t g_ms;
-
+extern volatile uint32_t zc_count;
+extern volatile uint32_t tim14_count;
+extern volatile uint32_t start_count;
+extern const s_CommutationStep COMMUTATION_TABLE[6];
+extern volatile e_Tim14Purpose g_tim14_purpose;
+extern volatile uint32_t g_tim16_overflow;
 
 //prototypes///////////////
 static inline void Motors_phase_A_set(e_PhaseMode mode, uint16_t duty);

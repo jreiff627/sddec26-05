@@ -24,18 +24,23 @@ volatile uint32_t  g_comm_delay_us = 0u;
 volatile uint16_t  g_throttle = 0u;
 volatile e_MotorState  g_esc_state = e_MotorIDLE;
 volatile uint32_t g_ms;
+volatile uint32_t zc_count = 0;
+volatile uint32_t tim14_count = 0;
+volatile uint32_t start_count = 0;
+volatile e_Tim14Purpose g_tim14_purpose = e_TIM14_COMMUTATE;
+volatile uint32_t g_tim16_overflow = 0;
 
 //This commutation table defines the 6 steps that are gone through for motor control
 //One phase is high, another low, and the third is floating
 //the BEMF common is compared with the floating phase
-static const s_CommutationStep COMMUTATION_TABLE[6] = {
+const s_CommutationStep COMMUTATION_TABLE[6] = {
 
 		{e_Phase_HIGH, e_Phase_LOW, e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 1},
-		{e_Phase_HIGH, e_Phase_FLOAT, e_Phase_LOW, e_FLOAT_B, COMP2_SEL_BCOMP, 1},
+		{e_Phase_HIGH, e_Phase_FLOAT, e_Phase_LOW, e_FLOAT_B, COMP2_SEL_BCOMP, 0},
 		{e_Phase_FLOAT, e_Phase_HIGH, e_Phase_LOW, e_FLOAT_A, COMP2_SEL_ACOMP, 1},
-		{e_Phase_LOW, e_Phase_HIGH, e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 1},
+		{e_Phase_LOW, e_Phase_HIGH, e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 0},
 		{e_Phase_LOW, e_Phase_FLOAT, e_Phase_HIGH, e_FLOAT_B, COMP2_SEL_BCOMP, 1},
-		{e_Phase_FLOAT, e_Phase_LOW, e_Phase_HIGH, e_FLOAT_A, COMP2_SEL_ACOMP, 1},
+		{e_Phase_FLOAT, e_Phase_LOW, e_Phase_HIGH, e_FLOAT_A, COMP2_SEL_ACOMP, 0},
 
 };
 
@@ -182,6 +187,8 @@ static inline void Motors_phase_C_set(e_PhaseMode mode, uint16_t duty)
 ///////////////////////////////////////////////////////////////
 void Motors_commutation_step(uint8_t step, uint16_t duty)
 {
+	__disable_irq();
+
 	//create dead time by turning everything off
 	TIM1->CCER &= ~(TIM_CCER_CC1E | TIM_CCER_CC1NE
 					| TIM_CCER_CC2E | TIM_CCER_CC2NE
@@ -194,10 +201,12 @@ void Motors_commutation_step(uint8_t step, uint16_t duty)
 	//Move to the next stage of each of the phases using the commutation table
 	const s_CommutationStep *s = &COMMUTATION_TABLE[step];
 	Motors_phase_A_set(s->a, duty);
-	Motors_phase_B_set(s->a, duty);
-	Motors_phase_C_set(s->a, duty);
+	Motors_phase_B_set(s->b, duty);
+	Motors_phase_C_set(s->c, duty);
 
 	TIM1->EGR = TIM_EGR_COMG;
+
+	__enable_irq();
 
 }
 
@@ -263,14 +272,13 @@ uint16_t Motors_throttle_to_duty(uint16_t throttle)
 void Motors_comparator2_init(void)
 {
 	COMP2->CSR = (COMP2_SEL_BEMFREF << COMP_CSR_INPSEL_Pos)
-				| (COMP2_SEL_CCOMP << COMP_CSR_INPSEL_Pos)
-				| COMP_CSR_POLARITY
-				| COMP_CSR_PWRMODE_0
-				| COMP_CSR_EN;
+	               | (COMP2_SEL_CCOMP   << COMP_CSR_INMSEL_Pos)
+	               | COMP_CSR_PWRMODE_0
+	               | COMP_CSR_EN;
 
-	EXTI->RTSR1 |= (1ul << 18);
-	EXTI->FTSR1 &= ~(1ul << 18);
-	EXTI->IMR1 &= ~(1ul << 18);
+	    EXTI->RTSR1 |= (1UL << 18);
+	    EXTI->FTSR1 |= (1UL << 18);
+	    EXTI->IMR1  &= ~(1UL << 18);
 }
 
 void Motors_comparator2_set_phase(uint8_t step)
@@ -280,19 +288,18 @@ void Motors_comparator2_set_phase(uint8_t step)
 	COMP2->CSR &= ~COMP_CSR_EN;
 	COMP2->CSR &= ~(COMP_CSR_INMSEL_Msk | COMP_CSR_POLARITY);
 	COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos)
-			   | (s->ZeroCrossingRising ? COMP_CSR_POLARITY : 0u)
+			   | (s->ZeroCrossingRising ? COMP_CSR_POLARITY : 0U)
 			   | COMP_CSR_EN;
 
-	for(volatile uint32_t i = 0; i < 64u; i++)
-	{
-		__NOP();
-	}
+//	uint32_t t = micros();
+//	while ((micros() - t) < 200U) { __NOP(); }
 
 }
 
 void Motors_comparator2_arm(void)
 {
 	EXTI->RPR1 = (1ul << 18);
+	EXTI->FPR1  = (1UL << 18);
 	EXTI->IMR1 |= (1ul << 18);
 	NVIC_EnableIRQ(ADC1_COMP_IRQn);
 
@@ -309,6 +316,8 @@ void Motors_comparator2_disarm(void)
 
 void Motors_tim14_start(uint32_t delay_us)
 {
+	start_count++;
+
 	TIM14->CR1 &= ~TIM_CR1_CEN;
 	TIM14->ARR = (delay_us > 0u) ? (delay_us - 1u) : 0u;
 	TIM14->EGR = TIM_EGR_UG;

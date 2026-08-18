@@ -91,7 +91,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+	uint32_t g_reset_cause = RCC->CSR;
 
 
   /* USER CODE END 1 */
@@ -122,14 +122,21 @@ int main(void)
   MX_TIM14_Init();
   MX_TIM16_Init();
   /* USER CODE BEGIN 2 */
+  Motors_comparator2_init();
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
   HAL_TIM_Base_Start_IT(&htim2);
+  TIM14->SR = 0U;
+
+  NVIC_SetPriority(TIM14_IRQn, 0);
+  NVIC_EnableIRQ(TIM14_IRQn);
+
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   HAL_Delay(1000);
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
+  //HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
 //  HAL_Delay(10);
 //  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
 //  HAL_Delay(10);
@@ -156,9 +163,12 @@ int main(void)
 
   htim1.Instance->BDTR |= TIM_BDTR_MOE;
   HAL_TIM_Base_Start(&htim16);
+  TIM16->DIER |= TIM_DIER_UIE;
+  NVIC_SetPriority(TIM16_IRQn, 1);   // below TIM14, above main loop
+  NVIC_EnableIRQ(TIM16_IRQn);
 
   //test throttle
-  g_throttle = 67u;
+  g_throttle = 150u;
 
   //start all the PWM channels
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
@@ -168,15 +178,48 @@ int main(void)
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
   HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
 
+  if (g_reset_cause & RCC_CSR_PWRRSTF)
+  {
+      // power-on / brownout / power-down reset
+      for (int i = 0; i < 5; i++) {
+          HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+          HAL_Delay(1000);
+      }
+  }
+  else if (g_reset_cause & RCC_CSR_PINRSTF)
+  {
+      // NRST pin reset
+      for (int i = 0; i < 2; i++) {
+          HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+          HAL_Delay(1000);
+      }
+  }
+  else if (g_reset_cause & RCC_CSR_IWDGRSTF)
+  {
+      // watchdog reset
+      for (int i = 0; i < 8; i++) {
+          HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+          HAL_Delay(1000);
+      }
+  }
+  HAL_Delay(1000);
+
   while (1)
   {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
-	  HAL_Delay(500);
+//	  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+//	  HAL_Delay(500);
 
 	  Main_ESCUpdate();
+	  static uint32_t last_led = 0;
+	  if ((millis() - last_led) >= 500U)
+	  {
+		//HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+		last_led = millis();
+	  }
+
   }
   /* USER CODE END 3 */
 }
@@ -235,6 +278,7 @@ void Main_ESCUpdate()
 	static uint32_t align_start_ms = 0u;
 	static uint32_t ol_last_comm_us = 0u;
 	static uint32_t ol_step_period = OPEN_LOOP_START_US;
+	static uint8_t  settle_count     = 0u;
 
 	//grab the start times for later reference in calculations
 	uint32_t now_us = micros();
@@ -249,6 +293,7 @@ void Main_ESCUpdate()
 	    //motors are in idle
 		case(e_MotorIDLE):
 		{
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
 			//everything should be turned off
 			Motors_comparator2_disarm();
 			TIM1->CCR1 = 0u;
@@ -257,6 +302,7 @@ void Main_ESCUpdate()
 			TIM1->CCER &= ~( TIM_CCER_CC1E  | TIM_CCER_CC1NE
 			                 | TIM_CCER_CC2E  | TIM_CCER_CC2NE
 			                 | TIM_CCER_CC3E  | TIM_CCER_CC3NE );
+
 
 
 			//check for valid movement throttle that wouldn't be a special command
@@ -297,6 +343,7 @@ void Main_ESCUpdate()
 		//motor need to ramp in open loop until fast enough for BEMF
 		case(e_MotorOPENLOOP):
 		{
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
 			//if the throttle is a special command kick back to idle
 			if(g_throttle < 48u)
 			{
@@ -318,7 +365,7 @@ void Main_ESCUpdate()
 				//ramp the speed up
 				if(ol_step_period > OPEN_LOOP_MIN_US + OPEN_LOOP_RAMP_US)
 				{
-					ol_step_period = OPEN_LOOP_RAMP_US;
+					ol_step_period -= OPEN_LOOP_RAMP_US;
 				}
 				else
 				{
@@ -329,11 +376,21 @@ void Main_ESCUpdate()
 			//move to closed loop after enough speed has been gained
 			if(ol_step_period <= OPEN_LOOP_MIN_US)
 			{
-				g_last_zc_us = now_us;
-				g_comm_delay_us = OPEN_LOOP_MIN_US / 2u;
-				Motors_comparator2_set_phase(g_step);
-				Motors_comparator2_arm();
-				g_esc_state = e_MotorCLOSEDLOOP;
+				//static uint8_t settle_count = 0;
+				settle_count++;
+				if (settle_count >= 12) {
+					settle_count        = 0;
+					g_last_zc_us        = now_us;
+					g_comm_delay_us     = OPEN_LOOP_MIN_US / 2u;
+					Motors_comparator2_set_phase(g_step);
+					Motors_comparator2_arm();
+					g_esc_state = e_MotorCLOSEDLOOP;
+				}
+//				g_last_zc_us = now_us;
+//				g_comm_delay_us = OPEN_LOOP_MIN_US / 2u;
+//				Motors_comparator2_set_phase(g_step);
+//				Motors_comparator2_arm();
+//				g_esc_state = e_MotorCLOSEDLOOP;
 			}
 
 			break;
@@ -342,10 +399,41 @@ void Main_ESCUpdate()
 		//Motors have reached sufficient speed for the interrupt dirven BEMF commutation to take over
 		case(e_MotorCLOSEDLOOP):
 		{
-				if(g_throttle < 48u)
+			//HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
+
+			 if(g_throttle < 48u)
 				{
 					Motors_comparator2_disarm();
-					g_esc_state = e_MotorIDLE;
+					TIM1->CCR1 = 0u;
+					TIM1->CCR2 = 0u;
+					TIM1->CCR3 = 0u;
+					TIM1->CCER &= ~(TIM_CCER_CC1E | TIM_CCER_CC1NE
+								  | TIM_CCER_CC2E | TIM_CCER_CC2NE
+								  | TIM_CCER_CC3E | TIM_CCER_CC3NE);
+					g_esc_state    = e_MotorIDLE;
+					ol_step_period = OPEN_LOOP_START_US;
+					settle_count   = 0u;
+					g_tim14_purpose = e_TIM14_COMMUTATE;
+					break;
+				}
+
+				/* Stall detection — if no ZC for too long, re-align */
+				uint32_t time_since_zc = now_us - g_last_zc_us;
+				uint32_t stall_limit   = g_comm_delay_us * STALL_TIMEOUT_MULT;
+
+				if((stall_limit > 0u) && (time_since_zc > stall_limit))
+				{
+					Motors_comparator2_disarm();
+					TIM1->CCR1 = 0u;
+					TIM1->CCR2 = 0u;
+					TIM1->CCR3 = 0u;
+					g_step         = 0u;
+					align_start_ms = now_ms;
+					ol_step_period = OPEN_LOOP_START_US;
+					settle_count   = 0u;
+					g_tim14_purpose = e_TIM14_COMMUTATE;
+					g_esc_state    = e_MotorALIGN;
+					Motors_commutation_step(0u, ALIGN_DUTY);
 				}
 				break;
 		}
@@ -493,7 +581,16 @@ uint16_t DSHOT_CRC_calc(uint16_t value)
 
 uint32_t micros(void)
 {
-	return TIM16->CNT;
+	uint32_t of1, of2;
+	uint16_t cnt;
+
+	do {
+		of1 = g_tim16_overflow;
+		cnt = TIM16->CNT;
+		of2 = g_tim16_overflow;
+	} while (of1 != of2);   // retry if an overflow happened mid-read
+
+	return (of1 << 16) | cnt;
 }
 
 uint32_t millis(void)
