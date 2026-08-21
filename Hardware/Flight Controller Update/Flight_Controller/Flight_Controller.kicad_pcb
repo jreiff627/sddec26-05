@@ -72977,6 +72977,38 @@
 			)
 		)
 	)
+	(segment
+		(start 150.5 57)
+		(end 149.341 57)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 0)
+		(uuid "a81ce506-3d6a-4d2c-80e4-74b87068afb7")
+	)
+	(segment
+		(start 154 60.5)
+		(end 150.5 57)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 0)
+		(uuid "b785ca0a-1c27-43f7-bfbc-49dba37b3620")
+	)
+	(via
+		(at 154 60.5)
+		(size 0.8)
+		(drill 0.4)
+		(layers "F.Cu" "B.Cu")
+		(net 0)
+		(uuid "6aad0ff3-7e5c-4801-9d06-75252bcf1703")
+	)
+	(via
+		(at 154 60.5)
+		(size 0.8)
+		(drill 0.4)
+		(layers "F.Cu" "B.Cu")
+		(net 0)
+		(uuid "e950db99-bdd4-4f1c-a759-6d2c278298a2")
+	)
 	(embedded_fonts no)
 	(embedded_files
 		(file

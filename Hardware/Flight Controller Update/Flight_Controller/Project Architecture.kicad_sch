@@ -1259,16 +1259,6 @@
 		)
 		(uuid "66e3958a-52ce-4b87-963a-3bfe8e0b1919")
 	)
-	(bus
-		(pts
-			(xy 182.88 182.88) (xy 224.79 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6cb984b4-500f-4103-8bfb-695e7836100c")
-	)
 	(wire
 		(pts
 			(xy 147.32 111.76) (xy 143.51 111.76)
@@ -1413,6 +1403,16 @@
 			(type default)
 		)
 		(uuid "ae115afb-c378-4756-bd2b-1d5659151147")
+	)
+	(bus
+		(pts
+			(xy 182.88 180.34) (xy 224.79 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b36f77d8-d4a1-4daa-aac9-3f46f626cc57")
 	)
 	(wire
 		(pts
@@ -2681,16 +2681,6 @@
 				(justify left)
 			)
 		)
-		(pin "{OPAMP}" bidirectional
-			(at 224.79 182.88 180)
-			(uuid "a1b1e491-b870-4d68-81f6-1ab60d4a9959")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "{BAR_I2C}" bidirectional
 			(at 260.35 110.49 0)
 			(uuid "0cb2a942-4527-4bcd-91cc-dbd3efbdac4e")
@@ -2779,6 +2769,16 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(pin "{CANBUS}" bidirectional
+			(at 224.79 180.34 180)
+			(uuid "591949c4-6838-40db-bb96-33d04efa9a32")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(instances
@@ -2895,16 +2895,6 @@
 				(justify right)
 			)
 		)
-		(pin "{OPAMP}" bidirectional
-			(at 182.88 182.88 0)
-			(uuid "31395757-a26a-41ed-b8d6-b6de2c4c7813")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 		(pin "{AUX_SPI}" bidirectional
 			(at 182.88 177.8 0)
 			(uuid "2a60fab0-7d72-4384-886c-c630fb04b9d9")
@@ -2918,6 +2908,16 @@
 		(pin "{ADC_INPUT}" bidirectional
 			(at 182.88 185.42 0)
 			(uuid "26f8ee39-879b-4839-aeca-85a044b749a2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "{CANBUS}" bidirectional
+			(at 182.88 180.34 0)
+			(uuid "b1da5b9e-38bc-4ae9-9d0b-f5f940e837b0")
 			(effects
 				(font
 					(size 1.27 1.27)

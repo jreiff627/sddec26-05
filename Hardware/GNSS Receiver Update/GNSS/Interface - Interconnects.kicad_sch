@@ -11,294 +11,6 @@
 		(company "${COMPANY}")
 	)
 	(lib_symbols
-		(symbol "0_connectors:SM04B-SRSS-TB"
-			(pin_names
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "J"
-				(at -10.414 -6.604 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SM04B-SRSS-TB"
-				(at -16.51 -5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "0_connectors:SM04B-SRSS-TB"
-				(at 3.302 -23.114 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf"
-				(at 7.366 -22.86 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Connector Header Surface Mount, Right Angle 4 position  (1.00mm)"
-				(at 7.366 -22.86 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer" "JST Sales America Inc."
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer Part Number" "SM04B-SRSS-TB"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Supplier 1" "DigiKey"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Supplier Part Number 1" "455-SM04B-SRSS-TBTR-ND"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SM04B-SRSS-TB/926710"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "SM04B-SRSS-TB_0_1"
-				(polyline
-					(pts
-						(xy -3.81 2.54) (xy -8.89 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 -10.16) (xy -8.89 -10.16)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SM04B-SRSS-TB_1_1"
-				(rectangle
-					(start -3.81 -0.127)
-					(end -5.08 0.127)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -3.81 -2.667)
-					(end -5.08 -2.413)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -3.81 -5.207)
-					(end -5.08 -4.953)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -3.81 -7.62)
-					(end -5.08 -7.366)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -3.81 -8.89)
-					(end -8.89 1.27)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin passive line
-					(at -6.35 6.35 270)
-					(length 3.81)
-					(name "MP2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "MP2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -6.35 -13.97 90)
-					(length 3.81)
-					(name "MP1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "MP1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 0 180)
-					(length 3.81)
-					(name "Pin_4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -2.54 180)
-					(length 3.81)
-					(name "Pin_3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -5.08 180)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -7.62 180)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "0_diodes:ESD351DPYR"
 			(pin_numbers
 				(hide yes)
@@ -560,176 +272,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "CHASSIS_1"
-			(power)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board no)
-			(property "Reference" "#PWR"
-				(at -0.508 5.588 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Value" "CHASSIS"
-				(at 0 -3.048 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
-				(at -0.508 5.588 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "chassis ground"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "CHASSIS_1_0_1"
-				(polyline
-					(pts
-						(xy -1.016 -1.27) (xy -1.27 -2.032) (xy -1.27 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.508 -1.27) (xy -0.762 -2.032) (xy -0.762 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy 0 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy -0.254 -2.032) (xy -0.254 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.508 -1.27) (xy 0.254 -2.032) (xy 0.254 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -1.27) (xy -1.016 -1.27) (xy -1.016 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -1.27) (xy 0.762 -2.032) (xy 0.762 -2.032) (xy 0.762 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "CHASSIS_1_1_1"
-				(pin power_in line
-					(at 0 0 270)
-					(length 1.27)
-					(hide yes)
-					(name "Chassis"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:C_Small"
 			(pin_numbers
 				(hide yes)
@@ -870,27 +412,23 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "R_Small_1"
-			(pin_numbers
-				(hide yes)
-			)
+		(symbol "Mechanical:MountingHole"
 			(pin_names
-				(offset 0.254)
-				(hide yes)
+				(offset 1.016)
 			)
 			(exclude_from_sim no)
-			(in_bom yes)
+			(in_bom no)
 			(on_board yes)
-			(property "Reference" "R"
-				(at 0 0 90)
+			(property "Reference" "H"
+				(at 0 5.08 0)
 				(effects
 					(font
-						(size 1.016 1.016)
+						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "R_Small"
-				(at 1.778 0 90)
+			(property "Value" "MountingHole"
+				(at 0 3.175 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -915,7 +453,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Resistor, small symbol"
+			(property "Description" "Mounting Hole without connection"
 				(at 0 0 0)
 				(effects
 					(font
@@ -924,7 +462,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_keywords" "R resistor"
+			(property "ki_keywords" "mounting hole"
 				(at 0 0 0)
 				(effects
 					(font
@@ -933,7 +471,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_fp_filters" "R_*"
+			(property "ki_fp_filters" "MountingHole*"
 				(at 0 0 0)
 				(effects
 					(font
@@ -942,12 +480,12 @@
 					(hide yes)
 				)
 			)
-			(symbol "R_Small_1_0_1"
-				(rectangle
-					(start -0.762 1.778)
-					(end 0.762 -1.778)
+			(symbol "MountingHole_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
 					(stroke
-						(width 0.2032)
+						(width 1.27)
 						(type default)
 					)
 					(fill
@@ -955,18 +493,196 @@
 					)
 				)
 			)
-			(symbol "R_Small_1_1_1"
+			(embedded_fonts no)
+		)
+		(symbol "SM04B-SRSS-TB_1"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at -10.414 -6.604 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SM04B-SRSS-TB"
+				(at -16.51 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "0_connectors:SM04B-SRSS-TB"
+				(at 1.27 -21.336 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf"
+				(at 5.334 -21.082 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Connector Header Surface Mount, Right Angle 4 position  (1.00mm)"
+				(at 5.334 -21.082 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer" "JST Sales America Inc."
+				(at 2.794 -21.082 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer Part Number" "SM04B-SRSS-TB"
+				(at 2.794 -21.082 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Supplier 1" "DigiKey"
+				(at 2.54 -21.082 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Supplier Part Number 1" "455-SM04B-SRSS-TBTR-ND"
+				(at 2.794 -21.082 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SM04B-SRSS-TB/926710"
+				(at 2.794 -21.082 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "SM04B-SRSS-TB_1_0_1"
+				(polyline
+					(pts
+						(xy -3.81 2.54) (xy -8.89 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 -10.16) (xy -8.89 -10.16)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SM04B-SRSS-TB_1_1_1"
+				(rectangle
+					(start -3.81 -0.127)
+					(end -5.08 0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -3.81 -2.667)
+					(end -5.08 -2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -3.81 -5.207)
+					(end -5.08 -4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -3.81 -7.62)
+					(end -5.08 -7.366)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -3.81 -8.89)
+					(end -8.89 1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
 				(pin passive line
-					(at 0 2.54 270)
-					(length 0.762)
-					(name "~"
+					(at -6.35 6.35 270)
+					(length 3.81)
+					(name "MP2"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "1"
+					(number "MP2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -975,9 +691,63 @@
 					)
 				)
 				(pin passive line
-					(at 0 -2.54 90)
-					(length 0.762)
-					(name "~"
+					(at -6.35 -13.97 90)
+					(length 3.81)
+					(name "MP1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "MP1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 0 180)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 180)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 180)
+					(length 3.81)
+					(name "Pin_2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -992,10 +762,28 @@
 						)
 					)
 				)
+				(pin passive line
+					(at 0 -7.62 180)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
 			)
 			(embedded_fonts no)
 		)
-		(symbol "power:+3V3"
+		(symbol "power:+3.3VA"
 			(power)
 			(pin_numbers
 				(hide yes)
@@ -1016,7 +804,7 @@
 					(hide yes)
 				)
 			)
-			(property "Value" "+3V3"
+			(property "Value" "+3.3VA"
 				(at 0 3.556 0)
 				(effects
 					(font
@@ -1042,7 +830,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
 				(at 0 0 0)
 				(effects
 					(font
@@ -1060,7 +848,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "+3V3_0_1"
+			(symbol "+3.3VA_0_1"
 				(polyline
 					(pts
 						(xy -0.762 1.27) (xy 0 2.54)
@@ -1098,7 +886,7 @@
 					)
 				)
 			)
-			(symbol "+3V3_1_1"
+			(symbol "+3.3VA_1_1"
 				(pin power_in line
 					(at 0 0 90)
 					(length 0)
@@ -1221,10 +1009,111 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "power:PWR_FLAG"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(rectangle
-		(start 27.305 63.5)
-		(end 147.32 123.19)
+		(start 27.305 44.45)
+		(end 147.32 104.14)
 		(stroke
 			(width 1)
 			(type default)
@@ -1236,8 +1125,8 @@
 		(uuid 7d1e5b0b-698c-43bc-9f1d-7ced16dca47e)
 	)
 	(rectangle
-		(start 69.85 91.44)
-		(end 104.14 100.33)
+		(start 69.85 72.39)
+		(end 104.14 81.28)
 		(stroke
 			(width 0)
 			(type dot)
@@ -1249,8 +1138,21 @@
 		(uuid ab395911-8f92-4d31-9acc-8f9c3b5fa84b)
 	)
 	(rectangle
-		(start 150.495 63.5)
-		(end 270.51 123.19)
+		(start 88.9 107.95)
+		(end 209.55 139.7)
+		(stroke
+			(width 1)
+			(type default)
+			(color 200 200 200 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid f7cc785a-45b6-4762-9043-54dd0c9d14f2)
+	)
+	(rectangle
+		(start 150.495 44.45)
+		(end 270.51 104.14)
 		(stroke
 			(width 1)
 			(type default)
@@ -1305,7 +1207,7 @@
 	)
 	(text_box "Magnetometer Interface"
 		(exclude_from_sim no)
-		(at 151.13 114.935 0)
+		(at 151.13 95.885 0)
 		(size 118.745 7.62)
 		(margins 1.9049 1.9049 1.9049 1.9049)
 		(stroke
@@ -1329,7 +1231,7 @@
 	)
 	(text_box "GNSS Interface"
 		(exclude_from_sim no)
-		(at 27.94 114.935 0)
+		(at 27.94 95.885 0)
 		(size 118.745 7.62)
 		(margins 1.9049 1.9049 1.9049 1.9049)
 		(stroke
@@ -1354,7 +1256,7 @@
 	(text_box "[${#}] ${SHEETNAME}"
 		(exclude_from_sim no)
 		(at 12.7 15.24 0)
-		(size 175.26 12.7)
+		(size 271.78 12.7)
 		(margins 4.4999 4.4999 4.4999 4.4999)
 		(stroke
 			(width -0.0001)
@@ -1374,9 +1276,33 @@
 		)
 		(uuid "b2c13488-4f2f-433b-bdc6-d210d1646aca")
 	)
+	(text_box "Mounting Holes"
+		(exclude_from_sim no)
+		(at 88.9 130.81 0)
+		(size 120.65 7.62)
+		(margins 1.9049 1.9049 1.9049 1.9049)
+		(stroke
+			(width -0.0001)
+			(type solid)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(face "Times New Roman")
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 162 22 34 1)
+			)
+			(justify bottom)
+		)
+		(uuid "ba7d732a-72be-4d7d-ae31-adcef5042b64")
+	)
 	(text_box "DESIGN NOTE:\nWorking Peak Reverse Voltage: 3.6V\nTypical Clamping Voltage: 6.5V @ 16A\nTypical Capacitance: 1.8pF\n\nIEC 61000-4-2 Level 4\n	- Contact discharge: ±30 kV\n	- Air discharge: ±30 kV"
 		(exclude_from_sim no)
-		(at 107.95 92.71 0)
+		(at 107.95 76.2 0)
 		(size 34.163 17.78)
 		(margins 2 2 2 2)
 		(stroke
@@ -1399,127 +1325,121 @@
 		(uuid "be943400-2eb3-48db-a0b2-b30ff689e4b0")
 	)
 	(junction
-		(at 207.01 105.41)
+		(at 62.23 83.82)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "01d8bf3d-f43d-491c-8415-9cef35c81812")
+	)
+	(junction
+		(at 207.01 86.36)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "122ddeda-ae32-47f7-9a3b-6b374fec1ae6")
 	)
 	(junction
-		(at 95.25 88.9)
+		(at 95.25 69.85)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "143ab2de-7fbe-4b20-9aba-ab29a2833e9e")
 	)
 	(junction
-		(at 195.58 105.41)
+		(at 195.58 86.36)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "194543c5-2ca9-4a86-855b-f863f0f0dcd7")
 	)
 	(junction
-		(at 195.58 77.47)
+		(at 66.04 83.82)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1ff0bd98-232f-4e08-9ed9-4e860d436b58")
+	)
+	(junction
+		(at 195.58 58.42)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "276e88ff-7c69-4d6f-820a-a12c75240319")
 	)
 	(junction
-		(at 180.34 105.41)
+		(at 180.34 86.36)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "27959057-2d3a-4855-a59f-c0bd97f77c3a")
 	)
 	(junction
-		(at 72.39 102.87)
+		(at 72.39 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "33369653-40c1-4648-96cb-10f2d322f3a1")
 	)
 	(junction
-		(at 78.74 74.93)
+		(at 189.23 58.42)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "38317fc7-4672-4928-a4e4-e8deb1a74a1d")
+		(uuid "46f9d5f7-8ce7-4425-a996-1897fd574b3f")
 	)
 	(junction
-		(at 199.39 77.47)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "3b60c5c8-8543-43af-9de3-d2ae26d1f00b")
-	)
-	(junction
-		(at 215.9 77.47)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5533b956-1247-46b9-8e9a-a533d44548db")
-	)
-	(junction
-		(at 72.39 74.93)
+		(at 72.39 55.88)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "597b4d2e-e575-4cec-bf30-53268e2a71e9")
 	)
 	(junction
-		(at 189.23 77.47)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6fe28b31-97b6-42b4-851a-4c5d9c072cd1")
-	)
-	(junction
-		(at 218.44 91.44)
+		(at 218.44 72.39)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "705bff44-d3f5-47bf-8862-38f1aef9bd83")
 	)
 	(junction
-		(at 57.15 99.06)
+		(at 57.15 80.01)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7c2fc4dd-9543-4767-90d6-fcb7bd65c969")
 	)
 	(junction
-		(at 83.82 102.87)
+		(at 66.04 55.88)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "989a8017-cf1a-4a82-97f8-52a01c8549fe")
+	)
+	(junction
+		(at 83.82 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a93820d9-db5f-4a1c-81cd-5faea7502610")
 	)
 	(junction
-		(at 83.82 86.36)
+		(at 83.82 67.31)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b0aab786-2945-46f8-8d41-cc2c0e19134a")
 	)
 	(junction
-		(at 57.15 102.87)
+		(at 57.15 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b5a37602-34ca-40e5-811a-de288909f9e2")
 	)
 	(junction
-		(at 180.34 101.6)
+		(at 180.34 82.55)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b78d9812-82f1-4628-af84-c0e382f571cd")
 	)
 	(junction
-		(at 233.68 91.44)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c436fc99-4359-4c0c-b88d-3c7127b2e9a1")
-	)
-	(junction
-		(at 215.9 88.9)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d8889fe7-c073-46a6-8c20-9698c869d19e")
-	)
-	(junction
-		(at 207.01 88.9)
+		(at 207.01 69.85)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "e31d4e2b-c20b-4ce1-9620-9b476fc8ffb3")
 	)
+	(junction
+		(at 189.23 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f32822b1-026a-46ab-ad98-bb8e7914d971")
+	)
 	(bus_entry
-		(at 250.19 88.9)
+		(at 250.19 69.85)
 		(size 2.54 -2.54)
 		(stroke
 			(width 0)
@@ -1528,7 +1448,7 @@
 		(uuid "266902fa-4099-419a-a85d-8de8f4c78224")
 	)
 	(bus_entry
-		(at 250.19 91.44)
+		(at 250.19 72.39)
 		(size 2.54 -2.54)
 		(stroke
 			(width 0)
@@ -1537,7 +1457,7 @@
 		(uuid "8a49f757-d6da-4e6e-8be0-a3ffa4a54d68")
 	)
 	(bus_entry
-		(at 118.11 88.9)
+		(at 118.11 69.85)
 		(size 2.54 -2.54)
 		(stroke
 			(width 0)
@@ -1546,7 +1466,7 @@
 		(uuid "d64ed7e3-99f4-4868-9d2b-252d60bd2f7d")
 	)
 	(bus_entry
-		(at 118.11 86.36)
+		(at 118.11 67.31)
 		(size 2.54 -2.54)
 		(stroke
 			(width 0)
@@ -1556,17 +1476,7 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 72.39) (xy 82.55 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0246a082-a98c-43b4-a6f8-1db69c8011bc")
-	)
-	(wire
-		(pts
-			(xy 83.82 86.36) (xy 118.11 86.36)
+			(xy 83.82 67.31) (xy 118.11 67.31)
 		)
 		(stroke
 			(width 0)
@@ -1576,7 +1486,7 @@
 	)
 	(wire
 		(pts
-			(xy 207.01 101.6) (xy 207.01 105.41)
+			(xy 207.01 82.55) (xy 207.01 86.36)
 		)
 		(stroke
 			(width 0)
@@ -1586,7 +1496,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 88.9) (xy 118.11 88.9)
+			(xy 95.25 69.85) (xy 118.11 69.85)
 		)
 		(stroke
 			(width 0)
@@ -1596,7 +1506,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 91.44) (xy 63.5 91.44)
+			(xy 66.04 72.39) (xy 63.5 72.39)
 		)
 		(stroke
 			(width 0)
@@ -1606,7 +1516,7 @@
 	)
 	(wire
 		(pts
-			(xy 195.58 77.47) (xy 195.58 93.98)
+			(xy 195.58 58.42) (xy 195.58 74.93)
 		)
 		(stroke
 			(width 0)
@@ -1616,7 +1526,7 @@
 	)
 	(wire
 		(pts
-			(xy 175.26 78.74) (xy 175.26 101.6)
+			(xy 175.26 59.69) (xy 175.26 82.55)
 		)
 		(stroke
 			(width 0)
@@ -1626,7 +1536,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 88.9) (xy 95.25 88.9)
+			(xy 63.5 69.85) (xy 95.25 69.85)
 		)
 		(stroke
 			(width 0)
@@ -1636,7 +1546,7 @@
 	)
 	(bus
 		(pts
-			(xy 120.65 86.36) (xy 120.65 87.63)
+			(xy 120.65 67.31) (xy 120.65 68.58)
 		)
 		(stroke
 			(width 0)
@@ -1646,7 +1556,7 @@
 	)
 	(polyline
 		(pts
-			(xy 104.14 91.44) (xy 107.95 93.98)
+			(xy 104.14 74.93) (xy 107.95 77.47)
 		)
 		(stroke
 			(width 0)
@@ -1657,7 +1567,7 @@
 	)
 	(wire
 		(pts
-			(xy 189.23 77.47) (xy 195.58 77.47)
+			(xy 189.23 58.42) (xy 195.58 58.42)
 		)
 		(stroke
 			(width 0)
@@ -1667,7 +1577,7 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 76.2) (xy 52.07 76.2)
+			(xy 57.15 57.15) (xy 52.07 57.15)
 		)
 		(stroke
 			(width 0)
@@ -1677,7 +1587,7 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 102.87) (xy 57.15 99.06)
+			(xy 57.15 83.82) (xy 57.15 80.01)
 		)
 		(stroke
 			(width 0)
@@ -1687,17 +1597,7 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 72.39) (xy 78.74 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "31abb551-5361-49d3-bd93-506bdccf6055")
-	)
-	(wire
-		(pts
-			(xy 180.34 78.74) (xy 175.26 78.74)
+			(xy 180.34 59.69) (xy 175.26 59.69)
 		)
 		(stroke
 			(width 0)
@@ -1707,27 +1607,17 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 91.44) (xy 66.04 96.52)
+			(xy 66.04 83.82) (xy 72.39 83.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "35e31509-45e0-41a3-bc91-27801074400e")
+		(uuid "381868d8-df27-46b1-a19f-d898708abc5d")
 	)
 	(wire
 		(pts
-			(xy 189.23 74.93) (xy 189.23 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3e7c85a5-d33a-425e-a0b0-27470b0d1f30")
-	)
-	(wire
-		(pts
-			(xy 66.04 74.93) (xy 72.39 74.93)
+			(xy 66.04 55.88) (xy 72.39 55.88)
 		)
 		(stroke
 			(width 0)
@@ -1737,7 +1627,7 @@
 	)
 	(bus
 		(pts
-			(xy 132.08 81.28) (xy 123.19 81.28)
+			(xy 132.08 62.23) (xy 123.19 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1747,7 +1637,7 @@
 	)
 	(bus
 		(pts
-			(xy 252.73 88.9) (xy 252.73 90.17)
+			(xy 252.73 69.85) (xy 252.73 71.12)
 		)
 		(stroke
 			(width 0)
@@ -1757,7 +1647,7 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 99.06) (xy 57.15 97.79)
+			(xy 57.15 80.01) (xy 57.15 78.74)
 		)
 		(stroke
 			(width 0)
@@ -1767,7 +1657,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 91.44) (xy 218.44 93.98)
+			(xy 218.44 72.39) (xy 218.44 74.93)
 		)
 		(stroke
 			(width 0)
@@ -1777,7 +1667,7 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 105.41) (xy 180.34 101.6)
+			(xy 180.34 86.36) (xy 180.34 82.55)
 		)
 		(stroke
 			(width 0)
@@ -1787,7 +1677,7 @@
 	)
 	(wire
 		(pts
-			(xy 189.23 93.98) (xy 186.69 93.98)
+			(xy 189.23 74.93) (xy 186.69 74.93)
 		)
 		(stroke
 			(width 0)
@@ -1797,7 +1687,7 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 104.14) (xy 57.15 102.87)
+			(xy 57.15 85.09) (xy 57.15 83.82)
 		)
 		(stroke
 			(width 0)
@@ -1807,7 +1697,7 @@
 	)
 	(wire
 		(pts
-			(xy 195.58 77.47) (xy 199.39 77.47)
+			(xy 195.58 58.42) (xy 199.39 58.42)
 		)
 		(stroke
 			(width 0)
@@ -1817,7 +1707,7 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 82.55) (xy 78.74 81.28)
+			(xy 78.74 63.5) (xy 78.74 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1827,7 +1717,7 @@
 	)
 	(wire
 		(pts
-			(xy 207.01 105.41) (xy 218.44 105.41)
+			(xy 207.01 86.36) (xy 218.44 86.36)
 		)
 		(stroke
 			(width 0)
@@ -1837,7 +1727,7 @@
 	)
 	(wire
 		(pts
-			(xy 72.39 74.93) (xy 72.39 91.44)
+			(xy 72.39 55.88) (xy 72.39 72.39)
 		)
 		(stroke
 			(width 0)
@@ -1847,7 +1737,17 @@
 	)
 	(wire
 		(pts
-			(xy 72.39 99.06) (xy 72.39 102.87)
+			(xy 189.23 86.36) (xy 195.58 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a58e1a6-ab5f-466b-bcc5-71f66cdead3d")
+	)
+	(wire
+		(pts
+			(xy 72.39 80.01) (xy 72.39 83.82)
 		)
 		(stroke
 			(width 0)
@@ -1857,7 +1757,7 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 80.01) (xy 180.34 78.74)
+			(xy 180.34 60.96) (xy 180.34 59.69)
 		)
 		(stroke
 			(width 0)
@@ -1867,7 +1767,7 @@
 	)
 	(wire
 		(pts
-			(xy 186.69 86.36) (xy 189.23 86.36)
+			(xy 186.69 67.31) (xy 189.23 67.31)
 		)
 		(stroke
 			(width 0)
@@ -1877,17 +1777,27 @@
 	)
 	(wire
 		(pts
-			(xy 207.01 88.9) (xy 215.9 88.9)
+			(xy 66.04 53.34) (xy 66.04 55.88)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "658e7bb4-9eca-4982-81a9-65ea7b605e28")
+		(uuid "6a24d380-34fc-490e-9b20-223bdb5bbdd7")
+	)
+	(wire
+		(pts
+			(xy 66.04 72.39) (xy 66.04 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6bbe0df2-0b7f-454d-bdcd-eef4fe49c707")
 	)
 	(bus
 		(pts
-			(xy 257.81 83.82) (xy 255.27 83.82)
+			(xy 257.81 64.77) (xy 255.27 64.77)
 		)
 		(stroke
 			(width 0)
@@ -1897,7 +1807,17 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 88.9) (xy 95.25 91.44)
+			(xy 189.23 55.88) (xy 189.23 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7bb99c13-ff9b-46a4-b0ba-c1432ebc46f1")
+	)
+	(wire
+		(pts
+			(xy 95.25 69.85) (xy 95.25 72.39)
 		)
 		(stroke
 			(width 0)
@@ -1907,7 +1827,7 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 106.68) (xy 180.34 105.41)
+			(xy 180.34 87.63) (xy 180.34 86.36)
 		)
 		(stroke
 			(width 0)
@@ -1917,7 +1837,7 @@
 	)
 	(bus
 		(pts
-			(xy 123.19 81.28) (xy 120.65 83.82)
+			(xy 123.19 62.23) (xy 120.65 64.77)
 		)
 		(stroke
 			(width 0)
@@ -1927,7 +1847,7 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 105.41) (xy 195.58 105.41)
+			(xy 180.34 86.36) (xy 189.23 86.36)
 		)
 		(stroke
 			(width 0)
@@ -1937,7 +1857,7 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 88.9) (xy 250.19 88.9)
+			(xy 207.01 69.85) (xy 250.19 69.85)
 		)
 		(stroke
 			(width 0)
@@ -1947,7 +1867,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 99.06) (xy 83.82 102.87)
+			(xy 83.82 80.01) (xy 83.82 83.82)
 		)
 		(stroke
 			(width 0)
@@ -1957,7 +1877,7 @@
 	)
 	(wire
 		(pts
-			(xy 72.39 102.87) (xy 83.82 102.87)
+			(xy 72.39 83.82) (xy 83.82 83.82)
 		)
 		(stroke
 			(width 0)
@@ -1967,7 +1887,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 83.82) (xy 66.04 83.82)
+			(xy 63.5 64.77) (xy 66.04 64.77)
 		)
 		(stroke
 			(width 0)
@@ -1977,7 +1897,7 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 101.6) (xy 180.34 100.33)
+			(xy 180.34 82.55) (xy 180.34 81.28)
 		)
 		(stroke
 			(width 0)
@@ -1987,7 +1907,7 @@
 	)
 	(wire
 		(pts
-			(xy 189.23 93.98) (xy 189.23 99.06)
+			(xy 189.23 74.93) (xy 189.23 86.36)
 		)
 		(stroke
 			(width 0)
@@ -1997,7 +1917,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 86.36) (xy 83.82 86.36)
+			(xy 63.5 67.31) (xy 83.82 67.31)
 		)
 		(stroke
 			(width 0)
@@ -2007,7 +1927,7 @@
 	)
 	(wire
 		(pts
-			(xy 189.23 77.47) (xy 189.23 86.36)
+			(xy 189.23 58.42) (xy 189.23 67.31)
 		)
 		(stroke
 			(width 0)
@@ -2017,17 +1937,7 @@
 	)
 	(wire
 		(pts
-			(xy 233.68 77.47) (xy 233.68 78.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b121f987-854d-46c6-8184-6f0741ae452d")
-	)
-	(wire
-		(pts
-			(xy 66.04 74.93) (xy 66.04 83.82)
+			(xy 66.04 55.88) (xy 66.04 64.77)
 		)
 		(stroke
 			(width 0)
@@ -2037,7 +1947,7 @@
 	)
 	(wire
 		(pts
-			(xy 207.01 88.9) (xy 207.01 93.98)
+			(xy 207.01 69.85) (xy 207.01 74.93)
 		)
 		(stroke
 			(width 0)
@@ -2047,7 +1957,7 @@
 	)
 	(bus
 		(pts
-			(xy 120.65 83.82) (xy 120.65 86.36)
+			(xy 120.65 64.77) (xy 120.65 67.31)
 		)
 		(stroke
 			(width 0)
@@ -2057,7 +1967,7 @@
 	)
 	(wire
 		(pts
-			(xy 195.58 105.41) (xy 207.01 105.41)
+			(xy 195.58 86.36) (xy 207.01 86.36)
 		)
 		(stroke
 			(width 0)
@@ -2067,7 +1977,7 @@
 	)
 	(bus
 		(pts
-			(xy 255.27 83.82) (xy 252.73 86.36)
+			(xy 255.27 64.77) (xy 252.73 67.31)
 		)
 		(stroke
 			(width 0)
@@ -2077,7 +1987,7 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 74.93) (xy 78.74 76.2)
+			(xy 78.74 55.88) (xy 78.74 57.15)
 		)
 		(stroke
 			(width 0)
@@ -2087,7 +1997,7 @@
 	)
 	(bus
 		(pts
-			(xy 252.73 86.36) (xy 252.73 88.9)
+			(xy 252.73 67.31) (xy 252.73 69.85)
 		)
 		(stroke
 			(width 0)
@@ -2097,17 +2007,7 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 77.47) (xy 233.68 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c5350656-fa8c-4b2a-888b-4d1f256e11e2")
-	)
-	(wire
-		(pts
-			(xy 186.69 91.44) (xy 218.44 91.44)
+			(xy 186.69 72.39) (xy 218.44 72.39)
 		)
 		(stroke
 			(width 0)
@@ -2117,7 +2017,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 99.06) (xy 57.15 99.06)
+			(xy 52.07 80.01) (xy 57.15 80.01)
 		)
 		(stroke
 			(width 0)
@@ -2127,17 +2027,7 @@
 	)
 	(wire
 		(pts
-			(xy 233.68 91.44) (xy 250.19 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ce17d899-f691-42bf-876a-76fa561d722f")
-	)
-	(wire
-		(pts
-			(xy 199.39 85.09) (xy 199.39 83.82)
+			(xy 199.39 66.04) (xy 199.39 64.77)
 		)
 		(stroke
 			(width 0)
@@ -2147,7 +2037,7 @@
 	)
 	(wire
 		(pts
-			(xy 186.69 88.9) (xy 207.01 88.9)
+			(xy 186.69 69.85) (xy 207.01 69.85)
 		)
 		(stroke
 			(width 0)
@@ -2157,7 +2047,7 @@
 	)
 	(wire
 		(pts
-			(xy 175.26 101.6) (xy 180.34 101.6)
+			(xy 175.26 82.55) (xy 180.34 82.55)
 		)
 		(stroke
 			(width 0)
@@ -2167,7 +2057,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 86.36) (xy 83.82 91.44)
+			(xy 83.82 67.31) (xy 83.82 72.39)
 		)
 		(stroke
 			(width 0)
@@ -2177,7 +2067,7 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 77.47) (xy 57.15 76.2)
+			(xy 57.15 58.42) (xy 57.15 57.15)
 		)
 		(stroke
 			(width 0)
@@ -2187,17 +2077,7 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 83.82) (xy 215.9 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d6929c00-c9cc-4b37-bca1-0496960d3346")
-	)
-	(wire
-		(pts
-			(xy 95.25 99.06) (xy 95.25 102.87)
+			(xy 95.25 80.01) (xy 95.25 83.82)
 		)
 		(stroke
 			(width 0)
@@ -2207,7 +2087,7 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 102.87) (xy 72.39 102.87)
+			(xy 57.15 83.82) (xy 62.23 83.82)
 		)
 		(stroke
 			(width 0)
@@ -2217,7 +2097,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 101.6) (xy 218.44 105.41)
+			(xy 218.44 82.55) (xy 218.44 86.36)
 		)
 		(stroke
 			(width 0)
@@ -2227,7 +2107,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 102.87) (xy 95.25 102.87)
+			(xy 83.82 83.82) (xy 95.25 83.82)
 		)
 		(stroke
 			(width 0)
@@ -2237,7 +2117,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 76.2) (xy 52.07 99.06)
+			(xy 52.07 57.15) (xy 52.07 80.01)
 		)
 		(stroke
 			(width 0)
@@ -2247,17 +2127,17 @@
 	)
 	(wire
 		(pts
-			(xy 233.68 83.82) (xy 233.68 91.44)
+			(xy 62.23 83.82) (xy 66.04 83.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "eb840674-10aa-4da0-bff6-6c9de9d404f2")
+		(uuid "ec9a864f-901d-4076-82c6-dee8a1ed8cf2")
 	)
 	(wire
 		(pts
-			(xy 199.39 77.47) (xy 199.39 78.74)
+			(xy 199.39 58.42) (xy 199.39 59.69)
 		)
 		(stroke
 			(width 0)
@@ -2267,7 +2147,7 @@
 	)
 	(wire
 		(pts
-			(xy 195.58 101.6) (xy 195.58 105.41)
+			(xy 195.58 82.55) (xy 195.58 86.36)
 		)
 		(stroke
 			(width 0)
@@ -2277,17 +2157,7 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 77.47) (xy 215.9 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f5572b70-86c3-4c59-bf23-17fb1dc201a1")
-	)
-	(wire
-		(pts
-			(xy 72.39 74.93) (xy 78.74 74.93)
+			(xy 72.39 55.88) (xy 78.74 55.88)
 		)
 		(stroke
 			(width 0)
@@ -2297,7 +2167,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 91.44) (xy 233.68 91.44)
+			(xy 218.44 72.39) (xy 250.19 72.39)
 		)
 		(stroke
 			(width 0)
@@ -2305,18 +2175,8 @@
 		)
 		(uuid "fa022ef6-37d0-4f48-8629-f2b33d23d571")
 	)
-	(wire
-		(pts
-			(xy 215.9 78.74) (xy 215.9 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fe11276e-9f56-4a75-a4dd-8b7482c73e6c")
-	)
 	(image
-		(at 161.925 92.71)
+		(at 161.925 73.66)
 		(scale 0.130789)
 		(uuid "0998875c-2ff0-4ed8-89da-222b176c703a")
 		(data "iVBORw0KGgoAAAANSUhEUgAAAhQAAAE7CAIAAAAKCo/MAAAAA3NCSVQICAjb4U/gAAAACXBIWXMA"
@@ -4427,7 +4287,7 @@
 		)
 	)
 	(image
-		(at 38.735 90.17)
+		(at 40.005 73.66)
 		(scale 0.130789)
 		(uuid "f71f7f3a-a128-4333-9150-29bbb534a270")
 		(data "iVBORw0KGgoAAAANSUhEUgAAAhQAAAE7CAIAAAAKCo/MAAAAA3NCSVQICAjb4U/gAAAACXBIWXMA"
@@ -6538,7 +6398,7 @@
 		)
 	)
 	(label "MAG_I2C_SDA"
-		(at 237.49 88.9 0)
+		(at 237.49 69.85 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6548,7 +6408,7 @@
 		(uuid "34c33f96-6518-4605-8b00-8faa90a8b2a6")
 	)
 	(label "GNSS_UART_RX"
-		(at 101.6 88.9 0)
+		(at 101.6 69.85 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6558,7 +6418,7 @@
 		(uuid "d18c727c-2343-4e08-8ec1-ec9a8fa31138")
 	)
 	(label "MAG_I2C_SCL"
-		(at 237.49 91.44 0)
+		(at 237.49 72.39 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6568,7 +6428,7 @@
 		(uuid "e7114dde-0bcd-4e70-884c-ba428b95ebb6")
 	)
 	(label "GNSS_UART_TX"
-		(at 101.6 86.36 0)
+		(at 101.6 67.31 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6577,23 +6437,9 @@
 		)
 		(uuid "eb41267f-ca6a-4018-8819-3137c3fe5704")
 	)
-	(hierarchical_label "+3V3"
-		(shape output)
-		(at 82.55 72.39 0)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(bold yes)
-				(color 0 0 0 1)
-			)
-			(justify left)
-		)
-		(uuid "00847242-14ba-4ce2-a433-90298c5e3c44")
-	)
 	(hierarchical_label "{GNSS_UART}"
 		(shape bidirectional)
-		(at 132.08 81.28 0)
+		(at 132.08 62.23 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6605,7 +6451,7 @@
 	)
 	(hierarchical_label "{MAG_I2C}"
 		(shape bidirectional)
-		(at 257.81 83.82 0)
+		(at 257.81 64.77 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6616,17 +6462,144 @@
 		(uuid "b1c4dd7d-cbc8-46df-92a7-d6d085e0187d")
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 66.04 96.52 0)
+		(lib_name "SM04B-SRSS-TB_1")
+		(lib_id "0_connectors:SM04B-SRSS-TB")
+		(at 186.69 67.31 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "01edf0fb-3bc4-44c1-afac-dbff9877fc5e")
+		(property "Reference" "J2"
+			(at 174.244 62.738 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SM04B-SRSS-TB"
+			(at 174.244 65.278 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "0_connectors:SM04B-SRSS-TB"
+			(at 187.96 88.646 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf"
+			(at 192.024 88.392 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Connector Header Surface Mount, Right Angle 4 position  (1.00mm)"
+			(at 192.024 88.392 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 189.484 88.392 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" "SM04B-SRSS-TB"
+			(at 189.484 88.392 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1" "DigiKey"
+			(at 189.23 88.392 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number 1" "455-SM04B-SRSS-TBTR-ND"
+			(at 189.484 88.392 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SM04B-SRSS-TB/926710"
+			(at 189.484 88.392 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "MP1"
+			(uuid "477e61dc-2907-4e40-8bc0-bb394af2fc76")
+		)
+		(pin "3"
+			(uuid "52222a6b-b6e6-4dae-9900-1a837014255d")
+		)
+		(pin "MP2"
+			(uuid "18c33181-9c67-4590-83d6-396c66fc6f1e")
+		)
+		(pin "4"
+			(uuid "7770370a-3010-4606-9b55-ecf0377ef7f1")
+		)
+		(pin "2"
+			(uuid "2096f094-74a5-40f9-bb4e-d083ad897675")
+		)
+		(pin "1"
+			(uuid "ba210665-ce3f-4562-a023-620bc896a9c1")
+		)
+		(instances
+			(project "GNSS"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3VA")
+		(at 66.04 53.34 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "15459b10-8d8f-48a9-84df-2ceed186a965")
-		(property "Reference" "#PWR056"
-			(at 66.04 102.87 0)
+		(uuid "057b8e39-6e1a-4a10-86ca-a51de9bcf20c")
+		(property "Reference" "#PWR01"
+			(at 66.04 57.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6634,17 +6607,16 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
-			(at 66.04 101.6 0)
+		(property "Value" "+A3V3"
+			(at 66.04 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(hide yes)
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 96.52 0)
+			(at 66.04 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6653,7 +6625,140 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 96.52 0)
+			(at 66.04 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
+			(at 66.04 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "cf8e63b3-61ec-4e00-a637-bda84dfb6297")
+		)
+		(instances
+			(project "GNSS"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "#PWR01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3VA")
+		(at 189.23 55.88 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1422e821-1692-4304-a8f2-6444505a1b00")
+		(property "Reference" "#PWR02"
+			(at 189.23 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+A3V3"
+			(at 189.23 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 189.23 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 189.23 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
+			(at 189.23 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e3ff7e6e-8d78-41a6-82eb-5fd6af4032df")
+		)
+		(instances
+			(project "GNSS"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "#PWR02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 57.15 85.09 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "15459b10-8d8f-48a9-84df-2ceed186a965")
+		(property "Reference" "#PWR05"
+			(at 57.15 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 57.15 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 57.15 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 57.15 85.09 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6662,7 +6767,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 66.04 96.52 0)
+			(at 57.15 85.09 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6675,74 +6780,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR056")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "CHASSIS_1")
-		(lib_id "0_power_symbols:CHASSIS")
-		(at 57.15 104.14 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "2142877c-24ac-432b-96f0-5d2356b55a03")
-		(property "Reference" "#PWR059"
-			(at 56.642 98.552 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "CHASSIS"
-			(at 57.023 107.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 57.15 104.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 57.15 104.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
-			(at 56.642 98.552 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "20f619e5-0e9c-4d64-a0b6-68191c6c1c40")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR059")
+					(reference "#PWR05")
 					(unit 1)
 				)
 			)
@@ -6750,7 +6788,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 95.25 95.25 90)
+		(at 95.25 76.2 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6758,8 +6796,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "25fcf35e-02ee-4331-afff-70ebec45def0")
-		(property "Reference" "D26"
-			(at 97.79 93.98 90)
+		(property "Reference" "D3"
+			(at 97.79 74.93 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6768,7 +6806,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 97.79 96.52 90)
+			(at 97.79 77.47 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6777,7 +6815,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 100.838 94.488 0)
+			(at 100.838 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6787,7 +6825,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 100.076 93.98 0)
+			(at 100.076 74.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6796,7 +6834,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 100.076 94.234 0)
+			(at 100.076 75.184 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6805,7 +6843,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 100.33 94.488 0)
+			(at 100.33 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6814,7 +6852,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 100.33 94.488 0)
+			(at 100.33 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6823,7 +6861,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 100.076 94.742 0)
+			(at 100.076 75.692 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6832,7 +6870,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 100.33 94.488 0)
+			(at 100.33 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6841,7 +6879,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 100.076 93.98 0)
+			(at 100.076 74.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6858,7 +6896,269 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "D26")
+					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 62.23 83.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "2a688fd3-dac9-4f3b-b019-b9ab725f53c1")
+		(property "Reference" "#FLG02"
+			(at 62.23 81.915 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 62.23 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 62.23 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 62.23 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 62.23 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ed914032-cbf4-41e1-b9a4-eb5fe7456dca")
+		)
+		(instances
+			(project "GNSS"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "#FLG02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 72.39 55.88 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "369efd01-8304-4ab4-b462-97a572563589")
+		(property "Reference" "#FLG01"
+			(at 72.39 53.975 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 72.39 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 72.39 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 72.39 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 72.39 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "076997b6-9e99-40bd-b828-025640cf0b3a")
+		)
+		(instances
+			(project ""
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "#FLG01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 120.65 123.19 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3c30174f-0fa4-441d-9952-613d0d3ee8a6")
+		(property "Reference" "H1"
+			(at 123.19 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M3"
+			(at 123.19 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO7380_Pad_TopBottom"
+			(at 120.65 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 120.65 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 120.65 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "GNSS"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 156.21 123.19 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "4ae9082d-1d2b-46d8-b157-ab713291fd44")
+		(property "Reference" "H3"
+			(at 158.75 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M3"
+			(at 158.75 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO7380_Pad_TopBottom"
+			(at 156.21 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 156.21 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 156.21 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "GNSS"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "H3")
 					(unit 1)
 				)
 			)
@@ -6866,7 +7166,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 207.01 97.79 90)
+		(at 207.01 78.74 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6874,8 +7174,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "61d91dd6-c380-479f-a3dc-1d9a17f16773")
-		(property "Reference" "D31"
-			(at 209.55 96.52 90)
+		(property "Reference" "D5"
+			(at 209.55 77.47 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6884,7 +7184,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 209.55 99.06 90)
+			(at 209.55 80.01 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6893,7 +7193,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 212.598 97.028 0)
+			(at 212.598 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6903,7 +7203,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 211.836 96.52 0)
+			(at 211.836 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6912,7 +7212,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 211.836 96.774 0)
+			(at 211.836 77.724 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6921,7 +7221,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 212.09 97.028 0)
+			(at 212.09 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6930,7 +7230,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 212.09 97.028 0)
+			(at 212.09 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6939,7 +7239,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 211.836 97.282 0)
+			(at 211.836 78.232 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6948,7 +7248,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 212.09 97.028 0)
+			(at 212.09 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6957,7 +7257,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 211.836 96.52 0)
+			(at 211.836 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6974,7 +7274,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "D31")
+					(reference "D5")
 					(unit 1)
 				)
 			)
@@ -6982,7 +7282,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 195.58 97.79 90)
+		(at 195.58 78.74 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6990,8 +7290,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "62fa5f02-6dd9-481f-a4a0-c4d5a2e2ee62")
-		(property "Reference" "D30"
-			(at 198.12 96.52 90)
+		(property "Reference" "D4"
+			(at 198.12 77.47 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7000,7 +7300,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 198.12 99.06 90)
+			(at 198.12 80.01 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7009,7 +7309,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 201.168 97.028 0)
+			(at 201.168 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7019,7 +7319,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 200.406 96.52 0)
+			(at 200.406 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7028,7 +7328,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 200.406 96.774 0)
+			(at 200.406 77.724 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7037,7 +7337,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 200.66 97.028 0)
+			(at 200.66 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7046,7 +7346,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 200.66 97.028 0)
+			(at 200.66 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7055,7 +7355,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 200.406 97.282 0)
+			(at 200.406 78.232 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7064,7 +7364,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 200.66 97.028 0)
+			(at 200.66 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7073,7 +7373,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 200.406 96.52 0)
+			(at 200.406 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7090,168 +7390,42 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "D30")
+					(reference "D4")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "0_connectors:SM04B-SRSS-TB")
-		(at 186.69 86.36 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "6b4dc6cd-2e96-4360-9c36-72a06b23d510")
-		(property "Reference" "J8"
-			(at 173.99 79.756 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SM04B-SRSS-TB"
-			(at 173.99 82.296 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "0_connectors:SM04B-SRSS-TB"
-			(at 189.992 109.474 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf"
-			(at 194.056 109.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Connector Header Surface Mount, Right Angle 4 position  (1.00mm)"
-			(at 194.056 109.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "JST Sales America Inc."
-			(at 186.69 86.36 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" "SM04B-SRSS-TB"
-			(at 186.69 86.36 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "DigiKey"
-			(at 186.69 86.36 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" "455-SM04B-SRSS-TBTR-ND"
-			(at 186.69 86.36 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SM04B-SRSS-TB/926710"
-			(at 186.69 86.36 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "MP1"
-			(uuid "2d6c08b4-b8c6-4899-92e6-9f78cd807f2e")
-		)
-		(pin "1"
-			(uuid "6d9a8af1-7641-4c24-9ec3-3efd1af00fa0")
-		)
-		(pin "4"
-			(uuid "bc532e46-df89-4586-8896-636f198724d2")
-		)
-		(pin "2"
-			(uuid "3ec9c0f2-b521-4938-9dc2-2d3bffe8c92b")
-		)
-		(pin "3"
-			(uuid "9d971611-7e22-417f-b223-8dea6eee81a0")
-		)
-		(pin "MP2"
-			(uuid "afe3fc6a-80e3-4a37-875e-bec2cd648177")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "J8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C_Small")
-		(at 78.74 78.74 0)
+		(lib_id "power:GND")
+		(at 180.34 87.63 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "7830bc81-589c-4c4e-a685-e4375d89ef62")
-		(property "Reference" "C41"
-			(at 81.28 77.4763 0)
+		(uuid "748f0e63-60bc-4d46-a857-1c48e2da4351")
+		(property "Reference" "#PWR06"
+			(at 180.34 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(hide yes)
 			)
 		)
-		(property "Value" "100nF X7R 25V"
-			(at 81.28 80.0163 0)
+		(property "Value" "GND"
+			(at 180.34 92.71 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(hide yes)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 78.74 78.74 0)
+		(property "Footprint" ""
+			(at 180.34 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7260,7 +7434,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 78.74 78.74 0)
+			(at 180.34 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7269,7 +7443,73 @@
 			)
 		)
 		(property "Description" ""
-			(at 78.74 78.74 0)
+			(at 180.34 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "646e79df-49e3-4473-ac75-49258dd88072")
+		)
+		(instances
+			(project "GNSS"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "#PWR06")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 78.74 59.69 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7830bc81-589c-4c4e-a685-e4375d89ef62")
+		(property "Reference" "C1"
+			(at 81.28 58.4263 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF X7R 25V"
+			(at 81.28 60.9663 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
+			(at 78.74 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 78.74 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 78.74 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7278,7 +7518,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 78.74 78.74 0)
+			(at 78.74 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7287,7 +7527,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 78.74 78.74 0)
+			(at 78.74 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7296,7 +7536,7 @@
 			)
 		)
 		(property "Supplier 1" "Digikey"
-			(at 78.74 78.74 0)
+			(at 78.74 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7305,7 +7545,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 78.74 78.74 0)
+			(at 78.74 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7314,7 +7554,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 78.74 78.74 0)
+			(at 78.74 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7331,7 +7571,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "C41")
+					(reference "C1")
 					(unit 1)
 				)
 			)
@@ -7339,7 +7579,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 83.82 95.25 90)
+		(at 83.82 76.2 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7347,8 +7587,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7df3921c-f57c-49a9-b44c-7502d5dfa7bd")
-		(property "Reference" "D25"
-			(at 86.36 93.98 90)
+		(property "Reference" "D2"
+			(at 86.36 74.93 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7357,7 +7597,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 86.36 96.52 90)
+			(at 86.36 77.47 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7366,7 +7606,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 89.408 94.488 0)
+			(at 89.408 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7376,7 +7616,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 88.646 93.98 0)
+			(at 88.646 74.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7385,7 +7625,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 88.646 94.234 0)
+			(at 88.646 75.184 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7394,7 +7634,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 88.9 94.488 0)
+			(at 88.9 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7403,7 +7643,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 88.9 94.488 0)
+			(at 88.9 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7412,7 +7652,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 88.646 94.742 0)
+			(at 88.646 75.692 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7421,7 +7661,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 88.9 94.488 0)
+			(at 88.9 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7430,7 +7670,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 88.646 93.98 0)
+			(at 88.646 74.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7447,7 +7687,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "D25")
+					(reference "D2")
 					(unit 1)
 				)
 			)
@@ -7455,7 +7695,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 199.39 85.09 0)
+		(at 199.39 66.04 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7463,8 +7703,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "845588df-d1bb-4d06-ba73-af35dc76e120")
-		(property "Reference" "#PWR055"
-			(at 199.39 91.44 0)
+		(property "Reference" "#PWR04"
+			(at 199.39 72.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7473,7 +7713,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 199.39 90.17 0)
+			(at 199.39 71.12 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7482,7 +7722,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 199.39 85.09 0)
+			(at 199.39 66.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7491,7 +7731,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 199.39 85.09 0)
+			(at 199.39 66.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7500,7 +7740,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 199.39 85.09 0)
+			(at 199.39 66.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7513,7 +7753,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR055")
+					(reference "#PWR04")
 					(unit 1)
 				)
 			)
@@ -7521,7 +7761,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 199.39 81.28 0)
+		(at 199.39 62.23 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7529,8 +7769,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "8766dfb8-37ce-40f2-8edb-822d0f0018e6")
-		(property "Reference" "C43"
-			(at 201.93 80.0163 0)
+		(property "Reference" "C2"
+			(at 201.93 60.9663 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7539,7 +7779,7 @@
 			)
 		)
 		(property "Value" "100nF X7R 25V"
-			(at 201.93 82.5563 0)
+			(at 201.93 63.5063 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7548,7 +7788,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 199.39 81.28 0)
+			(at 199.39 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7557,7 +7797,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 199.39 81.28 0)
+			(at 199.39 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7566,7 +7806,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 199.39 81.28 0)
+			(at 199.39 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7575,7 +7815,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 199.39 81.28 0)
+			(at 199.39 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7584,7 +7824,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 199.39 81.28 0)
+			(at 199.39 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7593,7 +7833,7 @@
 			)
 		)
 		(property "Supplier 1" "Digikey"
-			(at 199.39 81.28 0)
+			(at 199.39 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7602,7 +7842,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 199.39 81.28 0)
+			(at 199.39 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7619,7 +7859,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "C43")
+					(reference "C2")
 					(unit 1)
 				)
 			)
@@ -7627,7 +7867,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 218.44 97.79 90)
+		(at 218.44 78.74 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7635,8 +7875,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "8da365f2-1e2b-473e-9a39-b38aa2682b4d")
-		(property "Reference" "D32"
-			(at 220.98 96.52 90)
+		(property "Reference" "D6"
+			(at 220.98 77.47 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7645,7 +7885,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 220.98 99.06 90)
+			(at 220.98 80.01 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7654,7 +7894,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 224.028 97.028 0)
+			(at 224.028 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7664,7 +7904,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 223.266 96.52 0)
+			(at 223.266 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7673,7 +7913,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 223.266 96.774 0)
+			(at 223.266 77.724 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7682,7 +7922,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 223.52 97.028 0)
+			(at 223.52 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7691,7 +7931,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 223.52 97.028 0)
+			(at 223.52 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7700,7 +7940,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 223.266 97.282 0)
+			(at 223.266 78.232 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7709,7 +7949,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 223.52 97.028 0)
+			(at 223.52 77.978 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7718,7 +7958,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 223.266 96.52 0)
+			(at 223.266 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7735,255 +7975,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "D32")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 189.23 74.93 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "9ac94b4d-546d-4eaf-84b1-95b1d5316158")
-		(property "Reference" "#PWR052"
-			(at 189.23 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 189.23 70.866 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 189.23 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 189.23 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 189.23 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "9c23f5cc-ba78-42c2-8dff-8f7012cdb7fe")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR052")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "R_Small_1")
-		(lib_id "Device:R_Small")
-		(at 215.9 81.28 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "a8c5b455-4a96-49b3-8a01-b43aea3d03e4")
-		(property "Reference" "R14"
-			(at 218.44 80.01 0)
-			(effects
-				(font
-					(size 1.016 1.016)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4k7Ω ±1%, 0.25 W"
-			(at 218.44 82.55 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 215.9 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 215.9 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, small symbol"
-			(at 215.9 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 215.9 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 215.9 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" ""
-			(at 215.9 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 215.9 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" ""
-			(at 215.9 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "35e4314c-0f7f-418b-8771-14286f0c405c")
-		)
-		(pin "2"
-			(uuid "7e0ce9f4-6956-4600-bc9e-7eff8c9e0a89")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "R14")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "CHASSIS_1")
-		(lib_id "0_power_symbols:CHASSIS")
-		(at 180.34 106.68 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "af47f316-3ec6-483e-8814-474308c128db")
-		(property "Reference" "#PWR061"
-			(at 179.832 101.092 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "CHASSIS"
-			(at 180.213 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 180.34 106.68 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 180.34 106.68 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
-			(at 179.832 101.092 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "0fbb8128-bda5-498c-86a5-f0960e34b39f")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR061")
+					(reference "D6")
 					(unit 1)
 				)
 			)
@@ -7991,7 +7983,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 72.39 95.25 90)
+		(at 72.39 76.2 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7999,8 +7991,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "cd78dde2-d6e3-4e38-9617-aa5d50567e34")
-		(property "Reference" "D24"
-			(at 74.93 93.98 90)
+		(property "Reference" "D1"
+			(at 74.93 74.93 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8009,7 +8001,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 74.93 96.52 90)
+			(at 74.93 77.47 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8018,7 +8010,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 77.978 94.488 0)
+			(at 77.978 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8028,7 +8020,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 77.216 93.98 0)
+			(at 77.216 74.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8037,7 +8029,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 77.216 94.234 0)
+			(at 77.216 75.184 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8046,7 +8038,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 77.47 94.488 0)
+			(at 77.47 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8055,7 +8047,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 77.47 94.488 0)
+			(at 77.47 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8064,7 +8056,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 77.216 94.742 0)
+			(at 77.216 75.692 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8073,7 +8065,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 77.47 94.488 0)
+			(at 77.47 75.438 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8082,7 +8074,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 77.216 93.98 0)
+			(at 77.216 74.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8099,24 +8091,42 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "D24")
+					(reference "D1")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 189.23 99.06 0)
+		(lib_id "Mechanical:MountingHole")
+		(at 138.43 123.19 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "dbc873bb-ae24-460c-8d43-9bb088f3aa96")
-		(property "Reference" "#PWR058"
-			(at 189.23 105.41 0)
+		(uuid "d522c66f-65ba-40ad-abf5-40d62543f350")
+		(property "Reference" "H2"
+			(at 140.97 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M3"
+			(at 140.97 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO7380_Pad_TopBottom"
+			(at 138.43 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8124,8 +8134,8 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
-			(at 189.23 104.14 0)
+		(property "Datasheet" "~"
+			(at 138.43 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8133,39 +8143,83 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
-			(at 189.23 99.06 0)
+		(property "Description" "Mounting Hole without connection"
+			(at 138.43 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(hide yes)
 			)
-		)
-		(property "Datasheet" ""
-			(at 189.23 99.06 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 189.23 99.06 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9ddfc3ac-df06-4542-aa8d-7873f3166e00")
 		)
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR058")
+					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 173.99 123.19 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e16004ea-99c8-450c-af3d-f0fbaeba815d")
+		(property "Reference" "H4"
+			(at 176.53 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M3"
+			(at 176.53 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO7380_Pad_TopBottom"
+			(at 173.99 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 173.99 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 173.99 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "GNSS"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "H4")
 					(unit 1)
 				)
 			)
@@ -8173,7 +8227,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 78.74 82.55 0)
+		(at 78.74 63.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8181,8 +8235,8 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "eb44b7c5-3329-42b3-9eeb-05b4d5995b6d")
-		(property "Reference" "#PWR053"
-			(at 78.74 88.9 0)
+		(property "Reference" "#PWR03"
+			(at 78.74 69.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8191,7 +8245,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 78.74 87.63 0)
+			(at 78.74 68.58 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8200,7 +8254,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 78.74 82.55 0)
+			(at 78.74 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8209,7 +8263,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 78.74 82.55 0)
+			(at 78.74 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8218,7 +8272,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 78.74 82.55 0)
+			(at 78.74 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8231,139 +8285,24 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR053")
+					(reference "#PWR03")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_name "R_Small_1")
-		(lib_id "Device:R_Small")
-		(at 233.68 81.28 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "f549eded-714a-4bf9-8b31-cc838e8ac3dd")
-		(property "Reference" "R15"
-			(at 236.22 80.01 0)
-			(effects
-				(font
-					(size 1.016 1.016)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4k7Ω ±1%, 0.25 W"
-			(at 236.22 82.55 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 233.68 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 233.68 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, small symbol"
-			(at 233.68 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 233.68 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 233.68 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" ""
-			(at 233.68 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 233.68 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" ""
-			(at 233.68 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "ef78f2cd-e720-4d5d-9f24-bb7538c1c7b1")
-		)
-		(pin "2"
-			(uuid "18cc604f-b947-4d5d-815a-f51e555abef3")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "R15")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
+		(lib_name "SM04B-SRSS-TB_1")
 		(lib_id "0_connectors:SM04B-SRSS-TB")
-		(at 63.5 83.82 0)
+		(at 63.5 64.77 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f6c8aa82-db64-4efd-992f-58ee4964bce8")
-		(property "Reference" "J6"
-			(at 50.8 77.216 0)
+		(uuid "f3944b20-841c-41b0-a835-447535e0245a")
+		(property "Reference" "J1"
+			(at 51.054 60.198 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8372,7 +8311,7 @@
 			)
 		)
 		(property "Value" "SM04B-SRSS-TB"
-			(at 50.8 79.756 0)
+			(at 51.054 62.738 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8381,7 +8320,7 @@
 			)
 		)
 		(property "Footprint" "0_connectors:SM04B-SRSS-TB"
-			(at 66.802 106.934 0)
+			(at 64.77 86.106 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8390,7 +8329,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf"
-			(at 70.866 106.68 0)
+			(at 68.834 85.852 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8399,7 +8338,7 @@
 			)
 		)
 		(property "Description" "Connector Header Surface Mount, Right Angle 4 position  (1.00mm)"
-			(at 70.866 106.68 0)
+			(at 68.834 85.852 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8408,7 +8347,7 @@
 			)
 		)
 		(property "Manufacturer" "JST Sales America Inc."
-			(at 63.5 83.82 0)
+			(at 66.294 85.852 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8417,7 +8356,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "SM04B-SRSS-TB"
-			(at 63.5 83.82 0)
+			(at 66.294 85.852 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8426,7 +8365,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 63.5 83.82 0)
+			(at 66.04 85.852 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8435,7 +8374,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "455-SM04B-SRSS-TBTR-ND"
-			(at 63.5 83.82 0)
+			(at 66.294 85.852 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8444,7 +8383,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SM04B-SRSS-TB/926710"
-			(at 63.5 83.82 0)
+			(at 66.294 85.852 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8453,27 +8392,27 @@
 			)
 		)
 		(pin "MP1"
-			(uuid "cc4199d2-1536-4f99-9825-ab4c2c600d22")
-		)
-		(pin "1"
-			(uuid "8bb6ced2-b750-41ff-a5c3-72b0a9d11ebb")
-		)
-		(pin "4"
-			(uuid "e9335fb1-45d8-4450-972e-7e085fa6d29d")
-		)
-		(pin "2"
-			(uuid "5f4067f1-9238-4916-ae87-c3e1dac06592")
+			(uuid "7fc0d551-9f57-4c7c-ab00-bb893bd743a7")
 		)
 		(pin "3"
-			(uuid "d331e89f-e022-4769-a487-e052f3335747")
+			(uuid "a91e64c5-4941-4028-bd70-8c026aa5df52")
 		)
 		(pin "MP2"
-			(uuid "773977bc-4dde-49d7-b1c0-7066a20ee126")
+			(uuid "53649de7-5df9-4c41-bade-96a900104e4f")
+		)
+		(pin "4"
+			(uuid "37c4d4d3-4aaa-4779-a765-04b3b495c8eb")
+		)
+		(pin "2"
+			(uuid "8397995a-29d2-4e77-8e1f-54164b4857c8")
+		)
+		(pin "1"
+			(uuid "6fa1e75e-2851-4725-ac59-fd4ea00cb147")
 		)
 		(instances
-			(project "GNSS"
+			(project ""
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "J6")
+					(reference "J1")
 					(unit 1)
 				)
 			)

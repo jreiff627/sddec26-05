@@ -2588,7 +2588,7 @@
 		(uuid "67458c2c-0e1e-454b-b151-85d7b54abb92")
 	)
 	(label "OSD_LOS"
-		(at 194.31 100.33 0)
+		(at 196.85 100.33 0)
 		(effects
 			(font
 				(size 1.27 1.27)

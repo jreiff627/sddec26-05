@@ -4,4 +4,5 @@
   (lib (name "0_diodes")(type "KiCad")(uri "${KIPRJMOD}/lib/lib_sym/0_diodes.kicad_sym")(options "")(descr ""))
   (lib (name "0_ICs")(type "KiCad")(uri "${KIPRJMOD}/lib/lib_sym/0_ICs.kicad_sym")(options "")(descr ""))
   (lib (name "0_Antenna")(type "KiCad")(uri "${KIPRJMOD}/lib/lib_sym/0_Antenna.kicad_sym")(options "")(descr ""))
+  (lib (name "0_RF_path")(type "KiCad")(uri "${KIPRJMOD}/lib/lib_sym/0_RF_path.kicad_sym")(options "")(descr ""))
 )

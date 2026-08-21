@@ -1616,6 +1616,131 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "power:+3.3VA"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "+3.3VA"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "+3.3VA_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+3.3VA_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:+3V3"
 			(power)
 			(pin_numbers
@@ -2047,7 +2172,7 @@
 	)
 	(rectangle
 		(start 28.321 218.44)
-		(end 179.705 278.13)
+		(end 158.75 278.13)
 		(stroke
 			(width 1)
 			(type default)
@@ -2414,7 +2539,7 @@
 		)
 		(uuid "e807411c-91c5-4f2b-b30f-3204f6f324be")
 	)
-	(text_box "Operational Amplifier Interface"
+	(text_box "CANBUS Interface"
 		(exclude_from_sim no)
 		(at 275.59 205.105 0)
 		(size 118.745 7.62)
@@ -2493,13 +2618,13 @@
 		(uuid "17fe3cf4-dfec-4d19-9300-53b84aae5b23")
 	)
 	(junction
-		(at 68.58 259.08)
+		(at 58.42 259.08)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "1c9fc1a6-32bf-43d9-bc98-fa0afe1d5d77")
 	)
 	(junction
-		(at 83.82 261.62)
+		(at 73.66 261.62)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "1e571753-aa30-414d-be54-5a633b96431c")
@@ -2583,7 +2708,7 @@
 		(uuid "477dd682-713a-4e49-a5e1-fdb2906942ab")
 	)
 	(junction
-		(at 68.58 261.62)
+		(at 58.42 261.62)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "4849dbbb-b991-4e95-a14b-bfacbf154243")
@@ -2607,7 +2732,7 @@
 		(uuid "523071bb-270d-48a7-b070-5a7cd87f23d4")
 	)
 	(junction
-		(at 106.68 243.84)
+		(at 96.52 243.84)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "532bcade-f49f-498f-b9c7-96410cf98c88")
@@ -2625,7 +2750,7 @@
 		(uuid "59a3f43a-a57d-41ca-869b-c30fdeeb4348")
 	)
 	(junction
-		(at 83.82 229.87)
+		(at 73.66 229.87)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5b19cdd1-6470-47b5-a70a-e4031e9c1acb")
@@ -2637,7 +2762,7 @@
 		(uuid "5f5a9743-ef33-49a7-a895-e96d96c795be")
 	)
 	(junction
-		(at 118.11 261.62)
+		(at 107.95 261.62)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "620b56ff-4564-4dac-8b24-254c507a9095")
@@ -2679,6 +2804,12 @@
 		(uuid "7cea1086-2b4c-4ef0-a6b2-b7b1ed9f1105")
 	)
 	(junction
+		(at 327.66 165.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8b87c4ec-b8d6-45d6-aac3-e24a562d17ea")
+	)
+	(junction
 		(at 85.09 193.04)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2715,12 +2846,6 @@
 		(uuid "9898c745-00e3-4b1d-af6f-d8870344f7d5")
 	)
 	(junction
-		(at 327.66 173.99)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9f4b457b-6a97-405e-8b95-efd4a52f6ebf")
-	)
-	(junction
 		(at 320.04 130.81)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2733,13 +2858,13 @@
 		(uuid "acaf4acb-be1b-4200-a6ab-b75f3e79fbff")
 	)
 	(junction
-		(at 77.47 229.87)
+		(at 67.31 229.87)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "af3d6a59-6d95-4ae6-9cab-f72dd57cc44b")
 	)
 	(junction
-		(at 106.68 261.62)
+		(at 96.52 261.62)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b165e22a-0209-4eea-8c4e-753f77ee9a91")
@@ -2781,6 +2906,12 @@
 		(uuid "c11b8ff2-25c4-4cf0-b4f0-b15d360e8ede")
 	)
 	(junction
+		(at 321.31 165.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c4258087-ddee-4f42-a95d-1f30810475c4")
+	)
+	(junction
 		(at 200.66 190.5)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2793,7 +2924,7 @@
 		(uuid "cbfb2f22-aee9-4f61-9cf6-eaf2fe931c32")
 	)
 	(junction
-		(at 118.11 246.38)
+		(at 107.95 246.38)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ccfec1bc-a5d3-4c22-9788-df343aa36c4a")
@@ -2811,7 +2942,7 @@
 		(uuid "d4ab51be-89d5-41ef-bfdc-5fafd0e89679")
 	)
 	(junction
-		(at 95.25 261.62)
+		(at 85.09 261.62)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d4f1f563-31de-4edb-84cc-c63b376754d3")
@@ -2835,7 +2966,7 @@
 		(uuid "d939370d-7dad-40e3-9ddf-1518176ddb2c")
 	)
 	(junction
-		(at 129.54 248.92)
+		(at 119.38 248.92)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "db8ea819-8ee8-4fa7-a60c-76762a52dcaa")
@@ -2883,7 +3014,7 @@
 		(uuid "f21f9622-dcee-4226-8535-63db163c8159")
 	)
 	(junction
-		(at 95.25 241.3)
+		(at 85.09 241.3)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f6cad5cc-2e10-45a1-b9e4-92ff5be7d4d7")
@@ -2913,7 +3044,7 @@
 		(uuid "cb8c8c5e-656a-4b35-89f5-66192ce6f6f1")
 	)
 	(bus_entry
-		(at 148.59 246.38)
+		(at 132.08 246.38)
 		(size 2.54 -2.54)
 		(stroke
 			(width 0)
@@ -2958,7 +3089,7 @@
 		(uuid "5671c19b-cc3c-433d-a0bf-d5e66f0e5dfb")
 	)
 	(bus_entry
-		(at 148.59 243.84)
+		(at 132.08 243.84)
 		(size 2.54 -2.54)
 		(stroke
 			(width 0)
@@ -2985,7 +3116,7 @@
 		(uuid "6e38cbce-2307-4c53-86b1-176e2166b92f")
 	)
 	(bus_entry
-		(at 148.59 241.3)
+		(at 132.08 241.3)
 		(size 2.54 -2.54)
 		(stroke
 			(width 0)
@@ -3003,7 +3134,7 @@
 		(uuid "7d0dd8a8-e389-4b1b-b75d-def0e047c503")
 	)
 	(bus_entry
-		(at 148.59 248.92)
+		(at 132.08 248.92)
 		(size 2.54 -2.54)
 		(stroke
 			(width 0)
@@ -3028,15 +3159,6 @@
 			(type default)
 		)
 		(uuid "d1d2b9ac-68ce-446a-968f-4cf1d2e7445b")
-	)
-	(bus_entry
-		(at 361.95 173.99)
-		(size 2.54 -2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d760dabe-c15c-454d-9050-4e396b019230")
 	)
 	(bus_entry
 		(at 119.38 52.07)
@@ -3087,7 +3209,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 259.08) (xy 68.58 257.81)
+			(xy 58.42 259.08) (xy 58.42 257.81)
 		)
 		(stroke
 			(width 0)
@@ -3117,7 +3239,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 257.81) (xy 129.54 261.62)
+			(xy 119.38 257.81) (xy 119.38 261.62)
 		)
 		(stroke
 			(width 0)
@@ -3127,7 +3249,7 @@
 	)
 	(bus
 		(pts
-			(xy 151.13 241.3) (xy 151.13 243.84)
+			(xy 134.62 241.3) (xy 134.62 243.84)
 		)
 		(stroke
 			(width 0)
@@ -3207,7 +3329,7 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 257.81) (xy 106.68 261.62)
+			(xy 96.52 257.81) (xy 96.52 261.62)
 		)
 		(stroke
 			(width 0)
@@ -3217,7 +3339,7 @@
 	)
 	(wire
 		(pts
-			(xy 118.11 246.38) (xy 148.59 246.38)
+			(xy 107.95 246.38) (xy 132.08 246.38)
 		)
 		(stroke
 			(width 0)
@@ -3227,7 +3349,7 @@
 	)
 	(bus
 		(pts
-			(xy 153.67 234.95) (xy 151.13 237.49)
+			(xy 137.16 234.95) (xy 134.62 237.49)
 		)
 		(stroke
 			(width 0)
@@ -3287,7 +3409,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 259.08) (xy 68.58 259.08)
+			(xy 53.34 259.08) (xy 58.42 259.08)
 		)
 		(stroke
 			(width 0)
@@ -3327,7 +3449,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 231.14) (xy 68.58 232.41)
+			(xy 58.42 231.14) (xy 58.42 232.41)
 		)
 		(stroke
 			(width 0)
@@ -3397,7 +3519,7 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 243.84) (xy 106.68 250.19)
+			(xy 96.52 243.84) (xy 96.52 250.19)
 		)
 		(stroke
 			(width 0)
@@ -3407,7 +3529,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 241.3) (xy 95.25 250.19)
+			(xy 85.09 241.3) (xy 85.09 250.19)
 		)
 		(stroke
 			(width 0)
@@ -3455,6 +3577,16 @@
 		)
 		(uuid "1eeeebe6-772d-46ea-b715-1e62e9b89c6a")
 	)
+	(wire
+		(pts
+			(xy 334.01 165.1) (xy 334.01 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2094219e-a1c3-4b57-9397-7c4518ad9d23")
+	)
 	(bus
 		(pts
 			(xy 254 52.07) (xy 254 54.61)
@@ -3467,7 +3599,7 @@
 	)
 	(bus
 		(pts
-			(xy 151.13 246.38) (xy 151.13 248.92)
+			(xy 134.62 246.38) (xy 134.62 248.92)
 		)
 		(stroke
 			(width 0)
@@ -3487,7 +3619,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 231.14) (xy 63.5 259.08)
+			(xy 53.34 231.14) (xy 53.34 259.08)
 		)
 		(stroke
 			(width 0)
@@ -3517,7 +3649,7 @@
 	)
 	(wire
 		(pts
-			(xy 318.77 173.99) (xy 327.66 173.99)
+			(xy 318.77 173.99) (xy 321.31 173.99)
 		)
 		(stroke
 			(width 0)
@@ -3597,7 +3729,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 257.81) (xy 95.25 261.62)
+			(xy 85.09 257.81) (xy 85.09 261.62)
 		)
 		(stroke
 			(width 0)
@@ -3677,7 +3809,7 @@
 	)
 	(bus
 		(pts
-			(xy 364.49 171.45) (xy 364.49 173.99)
+			(xy 364.49 172.72) (xy 364.49 173.99)
 		)
 		(stroke
 			(width 0)
@@ -3697,7 +3829,7 @@
 	)
 	(wire
 		(pts
-			(xy 118.11 257.81) (xy 118.11 261.62)
+			(xy 107.95 257.81) (xy 107.95 261.62)
 		)
 		(stroke
 			(width 0)
@@ -3797,6 +3929,16 @@
 	)
 	(wire
 		(pts
+			(xy 327.66 165.1) (xy 334.01 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "37e0f67a-e04e-432c-a3cd-575369489950")
+	)
+	(wire
+		(pts
 			(xy 209.55 166.37) (xy 209.55 175.26)
 		)
 		(stroke
@@ -3857,7 +3999,7 @@
 	)
 	(wire
 		(pts
-			(xy 74.93 241.3) (xy 95.25 241.3)
+			(xy 64.77 241.3) (xy 85.09 241.3)
 		)
 		(stroke
 			(width 0)
@@ -3877,6 +4019,16 @@
 	)
 	(wire
 		(pts
+			(xy 327.66 165.1) (xy 327.66 181.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3f0a5f88-6b7c-4790-9819-41e25d09a457")
+	)
+	(wire
+		(pts
 			(xy 320.04 102.87) (xy 326.39 102.87)
 		)
 		(stroke
@@ -3887,7 +4039,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 229.87) (xy 77.47 238.76)
+			(xy 67.31 229.87) (xy 67.31 238.76)
 		)
 		(stroke
 			(width 0)
@@ -4057,7 +4209,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 261.62) (xy 95.25 261.62)
+			(xy 73.66 261.62) (xy 85.09 261.62)
 		)
 		(stroke
 			(width 0)
@@ -4097,7 +4249,7 @@
 	)
 	(bus
 		(pts
-			(xy 151.13 243.84) (xy 151.13 246.38)
+			(xy 134.62 243.84) (xy 134.62 246.38)
 		)
 		(stroke
 			(width 0)
@@ -4147,6 +4299,16 @@
 	)
 	(wire
 		(pts
+			(xy 321.31 165.1) (xy 327.66 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "59802074-52a8-42a4-a01d-9917f0530170")
+	)
+	(wire
+		(pts
 			(xy 187.96 54.61) (xy 208.28 54.61)
 		)
 		(stroke
@@ -4177,7 +4339,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 261.62) (xy 83.82 261.62)
+			(xy 58.42 261.62) (xy 73.66 261.62)
 		)
 		(stroke
 			(width 0)
@@ -4237,16 +4399,6 @@
 	)
 	(wire
 		(pts
-			(xy 327.66 173.99) (xy 327.66 181.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5dcbdc97-621e-4139-92f4-418b669caf33")
-	)
-	(wire
-		(pts
 			(xy 85.09 114.3) (xy 119.38 114.3)
 		)
 		(stroke
@@ -4257,7 +4409,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 231.14) (xy 68.58 231.14)
+			(xy 53.34 231.14) (xy 58.42 231.14)
 		)
 		(stroke
 			(width 0)
@@ -4447,7 +4599,7 @@
 	)
 	(bus
 		(pts
-			(xy 364.49 170.18) (xy 367.03 167.64)
+			(xy 364.49 172.72) (xy 367.03 170.18)
 		)
 		(stroke
 			(width 0)
@@ -4487,7 +4639,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 261.62) (xy 106.68 261.62)
+			(xy 85.09 261.62) (xy 96.52 261.62)
 		)
 		(stroke
 			(width 0)
@@ -4537,7 +4689,7 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 243.84) (xy 148.59 243.84)
+			(xy 96.52 243.84) (xy 132.08 243.84)
 		)
 		(stroke
 			(width 0)
@@ -4594,16 +4746,6 @@
 			(type default)
 		)
 		(uuid "7e7396b3-ab98-4ca5-985f-b3ff4730fb3b")
-	)
-	(wire
-		(pts
-			(xy 327.66 173.99) (xy 361.95 173.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7ea2ea4d-ac6f-4746-bf65-a28a03c35b56")
 	)
 	(wire
 		(pts
@@ -4687,7 +4829,7 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 237.49) (xy 90.17 236.22)
+			(xy 80.01 237.49) (xy 80.01 236.22)
 		)
 		(stroke
 			(width 0)
@@ -4717,7 +4859,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 229.87) (xy 90.17 229.87)
+			(xy 73.66 229.87) (xy 80.01 229.87)
 		)
 		(stroke
 			(width 0)
@@ -4747,7 +4889,7 @@
 	)
 	(wire
 		(pts
-			(xy 74.93 251.46) (xy 77.47 251.46)
+			(xy 64.77 251.46) (xy 67.31 251.46)
 		)
 		(stroke
 			(width 0)
@@ -4917,7 +5059,7 @@
 	)
 	(wire
 		(pts
-			(xy 118.11 261.62) (xy 129.54 261.62)
+			(xy 107.95 261.62) (xy 119.38 261.62)
 		)
 		(stroke
 			(width 0)
@@ -4997,7 +5139,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 261.62) (xy 68.58 259.08)
+			(xy 58.42 261.62) (xy 58.42 259.08)
 		)
 		(stroke
 			(width 0)
@@ -5037,7 +5179,7 @@
 	)
 	(bus
 		(pts
-			(xy 151.13 237.49) (xy 151.13 238.76)
+			(xy 134.62 237.49) (xy 134.62 238.76)
 		)
 		(stroke
 			(width 0)
@@ -5087,7 +5229,7 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 261.62) (xy 118.11 261.62)
+			(xy 96.52 261.62) (xy 107.95 261.62)
 		)
 		(stroke
 			(width 0)
@@ -5105,19 +5247,9 @@
 		)
 		(uuid "a0c6a747-8edd-42b3-a2a1-92d7d1bee051")
 	)
-	(bus
-		(pts
-			(xy 364.49 170.18) (xy 364.49 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a16c6f92-3b2e-4db6-bc95-7d1f58fd5be7")
-	)
 	(wire
 		(pts
-			(xy 74.93 248.92) (xy 129.54 248.92)
+			(xy 64.77 248.92) (xy 119.38 248.92)
 		)
 		(stroke
 			(width 0)
@@ -5247,6 +5379,16 @@
 	)
 	(wire
 		(pts
+			(xy 334.01 172.72) (xy 334.01 171.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac62cc5a-bbfb-4adf-b09b-93cb2bb276bb")
+	)
+	(wire
+		(pts
 			(xy 67.31 181.61) (xy 64.77 181.61)
 		)
 		(stroke
@@ -5267,7 +5409,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 248.92) (xy 148.59 248.92)
+			(xy 119.38 248.92) (xy 132.08 248.92)
 		)
 		(stroke
 			(width 0)
@@ -5297,7 +5439,7 @@
 	)
 	(bus
 		(pts
-			(xy 162.56 234.95) (xy 153.67 234.95)
+			(xy 146.05 234.95) (xy 137.16 234.95)
 		)
 		(stroke
 			(width 0)
@@ -5307,7 +5449,7 @@
 	)
 	(wire
 		(pts
-			(xy 74.93 246.38) (xy 118.11 246.38)
+			(xy 64.77 246.38) (xy 107.95 246.38)
 		)
 		(stroke
 			(width 0)
@@ -5377,7 +5519,7 @@
 	)
 	(wire
 		(pts
-			(xy 118.11 246.38) (xy 118.11 250.19)
+			(xy 107.95 246.38) (xy 107.95 250.19)
 		)
 		(stroke
 			(width 0)
@@ -5587,7 +5729,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 229.87) (xy 83.82 229.87)
+			(xy 67.31 229.87) (xy 73.66 229.87)
 		)
 		(stroke
 			(width 0)
@@ -5597,7 +5739,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 241.3) (xy 148.59 241.3)
+			(xy 85.09 241.3) (xy 132.08 241.3)
 		)
 		(stroke
 			(width 0)
@@ -5677,6 +5819,16 @@
 	)
 	(wire
 		(pts
+			(xy 321.31 165.1) (xy 321.31 173.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cd45afe4-0973-4e0e-9d57-34e795d8dc46")
+	)
+	(wire
+		(pts
 			(xy 73.66 68.58) (xy 85.09 68.58)
 		)
 		(stroke
@@ -5687,7 +5839,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 229.87) (xy 83.82 250.19)
+			(xy 73.66 229.87) (xy 73.66 250.19)
 		)
 		(stroke
 			(width 0)
@@ -5737,7 +5889,7 @@
 	)
 	(wire
 		(pts
-			(xy 74.93 238.76) (xy 77.47 238.76)
+			(xy 64.77 238.76) (xy 67.31 238.76)
 		)
 		(stroke
 			(width 0)
@@ -5757,7 +5909,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 257.81) (xy 83.82 261.62)
+			(xy 73.66 257.81) (xy 73.66 261.62)
 		)
 		(stroke
 			(width 0)
@@ -5828,7 +5980,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 227.33) (xy 77.47 229.87)
+			(xy 67.31 227.33) (xy 67.31 229.87)
 		)
 		(stroke
 			(width 0)
@@ -5878,7 +6030,7 @@
 	)
 	(bus
 		(pts
-			(xy 151.13 238.76) (xy 151.13 241.3)
+			(xy 134.62 238.76) (xy 134.62 241.3)
 		)
 		(stroke
 			(width 0)
@@ -5898,7 +6050,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 248.92) (xy 129.54 250.19)
+			(xy 119.38 248.92) (xy 119.38 250.19)
 		)
 		(stroke
 			(width 0)
@@ -5928,7 +6080,17 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 251.46) (xy 77.47 256.54)
+			(xy 321.31 162.56) (xy 321.31 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "df1ae9ad-ab98-4a85-9c2c-a5e712397b3f")
+	)
+	(wire
+		(pts
+			(xy 67.31 251.46) (xy 67.31 256.54)
 		)
 		(stroke
 			(width 0)
@@ -5968,7 +6130,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 262.89) (xy 68.58 261.62)
+			(xy 58.42 262.89) (xy 58.42 261.62)
 		)
 		(stroke
 			(width 0)
@@ -5978,7 +6140,7 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 229.87) (xy 90.17 231.14)
+			(xy 80.01 229.87) (xy 80.01 231.14)
 		)
 		(stroke
 			(width 0)
@@ -6078,7 +6240,7 @@
 	)
 	(wire
 		(pts
-			(xy 74.93 243.84) (xy 106.68 243.84)
+			(xy 64.77 243.84) (xy 96.52 243.84)
 		)
 		(stroke
 			(width 0)
@@ -6168,7 +6330,7 @@
 	)
 	(bus
 		(pts
-			(xy 367.03 167.64) (xy 378.46 167.64)
+			(xy 367.03 170.18) (xy 378.46 170.18)
 		)
 		(stroke
 			(width 0)
@@ -12540,8 +12702,8 @@
 		)
 	)
 	(image
-		(at 44.45 248.92)
-		(scale 0.169673)
+		(at 40.64 247.65)
+		(scale 0.134684)
 		(uuid "4082f708-5a52-4cd5-a0f6-5fa515993ede")
 		(data "iVBORw0KGgoAAAANSUhEUgAAAkcAAAEyCAIAAAB/JuNPAAAAA3NCSVQICAjb4U/gAAAACXBIWXMA"
 			"AA50AAAOdAFrJLPWAAAgAElEQVR4nOy9aZfjOLIleA2U5EtkVb3XfebM9Jn//896ziyvu7peZkS4"
@@ -26996,17 +27158,7 @@
 		)
 		(uuid "1ff54a48-9c38-4175-94a9-06c1b04c03ad")
 	)
-	(label "V_OUT"
-		(at 354.33 173.99 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "399aef81-2973-4c90-80c7-dcf733e156c5")
-	)
-	(label "VIN_+"
+	(label "CAN_L"
 		(at 354.33 179.07 0)
 		(effects
 			(font
@@ -27017,7 +27169,7 @@
 		(uuid "5a45aac7-f768-43ce-89e9-798492e4b515")
 	)
 	(label "AUX_SCLK"
-		(at 135.89 246.38 0)
+		(at 119.38 246.38 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -27026,7 +27178,7 @@
 		)
 		(uuid "64e5f22e-3603-4b18-b401-4548acfa0659")
 	)
-	(label "VIN_-"
+	(label "CAN_H"
 		(at 354.33 176.53 0)
 		(effects
 			(font
@@ -27057,7 +27209,7 @@
 		(uuid "7a43f2d3-5388-41aa-8575-7b0b1d5d4a89")
 	)
 	(label "AUX_MOSI"
-		(at 135.89 241.3 0)
+		(at 119.38 241.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -27077,7 +27229,7 @@
 		(uuid "8f1a48e5-0cef-408d-9935-632b559be986")
 	)
 	(label "AUX_~{CS}"
-		(at 135.89 248.92 0)
+		(at 119.38 248.92 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -27157,7 +27309,7 @@
 		(uuid "e8c5b2e6-bba8-4d13-95d7-d78cb46f3cd3")
 	)
 	(label "AUX_MISO"
-		(at 135.89 243.84 0)
+		(at 119.38 243.84 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -27166,9 +27318,9 @@
 		)
 		(uuid "fc830121-1585-4e15-9ca5-239b51c3780b")
 	)
-	(hierarchical_label "{OPAMP}"
+	(hierarchical_label "{CANBUS}"
 		(shape bidirectional)
-		(at 378.46 167.64 0)
+		(at 378.46 170.18 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -27262,7 +27414,7 @@
 	)
 	(hierarchical_label "{AUX_SPI}"
 		(shape bidirectional)
-		(at 162.56 234.95 0)
+		(at 146.05 234.95 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -27457,7 +27609,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 129.54 254 90)
+		(at 119.38 254 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -27466,7 +27618,7 @@
 		(fields_autoplaced yes)
 		(uuid "0dae54ee-ce33-406e-a062-450abedf6c1c")
 		(property "Reference" "D50"
-			(at 132.08 252.73 90)
+			(at 121.92 252.73 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27475,7 +27627,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 132.08 255.27 90)
+			(at 121.92 255.27 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27484,7 +27636,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 135.128 253.238 0)
+			(at 124.968 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27494,7 +27646,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 134.366 252.73 0)
+			(at 124.206 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27503,7 +27655,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 134.366 252.984 0)
+			(at 124.206 252.984 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27512,7 +27664,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 134.62 253.238 0)
+			(at 124.46 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27521,7 +27673,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 134.62 253.238 0)
+			(at 124.46 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27530,7 +27682,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 134.366 253.492 0)
+			(at 124.206 253.492 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27539,7 +27691,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 134.62 253.238 0)
+			(at 124.46 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27548,7 +27700,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 134.366 252.73 0)
+			(at 124.206 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27953,7 +28105,7 @@
 	(symbol
 		(lib_name "SM06B-SRSS-TB_1")
 		(lib_id "0_connectors:SM06B-SRSS-TB")
-		(at 74.93 238.76 0)
+		(at 64.77 238.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -27961,7 +28113,7 @@
 		(dnp no)
 		(uuid "19996c08-15da-421e-b1d3-52488896196c")
 		(property "Reference" "J15"
-			(at 62.23 232.156 0)
+			(at 52.07 232.156 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27970,7 +28122,7 @@
 			)
 		)
 		(property "Value" "SM06B-SRSS-TB"
-			(at 62.23 234.696 0)
+			(at 52.07 234.696 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27979,7 +28131,7 @@
 			)
 		)
 		(property "Footprint" "0_connectors:SM06B-SRSS-TB"
-			(at 81.28 265.176 0)
+			(at 71.12 265.176 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27988,7 +28140,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf"
-			(at 82.042 264.922 0)
+			(at 71.882 264.922 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -27997,7 +28149,7 @@
 			)
 		)
 		(property "Description" "Connector Header Surface Mount, Right Angle 6 position 0.039\" (1.00mm)"
-			(at 82.042 264.922 0)
+			(at 71.882 264.922 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28006,7 +28158,7 @@
 			)
 		)
 		(property "Manufacturer" "JST Sales America Inc."
-			(at 80.01 265.43 0)
+			(at 69.85 265.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28015,7 +28167,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "SM06B-SRSS-TB"
-			(at 82.804 265.176 0)
+			(at 72.644 265.176 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28024,7 +28176,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 78.74 265.176 0)
+			(at 68.58 265.176 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28033,7 +28185,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "455-SM06B-SRSS-TBTR-ND"
-			(at 80.01 265.43 0)
+			(at 69.85 265.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28042,7 +28194,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SM06B-SRSS-TB/926712"
-			(at 82.804 264.922 0)
+			(at 72.644 264.922 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28078,71 +28230,6 @@
 			(project "Flight_Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
 					(reference "J15")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 67.31 38.1 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "19e83fbe-7856-4f07-8fbc-afa8845832f6")
-		(property "Reference" "#PWR050"
-			(at 67.31 41.91 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 67.31 34.036 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 67.31 38.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 67.31 38.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 67.31 38.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "62edbe66-7233-4bd6-8869-13831abbe0e9")
-		)
-		(instances
-			(project "Flight_Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
-					(reference "#PWR050")
 					(unit 1)
 				)
 			)
@@ -28283,7 +28370,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 106.68 254 90)
+		(at 96.52 254 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -28292,7 +28379,7 @@
 		(fields_autoplaced yes)
 		(uuid "251be05b-2b86-486f-9bd1-f28582eba3cc")
 		(property "Reference" "D48"
-			(at 109.22 252.73 90)
+			(at 99.06 252.73 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28301,7 +28388,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 109.22 255.27 90)
+			(at 99.06 255.27 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28310,7 +28397,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 112.268 253.238 0)
+			(at 102.108 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28320,7 +28407,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 111.506 252.73 0)
+			(at 101.346 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28329,7 +28416,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 111.506 252.984 0)
+			(at 101.346 252.984 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28338,7 +28425,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 111.76 253.238 0)
+			(at 101.6 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28347,7 +28434,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 111.76 253.238 0)
+			(at 101.6 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28356,7 +28443,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 111.506 253.492 0)
+			(at 101.346 253.492 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28365,7 +28452,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 111.76 253.238 0)
+			(at 101.6 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28374,7 +28461,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 111.506 252.73 0)
+			(at 101.346 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28399,7 +28486,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 83.82 254 90)
+		(at 73.66 254 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -28408,7 +28495,7 @@
 		(fields_autoplaced yes)
 		(uuid "25aac7bd-b36e-4999-a0f3-d32494197c6d")
 		(property "Reference" "D46"
-			(at 86.36 252.73 90)
+			(at 76.2 252.73 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28417,7 +28504,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 86.36 255.27 90)
+			(at 76.2 255.27 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28426,7 +28513,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 89.408 253.238 0)
+			(at 79.248 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28436,7 +28523,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 88.646 252.73 0)
+			(at 78.486 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28445,7 +28532,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 88.646 252.984 0)
+			(at 78.486 252.984 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28454,7 +28541,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 88.9 253.238 0)
+			(at 78.74 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28463,7 +28550,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 88.9 253.238 0)
+			(at 78.74 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28472,7 +28559,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 88.646 253.492 0)
+			(at 78.486 253.492 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28481,7 +28568,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 88.9 253.238 0)
+			(at 78.74 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28490,7 +28577,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 88.646 252.73 0)
+			(at 78.486 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28928,35 +29015,35 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 90.17 237.49 0)
+		(lib_id "Device:C_Small")
+		(at 334.01 168.91 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "3938bb6b-8073-4299-b0c3-a4933e7123ef")
-		(property "Reference" "#PWR085"
-			(at 90.17 243.84 0)
+		(uuid "30dd7fd8-2ebc-4c67-b859-5cad6d28c61e")
+		(property "Reference" "C60"
+			(at 336.55 167.6463 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(hide yes)
+				(justify left)
 			)
 		)
-		(property "Value" "GND"
-			(at 90.17 242.57 0)
+		(property "Value" "100nF X7R 25V"
+			(at 336.55 170.1863 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(hide yes)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 90.17 237.49 0)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
+			(at 334.01 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28965,7 +29052,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 90.17 237.49 0)
+			(at 334.01 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28974,7 +29061,122 @@
 			)
 		)
 		(property "Description" ""
-			(at 90.17 237.49 0)
+			(at 334.01 168.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 334.01 168.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" ""
+			(at 334.01 168.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1" "Digikey"
+			(at 334.01 168.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number 1" ""
+			(at 334.01 168.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1 Link" ""
+			(at 334.01 168.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5bc1f8ad-0de7-4d0e-9314-a8276a30772f")
+		)
+		(pin "2"
+			(uuid "9d02594b-cd68-4acf-9001-8f981b9f2cb0")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
+					(reference "C60")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 80.01 237.49 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3938bb6b-8073-4299-b0c3-a4933e7123ef")
+		(property "Reference" "#PWR085"
+			(at 80.01 243.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 80.01 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 80.01 237.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 80.01 237.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 80.01 237.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -30294,6 +30496,72 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 334.01 172.72 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "63dee898-4bc1-4370-be9b-d67adbd93e64")
+		(property "Reference" "#PWR0103"
+			(at 334.01 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 334.01 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 334.01 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 334.01 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 334.01 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bb9ba12b-a842-4b19-a538-35fde054c1be")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
+					(reference "#PWR0103")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+3V3")
 		(at 67.31 100.33 0)
 		(unit 1)
@@ -31289,6 +31557,72 @@
 		)
 	)
 	(symbol
+		(lib_id "power:+3.3VA")
+		(at 190.5 40.64 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "851d6896-aa3d-4040-9c5e-e5d4cf36295f")
+		(property "Reference" "#PWR052"
+			(at 190.5 44.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+A3V3"
+			(at 190.5 35.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
+			(at 190.5 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d9d1dfdf-677c-4ffe-bff3-7a9685df0f77")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
+					(reference "#PWR052")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_Small")
 		(at 200.66 46.99 0)
 		(unit 1)
@@ -31579,7 +31913,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 77.47 227.33 0)
+		(at 67.31 227.33 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -31587,7 +31921,7 @@
 		(dnp no)
 		(uuid "8eaffecc-1db4-4d0c-845e-8dc4ad77e288")
 		(property "Reference" "#PWR084"
-			(at 77.47 231.14 0)
+			(at 67.31 231.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31596,7 +31930,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 77.47 223.266 0)
+			(at 67.31 223.266 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31604,7 +31938,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 77.47 227.33 0)
+			(at 67.31 227.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31613,7 +31947,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 77.47 227.33 0)
+			(at 67.31 227.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31622,7 +31956,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 77.47 227.33 0)
+			(at 67.31 227.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31837,7 +32171,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 118.11 254 90)
+		(at 107.95 254 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -31846,7 +32180,7 @@
 		(fields_autoplaced yes)
 		(uuid "991ed0ad-a4f6-4f99-a543-d146cfd8d1ff")
 		(property "Reference" "D49"
-			(at 120.65 252.73 90)
+			(at 110.49 252.73 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31855,7 +32189,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 120.65 255.27 90)
+			(at 110.49 255.27 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31864,7 +32198,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 123.698 253.238 0)
+			(at 113.538 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31874,7 +32208,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 122.936 252.73 0)
+			(at 112.776 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31883,7 +32217,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 122.936 252.984 0)
+			(at 112.776 252.984 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31892,7 +32226,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 123.19 253.238 0)
+			(at 113.03 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31901,7 +32235,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 123.19 253.238 0)
+			(at 113.03 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31910,7 +32244,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 122.936 253.492 0)
+			(at 112.776 253.492 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31919,7 +32253,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 123.19 253.238 0)
+			(at 113.03 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31928,7 +32262,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 122.936 252.73 0)
+			(at 112.776 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31946,71 +32280,6 @@
 			(project "Flight_Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
 					(reference "D49")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 190.5 40.64 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "9ac94b4d-546d-4eaf-84b1-95b1d5316158")
-		(property "Reference" "#PWR052"
-			(at 190.5 44.45 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 190.5 36.576 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 190.5 40.64 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 190.5 40.64 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 190.5 40.64 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "9c23f5cc-ba78-42c2-8dff-8f7012cdb7fe")
-		)
-		(instances
-			(project "Flight_Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
-					(reference "#PWR052")
 					(unit 1)
 				)
 			)
@@ -32143,6 +32412,72 @@
 			(project "Flight_Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
 					(reference "#PWR079")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3VA")
+		(at 67.31 38.1 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a52b8365-990c-4f20-ada5-896683341551")
+		(property "Reference" "#PWR050"
+			(at 67.31 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+A3V3"
+			(at 67.31 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 67.31 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 67.31 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
+			(at 67.31 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c19701e3-b5e3-47a1-afd9-94752f23ba59")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
+					(reference "#PWR050")
 					(unit 1)
 				)
 			)
@@ -32381,7 +32716,7 @@
 	)
 	(symbol
 		(lib_id "0_diodes:ESD351DPYR")
-		(at 95.25 254 90)
+		(at 85.09 254 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -32390,7 +32725,7 @@
 		(fields_autoplaced yes)
 		(uuid "ac6a10d0-03e8-4313-b1e7-b9858a85c7e7")
 		(property "Reference" "D47"
-			(at 97.79 252.73 90)
+			(at 87.63 252.73 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32399,7 +32734,7 @@
 			)
 		)
 		(property "Value" "ESD351"
-			(at 97.79 255.27 90)
+			(at 87.63 255.27 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32408,7 +32743,7 @@
 			)
 		)
 		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 100.838 253.238 0)
+			(at 90.678 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32418,7 +32753,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 100.076 252.73 0)
+			(at 89.916 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32427,7 +32762,7 @@
 			)
 		)
 		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 100.076 252.984 0)
+			(at 89.916 252.984 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32436,7 +32771,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 100.33 253.238 0)
+			(at 90.17 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32445,7 +32780,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 100.33 253.238 0)
+			(at 90.17 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32454,7 +32789,7 @@
 			)
 		)
 		(property "Supplier 1" "DigiKey"
-			(at 100.076 253.492 0)
+			(at 89.916 253.492 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32463,7 +32798,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 100.33 253.238 0)
+			(at 90.17 253.238 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32472,7 +32807,7 @@
 			)
 		)
 		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 100.076 252.73 0)
+			(at 89.916 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32564,7 +32899,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 90.17 233.68 0)
+		(at 80.01 233.68 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -32573,7 +32908,7 @@
 		(fields_autoplaced yes)
 		(uuid "afa9eeeb-4279-4d79-a6f1-944908112a90")
 		(property "Reference" "C49"
-			(at 92.71 232.4163 0)
+			(at 82.55 232.4163 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32582,7 +32917,7 @@
 			)
 		)
 		(property "Value" "100nF X7R 25V"
-			(at 92.71 234.9563 0)
+			(at 82.55 234.9563 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32591,7 +32926,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 90.17 233.68 0)
+			(at 80.01 233.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32600,7 +32935,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 90.17 233.68 0)
+			(at 80.01 233.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32609,7 +32944,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 90.17 233.68 0)
+			(at 80.01 233.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32618,7 +32953,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 90.17 233.68 0)
+			(at 80.01 233.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32627,7 +32962,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 90.17 233.68 0)
+			(at 80.01 233.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32636,7 +32971,7 @@
 			)
 		)
 		(property "Supplier 1" "Digikey"
-			(at 90.17 233.68 0)
+			(at 80.01 233.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32645,7 +32980,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 90.17 233.68 0)
+			(at 80.01 233.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33763,7 +34098,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 77.47 256.54 0)
+		(at 67.31 256.54 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -33772,7 +34107,7 @@
 		(fields_autoplaced yes)
 		(uuid "ca489bed-2bd9-4f1b-8f7d-d7ea1608c322")
 		(property "Reference" "#PWR086"
-			(at 77.47 262.89 0)
+			(at 67.31 262.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33781,7 +34116,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 77.47 261.62 0)
+			(at 67.31 261.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33790,7 +34125,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 77.47 256.54 0)
+			(at 67.31 256.54 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33799,7 +34134,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 77.47 256.54 0)
+			(at 67.31 256.54 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33808,7 +34143,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 77.47 256.54 0)
+			(at 67.31 256.54 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34321,7 +34656,7 @@
 	(symbol
 		(lib_name "CHASSIS_1")
 		(lib_id "0_power_symbols:CHASSIS")
-		(at 68.58 262.89 0)
+		(at 58.42 262.89 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -34330,7 +34665,7 @@
 		(fields_autoplaced yes)
 		(uuid "d66554f3-77b9-4ad0-9988-94750dda8de4")
 		(property "Reference" "#PWR087"
-			(at 68.072 257.302 0)
+			(at 57.912 257.302 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34339,7 +34674,7 @@
 			)
 		)
 		(property "Value" "CHASSIS"
-			(at 68.453 266.7 0)
+			(at 58.293 266.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34347,7 +34682,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 68.58 262.89 0)
+			(at 58.42 262.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34356,7 +34691,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 68.58 262.89 0)
+			(at 58.42 262.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34365,7 +34700,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
-			(at 68.072 257.302 0)
+			(at 57.912 257.302 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34711,6 +35046,71 @@
 			(project "Flight_Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
 					(reference "#PWR053")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 321.31 162.56 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ef047842-05e8-4cee-be78-35385433a174")
+		(property "Reference" "#PWR0102"
+			(at 321.31 166.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 321.31 158.496 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 321.31 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 321.31 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 321.31 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f7bd1070-dbf9-4e9d-ab48-3046ae4c6824")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/ebcb6be1-3e0f-455c-b507-fe02e37a6733"
+					(reference "#PWR0102")
 					(unit 1)
 				)
 			)
