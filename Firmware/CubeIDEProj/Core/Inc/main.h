@@ -77,6 +77,8 @@ extern osMutexId_t DShotWrite_MutexHandle;
 /* Private defines -----------------------------------------------------------*/
 #define SPI4_CS_Pin_Pin GPIO_PIN_15
 #define SPI4_CS_Pin_GPIO_Port GPIOE
+#define GPS_RST_Pin GPIO_PIN_4
+#define GPS_RST_GPIO_Port GPIOD
 
 /* USER CODE BEGIN Private defines */
 

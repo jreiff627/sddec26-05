@@ -34,6 +34,7 @@
 #include "BNO055.h"
 #include "quaternionHelpers.h"
 #include "ICM40609.h"
+#include "TeseoLIV3R.h"
 
 /* USER CODE END Includes */
 
@@ -70,6 +71,7 @@ DMA_HandleTypeDef hdma_tim3_ch2;
 DMA_HandleTypeDef hdma_tim3_ch3;
 DMA_HandleTypeDef hdma_tim3_ch4;
 
+UART_HandleTypeDef huart4;
 UART_HandleTypeDef huart8;
 UART_HandleTypeDef huart2;
 DMA_HandleTypeDef hdma_usart2_rx;
@@ -269,6 +271,7 @@ static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_I2C4_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_SPI4_Init(void);
+static void MX_UART4_Init(void);
 void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
@@ -345,6 +348,7 @@ int main(void)
   MX_I2C4_Init();
   MX_USART2_UART_Init();
   MX_SPI4_Init();
+  MX_UART4_Init();
   /* USER CODE BEGIN 2 */
   //MX_USB_OTG_FS_PCD_Init();
 //  //-------Fixme checking connections---------
@@ -400,7 +404,7 @@ int main(void)
  // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
 
 
-  if (ICM40609_checkChipID() != 0){
+/*  if (ICM40609_checkChipID() != 0){
 	 // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
   }
 
@@ -408,146 +412,146 @@ int main(void)
 	// HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
   }
 
-  HAL_Delay(100);
+  HAL_Delay(100);*/
 
 
   /* USER CODE END 2 */
 
   /* Init scheduler */
-  osKernelInitialize();
-  /* Create the mutex(es) */
-  /* creation of DShotWrite_Mutex */
-  DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
-
-  /* USER CODE BEGIN RTOS_MUTEX */
-  /* creation of DShot Write Mutex */
- // DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
-  /* USER CODE END RTOS_MUTEX */
-
-  /* Create the semaphores(s) */
-  /* creation of IdleMotor1Sem */
-  IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
-
-  /* creation of IdleMotor2Sem */
-  IdleMotor2SemHandle = osSemaphoreNew(1, 0, &IdleMotor2Sem_attributes);
-
-  /* creation of IdleMotor3Sem */
-  IdleMotor3SemHandle = osSemaphoreNew(1, 0, &IdleMotor3Sem_attributes);
-
-  /* creation of IdleMotor4Sem */
-  IdleMotor4SemHandle = osSemaphoreNew(1, 0, &IdleMotor4Sem_attributes);
-
-  /* creation of ArmSem */
-  ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
-
-  /* creation of ZeroThrottleSem */
-  ZeroThrottleSemHandle = osSemaphoreNew(1, 0, &ZeroThrottleSem_attributes);
-
-  /* creation of QuaternioSem */
-  QuaternioSemHandle = osSemaphoreNew(1, 0, &QuaternioSem_attributes);
-
-  /* USER CODE BEGIN RTOS_SEMAPHORES */
-  /* creation of Idle Motor 1 Sem */
- // IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
-
-  /* creation of Idle Motor 2 Sem */
+//  osKernelInitialize();
+//  /* Create the mutex(es) */
+//  /* creation of DShotWrite_Mutex */
+//  DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
+//
+//  /* USER CODE BEGIN RTOS_MUTEX */
+//  /* creation of DShot Write Mutex */
+// // DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
+//  /* USER CODE END RTOS_MUTEX */
+//
+//  /* Create the semaphores(s) */
+//  /* creation of IdleMotor1Sem */
+//  IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
+//
+//  /* creation of IdleMotor2Sem */
 //  IdleMotor2SemHandle = osSemaphoreNew(1, 0, &IdleMotor2Sem_attributes);
-
-  /* creation of Idle Motor 3 Sem */
- // IdleMotor3SemHandle = osSemaphoreNew(1, 0, &IdleMotor3Sem_attributes);
-
-  /* creation of Idle Motor 4 Sem */
- // IdleMotor4SemHandle = osSemaphoreNew(1, 0, &IdleMotor4Sem_attributes);
-
-  /* creation of Arm Sem */
- // ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
-
-  /* creation of Zero Throttle Sem */
- // ZeroThrottleSemHandle = osSemaphoreNew(1, 0, &ZeroThrottleSem_attributes);
-  /* USER CODE END RTOS_SEMAPHORES */
-
-  /* USER CODE BEGIN RTOS_TIMERS */
-  /* start timers, add new ones, ... */
-  /* USER CODE END RTOS_TIMERS */
-
-  /* Create the queue(s) */
-  /* creation of DShotWrite_Queue */
-  DShotWrite_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotWrite_Queue_attributes);
-
-  /* creation of DShotMotor1_Queue */
-  DShotMotor1_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor1_Queue_attributes);
-
-  /* creation of DShotMotor2_Queue */
-  DShotMotor2_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor2_Queue_attributes);
-
-  /* creation of DShotMotor3_Queue */
-  DShotMotor3_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor3_Queue_attributes);
-
-  /* creation of DShotMotor4_Queue */
-  DShotMotor4_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor4_Queue_attributes);
-
-  /* USER CODE BEGIN RTOS_QUEUES */
-  /* creation of DShot Write Queue */
- // DShotWrite_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWrite_Queue_attributes);
-
-  /* creation of DShot Write Motor 1 Queue */
- // DShotWriteMotor1_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor1_Queue_attributes);
-
-  /* creation of DShot Write Motor 2 Queue */
- // DShotWriteMotor2_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor2_Queue_attributes);
-
-  /* creation of DShot Write Motor 3 Queue */
- // DShotWriteMotor3_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor3_Queue_attributes);
-
-  /* creation of DShot Write Motor 4 Queue */
- // DShotWriteMotor4_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor4_Queue_attributes);
-  /* USER CODE END RTOS_QUEUES */
-
-  /* Create the thread(s) */
-  /* creation of LEDTask1 */
-  LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
-
-  /* creation of SendComms */
-  SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
-
-  /* creation of StreamQuaternio */
-  StreamQuaternioHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternio_attributes);
-
-  /* creation of IdleMotor1 */
-  IdleMotor1Handle = osThreadNew(EnterIdleMotor1, NULL, &IdleMotor1_attributes);
-
-  /* creation of IdleMotor2 */
-  IdleMotor2Handle = osThreadNew(EnterIdleMotor2, NULL, &IdleMotor2_attributes);
-
-  /* creation of IdleMotor3 */
-  IdleMotor3Handle = osThreadNew(EnterIdleMotor3, NULL, &IdleMotor3_attributes);
-
-  /* creation of IdleMotor4 */
-  IdleMotor4Handle = osThreadNew(EnterIdleMotor4, NULL, &IdleMotor4_attributes);
-
-  /* creation of Arm_Task */
-  Arm_TaskHandle = osThreadNew(EnterArmTask, NULL, &Arm_Task_attributes);
-
-  /* creation of ZeroThrottle */
-  ZeroThrottleHandle = osThreadNew(EnterZeroThrottle, NULL, &ZeroThrottle_attributes);
-
-  /* creation of DShotWrite_Task */
-  DShotWrite_TaskHandle = osThreadNew(EnterDShotWrite_Task, NULL, &DShotWrite_Task_attributes);
-
-  /* creation of DSWriteMotor1 */
-  DSWriteMotor1Handle = osThreadNew(EnterWriteMotor1, NULL, &DSWriteMotor1_attributes);
-
-  /* creation of DSWriteMotor2 */
-  DSWriteMotor2Handle = osThreadNew(EnterWriteMotor2, NULL, &DSWriteMotor2_attributes);
-
-  /* creation of DSWriteMotor3 */
-  DSWriteMotor3Handle = osThreadNew(EnterWriteMotor3, NULL, &DSWriteMotor3_attributes);
-
-  /* creation of DSWriteMotor4 */
-  DSWriteMotor4Handle = osThreadNew(EnterWriteMotor4, NULL, &DSWriteMotor4_attributes);
-
-  /* creation of ELRS_Comms_Task */
-  ELRS_Comms_TaskHandle = osThreadNew(Start_ELRS_Task, NULL, &ELRS_Comms_Task_attributes);
+//
+//  /* creation of IdleMotor3Sem */
+//  IdleMotor3SemHandle = osSemaphoreNew(1, 0, &IdleMotor3Sem_attributes);
+//
+//  /* creation of IdleMotor4Sem */
+//  IdleMotor4SemHandle = osSemaphoreNew(1, 0, &IdleMotor4Sem_attributes);
+//
+//  /* creation of ArmSem */
+//  ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
+//
+//  /* creation of ZeroThrottleSem */
+//  ZeroThrottleSemHandle = osSemaphoreNew(1, 0, &ZeroThrottleSem_attributes);
+//
+//  /* creation of QuaternioSem */
+//  QuaternioSemHandle = osSemaphoreNew(1, 0, &QuaternioSem_attributes);
+//
+//  /* USER CODE BEGIN RTOS_SEMAPHORES */
+//  /* creation of Idle Motor 1 Sem */
+// // IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
+//
+//  /* creation of Idle Motor 2 Sem */
+////  IdleMotor2SemHandle = osSemaphoreNew(1, 0, &IdleMotor2Sem_attributes);
+//
+//  /* creation of Idle Motor 3 Sem */
+// // IdleMotor3SemHandle = osSemaphoreNew(1, 0, &IdleMotor3Sem_attributes);
+//
+//  /* creation of Idle Motor 4 Sem */
+// // IdleMotor4SemHandle = osSemaphoreNew(1, 0, &IdleMotor4Sem_attributes);
+//
+//  /* creation of Arm Sem */
+// // ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
+//
+//  /* creation of Zero Throttle Sem */
+// // ZeroThrottleSemHandle = osSemaphoreNew(1, 0, &ZeroThrottleSem_attributes);
+//  /* USER CODE END RTOS_SEMAPHORES */
+//
+//  /* USER CODE BEGIN RTOS_TIMERS */
+//  /* start timers, add new ones, ... */
+//  /* USER CODE END RTOS_TIMERS */
+//
+//  /* Create the queue(s) */
+//  /* creation of DShotWrite_Queue */
+//  DShotWrite_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotWrite_Queue_attributes);
+//
+//  /* creation of DShotMotor1_Queue */
+//  DShotMotor1_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor1_Queue_attributes);
+//
+//  /* creation of DShotMotor2_Queue */
+//  DShotMotor2_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor2_Queue_attributes);
+//
+//  /* creation of DShotMotor3_Queue */
+//  DShotMotor3_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor3_Queue_attributes);
+//
+//  /* creation of DShotMotor4_Queue */
+//  DShotMotor4_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor4_Queue_attributes);
+//
+//  /* USER CODE BEGIN RTOS_QUEUES */
+//  /* creation of DShot Write Queue */
+// // DShotWrite_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWrite_Queue_attributes);
+//
+//  /* creation of DShot Write Motor 1 Queue */
+// // DShotWriteMotor1_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor1_Queue_attributes);
+//
+//  /* creation of DShot Write Motor 2 Queue */
+// // DShotWriteMotor2_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor2_Queue_attributes);
+//
+//  /* creation of DShot Write Motor 3 Queue */
+// // DShotWriteMotor3_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor3_Queue_attributes);
+//
+//  /* creation of DShot Write Motor 4 Queue */
+// // DShotWriteMotor4_QueueHandle = osMessageQueueNew(10, sizeof(uint16_t), &DShotWriteMotor4_Queue_attributes);
+//  /* USER CODE END RTOS_QUEUES */
+//
+//  /* Create the thread(s) */
+//  /* creation of LEDTask1 */
+//  LEDTask1Handle = osThreadNew(StartLEDTask, NULL, &LEDTask1_attributes);
+//
+//  /* creation of SendComms */
+//  SendCommsHandle = osThreadNew(Start_Send_Comms, NULL, &SendComms_attributes);
+//
+//  /* creation of StreamQuaternio */
+//  StreamQuaternioHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternio_attributes);
+//
+//  /* creation of IdleMotor1 */
+//  IdleMotor1Handle = osThreadNew(EnterIdleMotor1, NULL, &IdleMotor1_attributes);
+//
+//  /* creation of IdleMotor2 */
+//  IdleMotor2Handle = osThreadNew(EnterIdleMotor2, NULL, &IdleMotor2_attributes);
+//
+//  /* creation of IdleMotor3 */
+//  IdleMotor3Handle = osThreadNew(EnterIdleMotor3, NULL, &IdleMotor3_attributes);
+//
+//  /* creation of IdleMotor4 */
+//  IdleMotor4Handle = osThreadNew(EnterIdleMotor4, NULL, &IdleMotor4_attributes);
+//
+//  /* creation of Arm_Task */
+//  Arm_TaskHandle = osThreadNew(EnterArmTask, NULL, &Arm_Task_attributes);
+//
+//  /* creation of ZeroThrottle */
+//  ZeroThrottleHandle = osThreadNew(EnterZeroThrottle, NULL, &ZeroThrottle_attributes);
+//
+//  /* creation of DShotWrite_Task */
+//  DShotWrite_TaskHandle = osThreadNew(EnterDShotWrite_Task, NULL, &DShotWrite_Task_attributes);
+//
+//  /* creation of DSWriteMotor1 */
+//  DSWriteMotor1Handle = osThreadNew(EnterWriteMotor1, NULL, &DSWriteMotor1_attributes);
+//
+//  /* creation of DSWriteMotor2 */
+//  DSWriteMotor2Handle = osThreadNew(EnterWriteMotor2, NULL, &DSWriteMotor2_attributes);
+//
+//  /* creation of DSWriteMotor3 */
+//  DSWriteMotor3Handle = osThreadNew(EnterWriteMotor3, NULL, &DSWriteMotor3_attributes);
+//
+//  /* creation of DSWriteMotor4 */
+//  DSWriteMotor4Handle = osThreadNew(EnterWriteMotor4, NULL, &DSWriteMotor4_attributes);
+//
+//  /* creation of ELRS_Comms_Task */
+//  ELRS_Comms_TaskHandle = osThreadNew(Start_ELRS_Task, NULL, &ELRS_Comms_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -558,15 +562,37 @@ int main(void)
   /* USER CODE END RTOS_EVENTS */
 
   /* Start scheduler */
-  osKernelStart();
+  //osKernelStart();
 
   /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+
+  if (GPS_Init() != 0)
+  {
+      printf("GPS init failed");
+  }
+  HAL_Delay(5000);
+
+  //uint8_t test_byte;
+  //HAL_StatusTypeDef test_status = HAL_UART_Receive(&huart2, &test_byte, 1, 3000);
+  GPS_Data_t fix = {0};
   while (1)
   {
+	  GPS_Poll();
+	  GPS_Process();
 
+	  if (GPS_GetData(&fix) == 0)
+	  {
+	      // consumed/cleared by GPS_GetData, so this block only runs on fresh data
+	      printf("Lat: %.6f  Lon: %.6f  Alt: %.1fm\r\n",
+	             fix.latitude, fix.longitude, fix.altitude);
+	      printf("Sats: %d  HDOP: %.1f  Fix: %d\r\n",
+	             fix.satellites, fix.hdop, fix.fix_quality);
+	      printf("Speed: %.2f m/s  Course: %.1f deg\r\n",
+	             fix.speed_mps, fix.course);
+	  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -1117,6 +1143,54 @@ static void MX_TIM12_Init(void)
 }
 
 /**
+  * @brief UART4 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_UART4_Init(void)
+{
+
+  /* USER CODE BEGIN UART4_Init 0 */
+
+  /* USER CODE END UART4_Init 0 */
+
+  /* USER CODE BEGIN UART4_Init 1 */
+
+  /* USER CODE END UART4_Init 1 */
+  huart4.Instance = UART4;
+  huart4.Init.BaudRate = 115200;
+  huart4.Init.WordLength = UART_WORDLENGTH_8B;
+  huart4.Init.StopBits = UART_STOPBITS_1;
+  huart4.Init.Parity = UART_PARITY_NONE;
+  huart4.Init.Mode = UART_MODE_TX_RX;
+  huart4.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart4.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart4.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart4.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  huart4.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  if (HAL_UART_Init(&huart4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&huart4, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&huart4, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&huart4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN UART4_Init 2 */
+
+  /* USER CODE END UART4_Init 2 */
+
+}
+
+/**
   * @brief UART8 Initialization Function
   * @param None
   * @retval None
@@ -1181,7 +1255,7 @@ static void MX_USART2_UART_Init(void)
 
   /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
-  huart2.Init.BaudRate = 420000;
+  huart2.Init.BaudRate = 9600;
   huart2.Init.WordLength = UART_WORDLENGTH_8B;
   huart2.Init.StopBits = UART_STOPBITS_1;
   huart2.Init.Parity = UART_PARITY_NONE;
@@ -1301,6 +1375,9 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11
                           |SPI4_CS_Pin_Pin, GPIO_PIN_RESET);
 
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPS_RST_GPIO_Port, GPS_RST_Pin, GPIO_PIN_RESET);
+
   /*Configure GPIO pins : PE2 PE3 PE10 PE11
                            SPI4_CS_Pin_Pin */
   GPIO_InitStruct.Pin = GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_10|GPIO_PIN_11
@@ -1317,6 +1394,13 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF7_SPI3;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : GPS_RST_Pin */
+  GPIO_InitStruct.Pin = GPS_RST_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPS_RST_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : PB3 PB4 */
   GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_4;
