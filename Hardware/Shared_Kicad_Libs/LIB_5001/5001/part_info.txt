@@ -1,9 +1,0 @@
-Manufacturer=Keystone Electronics
-PartNumber=5001
-PartCategory=Test Point
-PackageCategory=Other
-PinCount=1
-Version=1.1
-Released=2017-10-10 13:18:55
-Downloaded=2026-03-29 23:16:20
-3D=Y
