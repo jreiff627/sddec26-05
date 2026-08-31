@@ -1,0 +1,42 @@
+Legal Notes for creating & Flying a drone
+
+Links: 
+https://www.faa.gov/uas/recreational_flyers
+https://www.faa.gov/uas/recreational_flyers
+https://www.faa.gov/uas/getting_started/register_drone
+
+Where can we test our drone?
+--> is public park allowed?
+https://faa.maps.arcgis.com/apps/webappviewer/index.html?id=9c2e4406710048e19806ebf6a06754ad
+
+https://www.faa.gov/uas/commercial_operators/uas_facility_maps
+
+
+Note on where to fly if no Remote ID is implemented (copy paste from FAA):
+
+REMOTE IDENTIFICATION
+Remote ID is like a digital license plate for drones. Drones requiring registration must be equipped with Remote ID or fly inside an FAA Recognized Identification Area (FRIA). Drones weighing 0.55 pounds or less and flown under the Exception for Limited Recreational Operations (Section 44809) do not need to be registered and if not registered do not need to be equipped with Remote ID.
+
+For drones that are registered, there are three ways to comply with the Remote ID rule:
+
+1.) Fly a standard Remote ID drone. As of September 16, 2022, manufacturers are required to equip any new drones for sale in the United States with standard Remote ID.
+
+2.) Fly a drone with a Remote ID broadcast module. If you have an older drone that does not have Remote ID, or made a drone yourself, then you can attach a Remote ID broadcast module to it.
+
+3.) Fly within an FAA-Recognized Identification Area (FRIA). Drones without standard Remote ID or broadcast module may only be flown in a FRIA. FRIAs may be in controlled or uncontrolled airspace. FRIAs only permit you to fly without Remote ID; they are not an airspace authorization. FRIA applications are accepted only from FAA recognized CBOs and educational institutions and are approved through the FAADroneZone. FRIAs are published on the UAS Facility Maps.
+
+Use the FAA’s UAS Declaration of Compliance website to check if your drone or broadcast module is Remote ID compliant. Filter the list by clicking “RID.” For additional help, visit the FAA’s UAS Remote Identification website.
+
+
+FRIA's finder: https://faa.maps.arcgis.com/apps/webappviewer/index.html?id=8f274117010f4eb1a50f64c1719be12b
+
+- it seems that FRIA's does not give you access to the private protery where the FRIA exists. In other words, you dont need Remote ID to fly in a FRIA, but you still need permission to fly within a FRIA by the property owner of that area. FRIAs can vary between private and public, need to research on which areas in Ames is available.
+
+In other words, we NEED to get REMOTE ID.
+
+Other infromation: https://www.faa.gov/documentLibrary/media/Advisory_Circular/Editorial_Update_AC_91-57B.pdf
+ the USC44809
+ 
+ https://www.youtube.com/watch?v=Kt_uEgF5ikE
+ 
+ Ones to buy off amazon: https://www.amazon.com/Ruko-Aircraft-Tracker-Regulation-Compliant/dp/B0DG53V8JG/ref=sr_1_4?sr=8-4 ($40)

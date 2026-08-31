@@ -1,0 +1,81 @@
+(footprint "NetTie-2_SMD_Pad0.2mm"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -0.5 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "ebadd8a5-c6b1-4ec5-b02f-52e3b87bbc1f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Value" "NetTie-2_SMD_Pad0.2mm"
+		(at 0 1 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9ed7623b-d19e-43e7-83b3-dfe19c24650c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "349edb21-20b6-4663-ade3-592b9b307315")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6e9ca6cb-2cc4-4ce0-9e3c-f8c2f6d68f21")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(pad "1" smd circle
+		(at 0 0)
+		(size 0.2 0.2)
+		(layers "F.Cu")
+		(clearance 0.01)
+		(uuid "804fe515-5cc2-44bc-b4a9-71a2c4972bb0")
+	)
+	(pad "1" smd rect
+		(at 0.2 0 270)
+		(size 0.2 0.4)
+		(layers "F.Cu")
+		(clearance 0.01)
+		(uuid "97cc1f44-c852-4fa3-8c3f-102983821b9e")
+	)
+	(pad "2" smd circle
+		(at 0.4 0)
+		(size 0.2 0.2)
+		(layers "F.Cu")
+		(clearance 0.01)
+		(uuid "63c0f7b7-7cd0-46de-b380-99f033a863bf")
+	)
+	(embedded_fonts no)
+)

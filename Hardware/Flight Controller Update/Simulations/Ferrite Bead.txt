@@ -1,0 +1,18 @@
+Ferrite Bead: 742792096
+----------------------
+R_DC = 0.3Ω
+R_AC = 1000Ω
+----------------------
+Calculations: https://resources.altium.com/p/how-determine-ferrite-bead-circuit-model-parameters
+Z_peak ~= 1000
+Z_peak_-3dB ~= 700
+f_2 ~= 210MHz
+f_1 ~= 35MHz
+FWHM = f_2 - f_1 ~= 175 MHz
+f_res = 100MHz
+----------------------
+C_PAR = 1/ (2π * R_AC * FWHM)
+C_PAR = 0.909pF
+----------------------
+L_BEAD = 1 / (4π^2 * f_res^2 * C_PAR)
+L_BEAD = 2.79uH
