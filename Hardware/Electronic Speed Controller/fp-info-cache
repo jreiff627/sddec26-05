@@ -1,4 +1,4 @@
-25629515675871508
+25657888109255732
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -102641,68 +102641,103 @@ Varistor VF
 2
 2
 sd_dec_6
-3V3 LDO
-
-
-0
-4
-4
-sd_dec_6
-8V8 Buck Converter
+4 Channel TVS Diode
 
 
 0
 6
 6
 sd_dec_6
-25MHz_Crystal
+25MHz_Crystal_TOGNJING
 
 
 0
 4
 4
+sd_dec_6
+32kCrystal
+
+
+0
+2
+2
+sd_dec_6
+AP63203_3V3
+
+
+0
+6
+6
+sd_dec_6
+BNO055
+
+
+0
+28
+28
+sd_dec_6
+Board_Symbol
+
+
+0
+0
+0
 sd_dec_6
 Button SPST
 
 
 0
 4
-4
-sd_dec_6
-DRV8300DRGER
-
-DRV8300DRGER 
-0
-25
-25
-sd_dec_6
-ESC_emblem
-
-
-0
-0
-0
-sd_dec_6
-FD6288Q
-
-
-0
-25
-25
-sd_dec_6
-INA180A2IDBVR
-
-INA180A2IDBVR 
-0
-5
-5
-sd_dec_6
-IND_BOURNS_SRN6045
-
-SRN6045-100M 
-0
 2
-2
+sd_dec_6
+CyFly_Emblem
+
+
+0
+0
+0
+sd_dec_6
+DPS368
+
+
+0
+8
+8
+sd_dec_6
+DSGP1575124A02
+DSGP.1575.12.4.A.02-2
+Antenna
+0
+9
+9
+sd_dec_6
+ENS220S-BLGT
+
+
+0
+10
+10
+sd_dec_6
+GPS-SMD_18P-L10.1-W9.7-P1.10-TL
+
+
+0
+18
+18
+sd_dec_6
+IMU_BMI323
+
+
+0
+14
+14
+sd_dec_6
+IMU_ICM40609
+
+
+0
+24
+24
 sd_dec_6
 LED0805-R-RD
 
@@ -102711,6 +102746,20 @@ LED0805-R-RD
 2
 2
 sd_dec_6
+LOGO
+
+
+0
+0
+0
+sd_dec_6
+MMC5983MA_MEM
+
+MMC5983MA 
+0
+16
+16
+sd_dec_6
 MOLEX_10P_CONN
 
 
@@ -102718,26 +102767,40 @@ MOLEX_10P_CONN
 10
 10
 sd_dec_6
-POWERFLAT_5X6_Type-B_STM
+QMC5883
 
-STL165N4F8AG 
+
 0
-8
-8
+16
+16
 sd_dec_6
-STL165N4F8AG
+RFSOLUTIONS_CON-SMA-EDGE-S
 
 
+0
+5
+5
+sd_dec_6
+SGGP.25.4.A.02_TAL
+
+SGGP.25.4.A.02 
 0
 9
-8
+9
 sd_dec_6
-STM32G071KBU3
+SMA_CONN
 
 
 0
-33
-33
+5
+5
+sd_dec_6
+SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL
+
+
+0
+8
+8
 sd_dec_6
 SW-SMD_MST-12D18G4-SPDT-SLIDE-SWITCH
 
@@ -102746,6 +102809,13 @@ SW-SMD_MST-12D18G4-SPDT-SLIDE-SWITCH
 3
 3
 sd_dec_6
+SW_NRST
+
+
+0
+4
+2
+sd_dec_6
 TVS_USBLC_6
 
 
@@ -102753,23 +102823,65 @@ TVS_USBLC_6
 6
 6
 sd_dec_6
+Testpoint_Oscilliscope
+5000
+Test Point
+0
+1
+1
+sd_dec_6
+U-BLOX MAX
+
+
+0
+18
+18
+sd_dec_6
 USB-C_SMD-TYPE-C-31-M-12
 
 
 0
 20
-20
+17
 sd_dec_6
-battery_pad
+XCVR_ANT-GNSSCP-TH18L1
 
 
 0
-1
-1
+5
+5
 sd_dec_6
-motor_pad
+XCVR_BLUENRG-M2SA
 
 
 0
-1
-1
+23
+23
+sd_dec_6
+diode_array
+
+
+0
+5
+5
+sd_dec_6
+smith_chart_logo
+
+
+0
+0
+0
+sd_dec_6
+smith_chart_silkscreen
+
+
+0
+0
+0
+sd_dec_6
+smithchart_logo
+
+
+0
+0
+0

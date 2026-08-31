@@ -1163,6 +1163,9 @@
 			(embedded_fonts no)
 		)
 	)
+	(bus_alias "IN_H_1"
+		(members "IN_HA" "IN_HB" "IN_HC")
+	)
 	(rectangle
 		(start 64.77 39.37)
 		(end 242.57 153.67)
