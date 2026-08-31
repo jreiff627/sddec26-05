@@ -2497,6 +2497,30 @@
 		)
 		(uuid "347849ea-d5b1-4efd-84ea-5cd24ebe0509")
 	)
+	(text_box "Battery"
+		(exclude_from_sim no)
+		(at 16.51 157.48 0)
+		(size 30.48 6.985)
+		(margins 1.9049 1.9049 1.9049 1.9049)
+		(stroke
+			(width -0.0001)
+			(type solid)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(face "Times New Roman")
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 0 0 0 1)
+			)
+			(justify bottom)
+		)
+		(uuid "3c4b8dc1-1d5a-4734-b85f-34459c452164")
+	)
 	(text_box "DESIGN NOTE:\nPi filter designed to filter out anything above 30kHz.\nIsolates cascading switching regulators"
 		(exclude_from_sim no)
 		(at 60.96 79.375 0)
@@ -2689,6 +2713,30 @@
 			(justify left top)
 		)
 		(uuid "b813f4d5-47f1-4d68-8060-ba23d59e892e")
+	)
+	(text_box "DSHOT - ESC 1"
+		(exclude_from_sim no)
+		(at 50.8 157.48 0)
+		(size 31.75 6.985)
+		(margins 1.9049 1.9049 1.9049 1.9049)
+		(stroke
+			(width -0.0001)
+			(type solid)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(face "Times New Roman")
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 0 0 0 1)
+			)
+			(justify bottom)
+		)
+		(uuid "d49926f6-f84c-4479-81be-c16c569801c2")
 	)
 	(junction
 		(at 259.08 48.26)
@@ -3661,7 +3709,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 161.29) (xy 60.96 161.29)
+			(xy 19.05 167.64) (xy 34.29 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4395,7 +4443,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 165.1) (xy 60.96 165.1)
+			(xy 19.05 171.45) (xy 34.29 171.45)
 		)
 		(stroke
 			(width 0)
@@ -4622,7 +4670,7 @@
 		(uuid "ff716b1f-caf3-44f2-a905-46c625902a82")
 	)
 	(label "SW_3V3"
-		(at 45.72 165.1 0)
+		(at 19.05 171.45 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4652,7 +4700,7 @@
 		(uuid "8d21f513-47fc-45fc-b65b-23167d96121b")
 	)
 	(label "SW_3V3"
-		(at 45.72 161.29 0)
+		(at 19.05 167.64 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6371,7 +6419,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 60.96 165.1 270)
+		(at 34.29 171.45 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6379,7 +6427,7 @@
 		(dnp no)
 		(uuid "42c68ebe-d413-499d-9a89-55171fa6c371")
 		(property "Reference" "TP1"
-			(at 66.04 164.846 90)
+			(at 39.37 171.196 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6388,7 +6436,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 69.596 164.846 90)
+			(at 42.926 171.196 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6397,7 +6445,7 @@
 			)
 		)
 		(property "Footprint" "0_testpoint:TestPoint_Pad_D0.4mm_Front"
-			(at 60.96 170.18 0)
+			(at 34.29 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6406,7 +6454,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 60.96 170.18 0)
+			(at 34.29 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6415,7 +6463,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 60.96 165.1 0)
+			(at 34.29 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6424,7 +6472,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 60.96 165.1 0)
+			(at 34.29 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6433,7 +6481,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 60.96 165.1 0)
+			(at 34.29 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6442,7 +6490,7 @@
 			)
 		)
 		(property "Supplier 1" ""
-			(at 60.96 165.1 0)
+			(at 34.29 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6451,7 +6499,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 60.96 165.1 0)
+			(at 34.29 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6460,7 +6508,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 60.96 165.1 0)
+			(at 34.29 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9537,7 +9585,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 60.96 161.29 270)
+		(at 34.29 167.64 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9545,7 +9593,7 @@
 		(dnp no)
 		(uuid "b081520b-17d0-42ee-a19d-1715fb591ff9")
 		(property "Reference" "TP6"
-			(at 66.04 161.036 90)
+			(at 39.37 167.386 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9554,7 +9602,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 69.596 161.036 90)
+			(at 42.926 167.386 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9563,7 +9611,7 @@
 			)
 		)
 		(property "Footprint" "0_testpoint:TestPoint_Pad_D0.4mm_Front"
-			(at 60.96 166.37 0)
+			(at 34.29 172.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9572,7 +9620,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 60.96 166.37 0)
+			(at 34.29 172.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9581,7 +9629,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 60.96 161.29 0)
+			(at 34.29 167.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9590,7 +9638,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 60.96 161.29 0)
+			(at 34.29 167.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9599,7 +9647,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 60.96 161.29 0)
+			(at 34.29 167.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9608,7 +9656,7 @@
 			)
 		)
 		(property "Supplier 1" ""
-			(at 60.96 161.29 0)
+			(at 34.29 167.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9617,7 +9665,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 60.96 161.29 0)
+			(at 34.29 167.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9626,7 +9674,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 60.96 161.29 0)
+			(at 34.29 167.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
