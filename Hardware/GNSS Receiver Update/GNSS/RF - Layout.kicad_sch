@@ -37,6 +37,31 @@
 		)
 		(uuid cee9ac6a-937f-4d9e-9e9c-8a48c6afb811)
 	)
+	(text_box "LAYOUT NOTE:\nJLC04161H-7628 Stackup\nMicrostrip Waveguide\nTrace Width of 0.2 mm (Z_{o})\nVia Fence (5 * H_{Dielectric})\nλ/20 = 1.5mm pitch "
+		(exclude_from_sim no)
+		(at 251.46 78.74 0)
+		(size 27.94 15.24)
+		(margins 2.25 2.25 2.25 2.25)
+		(stroke
+			(width 1.27)
+			(type solid)
+			(color 0 0 255 1)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(face "Times New Roman")
+				(size 1.27 1.27)
+				(thickness 0.4)
+				(bold yes)
+				(color 0 0 0 1)
+			)
+			(justify left top)
+		)
+		(uuid "7227a3af-8103-489c-8e9f-799895357bf7")
+	)
 	(text_box "[${#}] ${SHEETNAME}"
 		(exclude_from_sim no)
 		(at 80.01 16.51 0)

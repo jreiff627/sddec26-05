@@ -8364,7 +8364,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1" "DigiKey"
+		(property "Supplier 1" "LCSC"
 			(at 66.04 85.852 0)
 			(effects
 				(font
@@ -8373,7 +8373,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier Part Number 1" "455-SM04B-SRSS-TBTR-ND"
+		(property "Supplier Part Number 1" "C160404"
 			(at 66.294 85.852 0)
 			(effects
 				(font
@@ -8382,7 +8382,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SM04B-SRSS-TB/926710"
+		(property "Supplier 1 Link" "https://www.lcsc.com/product-detail/Wire-To-Board-Wire-To-Wire-Connector_JST-SM04B-SRSS-TB-LF-SN_C160404.html"
 			(at 66.294 85.852 0)
 			(effects
 				(font

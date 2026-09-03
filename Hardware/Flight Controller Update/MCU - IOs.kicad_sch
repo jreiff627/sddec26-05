@@ -5230,8 +5230,8 @@
 		(uuid "3a86bd56-22f2-4016-9078-b73389217b62")
 	)
 	(bus_entry
-		(at 132.08 176.53)
-		(size 2.54 -2.54)
+		(at 118.11 176.53)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -5275,8 +5275,8 @@
 		(uuid "5e8349cf-5688-47f6-8cc5-02ed5da0c5ca")
 	)
 	(bus_entry
-		(at 132.08 184.15)
-		(size 2.54 -2.54)
+		(at 118.11 184.15)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -5302,8 +5302,8 @@
 		(uuid "66e5f98a-6c5e-4793-a376-0770302e1a71")
 	)
 	(bus_entry
-		(at 132.08 181.61)
-		(size 2.54 -2.54)
+		(at 118.11 181.61)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -5428,8 +5428,8 @@
 		(uuid "c5be93e9-179f-497c-b59d-aa77f2d9ba04")
 	)
 	(bus_entry
-		(at 132.08 179.07)
-		(size 2.54 -2.54)
+		(at 118.11 179.07)
+		(size -2.54 -2.54)
 		(stroke
 			(width 0)
 			(type default)
@@ -5556,7 +5556,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 176.53) (xy 105.41 176.53)
+			(xy 154.94 176.53) (xy 144.78 176.53)
 		)
 		(stroke
 			(width 0)
@@ -5567,7 +5567,7 @@
 	)
 	(bus
 		(pts
-			(xy 134.62 179.07) (xy 134.62 181.61)
+			(xy 115.57 179.07) (xy 115.57 181.61)
 		)
 		(stroke
 			(width 0)
@@ -5848,7 +5848,7 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 181.61) (xy 132.08 181.61)
+			(xy 139.7 181.61) (xy 118.11 181.61)
 		)
 		(stroke
 			(width 0)
@@ -6031,7 +6031,7 @@
 	)
 	(bus
 		(pts
-			(xy 134.62 172.72) (xy 134.62 173.99)
+			(xy 115.57 172.72) (xy 115.57 173.99)
 		)
 		(stroke
 			(width 0)
@@ -6184,7 +6184,7 @@
 	)
 	(bus
 		(pts
-			(xy 137.16 170.18) (xy 148.59 170.18)
+			(xy 113.03 170.18) (xy 101.6 170.18)
 		)
 		(stroke
 			(width 0)
@@ -6310,7 +6310,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 184.15) (xy 105.41 184.15)
+			(xy 154.94 184.15) (xy 144.78 184.15)
 		)
 		(stroke
 			(width 0)
@@ -6437,7 +6437,7 @@
 	)
 	(bus
 		(pts
-			(xy 134.62 172.72) (xy 137.16 170.18)
+			(xy 115.57 172.72) (xy 113.03 170.18)
 		)
 		(stroke
 			(width 0)
@@ -6561,7 +6561,7 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 179.07) (xy 132.08 179.07)
+			(xy 139.7 179.07) (xy 118.11 179.07)
 		)
 		(stroke
 			(width 0)
@@ -6612,7 +6612,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 181.61) (xy 105.41 181.61)
+			(xy 154.94 181.61) (xy 144.78 181.61)
 		)
 		(stroke
 			(width 0)
@@ -6810,7 +6810,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 179.07) (xy 105.41 179.07)
+			(xy 154.94 179.07) (xy 144.78 179.07)
 		)
 		(stroke
 			(width 0)
@@ -7079,7 +7079,7 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 176.53) (xy 132.08 176.53)
+			(xy 139.7 176.53) (xy 118.11 176.53)
 		)
 		(stroke
 			(width 0)
@@ -7120,7 +7120,7 @@
 	)
 	(bus
 		(pts
-			(xy 134.62 176.53) (xy 134.62 179.07)
+			(xy 115.57 176.53) (xy 115.57 179.07)
 		)
 		(stroke
 			(width 0)
@@ -7182,7 +7182,7 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 184.15) (xy 132.08 184.15)
+			(xy 139.7 184.15) (xy 118.11 184.15)
 		)
 		(stroke
 			(width 0)
@@ -7398,7 +7398,7 @@
 	)
 	(bus
 		(pts
-			(xy 134.62 173.99) (xy 134.62 176.53)
+			(xy 115.57 173.99) (xy 115.57 176.53)
 		)
 		(stroke
 			(width 0)
@@ -7563,7 +7563,7 @@
 	)
 	(bus
 		(pts
-			(xy 134.62 181.61) (xy 134.62 182.88)
+			(xy 115.57 181.61) (xy 115.57 182.88)
 		)
 		(stroke
 			(width 0)
@@ -8202,12 +8202,12 @@
 		(uuid "20683b37-321d-4350-89e3-59611a126e99")
 	)
 	(label "AUX_MOSI"
-		(at 110.49 176.53 0)
+		(at 139.7 176.53 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "224d0b2f-d36b-4ee9-9906-9980ee930639")
 	)
@@ -8442,12 +8442,12 @@
 		(uuid "50a27430-56c8-4002-b350-c49ac9e90b80")
 	)
 	(label "AUX_SCLK"
-		(at 110.49 181.61 0)
+		(at 139.7 181.61 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "5262969a-a668-4223-8112-c56c21593963")
 	)
@@ -8472,12 +8472,12 @@
 		(uuid "53c5aad6-376f-4eb7-bce1-e8b14ddbe8c3")
 	)
 	(label "SPI2_MOSI"
-		(at 95.25 176.53 0)
+		(at 154.94 176.53 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "55141473-6ab7-49c6-88ed-10483892edc0")
 	)
@@ -8542,12 +8542,12 @@
 		(uuid "61210fd3-95a7-4116-a768-bd627ab9ce71")
 	)
 	(label "SPI2_SCK"
-		(at 95.25 181.61 0)
+		(at 154.94 181.61 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "6455f471-6b45-45df-a752-497ea1ade85a")
 	)
@@ -8612,12 +8612,12 @@
 		(uuid "6d906184-bd8d-4e2f-a756-d196c06c8efe")
 	)
 	(label "AUX_MISO"
-		(at 110.49 179.07 0)
+		(at 139.7 179.07 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "6e87e74c-b49a-45d0-8254-7007dae14e60")
 	)
@@ -8932,12 +8932,12 @@
 		(uuid "a3ace305-612b-427c-8ef3-2b2ef1dbe64d")
 	)
 	(label "AUX_~{CS}"
-		(at 110.49 184.15 0)
+		(at 139.7 184.15 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "a43f2a12-0e18-4ef6-95b0-54cdedb67a9a")
 	)
@@ -9003,12 +9003,12 @@
 		(uuid "b5ebd67b-fc19-4628-9c72-4a62218afd4d")
 	)
 	(label "SPI2_CS_Pin"
-		(at 95.25 184.15 0)
+		(at 154.94 184.15 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "b60d3e82-77fa-4c59-a861-85d4f2b5fa45")
 	)
@@ -9133,12 +9133,12 @@
 		(uuid "c5475071-a855-4775-acfe-0c4409ce524d")
 	)
 	(label "SPI2_MISO"
-		(at 95.25 179.07 0)
+		(at 154.94 179.07 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "c74d8b2a-370d-4542-bcc6-8b58ee73d355")
 	)
@@ -9512,13 +9512,13 @@
 	)
 	(hierarchical_label "{AUX_SPI}"
 		(shape bidirectional)
-		(at 148.59 170.18 0)
+		(at 101.6 170.18 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 				(bold yes)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "b9de54a5-781d-499a-bf3b-04459433c866")
 	)
@@ -10503,8 +10503,7 @@
 	)
 	(symbol
 		(lib_id "Device:NetTie_2")
-		(at 107.95 176.53 0)
-		(mirror y)
+		(at 142.24 176.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -10513,7 +10512,7 @@
 		(fields_autoplaced yes)
 		(uuid "1e6bf593-a0d3-45a4-90c3-308292f7bded")
 		(property "Reference" "NT1"
-			(at 107.95 171.45 0)
+			(at 142.24 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10522,7 +10521,7 @@
 			)
 		)
 		(property "Value" "NetTie_2"
-			(at 107.95 173.99 0)
+			(at 142.24 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10531,7 +10530,7 @@
 			)
 		)
 		(property "Footprint" "0_net_tie:NetTie-2_SMD_Pad0.2mm"
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10540,7 +10539,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10549,7 +10548,7 @@
 			)
 		)
 		(property "Description" "Net tie, 2 pins"
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10558,7 +10557,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10567,7 +10566,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10576,7 +10575,7 @@
 			)
 		)
 		(property "Supplier 1" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10585,7 +10584,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10594,7 +10593,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10603,7 +10602,7 @@
 			)
 		)
 		(property "CREATOR" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10612,7 +10611,7 @@
 			)
 		)
 		(property "MANUFACTURER" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10621,7 +10620,7 @@
 			)
 		)
 		(property "NOTES" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10630,7 +10629,7 @@
 			)
 		)
 		(property "PARTREV" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10639,7 +10638,7 @@
 			)
 		)
 		(property "STANDARD" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10648,7 +10647,7 @@
 			)
 		)
 		(property "UNIT" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10657,7 +10656,7 @@
 			)
 		)
 		(property "VERIFIER" ""
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11040,8 +11039,7 @@
 	)
 	(symbol
 		(lib_id "Device:NetTie_2")
-		(at 107.95 179.07 0)
-		(mirror y)
+		(at 142.24 179.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -11050,7 +11048,7 @@
 		(fields_autoplaced yes)
 		(uuid "28894365-6398-4df8-b46d-132c31ee1814")
 		(property "Reference" "NT3"
-			(at 107.95 173.99 0)
+			(at 142.24 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11059,7 +11057,7 @@
 			)
 		)
 		(property "Value" "NetTie_2"
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11068,7 +11066,7 @@
 			)
 		)
 		(property "Footprint" "0_net_tie:NetTie-2_SMD_Pad0.2mm"
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11077,7 +11075,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11086,7 +11084,7 @@
 			)
 		)
 		(property "Description" "Net tie, 2 pins"
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11095,7 +11093,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11104,7 +11102,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11113,7 +11111,7 @@
 			)
 		)
 		(property "Supplier 1" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11122,7 +11120,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11131,7 +11129,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11140,7 +11138,7 @@
 			)
 		)
 		(property "CREATOR" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11149,7 +11147,7 @@
 			)
 		)
 		(property "MANUFACTURER" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11158,7 +11156,7 @@
 			)
 		)
 		(property "NOTES" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11167,7 +11165,7 @@
 			)
 		)
 		(property "PARTREV" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11176,7 +11174,7 @@
 			)
 		)
 		(property "STANDARD" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11185,7 +11183,7 @@
 			)
 		)
 		(property "UNIT" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11194,7 +11192,7 @@
 			)
 		)
 		(property "VERIFIER" ""
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11754,8 +11752,7 @@
 	)
 	(symbol
 		(lib_id "Device:NetTie_2")
-		(at 107.95 184.15 0)
-		(mirror y)
+		(at 142.24 184.15 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -11764,7 +11761,7 @@
 		(fields_autoplaced yes)
 		(uuid "46bbd07e-031d-405e-abe8-b372264fa258")
 		(property "Reference" "NT6"
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11773,7 +11770,7 @@
 			)
 		)
 		(property "Value" "NetTie_2"
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11782,7 +11779,7 @@
 			)
 		)
 		(property "Footprint" "0_net_tie:NetTie-2_SMD_Pad0.2mm"
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11791,7 +11788,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11800,7 +11797,7 @@
 			)
 		)
 		(property "Description" "Net tie, 2 pins"
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11809,7 +11806,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11818,7 +11815,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11827,7 +11824,7 @@
 			)
 		)
 		(property "Supplier 1" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11836,7 +11833,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11845,7 +11842,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11854,7 +11851,7 @@
 			)
 		)
 		(property "CREATOR" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11863,7 +11860,7 @@
 			)
 		)
 		(property "MANUFACTURER" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11872,7 +11869,7 @@
 			)
 		)
 		(property "NOTES" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11881,7 +11878,7 @@
 			)
 		)
 		(property "PARTREV" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11890,7 +11887,7 @@
 			)
 		)
 		(property "STANDARD" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11899,7 +11896,7 @@
 			)
 		)
 		(property "UNIT" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11908,7 +11905,7 @@
 			)
 		)
 		(property "VERIFIER" ""
-			(at 107.95 184.15 0)
+			(at 142.24 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16872,8 +16869,7 @@
 	)
 	(symbol
 		(lib_id "Device:NetTie_2")
-		(at 107.95 181.61 0)
-		(mirror y)
+		(at 142.24 181.61 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -16882,7 +16878,7 @@
 		(fields_autoplaced yes)
 		(uuid "bd7a48f1-f941-45c1-8bea-f9df662ea216")
 		(property "Reference" "NT5"
-			(at 107.95 176.53 0)
+			(at 142.24 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16891,7 +16887,7 @@
 			)
 		)
 		(property "Value" "NetTie_2"
-			(at 107.95 179.07 0)
+			(at 142.24 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16900,7 +16896,7 @@
 			)
 		)
 		(property "Footprint" "0_net_tie:NetTie-2_SMD_Pad0.2mm"
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16909,7 +16905,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16918,7 +16914,7 @@
 			)
 		)
 		(property "Description" "Net tie, 2 pins"
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16927,7 +16923,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16936,7 +16932,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16945,7 +16941,7 @@
 			)
 		)
 		(property "Supplier 1" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16954,7 +16950,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16963,7 +16959,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16972,7 +16968,7 @@
 			)
 		)
 		(property "CREATOR" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16981,7 +16977,7 @@
 			)
 		)
 		(property "MANUFACTURER" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16990,7 +16986,7 @@
 			)
 		)
 		(property "NOTES" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16999,7 +16995,7 @@
 			)
 		)
 		(property "PARTREV" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17008,7 +17004,7 @@
 			)
 		)
 		(property "STANDARD" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17017,7 +17013,7 @@
 			)
 		)
 		(property "UNIT" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17026,7 +17022,7 @@
 			)
 		)
 		(property "VERIFIER" ""
-			(at 107.95 181.61 0)
+			(at 142.24 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)

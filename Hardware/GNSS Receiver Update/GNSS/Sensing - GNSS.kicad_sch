@@ -816,7 +816,7 @@
 					(hide yes)
 				)
 			)
-			(property "Supplier 1" "DigiKey"
+			(property "Supplier 1" "LCSC"
 				(at 3.556 15.748 0)
 				(effects
 					(font
@@ -825,7 +825,7 @@
 					(hide yes)
 				)
 			)
-			(property "Supplier Part Number 1" "BGA725L6E6327FTSA1TR-ND"
+			(property "Supplier Part Number 1" "C2649466"
 				(at 3.81 15.748 0)
 				(effects
 					(font
@@ -834,7 +834,7 @@
 					(hide yes)
 				)
 			)
-			(property "Supplier 1 Link" ""
+			(property "Supplier 1 Link" "https://www.lcsc.com/product-detail/C2649466.html"
 				(at 0 0 0)
 				(effects
 					(font
@@ -969,37 +969,28 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "0_RF_path:SAW_B4327"
+		(symbol "0_connectors:TE-BAT-HLD"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
-			(property "Reference" "U"
-				(at 11.684 9.652 0)
+			(property "Reference" "BT"
+				(at -0.254 5.588 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "B4327"
-				(at 11.938 7.874 0)
+			(property "Value" "TE-BAT-HLD"
+				(at 0 3.81 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Footprint" "0_RF_path:SAW_B4327"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/992/B39162B4327P810_Rev2.2.pdf"
-				(at 10.668 -17.78 0)
+			(property "Footprint" "0_connectors:BAT-SMD_HLD"
+				(at 3.302 -4.318 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1007,8 +998,8 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Frequency RF SAW Filter (Surface Acoustic Wave) Bandwidth 5-SMD, No Lead"
-				(at 10.668 -17.78 0)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C7501066.pdf?spm=wm.sxq.inf.ggs&lcsc_vid=ElRYU1YEElcIVFYDR1lcAgVWEVdbAgEDE1BZVAUDEVAxVlNeT1VfV1BRRFddXzsOAxUeFF5JWAIGBhABBxVABAsLWA%3D%3D"
+				(at 1.27 -4.318 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1016,8 +1007,8 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer" "Qualcomm (RF front-end (RFFE) filters)"
-				(at 10.668 -17.78 0)
+			(property "Description" "Battery Holder 2032"
+				(at 0.254 -4.318 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1025,8 +1016,8 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer Part Number" "B39162B4327P810"
-				(at 10.668 -17.78 0)
+			(property "Manufacturer " "TE Connectivity(泰科电子)"
+				(at 0 -4.572 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1034,8 +1025,8 @@
 					(hide yes)
 				)
 			)
-			(property "Supplier 1" "DigiKey"
-				(at 11.43 -17.78 0)
+			(property "Manufacturer Part Number" "BAT-HLD-001"
+				(at 0 -4.572 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1043,8 +1034,8 @@
 					(hide yes)
 				)
 			)
-			(property "Supplier Part Number 1" "495-7424-2-ND"
-				(at 10.668 -17.78 0)
+			(property "Supplier " "LCSC "
+				(at 0 -4.572 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1052,8 +1043,8 @@
 					(hide yes)
 				)
 			)
-			(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/qualcomm-rf-front-end-rffe-filters/B39162B4327P810/4945526"
-				(at 10.668 -17.78 0)
+			(property "Supplier Part Number" "C7501066"
+				(at -0.254 -4.572 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1061,25 +1052,23 @@
 					(hide yes)
 				)
 			)
-			(symbol "SAW_B4327_1_1"
-				(rectangle
-					(start 3.81 6.35)
-					(end 19.05 -7.62)
-					(stroke
-						(width 0.254)
-						(type default)
+			(property "Supplier Link" "https://www.lcsc.com/product-detail/Button-And-Strip-Battery-Connector_TE-Connectivity-BAT-HLD-001_C7501066.html"
+				(at 1.27 -4.318 0)
+				(effects
+					(font
+						(size 1.27 1.27)
 					)
-					(fill
-						(type background)
-					)
+					(hide yes)
 				)
+			)
+			(symbol "TE-BAT-HLD_0_0"
 				(polyline
 					(pts
-						(xy 8.89 2.54) (xy 13.97 5.08)
+						(xy -1.27 2.286) (xy -1.27 -1.778)
 					)
 					(stroke
 						(width 0.254)
-						(type default)
+						(type solid)
 					)
 					(fill
 						(type none)
@@ -1087,95 +1076,47 @@
 				)
 				(polyline
 					(pts
-						(xy 8.89 -2.54) (xy 13.97 0)
+						(xy -0.508 1.27) (xy -0.508 -1.016)
 					)
 					(stroke
 						(width 0.254)
-						(type default)
+						(type solid)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(arc
-					(start 8.89 3.81)
-					(mid 10.16 5.0745)
-					(end 11.43 3.81)
+				(polyline
+					(pts
+						(xy 0.254 2.286) (xy 0.254 -1.778)
+					)
 					(stroke
 						(width 0.254)
-						(type default)
+						(type solid)
 					)
 					(fill
 						(type none)
 					)
 				)
-				(arc
-					(start 8.89 1.27)
-					(mid 10.16 2.5345)
-					(end 11.43 1.27)
+				(polyline
+					(pts
+						(xy 1.016 1.27) (xy 1.016 -1.016)
+					)
 					(stroke
 						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 8.89 -1.27)
-					(mid 10.16 -0.0055)
-					(end 11.43 -1.27)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 13.97 3.81)
-					(mid 12.7 2.5455)
-					(end 11.43 3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 13.97 1.27)
-					(mid 12.7 0.0055)
-					(end 11.43 1.27)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 13.97 -1.27)
-					(mid 12.7 -2.5345)
-					(end 11.43 -1.27)
-					(stroke
-						(width 0.254)
-						(type default)
+						(type solid)
 					)
 					(fill
 						(type none)
 					)
 				)
 				(pin input line
-					(at 0 0 0)
+					(at -5.08 0 0)
 					(length 3.81)
-					(name "IN"
+					(name "+"
 						(effects
 							(font
-								(size 1.27 1.27)
+								(size 0.0254 0.0254)
 							)
 						)
 					)
@@ -1187,248 +1128,35 @@
 						)
 					)
 				)
-				(pin power_in line
-					(at 8.89 -10.16 90)
-					(length 2.54)
-					(name "GND"
+				(pin input line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "+"
 						(effects
 							(font
-								(size 1.016 1.016)
+								(size 0.0254 0.0254)
 							)
 						)
 					)
 					(number "2"
 						(effects
 							(font
-								(size 1.27 1.27)
+								(size 0.0254 0.0254)
 							)
 						)
 					)
 				)
-				(pin power_in line
-					(at 11.43 -10.16 90)
-					(length 2.54)
-					(name "GND"
+				(pin input line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "-"
 						(effects
 							(font
-								(size 1.016 1.016)
+								(size 0.0254 0.0254)
 							)
 						)
 					)
 					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 13.97 -10.16 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 22.86 0 180)
-					(length 3.81)
-					(name "OUT"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Device:Battery_Cell"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "BT"
-				(at 2.54 2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "Battery_Cell"
-				(at 2.54 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 1.524 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 1.524 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Single-cell battery"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "battery cell"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "Battery_Cell_0_1"
-				(rectangle
-					(start -2.286 1.778)
-					(end 2.286 1.524)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start -1.524 1.016)
-					(end 1.524 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 1.778) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0.762) (xy 0 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 3.048) (xy 1.778 3.048)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 3.556) (xy 1.27 2.54)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "Battery_Cell_1_1"
-				(pin passive line
-					(at 0 5.08 270)
-					(length 2.54)
-					(name "+"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -2.54 90)
-					(length 2.54)
-					(name "-"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2688,6 +2416,299 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "SAW_B4327_1"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 11.684 9.652 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "B4327"
+				(at 11.938 7.874 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "0_RF_path:SAW_B4327"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/992/B39162B4327P810_Rev2.2.pdf"
+				(at 10.668 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Frequency RF SAW Filter (Surface Acoustic Wave) Bandwidth 5-SMD, No Lead"
+				(at 10.668 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer" "Qualcomm (RF front-end (RFFE) filters)"
+				(at 10.668 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer Part Number" "B39162B4327P810"
+				(at 10.668 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Supplier 1" "LCSC"
+				(at 11.43 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Supplier Part Number 1" "C2650956"
+				(at 10.668 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Supplier 1 Link" "https://www.lcsc.com/product-detail/C2650956.html"
+				(at 10.668 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "SAW_B4327_1_1_1"
+				(rectangle
+					(start 3.81 6.35)
+					(end 19.05 -7.62)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 8.89 2.54) (xy 13.97 5.08)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 8.89 -2.54) (xy 13.97 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 8.89 3.81)
+					(mid 10.16 5.0745)
+					(end 11.43 3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 8.89 1.27)
+					(mid 10.16 2.5345)
+					(end 11.43 1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 8.89 -1.27)
+					(mid 10.16 -0.0055)
+					(end 11.43 -1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 13.97 3.81)
+					(mid 12.7 2.5455)
+					(end 11.43 3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 13.97 1.27)
+					(mid 12.7 0.0055)
+					(end 11.43 1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 13.97 -1.27)
+					(mid 12.7 -2.5345)
+					(end 11.43 -1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin input line
+					(at 0 0 0)
+					(length 3.81)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 8.89 -10.16 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 11.43 -10.16 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 13.97 -10.16 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 22.86 0 180)
+					(length 3.81)
+					(name "OUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:+3.3VA"
 			(power)
 			(pin_numbers
@@ -3017,8 +3038,8 @@
 		)
 	)
 	(rectangle
-		(start 151.13 44.45)
-		(end 271.78 81.28)
+		(start 147.32 44.45)
+		(end 279.4 81.28)
 		(stroke
 			(width 0.3048)
 			(type dot)
@@ -3070,7 +3091,7 @@
 	)
 	(text "Flexible I/O worked examples"
 		(exclude_from_sim no)
-		(at 103.886 168.91 0)
+		(at 141.478 162.56 0)
 		(effects
 			(font
 				(face "Arial")
@@ -3096,24 +3117,9 @@
 		)
 		(uuid "444d75e9-af52-4879-9584-ca467b3e1559")
 	)
-	(text "References:"
-		(exclude_from_sim no)
-		(at 103.886 165.1 0)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(thickness 0.254)
-				(bold yes)
-				(color 0 0 0 1)
-			)
-			(justify left bottom)
-		)
-		(uuid "ca73a951-c39c-4a3c-9e12-06e6bc2f3311")
-	)
 	(text "Flexible I/O source configuration"
 		(exclude_from_sim no)
-		(at 103.886 171.45 0)
+		(at 141.478 165.1 0)
 		(effects
 			(font
 				(face "Arial")
@@ -3187,11 +3193,11 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
 				(thickness 0.4)
 				(bold yes)
-				(color 0 0 255 1)
+				(color 0 0 0 1)
 			)
 			(justify left top)
 		)
@@ -3245,6 +3251,18 @@
 		(uuid "ba46f272-1202-4fbf-b160-76522f32363e")
 	)
 	(junction
+		(at 85.09 100.33)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "129ec44c-b055-4268-b05c-a7b34e8fb60b")
+	)
+	(junction
+		(at 172.72 72.39)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1969f491-0faf-4610-b750-f1c39ca610ed")
+	)
+	(junction
 		(at 76.2 74.93)
 		(diameter 0)
 		(color 162 155 0 1)
@@ -3257,7 +3275,7 @@
 		(uuid "2b223921-f725-48e8-ac0b-90b69fc030d6")
 	)
 	(junction
-		(at 204.47 48.26)
+		(at 210.82 48.26)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "328c91f1-1413-490d-a29b-bb82996b727a")
@@ -3269,13 +3287,19 @@
 		(uuid "3911da4e-0cbc-42d3-8604-dcd56e7dac3d")
 	)
 	(junction
-		(at 242.57 71.12)
+		(at 259.08 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "440a3e2a-0d4b-4b51-8f95-9f04a8f76f08")
 	)
 	(junction
-		(at 242.57 66.04)
+		(at 170.18 72.39)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "53f57edd-58b7-46b5-9834-a5cae1535295")
+	)
+	(junction
+		(at 259.08 66.04)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "54f1bbfc-f33f-4a28-97bf-a9b43d0a4327")
@@ -3287,16 +3311,10 @@
 		(uuid "56f12a08-8a00-43d7-b06e-6d62d00de147")
 	)
 	(junction
-		(at 173.99 72.39)
+		(at 208.28 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "5c393665-0d27-4361-80b9-e2905f7951ae")
-	)
-	(junction
-		(at 85.09 100.33)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5f666e59-a5c9-44c2-9d5d-cfbffae7f1bb")
+		(uuid "6c2387b5-5d3c-4610-a82c-c17bfab32b24")
 	)
 	(junction
 		(at 27.94 100.33)
@@ -3311,12 +3329,6 @@
 		(uuid "73838dac-359c-4489-bcd7-9da89cc89782")
 	)
 	(junction
-		(at 171.45 72.39)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7836a0c8-7bbd-4e79-85d0-d9227aacf776")
-	)
-	(junction
 		(at 76.2 57.15)
 		(diameter 0)
 		(color 162 155 0 1)
@@ -3329,16 +3341,10 @@
 		(uuid "a62ca9f2-1ac2-4e29-9f17-700dd4aa91bb")
 	)
 	(junction
-		(at 242.57 68.58)
+		(at 259.08 68.58)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b6b2eba3-d287-4bf5-88c3-bb090cf2c857")
-	)
-	(junction
-		(at 201.93 71.12)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c3a65c1c-1bb7-4b67-837d-c07c90ce48cb")
 	)
 	(junction
 		(at 27.94 57.15)
@@ -3406,7 +3412,7 @@
 	)
 	(wire
 		(pts
-			(xy 85.09 100.33) (xy 99.06 100.33)
+			(xy 66.04 100.33) (xy 85.09 100.33)
 		)
 		(stroke
 			(width 0)
@@ -3499,7 +3505,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 63.5) (xy 243.84 63.5)
+			(xy 259.08 63.5) (xy 260.35 63.5)
 		)
 		(stroke
 			(width 0)
@@ -3530,7 +3536,7 @@
 	)
 	(wire
 		(pts
-			(xy 171.45 72.39) (xy 171.45 73.66)
+			(xy 170.18 72.39) (xy 170.18 73.66)
 		)
 		(stroke
 			(width 0)
@@ -3540,17 +3546,7 @@
 	)
 	(wire
 		(pts
-			(xy 173.99 72.39) (xy 176.53 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "37bbf917-006a-49d0-aad1-539d4bc007a2")
-	)
-	(wire
-		(pts
-			(xy 176.53 71.12) (xy 176.53 72.39)
+			(xy 175.26 71.12) (xy 175.26 72.39)
 		)
 		(stroke
 			(width 0)
@@ -3571,23 +3567,23 @@
 	)
 	(wire
 		(pts
-			(xy 189.23 60.96) (xy 185.42 60.96)
+			(xy 215.9 60.96) (xy 227.33 60.96)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "47c0a5c6-2047-4844-87e1-a724e07f4a6c")
+		(uuid "3ec56d8f-7c6c-4eac-8453-bc7b3d67bf8c")
 	)
 	(wire
 		(pts
-			(xy 85.09 86.36) (xy 85.09 100.33)
+			(xy 184.15 60.96) (xy 195.58 60.96)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "4e48f187-8aac-4cb1-9bb3-959f1554b2f5")
+		(uuid "4fbf2f0a-c2e8-4d59-83e2-1b7402571d12")
 	)
 	(bus
 		(pts
@@ -3653,17 +3649,17 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 100.33) (xy 85.09 100.33)
+			(xy 172.72 72.39) (xy 175.26 72.39)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "60c8af7d-f1e0-4c5a-af15-a768b262cb49")
+		(uuid "6235c957-b6bb-4a3f-adb6-a97bc472ee9b")
 	)
 	(wire
 		(pts
-			(xy 173.99 71.12) (xy 173.99 72.39)
+			(xy 172.72 71.12) (xy 172.72 72.39)
 		)
 		(stroke
 			(width 0)
@@ -3684,13 +3680,13 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 60.96) (xy 162.56 60.96)
+			(xy 85.09 88.9) (xy 85.09 100.33)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "6ed2598e-0717-4940-bed9-13b526325ebd")
+		(uuid "6e2548c5-84ec-4450-b25b-a1c9a20911cd")
 	)
 	(wire
 		(pts
@@ -3705,7 +3701,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 68.58) (xy 243.84 68.58)
+			(xy 259.08 68.58) (xy 260.35 68.58)
 		)
 		(stroke
 			(width 0)
@@ -3726,7 +3722,7 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 60.96) (xy 153.67 60.96)
+			(xy 135.89 60.96) (xy 149.86 60.96)
 		)
 		(stroke
 			(width 0)
@@ -3756,13 +3752,23 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 71.12) (xy 201.93 71.12)
+			(xy 210.82 71.12) (xy 208.28 71.12)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "7cac689d-ab73-4bfd-8e12-c2f3d58aadee")
+	)
+	(wire
+		(pts
+			(xy 250.19 60.96) (xy 260.35 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7cfa14d3-75d0-4c2b-b0a3-93517be1418f")
 	)
 	(wire
 		(pts
@@ -3777,7 +3783,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 63.5) (xy 242.57 66.04)
+			(xy 259.08 63.5) (xy 259.08 66.04)
 		)
 		(stroke
 			(width 0)
@@ -3798,7 +3804,7 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 57.15) (xy 135.89 57.15)
+			(xy 146.05 57.15) (xy 135.89 57.15)
 		)
 		(stroke
 			(width 0)
@@ -3808,13 +3814,23 @@
 	)
 	(wire
 		(pts
-			(xy 201.93 71.12) (xy 201.93 73.66)
+			(xy 208.28 71.12) (xy 208.28 73.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "8a3ae8c4-299e-4ad2-95ab-8c96b6c49312")
+	)
+	(wire
+		(pts
+			(xy 85.09 100.33) (xy 99.06 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a78b423-6395-4633-851d-0d5f692a1087")
 	)
 	(bus
 		(pts
@@ -3849,13 +3865,33 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 66.04) (xy 242.57 68.58)
+			(xy 170.18 72.39) (xy 172.72 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9603c8bc-55fa-4fb4-b0e2-2cb7c58b1995")
+	)
+	(wire
+		(pts
+			(xy 259.08 66.04) (xy 259.08 68.58)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "9945140e-c064-436f-8fc3-8b5e1fd0baa7")
+	)
+	(wire
+		(pts
+			(xy 232.41 60.96) (xy 245.11 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9a091ea2-9a4e-43f9-b446-100348edfc10")
 	)
 	(wire
 		(pts
@@ -3869,7 +3905,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 71.12) (xy 242.57 73.66)
+			(xy 259.08 71.12) (xy 259.08 73.66)
 		)
 		(stroke
 			(width 0)
@@ -3889,17 +3925,7 @@
 	)
 	(wire
 		(pts
-			(xy 173.99 72.39) (xy 171.45 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a136a6e1-9a82-4aa8-a9ac-3de498b3e183")
-	)
-	(wire
-		(pts
-			(xy 204.47 48.26) (xy 218.44 48.26)
+			(xy 210.82 48.26) (xy 224.79 48.26)
 		)
 		(stroke
 			(width 0)
@@ -3930,7 +3956,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 66.04) (xy 243.84 66.04)
+			(xy 259.08 66.04) (xy 260.35 66.04)
 		)
 		(stroke
 			(width 0)
@@ -3950,7 +3976,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 71.12) (xy 243.84 71.12)
+			(xy 259.08 71.12) (xy 260.35 71.12)
 		)
 		(stroke
 			(width 0)
@@ -3970,7 +3996,7 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 48.26) (xy 201.93 48.26)
+			(xy 210.82 48.26) (xy 208.28 48.26)
 		)
 		(stroke
 			(width 0)
@@ -3980,7 +4006,7 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 50.8) (xy 204.47 48.26)
+			(xy 210.82 50.8) (xy 210.82 48.26)
 		)
 		(stroke
 			(width 0)
@@ -3990,17 +4016,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 60.96) (xy 226.06 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cf7aa961-ac8a-4581-94a9-f84330ab3dea")
-	)
-	(wire
-		(pts
-			(xy 201.93 48.26) (xy 201.93 50.8)
+			(xy 208.28 48.26) (xy 208.28 50.8)
 		)
 		(stroke
 			(width 0)
@@ -4020,13 +4036,23 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 68.58) (xy 242.57 71.12)
+			(xy 259.08 68.58) (xy 259.08 71.12)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "da3115fd-5400-4e0b-937d-eaae7498b12e")
+	)
+	(wire
+		(pts
+			(xy 161.29 60.96) (xy 154.94 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "da624404-c505-4f82-a9c8-69ac7742b96a")
 	)
 	(wire
 		(pts
@@ -4047,16 +4073,6 @@
 			(type default)
 		)
 		(uuid "db66351b-8a2e-4606-aa22-d7e04104ade4")
-	)
-	(wire
-		(pts
-			(xy 214.63 60.96) (xy 209.55 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e09f622b-19e2-4715-99fe-ec1ebc5ea345")
 	)
 	(wire
 		(pts
@@ -4090,7 +4106,7 @@
 	)
 	(wire
 		(pts
-			(xy 171.45 71.12) (xy 171.45 72.39)
+			(xy 170.18 71.12) (xy 170.18 72.39)
 		)
 		(stroke
 			(width 0)
@@ -4107,16 +4123,6 @@
 			(type default)
 		)
 		(uuid "f48f9b1d-c6e8-4d0e-be67-47228c5d1384")
-	)
-	(wire
-		(pts
-			(xy 231.14 60.96) (xy 243.84 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f5c17717-84d2-472b-a610-425db353158f")
 	)
 	(wire
 		(pts
@@ -4151,8 +4157,8 @@
 		(uuid "fece0780-79a1-4d44-af82-82351f7ee19f")
 	)
 	(image
-		(at 260.35 66.04)
-		(scale 0.100084)
+		(at 271.78 67.31)
+		(scale 0.0744971)
 		(uuid "21221cf4-9864-4c7b-b068-d3e86c1d9c6d")
 		(data "iVBORw0KGgoAAAANSUhEUgAAAnEAAAIACAIAAABika0LAAAAA3NCSVQICAjb4U/gAAAACXBIWXMA"
 			"AA50AAAOdAFrJLPWAAAgAElEQVR4nOzdWZNkyXUn9rP4drdYMrOWXgA0wBmSD9JH15seZHocmUw2"
@@ -10003,6 +10009,16 @@
 			"SUVORK5CYII="
 		)
 	)
+	(label "RF_ANT"
+		(at 252.73 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "03e284aa-f298-479d-be00-159e4b1c9fa3")
+	)
 	(label "GNSS_UART_TX"
 		(at 140.97 96.52 0)
 		(effects
@@ -10013,8 +10029,18 @@
 		)
 		(uuid "2a3a5a2a-7247-4612-9935-d06e27a5e90c")
 	)
+	(label "RF_LNA_IN"
+		(at 217.17 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "352aa442-b49d-4f00-aba8-7fceaf45128f")
+	)
 	(label "VCC_RF"
-		(at 147.32 57.15 180)
+		(at 146.05 57.15 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -10032,6 +10058,16 @@
 			(justify left bottom)
 		)
 		(uuid "5ac43624-e9ba-4653-b4fc-46f198c60744")
+	)
+	(label "RF_SAW"
+		(at 154.94 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "758afa83-0368-4af5-a1ae-fb0d850fb567")
 	)
 	(label "PPS"
 		(at 147.32 100.33 180)
@@ -10054,7 +10090,7 @@
 		(uuid "8697f4cb-a1e5-4be7-aa22-f0fb5a7d0a9a")
 	)
 	(label "VCC_RF"
-		(at 218.44 48.26 180)
+		(at 224.79 48.26 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -10062,6 +10098,16 @@
 			(justify right bottom)
 		)
 		(uuid "874cc899-9227-46f4-b342-7c1dc43ac79e")
+	)
+	(label "RF_LNA_OUT"
+		(at 184.15 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ada18e8e-c3e8-45b1-a5b5-c7afd84f7226")
 	)
 	(label "GNSS_VBAT"
 		(at 85.09 74.93 0)
@@ -10072,6 +10118,26 @@
 			(justify left bottom)
 		)
 		(uuid "af5538a9-e244-4798-ab3b-60b1b612677d")
+	)
+	(label "RF_MATCH"
+		(at 234.95 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cdfdca0d-1894-4e1d-b647-03244be303c9")
+	)
+	(label "RF_GNSS_IN"
+		(at 139.7 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "de01aeb8-a67c-42ec-afa6-f0c2f6d9abdb")
 	)
 	(label "PPS"
 		(at 67.31 147.32 180)
@@ -10094,6 +10160,124 @@
 			(justify left)
 		)
 		(uuid "caeced8f-25c0-4ce0-a9ca-8ace2d8d7fc0")
+	)
+	(symbol
+		(lib_id "0_connectors:TE-BAT-HLD")
+		(at 85.09 83.82 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0d7b54ae-9771-4cb1-9be3-d6a4056ceb52")
+		(property "Reference" "BT1"
+			(at 88.9 82.4865 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "3V Coincell"
+			(at 88.9 85.0265 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "0_connectors:BAT-SMD_HLD"
+			(at 80.772 87.122 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C7501066.pdf?spm=wm.sxq.inf.ggs&lcsc_vid=ElRYU1YEElcIVFYDR1lcAgVWEVdbAgEDE1BZVAUDEVAxVlNeT1VfV1BRRFddXzsOAxUeFF5JWAIGBhABBxVABAsLWA%3D%3D"
+			(at 80.772 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Battery Holder 2032"
+			(at 80.772 84.074 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer " "TE Connectivity(泰科电子)"
+			(at 80.518 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" "BAT-HLD-001"
+			(at 80.518 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier " "LCSC "
+			(at 80.518 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number" "C7501066"
+			(at 80.518 83.566 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Link" "https://www.lcsc.com/product-detail/Button-And-Strip-Battery-Connector_TE-Connectivity-BAT-HLD-001_C7501066.html"
+			(at 80.772 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "3"
+			(uuid "636f9d5e-a5f8-4213-9fa7-2c8ee718a894")
+		)
+		(pin "2"
+			(uuid "f70a5891-0e0f-4984-8d11-9b338bfab257")
+		)
+		(pin "1"
+			(uuid "1a6bb0a1-4caf-478b-ab35-f69394bfb839")
+		)
+		(instances
+			(project ""
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
+					(reference "BT1")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "power:+3.3VA")
@@ -10163,16 +10347,15 @@
 	)
 	(symbol
 		(lib_id "Device:L_Small")
-		(at 217.17 60.96 90)
+		(at 229.87 60.96 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "19d39eef-63fe-4f3a-bb30-39122dda079e")
 		(property "Reference" "L2"
-			(at 217.17 55.88 90)
+			(at 229.87 54.61 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10180,7 +10363,7 @@
 			)
 		)
 		(property "Value" "7.2nH 0402"
-			(at 217.17 58.42 90)
+			(at 229.87 56.896 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10188,7 +10371,7 @@
 			)
 		)
 		(property "Footprint" "Inductor_SMD:L_0402_1005Metric_Pad0.77x0.64mm_HandSolder"
-			(at 217.17 60.96 0)
+			(at 229.87 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10197,7 +10380,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 217.17 60.96 0)
+			(at 229.87 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10206,7 +10389,7 @@
 			)
 		)
 		(property "Description" "Inductor, small symbol"
-			(at 217.17 60.96 0)
+			(at 229.87 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10661,6 +10844,130 @@
 		)
 	)
 	(symbol
+		(lib_name "SAW_B4327_1")
+		(lib_id "0_RF_path:SAW_B4327")
+		(at 184.15 60.96 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3dcf1044-e664-44bf-8b37-c1b166f4fcf3")
+		(property "Reference" "U2"
+			(at 172.72 49.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "B4327"
+			(at 172.72 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "0_RF_path:SAW_B4327"
+			(at 184.15 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/992/B39162B4327P810_Rev2.2.pdf"
+			(at 173.482 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Frequency RF SAW Filter (Surface Acoustic Wave) Bandwidth 5-SMD, No Lead"
+			(at 173.482 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Qualcomm (RF front-end (RFFE) filters)"
+			(at 173.482 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" "B39162B4327P810"
+			(at 173.482 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1" "LCSC"
+			(at 172.72 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number 1" "C2650956"
+			(at 173.482 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1 Link" "https://www.lcsc.com/product-detail/C2650956.html"
+			(at 173.482 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "3"
+			(uuid "12d6a1c3-986d-4e28-8737-63401d5faed8")
+		)
+		(pin "2"
+			(uuid "94e1c791-0f3f-4fc5-86ca-fd24b77a6cb8")
+		)
+		(pin "4"
+			(uuid "cdf3e0f2-4c00-4edd-ad24-788e4a45fc32")
+		)
+		(pin "5"
+			(uuid "1553c64b-a228-4a53-9fa1-e82765ae3d59")
+		)
+		(pin "1"
+			(uuid "bbd0d8f8-05e8-4062-b8b4-d648d76999dd")
+		)
+		(instances
+			(project ""
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R_Small")
 		(at 67.31 170.18 0)
 		(unit 1)
@@ -10732,7 +11039,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 242.57 73.66 0)
+		(at 259.08 73.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -10741,7 +11048,7 @@
 		(fields_autoplaced yes)
 		(uuid "49021c75-36c5-4ef6-b569-cdd82d050368")
 		(property "Reference" "#PWR010"
-			(at 242.57 80.01 0)
+			(at 259.08 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10750,7 +11057,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 242.57 78.74 0)
+			(at 259.08 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10758,7 +11065,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 242.57 73.66 0)
+			(at 259.08 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10767,7 +11074,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 242.57 73.66 0)
+			(at 259.08 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10776,7 +11083,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 242.57 73.66 0)
+			(at 259.08 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10864,129 +11171,6 @@
 		)
 	)
 	(symbol
-		(lib_id "0_RF_path:SAW_B4327")
-		(at 185.42 60.96 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "5403c05b-c350-43c7-b20e-51151a07a4fd")
-		(property "Reference" "U2"
-			(at 173.99 49.53 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "B4327"
-			(at 173.99 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "0_RF_path:SAW_B4327"
-			(at 185.42 60.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/992/B39162B4327P810_Rev2.2.pdf"
-			(at 174.752 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Frequency RF SAW Filter (Surface Acoustic Wave) Bandwidth 5-SMD, No Lead"
-			(at 174.752 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Qualcomm (RF front-end (RFFE) filters)"
-			(at 174.752 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" "B39162B4327P810"
-			(at 174.752 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "DigiKey"
-			(at 173.99 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" "495-7424-2-ND"
-			(at 174.752 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/qualcomm-rf-front-end-rffe-filters/B39162B4327P810/4945526"
-			(at 174.752 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "97e703d9-13e6-41a3-9ca1-248f34ee3ba8")
-		)
-		(pin "2"
-			(uuid "46f1462d-5e96-44de-8bea-e9a0b21a77a6")
-		)
-		(pin "3"
-			(uuid "bd739637-aef8-4648-ab89-6c452411ea8a")
-		)
-		(pin "4"
-			(uuid "e1fe0fec-0a9b-44d2-917e-53f37f4db550")
-		)
-		(pin "5"
-			(uuid "4bc5673d-b7a2-49a5-9fc6-c8b2f5167708")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
-					(reference "U2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 67.31 175.26 0)
 		(unit 1)
@@ -11053,142 +11237,17 @@
 		)
 	)
 	(symbol
-		(lib_id "0_RF_path:LNA_BGA725L6")
-		(at 209.55 60.96 0)
+		(lib_id "Device:C")
+		(at 66.04 82.55 0)
 		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6a6bcdf7-c96d-4982-9a67-63b3f5d3ef16")
-		(property "Reference" "U3"
-			(at 195.072 52.324 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "BGA725L6"
-			(at 195.072 54.864 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "0_RF_path:LNA_BGA725L6"
-			(at 209.55 60.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bga725l6-datasheet-en.pdf?folderId=db3a30431f848401011fcbf2ab4c04c4&fileId=db3a30433784a0400137ef9a4d341f23"
-			(at 205.74 45.212 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "IC AMP GPS 1.55-1.615GHZ TSLP6-2"
-			(at 205.74 45.212 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Infineon Technologies"
-			(at 205.74 45.212 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" "BGA725L6E6327FTSA1"
-			(at 205.74 45.212 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "DigiKey"
-			(at 205.994 45.212 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" "BGA725L6E6327FTSA1TR-ND"
-			(at 205.74 45.212 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" ""
-			(at 209.55 60.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "6"
-			(uuid "0198afcf-86b4-425f-8732-d5d113cab175")
-		)
-		(pin "1"
-			(uuid "99ce11d7-9442-4f33-8653-fdfd605d1db6")
-		)
-		(pin "4"
-			(uuid "02c33c91-c351-4659-8640-0a8fea279f50")
-		)
-		(pin "5"
-			(uuid "f94ad562-e339-42dc-8368-abffd12202bc")
-		)
-		(pin "2"
-			(uuid "e6cfd17f-a1cc-46e4-beec-00a82c00ae37")
-		)
-		(pin "3"
-			(uuid "e134f27e-65bd-40ad-b567-94a378fccff2")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
-					(reference "U3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 66.04 82.55 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "6e9e736d-685c-4610-a11b-dcf75d35fc9b")
 		(property "Reference" "C7"
-			(at 69.85 81.28 0)
+			(at 62.23 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11197,7 +11256,7 @@
 			)
 		)
 		(property "Value" "0.1uF X7R 25V"
-			(at 69.85 83.82 0)
+			(at 62.23 83.82 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11205,8 +11264,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 67.0052 86.36 0)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder"
+			(at 65.0748 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11275,7 +11334,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder"
 			(at 47.9552 86.36 0)
 			(effects
 				(font
@@ -11345,7 +11404,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder"
 			(at 28.9052 86.36 0)
 			(effects
 				(font
@@ -11389,7 +11448,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 156.21 60.96 90)
+		(at 152.4 60.96 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11398,7 +11457,7 @@
 		(fields_autoplaced yes)
 		(uuid "8013d014-2639-4bee-9eb0-22fa4c7a7521")
 		(property "Reference" "C3"
-			(at 156.2163 54.61 90)
+			(at 152.4063 54.61 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11406,7 +11465,7 @@
 			)
 		)
 		(property "Value" "120pF 0402"
-			(at 156.2163 57.15 90)
+			(at 152.4063 57.15 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11414,7 +11473,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 156.21 60.96 0)
+			(at 152.4 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11423,7 +11482,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 156.21 60.96 0)
+			(at 152.4 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11432,7 +11491,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 156.21 60.96 0)
+			(at 152.4 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11457,7 +11516,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 171.45 73.66 0)
+		(at 170.18 73.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11466,7 +11525,7 @@
 		(fields_autoplaced yes)
 		(uuid "8467fd64-073b-4fc4-b8ce-f46450a1150f")
 		(property "Reference" "#PWR08"
-			(at 171.45 80.01 0)
+			(at 170.18 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11475,7 +11534,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 171.45 78.74 0)
+			(at 170.18 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11483,7 +11542,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 171.45 73.66 0)
+			(at 170.18 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11492,7 +11551,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 171.45 73.66 0)
+			(at 170.18 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11501,7 +11560,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 171.45 73.66 0)
+			(at 170.18 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11516,120 +11575,6 @@
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
 					(reference "#PWR08")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:Battery_Cell")
-		(at 85.09 83.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "8af25abc-2ef9-4a7f-a74e-295aaa920560")
-		(property "Reference" "BT1"
-			(at 88.392 81.026 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "Coin Cell (3V)"
-			(at 88.392 83.312 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "0_connectors:BAT_BC501SM"
-			(at 85.09 82.296 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 85.09 82.296 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Single-cell battery"
-			(at 85.09 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufactuer " "MPD (Memory Protection Devices)"
-			(at 85.09 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufactuer Part Number " "BC501SM"
-			(at 85.09 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 " "DigiKey"
-			(at 85.09 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Part Number" "BC501SM-ND"
-			(at 85.09 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/mpd-memory-protection-devices/BC501SM/2439260"
-			(at 85.09 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "7dffd113-58f6-4f13-8629-46233ac40641")
-		)
-		(pin "2"
-			(uuid "e0bb1228-f8d4-489f-a042-b0ea19045d9f")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
-					(reference "BT1")
 					(unit 1)
 				)
 			)
@@ -11759,8 +11704,133 @@
 		)
 	)
 	(symbol
+		(lib_id "0_RF_path:LNA_BGA725L6")
+		(at 215.9 60.96 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a818c91d-09f3-4c67-83f5-7c409c27eb0c")
+		(property "Reference" "U3"
+			(at 203.454 53.848 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BGA725L6"
+			(at 200.406 56.134 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "0_RF_path:LNA_BGA725L6"
+			(at 215.9 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bga725l6-datasheet-en.pdf?folderId=db3a30431f848401011fcbf2ab4c04c4&fileId=db3a30433784a0400137ef9a4d341f23"
+			(at 212.09 45.212 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "IC AMP GPS 1.55-1.615GHZ TSLP6-2"
+			(at 212.09 45.212 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Infineon Technologies"
+			(at 212.09 45.212 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" "BGA725L6E6327FTSA1"
+			(at 212.09 45.212 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1" "LCSC"
+			(at 212.344 45.212 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number 1" "C2649466"
+			(at 212.09 45.212 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1 Link" "https://www.lcsc.com/product-detail/C2649466.html"
+			(at 215.9 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "5"
+			(uuid "d1b2eeda-1b59-48c4-8714-1063b3f5cce8")
+		)
+		(pin "2"
+			(uuid "d3942f0c-2d67-4630-9b4f-8ca17b0b624d")
+		)
+		(pin "1"
+			(uuid "84a29b01-07cb-4e6d-8c06-f77135cfb623")
+		)
+		(pin "4"
+			(uuid "1a65eef4-8f98-4e5c-93be-95169cc59e0a")
+		)
+		(pin "6"
+			(uuid "46c83ccb-2de6-498e-9edb-7dfc181e70d6")
+		)
+		(pin "3"
+			(uuid "37301514-43d6-4680-ad46-5bc893a3ae71")
+		)
+		(instances
+			(project ""
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
+					(reference "U3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "0_Antenna:ANT-GNSSCP-TH18L1")
-		(at 243.84 60.96 0)
+		(at 260.35 60.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11768,7 +11838,7 @@
 		(dnp no)
 		(uuid "ad5c650c-6d6b-4642-9e2e-ad4c92aa4e25")
 		(property "Reference" "E1"
-			(at 245.11 54.102 0)
+			(at 260.096 54.102 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11777,7 +11847,7 @@
 			)
 		)
 		(property "Value" "ANT-GNSSCP-TH18L1"
-			(at 237.998 56.388 0)
+			(at 259.842 56.388 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11786,7 +11856,7 @@
 			)
 		)
 		(property "Footprint" "0_Antenna:XCVR_ANT-GNSSCP-TH18L1"
-			(at 244.602 52.578 0)
+			(at 261.112 52.578 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11795,7 +11865,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=ant-gnsscp-th18l1-ds&DocType=Data+Sheet&DocLang=English&DocFormat=pdf&PartCntxt=ANT-GNSSCP-TH18L1"
-			(at 244.602 52.578 0)
+			(at 261.112 52.578 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11804,7 +11874,7 @@
 			)
 		)
 		(property "Description" "RF ANTENNA Beidou, Galileo, GLONASS, GNSS, GPS Ceramic Patch Pin Adhesive"
-			(at 244.602 52.578 0)
+			(at 261.112 52.578 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11813,7 +11883,7 @@
 			)
 		)
 		(property "Manufactuer" "TE Connectivity Linx"
-			(at 244.602 52.578 0)
+			(at 261.112 52.578 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11822,7 +11892,7 @@
 			)
 		)
 		(property "Manufactuer Part Number" "ANT-GNSSCP-TH18L1"
-			(at 244.602 52.578 0)
+			(at 261.112 52.578 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11830,8 +11900,8 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1" "DigiKey"
-			(at 243.84 60.96 0)
+		(property "Supplier 1" "LCSC"
+			(at 260.35 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11839,8 +11909,8 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1 Part Number" "343-ANT-GNSSCP-TH18L1-ND"
-			(at 244.602 52.578 0)
+		(property "Supplier 1 Part Number" "C22418382"
+			(at 261.112 52.578 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11848,8 +11918,8 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/te-connectivity-linx/ANT-GNSSCP-TH18L1/12686184"
-			(at 244.602 52.578 0)
+		(property "Supplier 1 Link" "https://www.lcsc.com/product-detail/C22418382.html"
+			(at 261.112 52.578 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11953,16 +12023,15 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 228.6 60.96 90)
+		(at 247.65 60.96 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "c746ecd8-5a91-438d-82e2-3be50838ada2")
 		(property "Reference" "C4"
-			(at 228.6063 54.61 90)
+			(at 247.65 54.102 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11970,7 +12039,7 @@
 			)
 		)
 		(property "Value" "120pF 0402"
-			(at 228.6063 57.15 90)
+			(at 247.65 56.642 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11978,7 +12047,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 228.6 60.96 0)
+			(at 247.65 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11987,7 +12056,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 228.6 60.96 0)
+			(at 247.65 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11996,7 +12065,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 228.6 60.96 0)
+			(at 247.65 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12021,7 +12090,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 201.93 73.66 0)
+		(at 208.28 73.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12030,7 +12099,7 @@
 		(fields_autoplaced yes)
 		(uuid "d5235ae5-d11a-411d-94f4-19664447992f")
 		(property "Reference" "#PWR09"
-			(at 201.93 80.01 0)
+			(at 208.28 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12039,7 +12108,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 201.93 78.74 0)
+			(at 208.28 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12047,7 +12116,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 201.93 73.66 0)
+			(at 208.28 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12056,7 +12125,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 201.93 73.66 0)
+			(at 208.28 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12065,7 +12134,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 201.93 73.66 0)
+			(at 208.28 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)

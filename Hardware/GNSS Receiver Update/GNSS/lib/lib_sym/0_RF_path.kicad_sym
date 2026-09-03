@@ -67,7 +67,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1" "DigiKey"
+		(property "Supplier 1" "LCSC"
 			(at 3.556 15.748 0)
 			(effects
 				(font
@@ -76,7 +76,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier Part Number 1" "BGA725L6E6327FTSA1TR-ND"
+		(property "Supplier Part Number 1" "C2649466"
 			(at 3.81 15.748 0)
 			(effects
 				(font
@@ -85,7 +85,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1 Link" ""
+		(property "Supplier 1 Link" "https://www.lcsc.com/product-detail/C2649466.html"
 			(at 0 0 0)
 			(effects
 				(font
@@ -285,7 +285,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1" "DigiKey"
+		(property "Supplier 1" "LCSC"
 			(at 11.43 -17.78 0)
 			(effects
 				(font
@@ -294,7 +294,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier Part Number 1" "495-7424-2-ND"
+		(property "Supplier Part Number 1" "C2650956"
 			(at 10.668 -17.78 0)
 			(effects
 				(font
@@ -303,7 +303,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/qualcomm-rf-front-end-rffe-filters/B39162B4327P810/4945526"
+		(property "Supplier 1 Link" "https://www.lcsc.com/product-detail/C2650956.html"
 			(at 10.668 -17.78 0)
 			(effects
 				(font
