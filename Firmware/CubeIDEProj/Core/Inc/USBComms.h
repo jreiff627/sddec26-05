@@ -23,6 +23,8 @@
 #include "ICM40609.h"
 #include "BNO055.h"
 #include "ENS220.h"
+#include "MMC5983MA.h"
+#include "droneInfo.h"
 
 
 //Variables/////////////
@@ -98,7 +100,6 @@ typedef enum
 	e_SetGyroUpdateFreq= 		0x8201u,  //included on get page data
 	e_SetAccelEnable= 			0x8203u,  //included on get page data
 	e_SetBarometerEnable=		0x8204u,  //included on get page data
-	e_SetMagEnable=				0x8205u,  //included on get page data
 	e_SetRollDeg	=			0x8206u,  //included on get page data
 	e_SetPitchDeg=				0x8207u,  //included on get page data
 	e_SetYawDeg	=				0x8208u,  //included on get page data

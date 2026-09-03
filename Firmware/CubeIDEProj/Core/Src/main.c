@@ -34,6 +34,7 @@
 #include "BNO055.h"
 #include "quaternionHelpers.h"
 #include "ICM40609.h"
+#include "droneInfo.h"
 
 /* USER CODE END Includes */
 
@@ -275,6 +276,10 @@ int main(void)
   MX_USART2_UART_Init();
   MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
+
+  // Initialize the drone's about me info
+  init_drone_info();
+
   //MX_USB_OTG_FS_PCD_Init();
 //  //-------Fixme checking connections---------
 //  uint8_t tx_data = 0xAB;
@@ -323,7 +328,7 @@ int main(void)
  // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
 
 
-  if (ICM40609_checkChipID() != 0){
+  if ( ICM40609_checkChipID() != 1 ){
 	 // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
   }
 
