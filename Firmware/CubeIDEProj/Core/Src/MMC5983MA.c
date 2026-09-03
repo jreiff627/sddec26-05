@@ -8,7 +8,7 @@
 
 int MMC5983MA_init(void)
 {
-    if (MMC5983MA_checkChipID() != 0) return -1;
+    if (MMC5983MA_checkChipID() != 1) return -1;
 
 	HAL_Delay(10);
 
@@ -16,7 +16,7 @@ int MMC5983MA_init(void)
 
 	HAL_Delay(10);
 
-    if (MMC5983MA_checkChipID() != 0) return -1;
+    if (MMC5983MA_checkChipID() != 1) return -1;
 
 	HAL_Delay(10);
 
@@ -31,7 +31,12 @@ int MMC5983MA_checkChipID(void)
 	uint8_t chipIDRecieved = 0;
 	chipIDRecieved = MMC5983MA_read8(MMC5983MA_CHIPID) & 0xFF;
 
-	if(chipIDRecieved != 0x30){
+	if(chipIDRecieved == 0x30)
+	{
+		return 1;
+	}
+	else
+	{
 		//doesn't match 0x30, number got from pg 16 user Manual
 	    printf("Unexpected Chip ID: 0x%02X\n", chipIDRecieved);
 		return -1;

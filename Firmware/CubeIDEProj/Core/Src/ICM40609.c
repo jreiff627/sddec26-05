@@ -1,5 +1,8 @@
 #include "ICM40609.h"
+
+// global variables
 int16_t imu_data[7];  // [ax ay az gx gy gz temp]
+gyro_freq_type gyro_freq;
 
 //----------------------------------  INIT Functions  ----------------------------------
 
@@ -19,7 +22,7 @@ int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 int ICM40609_Init(void)
 {
 	//check Chip ID to verify connectivity
-	 if (ICM40609_checkChipID() != 0)
+	 if ( ICM40609_checkChipID() != 1 )
 	        return -1;
 
 	 HAL_Delay(10);
@@ -31,7 +34,7 @@ int ICM40609_Init(void)
 	 HAL_Delay(10);
 
 	//check Chip ID again to verify device is back on
-	 if (ICM40609_checkChipID() != 0)
+	 if ( ICM40609_checkChipID() != 1 )
 			return -1;
 
 	 HAL_Delay(10);
@@ -48,6 +51,9 @@ int ICM40609_Init(void)
 
 	 if(ICM40609_gyroConfig() != 0)
 		 return -1;
+
+	 // gyro update frequency
+	 gyro_freq = UPDATE2000; // 2000 dps 32kHZ
 
 	 //HAL_Delay(10);
 
@@ -68,7 +74,9 @@ int ICM40609_Init(void)
 /// None
 ///
 /// Outputs:
-/// 0 if chip ID matches expected value; -1 otherwise
+///  1 if chip ID matches expected value
+/// -1 if chip ID returns and unexpected value
+///  0 if no value was received
 ///
 ///////////////////////////////////////////////////////////////
 int ICM40609_checkChipID(void)
@@ -76,7 +84,11 @@ int ICM40609_checkChipID(void)
 	uint8_t chipIDRecieved = 0;
 	chipIDRecieved = ICM40609_readByte(ICM40609_CHIP_ID) & 0xFF;
 
-	if(chipIDRecieved != 0x3B)
+	if(chipIDRecieved == 0x3B)
+	{
+		return 1;
+	}
+	else
 	{	//doesn't match 0x3B, number got from pg 72 user Manual
 	    //printf("Unexpected Chip ID: 0x%02X\n", chipIDRecieved);
 		return -1;
@@ -240,8 +252,8 @@ int ICM40609_gyroConfig(void)
 {
 	uint8_t gyroConfig = 0;
 
-	//2000dps and  32kHz
-	gyroConfig = ICM40609_readByte(GYR_CONFIG0) & 0x10;
+	// default 2000dps and 32kHz
+	gyroConfig = ICM40609_readByte(GYR_CONFIG0) & gyro_freq;
 	gyroConfig |= 0x01;
 
     if (ICM40609_writeByte(GYR_CONFIG0, &gyroConfig) != 0)
@@ -575,4 +587,116 @@ void ICM40609_parsePacket(uint8_t *buf, int16_t *data)
     data[5] = (int16_t)((buf[11] << 8) | buf[12]); // gz
 
     data[6] = (int16_t)((buf[13] << 8) | buf[14]); // temp
+}
+
+///////////////////////////////////////////////////////////////
+/// Function: IMU_getGyroUpdateFrequency
+///
+/// Description: Get the current gyroscope update frequency
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// gyro_freq
+///
+///////////////////////////////////////////////////////////////
+
+uint8_t IMU_getGyroUpdateFrequency( void )
+{
+	switch ( gyro_freq )
+	{
+		case UPDATE2000:
+		{
+			return 0;
+		}
+		case UPDATE1000:
+		{
+			return 1;
+		}
+		case UPDATE500:
+		{
+			return 2;
+		}
+		case UPDATE250:
+		{
+			return 3;
+		}
+		case UPDATE125:
+		{
+			return 4;
+		}
+		case UPDATE62:
+		{
+			return 5;
+		}
+		case UPDATE31:
+		{
+			return 6;
+		}
+		case UPDATE15:
+		{
+			return 7;
+		}
+		default:
+		{
+			return 0;
+		}
+	}
+}
+
+///////////////////////////////////////////////////////////////
+/// Function: IMU_setGyroUpdateFrequency
+///
+/// Description: Set the current gyroscope update frequency
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// gyro_freq
+///
+///////////////////////////////////////////////////////////////
+
+void IMU_setGyroUpdateFrequency( uint8_t new_gyro_freq )
+{
+	switch ( new_gyro_freq )
+	{
+		case 0:
+		{
+			gyro_freq = UPDATE2000;
+		}
+		case 1:
+		{
+			gyro_freq = UPDATE1000;
+		}
+		case 2:
+		{
+			gyro_freq =UPDATE500;
+		}
+		case 3:
+		{
+			gyro_freq = UPDATE250;
+		}
+		case 4:
+		{
+			gyro_freq = UPDATE125;
+		}
+		case 5:
+		{
+			gyro_freq = UPDATE62;
+		}
+		case 6:
+		{
+			gyro_freq = UPDATE31;
+		}
+		case 7:
+		{
+			gyro_freq = UPDATE15;
+		}
+		default:
+		{
+			gyro_freq = UPDATE2000;
+		}
+	}
 }

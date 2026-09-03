@@ -75,6 +75,20 @@ typedef struct {
     float biasZ;
 } GyroBias;
 
+// default gyroscope update frequency for the IMU
+// [ bits 7-5  ][ 4 ][ bits 3-0 ]
+// [ gyro freq ][ R ][ gyro ODR ]
+typedef enum
+{
+    UPDATE2000 	= 0x01,
+	UPDATE1000	= 0x11,
+	UPDATE500	= 0x21,
+	UPDATE250	= 0x31,
+	UPDATE125	= 0x41,
+	UPDATE62	= 0x51,
+	UPDATE31	= 0x61,
+	UPDATE15	= 0x71,
+} gyro_freq_type;
 
 //Init Functions
 int ICM40609_checkConnectivity(void);
@@ -101,6 +115,12 @@ void IMU_ReadData(int16_t *imuData);
 void ICM40609_parsePacket(uint8_t *buf, int16_t *data);
 void IMU_ReadDataDirect(int16_t *imuData);
 void IMU_ScaleData(int16_t *rawData, float *scaledData);
+
+//Getter Functions
+uint8_t IMU_getGyroUpdateFrequency( void );
+
+//Setter Functions
+void IMU_setGyroUpdateFrequency( uint8_t new_gyro_freq );
 
 #endif // ICM40609_H
 

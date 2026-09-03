@@ -295,27 +295,28 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON* ConfigurationJSON = cJSON_CreateObject();
 
 				//create Num Data
-				cJSON* GyroUpFreqJSONValue = cJSON_CreateNumber(2000);  //FIXME DUMMY DATA
-				cJSON* PIDLoopFreqJSONValue = cJSON_CreateNumber(8000);  //FIXME DUMMY DATA
-				cJSON* AccelEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* BarEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* MagEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* RollDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+				cJSON* GyroUpFreqJSONValue  = cJSON_CreateNumber( IMU_getGyroUpdateFrequency() );
+				cJSON* IMUEnabledJSONValue  = cJSON_CreateNumber( ICM40609_checkChipID() );
+				cJSON* BarEnabledJSONValue  = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
+				cJSON* MagEnabledJSONValue  = cJSON_CreateNumber( MMC5983MA_checkChipID() );
+				cJSON* RollDegCalJSONValue  = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
 				cJSON* PitchDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* YawDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* GPSEnabledJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+				cJSON* YawDegCalJSONValue   = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+				cJSON* GPSEnabledJSONValue  = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+
+				char * pilotName = get_pilot_name();
+				char * droneName = get_drone_name();
 
 				cJSON_AddItemToObject(ConfigurationJSON, "GyroUpFreq", GyroUpFreqJSONValue); 	//GyroUpFreq
-				cJSON_AddItemToObject(ConfigurationJSON, "PIDLoopFreq", PIDLoopFreqJSONValue); 	//PIDLoopFreq
-				cJSON_AddItemToObject(ConfigurationJSON, "AccelEnabled", AccelEnabledJSONValue); //AccelEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "BarEnabled", BarEnabledJSONValue); //BarEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "MagEnabled", MagEnabledJSONValue); //MagEnabled
+				cJSON_AddItemToObject(ConfigurationJSON, "IMUEnabled", IMUEnabledJSONValue);	//IMUEnabled
+				cJSON_AddItemToObject(ConfigurationJSON, "BarEnabled", BarEnabledJSONValue);	//BarEnabled
+				cJSON_AddItemToObject(ConfigurationJSON, "MagEnabled", MagEnabledJSONValue);	//MagEnabled
 				cJSON_AddItemToObject(ConfigurationJSON, "RollDegCal", RollDegCalJSONValue); 	//RollDegCal
 				cJSON_AddItemToObject(ConfigurationJSON, "PitchDegCal", PitchDegCalJSONValue); 	//PitchDegCal
-				cJSON_AddItemToObject(ConfigurationJSON, "YawDegCal", YawDegCalJSONValue); 	//YawDegCal
-				cJSON_AddStringToObject(ConfigurationJSON, "MagAlign", "default"); //MagAlign
-				cJSON_AddStringToObject(ConfigurationJSON, "PilotName", "PilotyMcPilotFace"); //PilotName
-				cJSON_AddStringToObject(ConfigurationJSON, "DroneName", "DronyMcDroneFace"); //DroneName
+				cJSON_AddItemToObject(ConfigurationJSON, "YawDegCal", YawDegCalJSONValue); 		//YawDegCal
+				cJSON_AddStringToObject(ConfigurationJSON, "MagAlign", "default"); 				//MagAlign
+				cJSON_AddStringToObject(ConfigurationJSON, "PilotName", pilotName); 			//PilotName
+				cJSON_AddStringToObject(ConfigurationJSON, "DroneName", droneName); 			//DroneName
 				cJSON_AddItemToObject(ConfigurationJSON, "GPSEnabled", GPSEnabledJSONValue); 	//GPSEnabled
 
 				//add to over-arching JSON object
@@ -326,32 +327,13 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_SetGyroUpdateFreq):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
+
+				uint8_t value = (uint8_t) atoi(payload);
+				IMU_setGyroUpdateFrequency(value);
+
 				cJSON_AddStringToObject(ResponseJSON, "GyroUpFreq", "Done");
 				ResponseCmd = e_ResSetGyroUpdateFreq;
-				break;
-			}
-
-
-			case (e_SetAccelEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "AccelDisabled", "Done");
-				}
-
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "AccelEnabled", "Done");
-				}
-				else{
-					cJSON_AddStringToObject(ResponseJSON, "DidNotReceiveProperly", "Done");
-				}
-
-				ResponseCmd = e_ResSetAccelEnable;
 				break;
 			}
 
@@ -369,23 +351,6 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				}
 
 				ResponseCmd = e_ResSetBarometerEnable;
-				break;
-			}
-
-			case (e_SetMagEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "MagDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "MagEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetMagEnable;
 				break;
 			}
 
@@ -427,8 +392,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_SetPilotName):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
+				set_pilot_name(payload);
+
 				cJSON_AddStringToObject(ResponseJSON, "PilotName", "Done");
 				ResponseCmd = e_ResSetPilotName;
 				break;
@@ -436,8 +402,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_SetDroneName):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
+				set_drone_name(payload);
+
 				cJSON_AddStringToObject(ResponseJSON, "DroneName", "Done");
 				ResponseCmd = e_ResSetDroneName;
 				break;
@@ -815,10 +782,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				    if (!first) strcat(i2cStr, ", ");
 					strcat(i2cStr, "ENS220");
 				}
-				if (ICM40609_checkChipID() == 0) {
+				if ( ICM40609_checkChipID() == 1) {
 				    strcat(spiStr, "ICM40609");
 				}
-				if (ICM40609_checkChipID() == 0) {
+				if ( ICM40609_checkChipID() == 1 ) {
 				    strcat(uartStr, "EP1 (420000)");
 				}
 
