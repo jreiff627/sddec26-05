@@ -23,18 +23,22 @@
 }
 
 .motor-group-header {
-    background-color: var(--unselectedTab);
+    background-color: var(--accentGreenSoft);
     padding: 14px 18px;
     font-weight: 700;
     font-size: 1.1rem;
-    color: white;
-    border-bottom: 2px solid var(--accentGreen);
+    color: var(--fontBlack);
+    border-bottom: 1px solid var(--pageOutline);
 }
 
-/* Inner Battery / Power State headers use the site's normal soft-green
-   .config-header style from mainStyles.css — no override needed here.
-   The solid green above vs. the soft green below is enough contrast
-   to tell the two levels apart without extra styling. */
+/* Inner Battery / Power State headers get the darker style instead.
+   Scoped to motor-group-content only — does not touch .config-header
+   anywhere else in the site. */
+.motor-group-content .config-header {
+    background-color: #4A4A4A;
+    color: #EDEDED;
+    border-bottom: 2px solid var(--accentGreen);
+}
 
 /* Battery + Power State boxes stay side-by-side within a motor group */
 .motor-group-content {
