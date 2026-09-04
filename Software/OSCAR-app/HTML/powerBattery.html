@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
   <title>Power & Battery Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/powerBattery.css">
 </head>
 
 <body>
@@ -32,64 +33,22 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="setupAndPort.html">Setup & Ports</a>
-        <a href="configuration.html">Configuration</a>
+        <!-- <a href="configuration.html">Configuration</a> -->
         <a href="powerBattery.html" class="active">Power & Battery</a>
         <a href="motors.html">Motors</a>
-        <a href="pidTuning.html">PID Tuning</a>
+        <!-- <a href="pidTuning.html">PID Tuning</a> -->
         <a href="receiver.html">Receiver</a>
-        <a href="gps.html">GPS</a>
+        <!-- <a href="gps.html">GPS</a> -->
       </nav>
     </div>
     <h1>Power & Battery</h1>
   </div>
 
   <!-- Power & Battery Content Wrapper -->
-  <div class="pb-container">
-
-    <!-- Battery -->
-    <div class="config-box">
-      <div class="config-header">Battery</div>
-      <div class="config-content">
-
-        <div class="form-row">
-          <label for="SetVoltMeter">Voltage Meter Source</label>
-          <select id="SetVoltMeter" data-setting="VoltMeterSource">
-            <option value="adc">Onboard ADC</option>
-            <option value="esc">ESC Telemetry</option>
-            <option value="external">External Sensor</option>
-          </select>
-        </div>
-
-        <div class="form-row">
-          <label for="SetCurrentMeter">Current Meter Source</label>
-          <select id="SetCurrentMeter" data-setting="CurrentMeterSource">
-            <option value="adc">Onboard ADC</option>
-            <option value="esc">ESC Telemetry</option>
-            <option value="external">External Sensor</option>
-          </select>
-        </div>
-
-        <div class="form-row">
-          <label for="SetMinCellVoltage">Min Cell Voltage (V)</label>
-          <input type="number" id="SetMinCellVoltage" data-setting="MinCellVoltage" min="2.5" max="4.2" step="0.1">
-        </div>
-
-        <div class="form-row">
-          <label for="SetWarningCellVoltage">Warning Cell Voltage (V)</label>
-          <input type="number" id="SetWarningCellVoltage" data-setting="WarningCellVoltage" min="2.5" max="4.2"
-            step="0.1">
-        </div>
-
-        <div class="form-row">
-          <label for="SetBatteryCapacity">Battery Capacity (mAh)</label>
-          <input type="number" id="SetBatteryCapacity" data-setting="BatteryCapacity" min="100" max="10000" step="100">
-        </div>
-
-      </div>
-    </div>
+  <div class="pb-page">
 
     <!-- Voltage -->
-    <div class="config-box">
+    <!-- <div class="config-box">
       <div class="config-header">Voltage</div>
       <div class="config-content">
 
@@ -100,10 +59,10 @@
         </div>
 
       </div>
-    </div>
+    </div> -->
 
     <!-- Amperage Meter -->
-    <div class="config-box">
+    <!-- <div class="config-box">
       <div class="config-header">Amperage Meter</div>
       <div class="config-content">
 
@@ -118,43 +77,179 @@
         </div>
 
       </div>
-    </div>
+    </div> -->
 
-    <!-- Power State (Live Telemetry) -->
-    <div class="config-box">
-      <div class="config-header">Power State</div>
-      <div class="config-content">
-
-        <div class="status-row">
-          <span>Connected:</span>
-          <span class="status-indicator" data-telemetry="PowerStateConnected">
-            --
-          </span>
+    <!-- ===================== MOTOR 1 ===================== -->
+    <div class="motor-group">
+      <div class="motor-group-header">Motor 1</div>
+      <div class="motor-group-content">
+ 
+        <!-- Battery -->
+        <div class="config-box">
+          <div class="config-header">Battery</div>
+          <div class="config-content">
+ 
+            <div class="form-row">
+              <label for="SetVoltMeter_M1">Voltage Meter Source</label>
+              <select id="SetVoltMeter_M1" data-setting="VoltMeterSource_M1">
+                <option value="adc">Onboard ADC</option>
+                <option value="esc">ESC Telemetry</option>
+                <option value="external">External Sensor</option>
+              </select>
+            </div>
+ 
+            <div class="form-row">
+              <label for="SetCurrentMeter_M1">Current Meter Source</label>
+              <select id="SetCurrentMeter_M1" data-setting="CurrentMeterSource_M1">
+                <option value="adc">Onboard ADC</option>
+                <option value="esc">ESC Telemetry</option>
+                <option value="external">External Sensor</option>
+              </select>
+            </div>
+ 
+            <div class="form-row">
+              <label for="SetMinCellVoltage_M1">Min Cell Voltage (V)</label>
+              <input type="number" id="SetMinCellVoltage_M1" data-setting="MinCellVoltage_M1" min="2.5" max="4.2" step="0.1">
+            </div>
+ 
+            <div class="form-row">
+              <label for="SetWarningCellVoltage_M1">Warning Cell Voltage (V)</label>
+              <input type="number" id="SetWarningCellVoltage_M1" data-setting="WarningCellVoltage_M1" min="2.5" max="4.2"
+                step="0.1">
+            </div>
+ 
+            <div class="form-row">
+              <label for="SetBatteryCapacity_M1">Battery Capacity (mAh)</label>
+              <input type="number" id="SetBatteryCapacity_M1" data-setting="BatteryCapacity_M1" min="100" max="10000" step="100">
+            </div>
+ 
+          </div>
         </div>
-
-        <div class="status-row">
-          <span>Battery Voltage (V):</span>
-          <span data-telemetry="PowerStateBatteryVoltage">
-            --
-          </span>
+ 
+        <!-- Power State (Live Telemetry) -->
+        <div class="config-box">
+          <div class="config-header">Power State</div>
+          <div class="config-content">
+ 
+            <div class="status-row">
+              <span>Connected:</span>
+              <span class="status-indicator" data-telemetry="PowerStateConnected_M1">
+                --
+              </span>
+            </div>
+            <br>
+            <div class="status-row">
+              <span>Battery Voltage (V):</span>
+              <span data-telemetry="PowerStateBatteryVoltage_M1">
+                --
+              </span>
+            </div>
+            <br>
+            <div class="status-row">
+              <span>mAh Used (mAh):</span>
+              <span data-telemetry="PowerStatemAHUsed_M1">
+                --
+              </span>
+            </div>
+            <br>
+            <div class="status-row">
+              <span>Current Draw (mA):</span>
+              <span data-telemetry="PowerStateCurrentDraw_M1">
+                --
+              </span>
+            </div>
+ 
+          </div>
         </div>
-
-        <div class="status-row">
-          <span>mAh Used (mAh):</span>
-          <span data-telemetry="PowerStatemAHUsed">
-            --
-          </span>
+ 
+      </div><!-- end motor-group-content -->
+    </div><!-- end motor-group Motor 1 -->
+ 
+    <!-- ===================== MOTOR 2 ===================== -->
+    <div class="motor-group">
+      <div class="motor-group-header">Motor 2</div>
+      <div class="motor-group-content">
+ 
+        <!-- Battery -->
+        <div class="config-box">
+          <div class="config-header">Battery</div>
+          <div class="config-content">
+ 
+            <div class="form-row">
+              <label for="SetVoltMeter_M2">Voltage Meter Source</label>
+              <select id="SetVoltMeter_M2" data-setting="VoltMeterSource_M2">
+                <option value="adc">Onboard ADC</option>
+                <option value="esc">ESC Telemetry</option>
+                <option value="external">External Sensor</option>
+              </select>
+            </div>
+ 
+            <div class="form-row">
+              <label for="SetCurrentMeter_M2">Current Meter Source</label>
+              <select id="SetCurrentMeter_M2" data-setting="CurrentMeterSource_M2">
+                <option value="adc">Onboard ADC</option>
+                <option value="esc">ESC Telemetry</option>
+                <option value="external">External Sensor</option>
+              </select>
+            </div>
+ 
+            <div class="form-row">
+              <label for="SetMinCellVoltage_M2">Min Cell Voltage (V)</label>
+              <input type="number" id="SetMinCellVoltage_M2" data-setting="MinCellVoltage_M2" min="2.5" max="4.2" step="0.1">
+            </div>
+ 
+            <div class="form-row">
+              <label for="SetWarningCellVoltage_M2">Warning Cell Voltage (V)</label>
+              <input type="number" id="SetWarningCellVoltage_M2" data-setting="WarningCellVoltage_M2" min="2.5" max="4.2"
+                step="0.1">
+            </div>
+ 
+            <div class="form-row">
+              <label for="SetBatteryCapacity_M2">Battery Capacity (mAh)</label>
+              <input type="number" id="SetBatteryCapacity_M2" data-setting="BatteryCapacity_M2" min="100" max="10000" step="100">
+            </div>
+ 
+          </div>
         </div>
-
-        <div class="status-row">
-          <span>Current Draw (mA):</span>
-          <span data-telemetry="PowerStateCurrentDraw">
-            --
-          </span>
+ 
+        <!-- Power State (Live Telemetry) -->
+        <div class="config-box">
+          <div class="config-header">Power State</div>
+          <div class="config-content">
+ 
+            <div class="status-row">
+              <span>Connected:</span>
+              <span class="status-indicator" data-telemetry="PowerStateConnected_M2">
+                --
+              </span>
+            </div>
+            <br>
+            <div class="status-row">
+              <span>Battery Voltage (V):</span>
+              <span data-telemetry="PowerStateBatteryVoltage_M2">
+                --
+              </span>
+            </div>
+            <br>
+            <div class="status-row">
+              <span>mAh Used (mAh):</span>
+              <span data-telemetry="PowerStatemAHUsed_M2">
+                --
+              </span>
+            </div>
+            <br>
+            <div class="status-row">
+              <span>Current Draw (mA):</span>
+              <span data-telemetry="PowerStateCurrentDraw_M2">
+                --
+              </span>
+            </div>
+ 
+          </div>
         </div>
-
-      </div>
-    </div>
+ 
+      </div><!-- end motor-group-content -->
+    </div><!-- end motor-group Motor 2 -->
 
   </div><!-- end pb-container -->
 
