@@ -1635,7 +1635,7 @@
 	(text_box "DESIGN NOTE:\nWorking Peak Reverse Voltage: 3.6V\nTypical Clamping Voltage: 6.5V @ 16A\nTypical Capacitance: 1.8pF\n\nIEC 61000-4-2 Level 4\n	- Contact discharge: ±30 kV\n	- Air discharge: ±30 kV"
 		(exclude_from_sim no)
 		(at 129.667 118.11 0)
-		(size 32.893 20.955)
+		(size 32.893 21.59)
 		(margins 2 2 2 2)
 		(stroke
 			(width 1)
@@ -1647,8 +1647,8 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.143 1.143)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
@@ -1694,8 +1694,9 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
+				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
@@ -1717,8 +1718,9 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
+				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
@@ -1788,7 +1790,7 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
 				(thickness 0.4)
 				(bold yes)

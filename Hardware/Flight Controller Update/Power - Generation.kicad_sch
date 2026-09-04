@@ -2316,7 +2316,7 @@
 		(uuid 0f467dcf-2adc-4f08-a1c9-2ce62a48c56a)
 	)
 	(rectangle
-		(start 13.97 27.94)
+		(start 13.97 26.67)
 		(end 283.21 153.67)
 		(stroke
 			(width 1)
@@ -2428,7 +2428,7 @@
 	(text_box "DESIGN NOTE:\nOptional Jumper (5V rail fails)"
 		(exclude_from_sim no)
 		(at 250.19 115.57 0)
-		(size 30.48 8.89)
+		(size 25.4 7.62)
 		(margins 2 2 2 2)
 		(stroke
 			(width 1)
@@ -2440,7 +2440,7 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.143 1.143)
 				(bold yes)
 				(color 0 0 0 1)
@@ -2497,9 +2497,9 @@
 		)
 		(uuid "347849ea-d5b1-4efd-84ea-5cd24ebe0509")
 	)
-	(text_box "Battery"
+	(text_box "+5V Buck-Boost Regulator"
 		(exclude_from_sim no)
-		(at 16.51 157.48 0)
+		(at 16.51 160.655 0)
 		(size 30.48 6.985)
 		(margins 1.9049 1.9049 1.9049 1.9049)
 		(stroke
@@ -2536,14 +2536,38 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.143 1.143)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
 		)
 		(uuid "4492cfb3-bcc9-4410-87ea-ccd1804335b0")
+	)
+	(text_box "+3V3 Buck Regulator"
+		(exclude_from_sim no)
+		(at 52.07 157.48 0)
+		(size 38.1 6.985)
+		(margins 1.9049 1.9049 1.9049 1.9049)
+		(stroke
+			(width -0.0001)
+			(type solid)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(face "Times New Roman")
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 0 0 0 1)
+			)
+			(justify bottom)
+		)
+		(uuid "47df0f69-1888-451f-888e-479e9dd9fdef")
 	)
 	(text_box "5V ± 5% 2A Buck- 1.3A Boost Regulator (2.4MHz)"
 		(exclude_from_sim no)
@@ -2571,8 +2595,8 @@
 	)
 	(text_box "DESIGN NOTE:\nNeed 6ms Time delay for upstream Voltage regualtor\nVIN = 10V ; VTH = 1.2V\nR = 47k ; C = 1uF \nτ ≈ R * C * ln(VIN / (VIN - VTH)) = 5.3ms\n\n"
 		(exclude_from_sim no)
-		(at 96.012 28.956 0)
-		(size 34.798 14.224)
+		(at 93.472 27.686 0)
+		(size 37.338 15.494)
 		(margins 2 2 2 2)
 		(stroke
 			(width 0.762)
@@ -2584,8 +2608,8 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.143 1.143)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
@@ -2632,7 +2656,7 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
 				(thickness 0.4)
 				(bold yes)
@@ -2668,7 +2692,7 @@
 	)
 	(text_box "[${#}] ${SHEETNAME}"
 		(exclude_from_sim no)
-		(at 12.7 13.335 0)
+		(at 12.7 11.43 0)
 		(size 271.78 12.7)
 		(margins 5.9999 5.9999 5.9999 5.9999)
 		(stroke
@@ -2692,7 +2716,7 @@
 	(text_box "LAYOUT NOTE:\nMinimize switching node loop areas."
 		(exclude_from_sim no)
 		(at 16.51 127 0)
-		(size 19.05 11.43)
+		(size 19.05 10.16)
 		(margins 1.4525 1.4525 1.4525 1.4525)
 		(stroke
 			(width 1)
@@ -2704,7 +2728,7 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
 				(thickness 0.4)
 				(bold yes)
@@ -2714,10 +2738,10 @@
 		)
 		(uuid "b813f4d5-47f1-4d68-8060-ba23d59e892e")
 	)
-	(text_box "DSHOT - ESC 1"
+	(text_box "+3V3 Low Drop Out Regulator"
 		(exclude_from_sim no)
-		(at 50.8 157.48 0)
-		(size 31.75 6.985)
+		(at 50.8 174.625 0)
+		(size 38.1 6.985)
 		(margins 1.9049 1.9049 1.9049 1.9049)
 		(stroke
 			(width -0.0001)
@@ -2736,7 +2760,7 @@
 			)
 			(justify bottom)
 		)
-		(uuid "d49926f6-f84c-4479-81be-c16c569801c2")
+		(uuid "dae8adc0-331d-47d0-9610-ac3828cfa25b")
 	)
 	(junction
 		(at 259.08 48.26)
@@ -3440,6 +3464,26 @@
 	)
 	(wire
 		(pts
+			(xy 59.69 166.37) (xy 74.93 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "334a3cb4-2a43-4a1a-8db5-1dbc2b9d5ac4")
+	)
+	(wire
+		(pts
+			(xy 59.69 170.18) (xy 74.93 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "34c19cdb-c8c4-4105-8571-6e070b271dc9")
+	)
+	(wire
+		(pts
 			(xy 34.29 110.49) (xy 44.45 110.49)
 		)
 		(stroke
@@ -3709,7 +3753,7 @@
 	)
 	(wire
 		(pts
-			(xy 19.05 167.64) (xy 34.29 167.64)
+			(xy 19.05 170.18) (xy 34.29 170.18)
 		)
 		(stroke
 			(width 0)
@@ -3770,7 +3814,7 @@
 	)
 	(polyline
 		(pts
-			(xy 57.15 99.06) (xy 60.96 96.52)
+			(xy 57.15 99.06) (xy 62.23 92.71)
 		)
 		(stroke
 			(width 0.3048)
@@ -4114,6 +4158,16 @@
 	)
 	(wire
 		(pts
+			(xy 58.42 182.88) (xy 73.66 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a611a689-35bc-423b-8234-bdd023537370")
+	)
+	(wire
+		(pts
 			(xy 209.55 48.26) (xy 213.36 48.26)
 		)
 		(stroke
@@ -4265,6 +4319,16 @@
 			(type default)
 		)
 		(uuid "bee719e8-335d-4ca4-a02d-b65c7f46b3f9")
+	)
+	(wire
+		(pts
+			(xy 58.42 186.69) (xy 73.66 186.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2413d97-8c0b-4ba7-976f-0af906590c5a")
 	)
 	(wire
 		(pts
@@ -4443,7 +4507,7 @@
 	)
 	(wire
 		(pts
-			(xy 19.05 171.45) (xy 34.29 171.45)
+			(xy 19.05 173.99) (xy 34.29 173.99)
 		)
 		(stroke
 			(width 0)
@@ -4670,7 +4734,7 @@
 		(uuid "ff716b1f-caf3-44f2-a905-46c625902a82")
 	)
 	(label "SW_3V3"
-		(at 19.05 171.45 0)
+		(at 19.05 173.99 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4700,7 +4764,7 @@
 		(uuid "8d21f513-47fc-45fc-b65b-23167d96121b")
 	)
 	(label "SW_3V3"
-		(at 19.05 167.64 0)
+		(at 19.05 170.18 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5523,6 +5587,117 @@
 			(project "Flight_Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/b95be8a9-97cb-4a57-a484-9daaeac82441"
 					(reference "#FLG03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 74.93 166.37 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2687fec2-53e7-49c9-9ac2-974e9fe9728d")
+		(property "Reference" "TP7"
+			(at 80.01 166.116 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "+5V"
+			(at 83.566 166.116 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "0_testpoint:TestPoint_Pad_D0.4mm_Front"
+			(at 74.93 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 74.93 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 74.93 166.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 74.93 166.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" ""
+			(at 74.93 166.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1" ""
+			(at 74.93 166.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number 1" ""
+			(at 74.93 166.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1 Link" ""
+			(at 74.93 166.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "cc3560f9-e01e-4406-a410-d919922fe6cf")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/b95be8a9-97cb-4a57-a484-9daaeac82441"
+					(reference "TP7")
 					(unit 1)
 				)
 			)
@@ -6419,7 +6594,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 34.29 171.45 270)
+		(at 34.29 173.99 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6427,7 +6602,7 @@
 		(dnp no)
 		(uuid "42c68ebe-d413-499d-9a89-55171fa6c371")
 		(property "Reference" "TP1"
-			(at 39.37 171.196 90)
+			(at 39.37 173.736 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6436,7 +6611,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 42.926 171.196 90)
+			(at 42.926 173.736 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6445,7 +6620,7 @@
 			)
 		)
 		(property "Footprint" "0_testpoint:TestPoint_Pad_D0.4mm_Front"
-			(at 34.29 176.53 0)
+			(at 34.29 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6454,7 +6629,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 34.29 176.53 0)
+			(at 34.29 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6463,7 +6638,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 34.29 171.45 0)
+			(at 34.29 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6472,7 +6647,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 34.29 171.45 0)
+			(at 34.29 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6481,7 +6656,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 34.29 171.45 0)
+			(at 34.29 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6490,7 +6665,7 @@
 			)
 		)
 		(property "Supplier 1" ""
-			(at 34.29 171.45 0)
+			(at 34.29 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6499,7 +6674,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 34.29 171.45 0)
+			(at 34.29 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6508,7 +6683,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 34.29 171.45 0)
+			(at 34.29 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8421,6 +8596,117 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 74.93 170.18 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "897697c0-98ee-437f-9252-ec3acbd3ee31")
+		(property "Reference" "TP8"
+			(at 80.01 169.926 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "+5V"
+			(at 83.566 169.926 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "0_testpoint:TestPoint_Pad_D0.4mm_Front"
+			(at 74.93 175.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 74.93 175.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 74.93 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 74.93 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" ""
+			(at 74.93 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1" ""
+			(at 74.93 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number 1" ""
+			(at 74.93 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1 Link" ""
+			(at 74.93 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "7910a137-13ee-49ec-ac83-46a519fc05df")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/b95be8a9-97cb-4a57-a484-9daaeac82441"
+					(reference "TP8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "0_switching_regulator:TPS63061DSCR")
 		(at 125.73 48.26 0)
 		(unit 1)
@@ -9585,7 +9871,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 34.29 167.64 270)
+		(at 34.29 170.18 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9593,7 +9879,7 @@
 		(dnp no)
 		(uuid "b081520b-17d0-42ee-a19d-1715fb591ff9")
 		(property "Reference" "TP6"
-			(at 39.37 167.386 90)
+			(at 39.37 169.926 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9602,7 +9888,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 42.926 167.386 90)
+			(at 42.926 169.926 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9611,7 +9897,7 @@
 			)
 		)
 		(property "Footprint" "0_testpoint:TestPoint_Pad_D0.4mm_Front"
-			(at 34.29 172.72 0)
+			(at 34.29 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9620,7 +9906,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 34.29 172.72 0)
+			(at 34.29 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9629,7 +9915,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 34.29 167.64 0)
+			(at 34.29 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9638,7 +9924,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 34.29 167.64 0)
+			(at 34.29 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9647,7 +9933,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 34.29 167.64 0)
+			(at 34.29 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9656,7 +9942,7 @@
 			)
 		)
 		(property "Supplier 1" ""
-			(at 34.29 167.64 0)
+			(at 34.29 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9665,7 +9951,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 34.29 167.64 0)
+			(at 34.29 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9674,7 +9960,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 34.29 167.64 0)
+			(at 34.29 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10698,6 +10984,117 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 73.66 186.69 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "deb3a4c9-60a1-472b-95f3-a12a185e1f33")
+		(property "Reference" "TP10"
+			(at 78.74 186.436 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "+5V"
+			(at 82.296 186.436 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "0_testpoint:TestPoint_Pad_D0.4mm_Front"
+			(at 73.66 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 73.66 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 73.66 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 73.66 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" ""
+			(at 73.66 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1" ""
+			(at 73.66 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number 1" ""
+			(at 73.66 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1 Link" ""
+			(at 73.66 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "748ed334-8b20-4349-ae7f-510ba0de0763")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/b95be8a9-97cb-4a57-a484-9daaeac82441"
+					(reference "TP10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "0_Inductors:CSAB0420-3R3M")
 		(at 151.13 110.49 0)
 		(unit 1)
@@ -11531,6 +11928,117 @@
 			(project "Flight_Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/b95be8a9-97cb-4a57-a484-9daaeac82441"
 					(reference "JP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 73.66 182.88 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "fcbb397f-3d32-47fc-bb40-7ad0ce899761")
+		(property "Reference" "TP9"
+			(at 78.74 182.626 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "+5V"
+			(at 82.296 182.626 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "0_testpoint:TestPoint_Pad_D0.4mm_Front"
+			(at 73.66 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 73.66 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 73.66 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 73.66 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer Part Number" ""
+			(at 73.66 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1" ""
+			(at 73.66 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier Part Number 1" ""
+			(at 73.66 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Supplier 1 Link" ""
+			(at 73.66 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "80c70c21-1518-44d7-a3e5-61eb0439999c")
+		)
+		(instances
+			(project "Flight_Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/b95be8a9-97cb-4a57-a484-9daaeac82441"
+					(reference "TP9")
 					(unit 1)
 				)
 			)

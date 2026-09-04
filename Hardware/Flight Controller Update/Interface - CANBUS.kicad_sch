@@ -1469,7 +1469,7 @@
 		)
 	)
 	(rectangle
-		(start 53.34 60.96)
+		(start 53.34 54.61)
 		(end 248.92 120.65)
 		(stroke
 			(width 1)
@@ -1497,8 +1497,8 @@
 	)
 	(text_box "DESIGN NOTE:\nSplit termination common-mode filter\nf_{c} = 1 / (2π · R_{CM} · C_{SPLIT}) ≈ 1.1 MHz\nR_{CM} = 60Ω ‖ 60Ω = 30Ω\nC_{SPLIT} = 4.7nF, 50V, X7R\nR_{TERM}/2 = 60Ω, 1% matched"
 		(exclude_from_sim no)
-		(at 149.86 63.5 0)
-		(size 29.21 12.7)
+		(at 127 57.15 0)
+		(size 33.02 15.24)
 		(margins 1.3525 1.3525 1.3525 1.3525)
 		(stroke
 			(width 0.8)
@@ -1510,8 +1510,8 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.016 1.016)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
@@ -1788,7 +1788,7 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 74.93) (xy 191.77 76.2)
+			(xy 193.04 74.93) (xy 193.04 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1818,7 +1818,7 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 74.93) (xy 191.77 74.93)
+			(xy 198.12 74.93) (xy 193.04 74.93)
 		)
 		(stroke
 			(width 0)
@@ -1998,7 +1998,7 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 82.55) (xy 191.77 81.28)
+			(xy 193.04 82.55) (xy 193.04 81.28)
 		)
 		(stroke
 			(width 0)
@@ -4587,7 +4587,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 191.77 78.74 0)
+		(at 193.04 78.74 0)
 		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4597,7 +4597,7 @@
 		(fields_autoplaced yes)
 		(uuid "30dd7fd8-2ebc-4c67-b859-5cad6d28c61e")
 		(property "Reference" "C74"
-			(at 189.23 77.4763 0)
+			(at 190.5 77.4763 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4606,7 +4606,7 @@
 			)
 		)
 		(property "Value" "100nF X7R 25V"
-			(at 189.23 80.0163 0)
+			(at 190.5 80.0163 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4615,7 +4615,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4624,7 +4624,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4633,7 +4633,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4642,7 +4642,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4651,7 +4651,7 @@
 			)
 		)
 		(property "Manufacturer Part Number" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4660,7 +4660,7 @@
 			)
 		)
 		(property "Supplier 1" "Digikey"
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4669,7 +4669,7 @@
 			)
 		)
 		(property "Supplier Part Number 1" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4678,7 +4678,7 @@
 			)
 		)
 		(property "Supplier 1 Link" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4687,7 +4687,7 @@
 			)
 		)
 		(property "CREATOR" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4696,7 +4696,7 @@
 			)
 		)
 		(property "MANUFACTURER" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4705,7 +4705,7 @@
 			)
 		)
 		(property "NOTES" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4714,7 +4714,7 @@
 			)
 		)
 		(property "PARTREV" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4723,7 +4723,7 @@
 			)
 		)
 		(property "STANDARD" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4732,7 +4732,7 @@
 			)
 		)
 		(property "UNIT" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4741,7 +4741,7 @@
 			)
 		)
 		(property "VERIFIER" ""
-			(at 191.77 78.74 0)
+			(at 193.04 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5136,7 +5136,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 191.77 82.55 0)
+		(at 193.04 82.55 0)
 		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5146,7 +5146,7 @@
 		(fields_autoplaced yes)
 		(uuid "63dee898-4bc1-4370-be9b-d67adbd93e64")
 		(property "Reference" "#PWR0136"
-			(at 191.77 88.9 0)
+			(at 193.04 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5155,7 +5155,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 191.77 87.63 0)
+			(at 193.04 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5164,7 +5164,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 191.77 82.55 0)
+			(at 193.04 82.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5173,7 +5173,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 191.77 82.55 0)
+			(at 193.04 82.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5182,7 +5182,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 191.77 82.55 0)
+			(at 193.04 82.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)

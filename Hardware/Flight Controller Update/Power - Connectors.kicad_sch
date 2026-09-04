@@ -1490,7 +1490,7 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
 				(thickness 0.4)
 				(bold yes)
@@ -1515,8 +1515,9 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
+				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
@@ -1525,7 +1526,7 @@
 	)
 	(text_box "LAYOUT NOTE:\nPlace TVS diodes near input power connectors."
 		(exclude_from_sim no)
-		(at 162.56 106.68 0)
+		(at 165.1 104.14 0)
 		(size 33.02 8.89)
 		(margins 1.4525 1.4525 1.4525 1.4525)
 		(stroke
@@ -1538,7 +1539,7 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
 				(thickness 0.4)
 				(bold yes)
@@ -1550,7 +1551,7 @@
 	)
 	(text_box "LAYOUT NOTE:\nKeep sufficient clearance between power nets according to IPC-2152"
 		(exclude_from_sim no)
-		(at 50.8 110.49 0)
+		(at 50.8 109.22 0)
 		(size 38.1 8.89)
 		(margins 1.4525 1.4525 1.4525 1.4525)
 		(stroke
@@ -1563,7 +1564,7 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
 				(thickness 0.4)
 				(bold yes)
@@ -1588,8 +1589,9 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
+				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
@@ -1598,8 +1600,8 @@
 	)
 	(text_box "DESIGN NOTE:\nWorking Peak Reverse Voltage: 12V\nTypical Clamping Voltage: 28.3V @ 11A\nTypical Capacitance: 3pF\n\nIEC 61000-4-2 Level 4\n	- Contact discharge: ±30 kV\n	- Air discharge: ±30 kV"
 		(exclude_from_sim no)
-		(at 162.56 116.84 0)
-		(size 33.02 16.51)
+		(at 165.1 114.3 0)
+		(size 33.02 21.59)
 		(margins 2 2 2 2)
 		(stroke
 			(width 1)
@@ -1611,8 +1613,8 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.016 1.016)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
@@ -1659,8 +1661,9 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
+				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
@@ -1670,7 +1673,7 @@
 	(text_box "DESIGN NOTE: Reverse Polarity Protection\n- VGS(th): −0.5 V to −1.3 V\n- RDS(on): 60 mΩ max at VGS = −4.5 V"
 		(exclude_from_sim no)
 		(at 213.36 104.14 0)
-		(size 33.02 6.35)
+		(size 35.56 10.16)
 		(margins 1.3525 1.3525 1.3525 1.3525)
 		(stroke
 			(width 0.8)
@@ -1682,8 +1685,8 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.016 1.016)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
@@ -1774,7 +1777,7 @@
 	)
 	(polyline
 		(pts
-			(xy 166.37 106.68) (xy 162.56 100.33)
+			(xy 166.37 104.14) (xy 162.56 100.33)
 		)
 		(stroke
 			(width 0.3048)

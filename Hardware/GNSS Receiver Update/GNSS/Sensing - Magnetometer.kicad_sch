@@ -1614,7 +1614,7 @@
 		)
 		(uuid "f66f5e0b-236a-4fcf-bd9f-cb2a44ce3373")
 	)
-	(label "MAG_I2C_SCL"
+	(label "MAG_I2C_SDA"
 		(at 186.69 96.52 0)
 		(effects
 			(font
@@ -1622,9 +1622,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6b48b43f-0e47-4726-a4d1-9736f6f28855")
+		(uuid "187a2e94-e881-408e-be2a-3898b6ba856a")
 	)
-	(label "MAG_I2C_SDA"
+	(label "MAG_I2C_SCL"
 		(at 186.69 93.98 0)
 		(effects
 			(font
@@ -1632,7 +1632,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e4639c2b-5761-4212-90cd-61754f73f5ef")
+		(uuid "2b993036-93da-4a9c-a135-62d999d1d72e")
 	)
 	(hierarchical_label "{MAG_I2C}"
 		(shape bidirectional)
@@ -1648,7 +1648,8 @@
 	)
 	(symbol
 		(lib_id "Jumper:SolderJumper_3_Open")
-		(at 172.72 81.28 180)
+		(at 172.72 81.28 0)
+		(mirror x)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -1709,7 +1710,7 @@
 			(uuid "ed64287d-3d6b-4945-8839-75b687cb3675")
 		)
 		(instances
-			(project ""
+			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/0fe54122-c4a5-4f9b-87ef-fac6c870fec0"
 					(reference "JP3")
 					(unit 1)

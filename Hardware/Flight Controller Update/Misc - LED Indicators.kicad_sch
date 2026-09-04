@@ -918,7 +918,7 @@
 	(text_box "DESIGN NOTE:\nWe aim for a luminosity of 1000 mcd.\n\nLED_DBG (GREEN) Vf = X V\n1000 mcd @ # mA\nR = (5V - #V)/× mA =  Ohm\nP = (5V - #V)× mA =  mW\n\nLED_DBG (GREEN) Vf = X V\n1000 mcd @ # mA\nR = (5V - #V)/× mA =  Ohm\nP = (5V - #V)× mA =  mW\n"
 		(exclude_from_sim no)
 		(at 106.68 53.34 0)
-		(size 33.02 31.75)
+		(size 33.02 27.94)
 		(margins 1.3525 1.3525 1.3525 1.3525)
 		(stroke
 			(width 0.8)
@@ -930,8 +930,9 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
+				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
@@ -963,8 +964,8 @@
 	)
 	(text_box "DESIGN NOTE:\nSTM32H743 Table 12. Current characteristics\nΣI_{VDD} = 620mA\nI_{IO} = 20mA\n"
 		(exclude_from_sim no)
-		(at 76.2 121.92 0)
-		(size 41.91 11.43)
+		(at 76.2 123.19 0)
+		(size 39.37 11.43)
 		(margins 2 2 2 2)
 		(stroke
 			(width 0.762)
@@ -976,8 +977,9 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
+				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
@@ -1021,16 +1023,16 @@
 		(uuid "27c0d96e-38b3-434f-9fdd-cf5db50afe8a")
 	)
 	(junction
-		(at 204.47 66.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5ec64926-33c9-4ed3-ad53-e1e2aa6d697c")
-	)
-	(junction
 		(at 181.61 107.95)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "613eb3b0-fc04-4db9-86c3-a41992cf7048")
+	)
+	(junction
+		(at 204.47 67.31)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "634c7e62-df7b-4a98-811e-cedd42cdc328")
 	)
 	(junction
 		(at 125.73 96.52)
@@ -1188,7 +1190,7 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 66.04) (xy 204.47 74.93)
+			(xy 204.47 58.42) (xy 204.47 67.31)
 		)
 		(stroke
 			(width 0)
@@ -1205,6 +1207,16 @@
 			(type default)
 		)
 		(uuid "7aefe83d-d213-4d1c-9926-05fdce47767a")
+	)
+	(wire
+		(pts
+			(xy 204.47 67.31) (xy 204.47 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7e686c96-d74a-4582-a474-032dfb29b765")
 	)
 	(wire
 		(pts
@@ -1288,7 +1300,7 @@
 	)
 	(wire
 		(pts
-			(xy 148.59 66.04) (xy 148.59 74.93)
+			(xy 148.59 67.31) (xy 148.59 74.93)
 		)
 		(stroke
 			(width 0)
@@ -1318,7 +1330,7 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 66.04) (xy 148.59 66.04)
+			(xy 204.47 67.31) (xy 148.59 67.31)
 		)
 		(stroke
 			(width 0)
@@ -1365,16 +1377,6 @@
 			(type default)
 		)
 		(uuid "f5d5d94e-05f1-455e-80fc-667218095b1c")
-	)
-	(wire
-		(pts
-			(xy 204.47 58.42) (xy 204.47 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f69e5e95-487e-42d1-be24-835e017d2cf0")
 	)
 	(wire
 		(pts

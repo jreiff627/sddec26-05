@@ -4058,7 +4058,7 @@
 	)
 	(rectangle
 		(start 13.97 198.12)
-		(end 86.36 227.965)
+		(end 86.36 228.6)
 		(stroke
 			(width 1)
 			(type default)
@@ -4227,7 +4227,7 @@
 	)
 	(rectangle
 		(start 88.9 198.12)
-		(end 161.29 227.965)
+		(end 161.29 228.6)
 		(stroke
 			(width 1)
 			(type default)
@@ -4462,6 +4462,30 @@
 		)
 		(uuid "29e75b9e-f017-4855-8b51-b690e4c44766")
 	)
+	(text_box "DEBUG NOTE:\nNot Boot Mode"
+		(exclude_from_sim no)
+		(at 232.41 212.09 0)
+		(size 16.51 6.35)
+		(margins 1.3525 1.3525 1.3525 1.3525)
+		(stroke
+			(width 0.8)
+			(type solid)
+			(color 200 200 200 1)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(face "Times New Roman")
+				(size 1.27 1.27)
+				(bold yes)
+				(color 0 0 0 1)
+			)
+			(justify left top)
+		)
+		(uuid "2ab09334-3099-4a4b-92c4-6b2afa9dc617")
+	)
 	(text_box "Microcontroller I/O Domain"
 		(exclude_from_sim no)
 		(at 163.83 186.69 0)
@@ -4512,8 +4536,8 @@
 	)
 	(text_box "DESIGN NOTE:\nDigital Rise Times: Rp = 4.7k ; Cb ≈ 20pF\ntr ≈ 0.8473 × Rp × Cb ≈ 80ns\n"
 		(exclude_from_sim no)
-		(at 53.34 166.37 0)
-		(size 31.75 7.62)
+		(at 48.26 166.37 0)
+		(size 36.83 8.89)
 		(margins 2 2 2 2)
 		(stroke
 			(width 0.762)
@@ -4525,14 +4549,38 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.016 1.016)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
 		)
 		(uuid "4f1cd21f-c5de-4f39-bdb0-e70b33f373ee")
+	)
+	(text_box "DEBUG NOTE:\nBoot Mode"
+		(exclude_from_sim no)
+		(at 232.41 200.66 0)
+		(size 16.51 6.35)
+		(margins 1.3525 1.3525 1.3525 1.3525)
+		(stroke
+			(width 0.8)
+			(type solid)
+			(color 200 200 200 1)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(face "Times New Roman")
+				(size 1.27 1.27)
+				(bold yes)
+				(color 0 0 0 1)
+			)
+			(justify left top)
+		)
+		(uuid "4f5a11e1-61f5-4af8-94c6-a547e5d4cbea")
 	)
 	(text_box "DSHOT - ESC 1"
 		(exclude_from_sim no)
@@ -4681,7 +4729,7 @@
 	(text_box "DESIGN NOTE:\nDigital Rise Times: Rp = 4.7k ; Cb ≈ 20pF\ntr ≈ 0.8473 × Rp × Cb ≈ 80ns\n"
 		(exclude_from_sim no)
 		(at 269.24 99.06 0)
-		(size 31.75 7.62)
+		(size 36.83 8.89)
 		(margins 2 2 2 2)
 		(stroke
 			(width 0.762)
@@ -4693,8 +4741,8 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.016 1.016)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
@@ -4728,8 +4776,8 @@
 	)
 	(text_box "DESIGN NOTE:\nUSB 2.0 Spec (Section 7.1.2 Data Signal Rise and Fall, Figure 7-9.)\n4ns < t_{r} / t_{f} max < 20ns."
 		(exclude_from_sim no)
-		(at 135.89 68.58 0)
-		(size 24.13 8.89)
+		(at 130.81 68.58 0)
+		(size 29.21 11.43)
 		(margins 2 2 2 2)
 		(stroke
 			(width 0.762)
@@ -4741,8 +4789,8 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 0.889 0.889)
+				(face "Times New Roman")
+				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
 			)
@@ -4752,7 +4800,7 @@
 	)
 	(text_box "[${#}] ${SHEETNAME}"
 		(exclude_from_sim no)
-		(at 11.43 13.97 0)
+		(at 11.43 17.78 0)
 		(size 396.24 12.7)
 		(margins 4.4999 4.4999 4.4999 4.4999)
 		(stroke
@@ -4799,7 +4847,7 @@
 	)
 	(text_box "DESIGN NOTE:\nSTM32H743 Figure 22. Recommended NRST pin protection\nInternal Pull Up Resistor"
 		(exclude_from_sim no)
-		(at 269.24 205.74 0)
+		(at 270.51 205.74 0)
 		(size 26.67 12.7)
 		(margins 1.3525 1.3525 1.3525 1.3525)
 		(stroke
@@ -4812,8 +4860,9 @@
 		)
 		(effects
 			(font
-				(face "Arial")
-				(size 1.143 1.143)
+				(face "Times New Roman")
+				(size 1.27 1.27)
+				(bold yes)
 				(color 0 0 0 1)
 			)
 			(justify left top)
@@ -4822,8 +4871,8 @@
 	)
 	(text_box "DESIGN NOTE:\nSTM32H743 Table 53. Output timing characteristics (HSLV OFF)\nDigital Rise and Fall Times (SWD,UART,DSHOT,SPI)\nHSLV (High Speed, Low Voltage) is OFF;\nLow Speed(00)\n10ns < t_{r} / t_{f} max < 16.6ns.\n"
 		(exclude_from_sim no)
-		(at 184.15 36.83 0)
-		(size 62.23 15.24)
+		(at 186.69 36.83 0)
+		(size 54.61 15.24)
 		(margins 2 2 2 2)
 		(stroke
 			(width 0.762)
@@ -4835,7 +4884,7 @@
 		)
 		(effects
 			(font
-				(face "Arial")
+				(face "Times New Roman")
 				(size 1.27 1.27)
 				(bold yes)
 				(color 0 0 0 1)
@@ -5167,7 +5216,7 @@
 		(uuid "0d5f9bee-7fbc-4484-bbe9-cc6127aa93a2")
 	)
 	(bus_entry
-		(at 121.92 87.63)
+		(at 121.92 88.9)
 		(size -2.54 -2.54)
 		(stroke
 			(width 0)
@@ -5185,7 +5234,7 @@
 		(uuid "178da46f-120f-4f6e-9209-9c38f75f8e23")
 	)
 	(bus_entry
-		(at 121.92 82.55)
+		(at 121.92 83.82)
 		(size -2.54 -2.54)
 		(stroke
 			(width 0)
@@ -5491,7 +5540,7 @@
 		(uuid "dae35eb3-8a9c-485d-9b08-d23e0ac6be4a")
 	)
 	(bus_entry
-		(at 121.92 85.09)
+		(at 121.92 86.36)
 		(size -2.54 -2.54)
 		(stroke
 			(width 0)
@@ -5642,7 +5691,7 @@
 	)
 	(bus
 		(pts
-			(xy 119.38 82.55) (xy 119.38 85.09)
+			(xy 119.38 83.82) (xy 119.38 86.36)
 		)
 		(stroke
 			(width 0)
@@ -5753,7 +5802,7 @@
 	)
 	(bus
 		(pts
-			(xy 119.38 78.74) (xy 119.38 80.01)
+			(xy 119.38 80.01) (xy 119.38 81.28)
 		)
 		(stroke
 			(width 0)
@@ -6397,7 +6446,7 @@
 	)
 	(bus
 		(pts
-			(xy 119.38 85.09) (xy 119.38 86.36)
+			(xy 119.38 86.36) (xy 119.38 87.63)
 		)
 		(stroke
 			(width 0)
@@ -6592,7 +6641,7 @@
 	)
 	(bus
 		(pts
-			(xy 119.38 80.01) (xy 119.38 82.55)
+			(xy 119.38 81.28) (xy 119.38 83.82)
 		)
 		(stroke
 			(width 0)
@@ -7029,7 +7078,7 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 82.55) (xy 121.92 82.55)
+			(xy 143.51 83.82) (xy 121.92 83.82)
 		)
 		(stroke
 			(width 0)
@@ -7316,7 +7365,7 @@
 	)
 	(bus
 		(pts
-			(xy 116.84 76.2) (xy 105.41 76.2)
+			(xy 116.84 77.47) (xy 105.41 77.47)
 		)
 		(stroke
 			(width 0)
@@ -7366,7 +7415,7 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 85.09) (xy 121.92 85.09)
+			(xy 143.51 86.36) (xy 121.92 86.36)
 		)
 		(stroke
 			(width 0)
@@ -7810,7 +7859,7 @@
 	)
 	(bus
 		(pts
-			(xy 119.38 78.74) (xy 116.84 76.2)
+			(xy 119.38 80.01) (xy 116.84 77.47)
 		)
 		(stroke
 			(width 0)
@@ -7880,7 +7929,7 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 87.63) (xy 121.92 87.63)
+			(xy 143.51 88.9) (xy 121.92 88.9)
 		)
 		(stroke
 			(width 0)
@@ -8292,7 +8341,7 @@
 		(uuid "3432deb7-4210-49bd-9b7d-89fb0f96b86a")
 	)
 	(label "USB_D+"
-		(at 143.51 82.55 180)
+		(at 143.51 83.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8462,7 +8511,7 @@
 		(uuid "5396ca29-324d-4fc8-9c74-2451136456d0")
 	)
 	(label "VBUS_SENSING"
-		(at 143.51 87.63 180)
+		(at 143.51 88.9 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -9103,7 +9152,7 @@
 		(uuid "c22ebd95-5b1e-4227-899d-a22743ef5295")
 	)
 	(label "USB_D-"
-		(at 143.51 85.09 180)
+		(at 143.51 86.36 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -9427,7 +9476,7 @@
 	)
 	(hierarchical_label "{USB-C}"
 		(shape bidirectional)
-		(at 105.41 76.2 180)
+		(at 105.41 77.47 180)
 		(effects
 			(font
 				(size 1.27 1.27)
