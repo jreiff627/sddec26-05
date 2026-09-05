@@ -2,7 +2,8 @@
 CAD.formats=
 CAD.pinconfig=
 CAD.provider=
-COMP2.IPParameters=TriggerMode
+COMP2.Hysteresis=COMP_HYSTERESIS_MEDIUM
+COMP2.IPParameters=TriggerMode,Hysteresis
 COMP2.TriggerMode=COMP_TRIGGERMODE_IT_RISING
 Dma.Request0=TIM3_CH1
 Dma.RequestsNb=1

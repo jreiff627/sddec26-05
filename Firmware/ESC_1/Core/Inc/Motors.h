@@ -22,10 +22,10 @@
 #define ALIGN_HOLD_MS           300u //200U
 
 #define OPEN_LOOP_START_US      5000u //2000u //8000U
-#define OPEN_LOOP_MIN_US        700u //400u //1500U
+#define OPEN_LOOP_MIN_US        400u //700u //400u //1500U
 #define OPEN_LOOP_RAMP_US       10u //20u //50U
 #define STALL_TIMEOUT_MULT      20u //8u //10U
-#define BEMF_BLANK_US           60u
+#define BEMF_BLANK_US           30u//60u
 
 
 
@@ -91,6 +91,7 @@ extern volatile uint32_t start_count;
 extern const s_CommutationStep COMMUTATION_TABLE[6];
 extern volatile e_Tim14Purpose g_tim14_purpose;
 extern volatile uint32_t g_tim16_overflow;
+extern volatile uint32_t g_stall_step;
 
 //prototypes///////////////
 static inline void Motors_phase_A_set(e_PhaseMode mode, uint16_t duty);

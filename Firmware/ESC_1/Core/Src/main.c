@@ -64,6 +64,8 @@
 /* USER CODE BEGIN PV */
 volatile uint16_t DShotRxBuf[DSHOT_RX_LEN] = {0u};
 uint8_t DSohotFrameReady = e_FALSE;
+uint8_t level = 0u;
+uint16_t comp_en = 0u;
 
 unsigned short flags = 0;
 
@@ -125,6 +127,7 @@ int main(void)
   Motors_comparator2_init();
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
   HAL_TIM_Base_Start_IT(&htim2);
+  TIM14->DIER |= TIM_DIER_UIE;
   TIM14->SR = 0U;
 
   NVIC_SetPriority(TIM14_IRQn, 0);
@@ -168,7 +171,12 @@ int main(void)
   NVIC_EnableIRQ(TIM16_IRQn);
 
   //test throttle
-  g_throttle = 150u;
+  g_throttle = 100u;
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
+  HAL_Delay(100);
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+
 
   //start all the PWM channels
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
@@ -182,7 +190,7 @@ int main(void)
   {
       // power-on / brownout / power-down reset
       for (int i = 0; i < 5; i++) {
-          HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+          //HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
           HAL_Delay(1000);
       }
   }
@@ -190,7 +198,7 @@ int main(void)
   {
       // NRST pin reset
       for (int i = 0; i < 2; i++) {
-          HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+          //HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
           HAL_Delay(1000);
       }
   }
@@ -198,7 +206,7 @@ int main(void)
   {
       // watchdog reset
       for (int i = 0; i < 8; i++) {
-          HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
+          //HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
           HAL_Delay(1000);
       }
   }
@@ -293,7 +301,7 @@ void Main_ESCUpdate()
 	    //motors are in idle
 		case(e_MotorIDLE):
 		{
-			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+
 			//everything should be turned off
 			Motors_comparator2_disarm();
 			TIM1->CCR1 = 0u;
@@ -343,7 +351,8 @@ void Main_ESCUpdate()
 		//motor need to ramp in open loop until fast enough for BEMF
 		case(e_MotorOPENLOOP):
 		{
-			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+			level = (COMP2->CSR >> 30) & 1u;
+			//HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
 			//if the throttle is a special command kick back to idle
 			if(g_throttle < 48u)
 			{
@@ -353,6 +362,7 @@ void Main_ESCUpdate()
 
 			//setup high enough throttle to get the motor going
 			uint16_t ol_duty = (g_pwm_duty < ALIGN_DUTY) ? ALIGN_DUTY : g_pwm_duty;
+			comp_en = COMP2->CSR & COMP_CSR_EN;
 
 			uint32_t elapsed = now_us - ol_last_comm_us;
 			if(elapsed >= ol_step_period)
@@ -417,9 +427,9 @@ void Main_ESCUpdate()
 					break;
 				}
 
-				/* Stall detection — if no ZC for too long, re-align */
+				// Stall detection — if no ZC for too long, re-align
 				uint32_t time_since_zc = now_us - g_last_zc_us;
-				uint32_t stall_limit   = g_comm_delay_us * STALL_TIMEOUT_MULT;
+				long long stall_limit   = g_comm_delay_us * STALL_TIMEOUT_MULT;
 
 				if((stall_limit > 0u) && (time_since_zc > stall_limit))
 				{
@@ -427,6 +437,7 @@ void Main_ESCUpdate()
 					TIM1->CCR1 = 0u;
 					TIM1->CCR2 = 0u;
 					TIM1->CCR3 = 0u;
+					g_stall_step = g_step;
 					g_step         = 0u;
 					align_start_ms = now_ms;
 					ol_step_period = OPEN_LOOP_START_US;

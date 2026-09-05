@@ -29,6 +29,7 @@ volatile uint32_t tim14_count = 0;
 volatile uint32_t start_count = 0;
 volatile e_Tim14Purpose g_tim14_purpose = e_TIM14_COMMUTATE;
 volatile uint32_t g_tim16_overflow = 0;
+volatile uint32_t g_stall_step = 0;
 
 //This commutation table defines the 6 steps that are gone through for motor control
 //One phase is high, another low, and the third is floating
@@ -285,11 +286,34 @@ void Motors_comparator2_set_phase(uint8_t step)
 {
 	const s_CommutationStep *s = &COMMUTATION_TABLE[step];
 
+
+//	COMP2->CSR &= ~COMP_CSR_EN;
+//	COMP2->CSR &= ~COMP_CSR_INMSEL_Msk;          // polarity left alone (stays non-inverted)
+//	COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos) | COMP_CSR_EN;
+
+
 	COMP2->CSR &= ~COMP_CSR_EN;
-	COMP2->CSR &= ~(COMP_CSR_INMSEL_Msk | COMP_CSR_POLARITY);
-	COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos)
-			   | (s->ZeroCrossingRising ? COMP_CSR_POLARITY : 0U)
-			   | COMP_CSR_EN;
+	COMP2->CSR &= ~COMP_CSR_INMSEL_Msk;
+	COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos) | COMP_CSR_EN;
+
+	if(s->ZeroCrossingRising)
+	{
+		EXTI->RTSR1 |= (1UL << 18);
+		EXTI->FTSR1 &= ~(1UL << 18);
+	}
+	else
+	{
+		EXTI->FTSR1 |= (1UL << 18);
+		EXTI->RTSR1 &= ~(1UL << 18);
+	}
+
+
+
+//	COMP2->CSR &= ~COMP_CSR_EN;
+//	COMP2->CSR &= ~(COMP_CSR_INMSEL_Msk | COMP_CSR_POLARITY);
+//	COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos)
+//			   | (s->ZeroCrossingRising ? COMP_CSR_POLARITY : 0U)
+//			   | COMP_CSR_EN;
 
 //	uint32_t t = micros();
 //	while ((micros() - t) < 200U) { __NOP(); }

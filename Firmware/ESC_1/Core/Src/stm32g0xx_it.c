@@ -182,7 +182,7 @@ void ADC1_COMP_IRQHandler(void)
 		uint8_t edge_is_rising = rpr ? 1U : 0U;
 
 		    /* Only process if this is the correct crossing direction for this step */
-		    if (edge_is_rising != s->ZeroCrossingRising) return;
+		    //if (edge_is_rising == s->ZeroCrossingRising) return; //!=
 
 		Motors_comparator2_disarm();
 
