@@ -103,28 +103,6 @@
 		(layer "F.SilkS")
 		(uuid "ee296163-e1e5-41db-804f-32a4ed807b2e")
 	)
-	(fp_circle
-		(center 4.75 2.625)
-		(end 5.131 2.625)
-		(stroke
-			(width 0.508)
-			(type solid)
-		)
-		(fill no)
-		(layer "F.SilkS")
-		(uuid "1f0b8934-50be-4b3a-8388-a4f7604f1e03")
-	)
-	(fp_circle
-		(center 4.75 2.625)
-		(end 5.131 2.625)
-		(stroke
-			(width 0.508)
-			(type solid)
-		)
-		(fill no)
-		(layer "B.SilkS")
-		(uuid "ad1503ea-80a2-49a8-a5ca-2bb60ac2d026")
-	)
 	(fp_line
 		(start -4.0065 -2.7305)
 		(end -4.0065 3.1272)
@@ -205,17 +183,6 @@
 		(layer "F.Fab")
 		(uuid "73844293-1f4b-4594-900b-be9a32be6bae")
 	)
-	(fp_circle
-		(center 4.75 2.625)
-		(end 5.131 2.625)
-		(stroke
-			(width 0.508)
-			(type solid)
-		)
-		(fill no)
-		(layer "F.Fab")
-		(uuid "935e89da-1528-4321-acc5-27ff4dd9fd0d")
-	)
 	(fp_text user "${REFERENCE}"
 		(at 0.16 4.72 0)
 		(unlocked yes)
@@ -265,4 +232,15 @@
 		(uuid "2c42ce04-7fda-49cc-b0d2-32596ec79321")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/3d_models/SM04B-SRSS-TB.STEP"
+		(offset
+			(xyz 0 -1.5 -0.25)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 -0 180)
+		)
+	)
 )
