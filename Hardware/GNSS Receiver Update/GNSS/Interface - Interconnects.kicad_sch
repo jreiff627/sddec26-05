@@ -560,113 +560,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector:TestPoint"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0.762)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "TP"
-				(at 0 6.858 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "TestPoint"
-				(at 0 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 5.08 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 5.08 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "test point"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "test point tp"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "Pin* Test*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "TestPoint_0_1"
-				(circle
-					(center 0 3.302)
-					(radius 0.762)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "TestPoint_1_1"
-				(pin passive line
-					(at 0 0 90)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:C_Small"
 			(pin_numbers
 				(hide yes)
@@ -1219,19 +1112,6 @@
 		)
 	)
 	(rectangle
-		(start 54.61 106.68)
-		(end 147.32 138.43)
-		(stroke
-			(width 1)
-			(type default)
-			(color 200 200 200 1)
-		)
-		(fill
-			(type none)
-		)
-		(uuid 25b7a105-9136-4dfb-8559-55ae6e8cd9bb)
-	)
-	(rectangle
 		(start 149.86 44.45)
 		(end 269.875 104.14)
 		(stroke
@@ -1271,8 +1151,8 @@
 		(uuid ab395911-8f92-4d31-9acc-8f9c3b5fa84b)
 	)
 	(rectangle
-		(start 149.86 106.68)
-		(end 242.57 138.43)
+		(start 104.14 106.68)
+		(end 196.85 138.43)
 		(stroke
 			(width 1)
 			(type default)
@@ -1351,30 +1231,6 @@
 	)
 	(text_box "GNSS Interface"
 		(exclude_from_sim no)
-		(at 55.88 110.49 0)
-		(size 43.18 6.985)
-		(margins 1.9049 1.9049 1.9049 1.9049)
-		(stroke
-			(width -0.0001)
-			(type solid)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Times New Roman")
-				(size 2.54 2.54)
-				(thickness 0.508)
-				(bold yes)
-				(color 0 0 0 1)
-			)
-			(justify bottom)
-		)
-		(uuid "7fab5337-79b5-4c50-98b1-616b1f0b4dde")
-	)
-	(text_box "GNSS Interface"
-		(exclude_from_sim no)
 		(at 27.94 95.885 0)
 		(size 118.745 7.62)
 		(margins 1.9049 1.9049 1.9049 1.9049)
@@ -1396,30 +1252,6 @@
 			(justify bottom)
 		)
 		(uuid "9d8858ea-53f0-45f8-a6ab-05a6f968cb72")
-	)
-	(text_box "Magnetometer Interface"
-		(exclude_from_sim no)
-		(at 99.06 110.49 0)
-		(size 48.26 6.985)
-		(margins 1.9049 1.9049 1.9049 1.9049)
-		(stroke
-			(width -0.0001)
-			(type solid)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Times New Roman")
-				(size 2.54 2.54)
-				(thickness 0.508)
-				(bold yes)
-				(color 0 0 0 1)
-			)
-			(justify bottom)
-		)
-		(uuid "a706059d-c683-40c7-be40-33d923b9f43f")
 	)
 	(text_box "[${#}] ${SHEETNAME}"
 		(exclude_from_sim no)
@@ -1446,7 +1278,7 @@
 	)
 	(text_box "Mounting Holes"
 		(exclude_from_sim no)
-		(at 151.13 129.54 0)
+		(at 105.41 129.54 0)
 		(size 91.44 7.62)
 		(margins 1.9049 1.9049 1.9049 1.9049)
 		(stroke
@@ -1492,35 +1324,17 @@
 		)
 		(uuid "be943400-2eb3-48db-a0b2-b30ff689e4b0")
 	)
-	(text_box "Test Points"
-		(exclude_from_sim no)
-		(at 55.88 129.54 0)
-		(size 90.17 7.62)
-		(margins 1.9049 1.9049 1.9049 1.9049)
-		(stroke
-			(width -0.0001)
-			(type solid)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Times New Roman")
-				(size 2.54 2.54)
-				(thickness 0.508)
-				(bold yes)
-				(color 162 22 34 1)
-			)
-			(justify bottom)
-		)
-		(uuid "d187c9b3-51a0-4c34-86e5-f9e678e0b6fc")
-	)
 	(junction
 		(at 62.23 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "01d8bf3d-f43d-491c-8415-9cef35c81812")
+	)
+	(junction
+		(at 72.39 64.77)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0625491c-f597-4818-ac3c-747ee506bac3")
 	)
 	(junction
 		(at 207.01 86.36)
@@ -1571,12 +1385,6 @@
 		(uuid "46f9d5f7-8ce7-4425-a996-1897fd574b3f")
 	)
 	(junction
-		(at 72.39 55.88)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "597b4d2e-e575-4cec-bf30-53268e2a71e9")
-	)
-	(junction
 		(at 218.44 72.39)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1587,12 +1395,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7c2fc4dd-9543-4767-90d6-fcb7bd65c969")
-	)
-	(junction
-		(at 66.04 55.88)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "989a8017-cf1a-4a82-97f8-52a01c8549fe")
 	)
 	(junction
 		(at 83.82 83.82)
@@ -1617,6 +1419,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b78d9812-82f1-4628-af84-c0e382f571cd")
+	)
+	(junction
+		(at 66.04 64.77)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "df2765e4-36b0-490e-921e-72710f30a76e")
 	)
 	(junction
 		(at 207.01 69.85)
@@ -1769,6 +1577,16 @@
 	)
 	(wire
 		(pts
+			(xy 72.39 64.77) (xy 72.39 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "24daafba-1375-4585-87da-dbcba5d9ec54")
+	)
+	(wire
+		(pts
 			(xy 57.15 57.15) (xy 52.07 57.15)
 		)
 		(stroke
@@ -1809,17 +1627,7 @@
 	)
 	(wire
 		(pts
-			(xy 114.3 121.92) (xy 125.73 121.92)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3be7bf70-2f5d-4ba7-9a8c-77af9253cec8")
-	)
-	(wire
-		(pts
-			(xy 66.04 55.88) (xy 72.39 55.88)
+			(xy 66.04 64.77) (xy 72.39 64.77)
 		)
 		(stroke
 			(width 0)
@@ -1909,26 +1717,6 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 63.5) (xy 78.74 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "521cdc03-7dce-4629-b6f7-4fcac0c65099")
-	)
-	(wire
-		(pts
-			(xy 71.12 124.46) (xy 82.55 124.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "52ed11b3-c221-4188-a65c-0769fed3ea84")
-	)
-	(wire
-		(pts
 			(xy 207.01 86.36) (xy 218.44 86.36)
 		)
 		(stroke
@@ -1936,16 +1724,6 @@
 			(type default)
 		)
 		(uuid "593ee05b-b65d-43a2-99cd-815e147b919c")
-	)
-	(wire
-		(pts
-			(xy 72.39 55.88) (xy 72.39 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5a291456-b150-47a9-bffb-544246a31f4b")
 	)
 	(wire
 		(pts
@@ -1986,16 +1764,6 @@
 			(type default)
 		)
 		(uuid "5f1f1d3b-8795-4477-ab77-9ca23f5a85d8")
-	)
-	(wire
-		(pts
-			(xy 66.04 53.34) (xy 66.04 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6a24d380-34fc-490e-9b20-223bdb5bbdd7")
 	)
 	(wire
 		(pts
@@ -2149,7 +1917,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 55.88) (xy 66.04 64.77)
+			(xy 66.04 54.61) (xy 66.04 64.77)
 		)
 		(stroke
 			(width 0)
@@ -2196,16 +1964,6 @@
 			(type default)
 		)
 		(uuid "b72dad1d-ab5c-4716-b928-0119c9c2672e")
-	)
-	(wire
-		(pts
-			(xy 78.74 55.88) (xy 78.74 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b73d8155-c3b7-4f79-a833-b11ee1c75c6f")
 	)
 	(bus
 		(pts
@@ -2289,16 +2047,6 @@
 	)
 	(wire
 		(pts
-			(xy 71.12 121.92) (xy 82.55 121.92)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d74bf632-d20f-4727-beb8-84b195f13b1a")
-	)
-	(wire
-		(pts
 			(xy 95.25 80.01) (xy 95.25 83.82)
 		)
 		(stroke
@@ -2376,26 +2124,6 @@
 			(type default)
 		)
 		(uuid "f24441c2-d527-4899-84e3-7960a462e79e")
-	)
-	(wire
-		(pts
-			(xy 114.3 124.46) (xy 125.73 124.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f2837f30-64dc-4731-9979-1c9f6fe171d2")
-	)
-	(wire
-		(pts
-			(xy 72.39 55.88) (xy 78.74 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f9b60cf8-1384-4c5e-8f30-fea7bc67c64b")
 	)
 	(wire
 		(pts
@@ -6629,36 +6357,6 @@
 			"fTqEx/dEXX7sIEkOOuigg353+v+77G6nlG9a5QAAAABJRU5ErkJggg=="
 		)
 	)
-	(label "GNSS_UART_TX"
-		(at 71.12 121.92 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0d903948-1325-4a03-8e51-33999d234792")
-	)
-	(label "MAG_I2C_SDA"
-		(at 114.3 124.46 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0fe8da0c-cd14-4758-a649-e902cb41dab8")
-	)
-	(label "MAG_I2C_SCL"
-		(at 114.3 121.92 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3ad50afa-dd71-4e33-86fb-9c37478509b4")
-	)
 	(label "MAG_I2C_SDA"
 		(at 232.41 69.85 0)
 		(effects
@@ -6668,16 +6366,6 @@
 			(justify left bottom)
 		)
 		(uuid "41139d3e-2c10-44bf-aad9-f10626abe269")
-	)
-	(label "GNSS_UART_RX"
-		(at 71.12 124.46 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "71c16550-5cba-4298-9ba5-9ffec677f2ae")
 	)
 	(label "MAG_I2C_SCL"
 		(at 232.41 72.39 0)
@@ -6735,7 +6423,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3VA")
-		(at 66.04 53.34 0)
+		(at 66.04 54.61 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6744,7 +6432,7 @@
 		(fields_autoplaced yes)
 		(uuid "057b8e39-6e1a-4a10-86ca-a51de9bcf20c")
 		(property "Reference" "#PWR01"
-			(at 66.04 57.15 0)
+			(at 66.04 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6753,7 +6441,7 @@
 			)
 		)
 		(property "Value" "+A3V3"
-			(at 66.04 48.26 0)
+			(at 66.04 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6761,7 +6449,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 53.34 0)
+			(at 66.04 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6770,7 +6458,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 53.34 0)
+			(at 66.04 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6779,7 +6467,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
-			(at 66.04 53.34 0)
+			(at 66.04 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6794,140 +6482,6 @@
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
 					(reference "#PWR01")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 125.73 121.92 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "0af0f42e-d6b4-45f9-88a0-649499520d5f")
-		(property "Reference" "TP2"
-			(at 130.81 121.92 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 134.62 121.92 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "0_Testpoints:TestPoint_Pad_D0.4mm_Front"
-			(at 125.73 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 125.73 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "test point"
-			(at 125.73 121.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "dc94e65e-ee74-4db6-95ea-a803ab281dd3")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "TP2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 125.73 124.46 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "11f4cfbc-8070-4d8f-9b1e-a03918f152b7")
-		(property "Reference" "TP3"
-			(at 130.81 124.46 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 134.62 124.46 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "0_Testpoints:TestPoint_Pad_D0.4mm_Front"
-			(at 125.73 129.54 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 125.73 129.54 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "test point"
-			(at 125.73 124.46 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "27602da9-0a63-4ea3-abec-041a7ae7b959")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "TP3")
 					(unit 1)
 				)
 			)
@@ -7009,7 +6563,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "15459b10-8d8f-48a9-84df-2ceed186a965")
-		(property "Reference" "#PWR05"
+		(property "Reference" "#PWR04"
 			(at 57.15 91.44 0)
 			(effects
 				(font
@@ -7059,7 +6613,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR05")
+					(reference "#PWR04")
 					(unit 1)
 				)
 			)
@@ -7250,7 +6804,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 72.39 55.88 0)
+		(at 72.39 64.77 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7259,7 +6813,7 @@
 		(fields_autoplaced yes)
 		(uuid "369efd01-8304-4ab4-b462-97a572563589")
 		(property "Reference" "#FLG01"
-			(at 72.39 53.975 0)
+			(at 72.39 62.865 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7268,7 +6822,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 72.39 50.8 0)
+			(at 72.39 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7277,7 +6831,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 72.39 55.88 0)
+			(at 72.39 64.77 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7286,7 +6840,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 72.39 55.88 0)
+			(at 72.39 64.77 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7295,7 +6849,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 72.39 55.88 0)
+			(at 72.39 64.77 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7317,7 +6871,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 170.18 121.92 0)
+		(at 124.46 121.92 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -7326,7 +6880,7 @@
 		(fields_autoplaced yes)
 		(uuid "3c30174f-0fa4-441d-9952-613d0d3ee8a6")
 		(property "Reference" "H1"
-			(at 172.72 120.65 0)
+			(at 127 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7335,7 +6889,7 @@
 			)
 		)
 		(property "Value" "M3"
-			(at 172.72 123.19 0)
+			(at 127 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7344,7 +6898,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO7380_Pad_TopBottom"
-			(at 170.18 121.92 0)
+			(at 124.46 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7353,7 +6907,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 170.18 121.92 0)
+			(at 124.46 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7362,7 +6916,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 170.18 121.92 0)
+			(at 124.46 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7380,75 +6934,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 82.55 124.46 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "43651225-f3b9-4209-a7e6-eaf498424b3a")
-		(property "Reference" "TP7"
-			(at 87.63 124.46 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 91.44 124.46 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "0_Testpoints:TestPoint_Pad_D0.4mm_Front"
-			(at 82.55 129.54 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 82.55 129.54 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "test point"
-			(at 82.55 124.46 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "b3210375-4d53-46f3-93ea-f0f9a5177a2e")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "TP7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 205.74 121.92 0)
+		(at 160.02 121.92 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -7457,7 +6944,7 @@
 		(fields_autoplaced yes)
 		(uuid "4ae9082d-1d2b-46d8-b157-ab713291fd44")
 		(property "Reference" "H3"
-			(at 208.28 120.65 0)
+			(at 162.56 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7466,7 +6953,7 @@
 			)
 		)
 		(property "Value" "M3"
-			(at 208.28 123.19 0)
+			(at 162.56 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7475,7 +6962,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO7380_Pad_TopBottom"
-			(at 205.74 121.92 0)
+			(at 160.02 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7484,7 +6971,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 205.74 121.92 0)
+			(at 160.02 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7493,7 +6980,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 205.74 121.92 0)
+			(at 160.02 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7751,7 +7238,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "6baf2da0-ec92-4fef-b9eb-ea169ee1df73")
-		(property "Reference" "J1"
+		(property "Reference" "J2"
 			(at 173.99 60.706 0)
 			(effects
 				(font
@@ -7862,7 +7349,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "J1")
+					(reference "J2")
 					(unit 1)
 				)
 			)
@@ -7877,7 +7364,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "73187896-b67e-47e0-b7b5-bcae6a323de0")
-		(property "Reference" "J3"
+		(property "Reference" "J1"
 			(at 51.054 58.42 0)
 			(effects
 				(font
@@ -7988,7 +7475,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "J3")
+					(reference "J1")
 					(unit 1)
 				)
 			)
@@ -8004,7 +7491,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "748f0e63-60bc-4d46-a857-1c48e2da4351")
-		(property "Reference" "#PWR06"
+		(property "Reference" "#PWR05"
 			(at 180.34 93.98 0)
 			(effects
 				(font
@@ -8054,122 +7541,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR06")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C_Small")
-		(at 78.74 59.69 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "7830bc81-589c-4c4e-a685-e4375d89ef62")
-		(property "Reference" "C1"
-			(at 81.28 58.4263 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100nF X7R 25V"
-			(at 81.28 60.9663 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 78.74 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 78.74 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 78.74 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 78.74 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 78.74 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 78.74 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 78.74 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" ""
-			(at 78.74 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "73c892bf-77a2-4044-8125-47e6eaa0bc37")
-		)
-		(pin "2"
-			(uuid "f488072c-0b40-4bc7-8101-c397c39d569d")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "C1")
+					(reference "#PWR05")
 					(unit 1)
 				)
 			)
@@ -8301,7 +7673,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "845588df-d1bb-4d06-ba73-af35dc76e120")
-		(property "Reference" "#PWR04"
+		(property "Reference" "#PWR03"
 			(at 199.39 72.39 0)
 			(effects
 				(font
@@ -8351,7 +7723,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR04")
+					(reference "#PWR03")
 					(unit 1)
 				)
 			)
@@ -8367,7 +7739,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "8766dfb8-37ce-40f2-8edb-822d0f0018e6")
-		(property "Reference" "C2"
+		(property "Reference" "C1"
 			(at 201.93 60.9663 0)
 			(effects
 				(font
@@ -8457,7 +7829,7 @@
 		(instances
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "C2")
+					(reference "C1")
 					(unit 1)
 				)
 			)
@@ -8697,7 +8069,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 187.96 121.92 0)
+		(at 142.24 121.92 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -8706,7 +8078,7 @@
 		(fields_autoplaced yes)
 		(uuid "d522c66f-65ba-40ad-abf5-40d62543f350")
 		(property "Reference" "H2"
-			(at 190.5 120.65 0)
+			(at 144.78 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8715,7 +8087,7 @@
 			)
 		)
 		(property "Value" "M3"
-			(at 190.5 123.19 0)
+			(at 144.78 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8724,7 +8096,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO7380_Pad_TopBottom"
-			(at 187.96 121.92 0)
+			(at 142.24 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8733,7 +8105,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 187.96 121.92 0)
+			(at 142.24 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8742,7 +8114,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 187.96 121.92 0)
+			(at 142.24 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8760,75 +8132,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 82.55 121.92 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "dcf6a5fe-ac4e-40a2-9c01-1dec04d493a4")
-		(property "Reference" "TP6"
-			(at 87.63 121.92 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 91.44 121.92 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "0_Testpoints:TestPoint_Pad_D0.4mm_Front"
-			(at 82.55 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 82.55 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "test point"
-			(at 82.55 121.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "1405256e-e086-4f98-9a96-55bd07e4e498")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "TP6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 223.52 121.92 0)
+		(at 177.8 121.92 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -8837,7 +8142,7 @@
 		(fields_autoplaced yes)
 		(uuid "e16004ea-99c8-450c-af3d-f0fbaeba815d")
 		(property "Reference" "H4"
-			(at 226.06 120.65 0)
+			(at 180.34 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8846,7 +8151,7 @@
 			)
 		)
 		(property "Value" "M3"
-			(at 226.06 123.19 0)
+			(at 180.34 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8855,7 +8160,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO7380_Pad_TopBottom"
-			(at 223.52 121.92 0)
+			(at 177.8 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8864,7 +8169,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 223.52 121.92 0)
+			(at 177.8 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8873,7 +8178,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 223.52 121.92 0)
+			(at 177.8 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8885,72 +8190,6 @@
 			(project "GNSS"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
 					(reference "H4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 78.74 63.5 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "eb44b7c5-3329-42b3-9eeb-05b4d5995b6d")
-		(property "Reference" "#PWR03"
-			(at 78.74 69.85 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 78.74 68.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 78.74 63.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 78.74 63.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 78.74 63.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "da1888d4-20cf-4dd7-8f0a-e433e143dbf7")
-		)
-		(instances
-			(project "GNSS"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR03")
 					(unit 1)
 				)
 			)
