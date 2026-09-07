@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load &amp; Save Page</title>
+
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+
+    <link rel="stylesheet" href="../Styles/mainStyles.css">
+    <link rel="stylesheet" href="../Styles/loadAndSave.css">
+</head>
+
+<body>
+
+    <!-- Header section and Navigation bar -->
+    <div id="header">
+        <div id="nav-bar">
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="setupAndPort.html">Setup &amp; Ports</a>
+                <a href="loadAndSave.html" class="active">Load &amp; Save</a>
+                <a href="powerBattery.html">Power &amp; Battery</a>
+                <a href="motors.html">Motors</a>
+                <a href="receiver.html">Receiver</a>
+            </nav>
+        </div>
+        <h1>Load &amp; Save</h1>
+    </div>
+
+    <!-- Load & Save Content -->
+    <main class="configuration-container">
+
+        <!-- Row 1: Files (full width) -->
+        <div class="config-box">
+            <div class="config-header">
+                Files
+            </div>
+
+            <div class="config-content">
+
+                <p class="configuration-description">
+                    Save the current drone configuration to a file or load a
+                    previously saved configuration.
+                </p>
+
+                <div class="configuration-action">
+                    <div class="configuration-action-text">
+                        <h3>Save Current Configuration</h3>
+                        <p>
+                            Save the current configuration settings to a file.
+                        </p>
+                    </div>
+
+                    <button id="saveConfiguration">
+                        Save Configuration
+                    </button>
+                </div>
+
+                <div class="configuration-action">
+                    <div class="configuration-action-text">
+                        <h3>Load Configuration</h3>
+                        <p>
+                            Load configuration settings from a previously
+                            saved file.
+                        </p>
+                    </div>
+
+                    <div>
+                        <button id="loadConfiguration">
+                            Load Configuration
+                        </button>
+
+                        <input
+                            type="file"
+                            id="configurationFile"
+                            accept=".json,.cfg"
+                            hidden
+                        >
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Row 2: About Load & Save + Important, 2 columns -->
+        <div class="config-row config-row-2">
+
+            <!-- About Load & Save -->
+            <div class="config-box">
+                <div class="config-header">
+                    About Load &amp; Save
+                </div>
+
+                <div class="config-content">
+
+                    <p>
+                        This page contains the settings used to configure
+                        the OSCAR flight controller. Saved configurations can be
+                        loaded later to quickly restore or transfer settings.
+                    </p>
+
+                    <p class="warning-text">
+                        Only load configuration files that were created for OSCAR.
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- Important -->
+            <div class="config-box">
+                <div class="config-header">
+                    Important
+                </div>
+
+                <div class="config-content">
+
+                    <p class="warning-text">
+                        Loading a file may change settings on the flight
+                        controller. Verify the configuration before operating the
+                        drone.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Row 3: Current Configuration + Personalization + Motor Configuration, 3 columns -->
+        <div class="config-row config-row-3">
+
+            <!-- Current Configuration -->
+            <div class="config-box">
+                <div class="config-header">
+                    Current Configuration
+                </div>
+
+                <div class="config-content">
+
+                    <div class="status-row">
+                        <span>Configuration File:</span>
+                        <span id="configurationFileName">None</span>
+                    </div>
+
+                    <div class="status-row">
+                        <span>Status:</span>
+                        <span
+                            id="configurationStatus"
+                            class="status-indicator connected"
+                        >
+                            Current settings
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- Personalization Settings -->
+            <div class="config-box">
+                <div class="config-header">
+                    Personalization
+                </div>
+
+                <div class="config-content">
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Pilot Name
+                        </span>
+
+                        <span
+                            class="configuration-setting-value"
+                            data-setting="SetPilotName"
+                        >
+                            --
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Drone Nickname
+                        </span>
+
+                        <span
+                            class="configuration-setting-value"
+                            data-setting="SetDroneName"
+                        >
+                            --
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- Motor Configuration -->
+            <div class="config-box">
+                <div class="config-header">
+                    Motor Configuration
+                </div>
+
+                <div class="config-content">
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Mixer Type
+                        </span>
+
+                        <span
+                            class="configuration-setting-value"
+                            data-setting="mixerType"
+                        >
+                            --
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Reverse Motor Direction
+                        </span>
+
+                        <span
+                            class="configuration-setting-value"
+                            data-setting="motorDirection"
+                        >
+                            --
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            ESC Protocol
+                        </span>
+
+                        <span
+                            class="configuration-setting-value"
+                            data-setting="escProtocol"
+                        >
+                            --
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            MOTOR_STOP
+                        </span>
+
+                        <span
+                            class="configuration-setting-value"
+                            data-setting="motorStop"
+                        >
+                            --
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            ESC_SENSOR
+                        </span>
+
+                        <span
+                            class="configuration-setting-value"
+                            data-setting="escSensor"
+                        >
+                            --
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Motor Idle
+                        </span>
+
+                        <span
+                            class="configuration-setting-value"
+                            data-setting="motorIdle"
+                        >
+                            --
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Row 4: Battery Configuration (full width), Motor 1 / Motor 2 as internal columns -->
+        <div class="config-box">
+            <div class="config-header">
+                Battery Configuration
+            </div>
+
+            <div class="config-content">
+
+                <div class="battery-motor-columns">
+
+                    <!-- Motor 1 -->
+                    <div class="battery-motor-col">
+                        <div class="configuration-subheader">
+                            Motor 1
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Voltage Meter Source
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="VoltMeterSource_M1"
+                            >
+                                --
+                            </span>
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Current Meter Source
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="CurrentMeterSource_M1"
+                            >
+                                --
+                            </span>
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Min Cell Voltage
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="MinCellVoltage_M1"
+                            >
+                                --
+                            </span>
+
+                            <span class="configuration-setting-unit">
+                                V
+                            </span>
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Warning Cell Voltage
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="WarningCellVoltage_M1"
+                            >
+                                --
+                            </span>
+
+                            <span class="configuration-setting-unit">
+                                V
+                            </span>
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Battery Capacity
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="BatteryCapacity_M1"
+                            >
+                                --
+                            </span>
+
+                            <span class="configuration-setting-unit">
+                                mAh
+                            </span>
+                        </div>
+                    </div>
+
+
+                    <!-- Motor 2 -->
+                    <div class="battery-motor-col">
+                        <div class="configuration-subheader">
+                            Motor 2
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Voltage Meter Source
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="VoltMeterSource_M2"
+                            >
+                                --
+                            </span>
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Current Meter Source
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="CurrentMeterSource_M2"
+                            >
+                                --
+                            </span>
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Min Cell Voltage
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="MinCellVoltage_M2"
+                            >
+                                --
+                            </span>
+
+                            <span class="configuration-setting-unit">
+                                V
+                            </span>
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Warning Cell Voltage
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="WarningCellVoltage_M2"
+                            >
+                                --
+                            </span>
+
+                            <span class="configuration-setting-unit">
+                                V
+                            </span>
+                        </div>
+
+                        <div class="configuration-setting">
+                            <span class="configuration-setting-name">
+                                Battery Capacity
+                            </span>
+
+                            <span
+                                class="configuration-setting-value"
+                                data-setting="BatteryCapacity_M2"
+                            >
+                                --
+                            </span>
+
+                            <span class="configuration-setting-unit">
+                                mAh
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <span>Error</span>
+                <span class="close">&times;</span>
+            </div>
+
+            <div class="modal-body">
+                <p id="errorMessage"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="../Components/errorHandler.js"></script>
+
+</body>
+
+</html>
