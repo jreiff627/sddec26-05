@@ -140,7 +140,7 @@ function getWorker() {
     console.error("Worker error:", err);
     //Fail all in-flight requests so callers do not hang
     for (const [id, resolve] of pendingRequests) {
-      resolve({ error: err.message });
+      resolve({ ERROR: err.message });
     }
     pendingRequests.clear();
     //Will be recreated in next runAddonInWorker() call
