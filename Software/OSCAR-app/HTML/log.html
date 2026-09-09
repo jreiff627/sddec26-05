@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Logging</title>
+
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+
+    <link rel="stylesheet" href="../Styles/mainStyles.css">
+</head>
+
+<body>
+
+    <!-- Header section and Navigation bar -->
+    <div id="header">
+        <div id="nav-bar">
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="setupAndPort.html">Setup &amp; Ports</a>
+                <a href="loadAndSave.html">Load &amp; Save</a>
+                <a href="powerBattery.html">Power &amp; Battery</a>
+                <a href="motors.html">Motors</a>
+                <a href="receiver.html">Receiver</a>
+                <a href="log.html" class="active">Error Logging</a>
+            </nav>
+        </div>
+        <h1>Error Logging</h1>
+    </div>
+
+    <!-- Logging Content -->
+    <main class="configuration-container">
+
+    <div class="pb-container">
+      <div class="config-box">
+        <div class="config-header">About Error Logging</div>
+        <div class="config-content">
+            <p class="paragraph-home">This page displays error and flight logs retrieved from the firmware 
+                after the drone's last flight, including diagnostic outputs and event data.</p>
+            <p class="paragraph-home">Use these logs to debug issues and inform development when 
+                implementing new features in either the hardware or firmware.</p>
+          </div>
+      </div>
+    </div>
+
+    </main>
+
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <span>Error</span>
+                <span class="close">&times;</span>
+            </div>
+
+            <div class="modal-body">
+                <p id="errorMessage"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="../Components/errorHandler.js"></script>
+
+</body>
+
+</html>
