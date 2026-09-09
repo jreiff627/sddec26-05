@@ -158,18 +158,46 @@
 
 
 /* =========================================================
-   Battery Configuration: Motor 1 / Motor 2 as internal columns
+   Battery Configuration: Motor 1 / Motor 2 cards
+   Matches the Motor 1 / Motor 2 card styling on the
+   Power & Battery page (see powerBattery.css).
    ========================================================= */
 
-.battery-motor-columns {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 40px;
+.motor-group {
+    background-color: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
 }
 
-.battery-motor-col:nth-child(2) {
-    border-left: 1px solid var(--pageOutline);
-    padding-left: 40px;
+.motor-group-header {
+    background-color: var(--accentGreenSoft);
+    padding: 14px 18px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--fontBlack);
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+/* Inner Battery header gets the darker style instead.
+   Scoped to motor-group-content only — does not touch .config-header
+   anywhere else on this page. */
+.motor-group-content .config-header {
+    background-color: #4A4A4A;
+    color: #EDEDED;
+    border-bottom: 2px solid var(--accentGreen);
+}
+
+.motor-group-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 18px;
+}
+
+.motor-group-content .config-box {
+    flex: 1 1 320px;
 }
 
 
@@ -188,17 +216,8 @@
         grid-template-columns: 1fr;
     }
 
-    .battery-motor-columns {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    .battery-motor-col:nth-child(2) {
-        border-left: none;
-        padding-left: 0;
-        margin-top: 20px;
-        padding-top: 20px;
-        border-top: 1px solid var(--pageOutline);
+    .motor-group-content {
+        padding: 14px;
     }
 
     .configuration-action {
