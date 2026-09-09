@@ -26,6 +26,7 @@ const { workerData, parentPort } = require('worker_threads');
 
 const { addonPath } = workerData;
 const addon = require(addonPath); // loaded once, stays in memory
+console.log("Exported methods:", Object.keys(addon));
 
 parentPort.on('message', ({ id, method, args }) => {
   try {

@@ -35,6 +35,9 @@
 #include <string.h>
 #include <stdint.h>
 
+/* Used for Error Log Forwarding */
+#include <stdarg.h>
+
 /* Windows threading and synchronization primitives */
 #include <windows.h>
 
@@ -51,6 +54,9 @@
 #define FW_CRC_ERROR        0xFFFE  /* Firmware signals it received a bad CRC */
 #define STREAM_STOP_COMMAND 0x8501  /* Header sent to halt the quaternion stream */
 
+typedef enum { LOG_SOURCE_SW = 0, LOG_SOURCE_FW = 1 } LogSource;
+typedef enum { LOG_LEVEL_INFO = 0, LOG_LEVEL_WARNING = 1, LOG_LEVEL_ERROR = 2 } LogLevel;
+
 #pragma endregion
 
 
@@ -65,6 +71,9 @@ int   stopStreaming();
 void  stream_queue_push(const char* json);
 char* getNextStreamPacket();
 int   send_stop_command(struct sp_port* port);
+void log_queue_push(const char* json);
+char* getNextLogPacket();
+void log_event(LogSource source, LogLevel level, const char* format, ...);
 
 #pragma endregion
 
@@ -267,6 +276,23 @@ napi_value GetNextStreamPacket(napi_env env, napi_callback_info info) {
 }
 
 /**
+ * JS: getNextLogPacket() -> string | null
+ * Dequeues and returns the oldest buffered log packet, or null if empty.
+ */
+napi_value GetNextLogPacket(napi_env env, napi_callback_info info) {
+    char* json = getNextLogPacket();
+    if (json == NULL) {
+        napi_value null_val;
+        napi_get_null(env, &null_val);
+        return null_val;
+    }
+    napi_value return_val;
+    napi_create_string_utf8(env, json, NAPI_AUTO_LENGTH, &return_val);
+    free(json);
+    return return_val;
+}
+
+/**
  * Registers all exported functions with Node.js when the addon is loaded.
  * This is the addon entry point called by NAPI_MODULE below.
  */
@@ -277,8 +303,9 @@ napi_value Init(napi_env env, napi_value exports) {
         { "startStreaming",      0, StartStreaming,       0, 0, 0, napi_default, 0 },
         { "stopStreaming",       0, StopStreaming,        0, 0, 0, napi_default, 0 },
         { "getNextStreamPacket", 0, GetNextStreamPacket, 0, 0, 0, napi_default, 0 },
+        { "getNextLogPacket",    0, GetNextLogPacket,    0, 0, 0, napi_default, 0 },
     };
-    napi_define_properties(env, exports, 5, desc);
+    napi_define_properties(env, exports, 6, desc);
     return exports;
 }
 
@@ -968,56 +995,66 @@ char* getNextStreamPacket() {
  */
 int startStreaming(const char* command) {
     unsigned short header = map_command(command);
-    if (header == 0xFFFF)  { printf("Invalid header in startStreaming\n"); return 0; }
+    if (header == 0xFFFF)  {
+        printf("Invalid header in startStreaming\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Invalid header in startStreaming(): %s", command);
+        return 0;
+    }
     if (stream_running)    { printf("Stream already running\n");           return 1; }
 
     stream_header = header;
 
-    /* Verify command port first so stream port search can skip it */
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
             printf("Command port verification failed in startStreaming\n");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Command port verification failed in startStreaming()");
             return 0;
         }
         port_verified = 1;
         printf("Command port verified: %s\n", verified_port);
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Command port verified: %s", verified_port);
     }
 
-    /* Find the stream port, explicitly skipping the command port */
     if (!stream_port_verified) {
         if (!find_com_port(0x4000, 0x2000, stream_port, sizeof(stream_port), verified_port)) {
             printf("Stream port verification failed in startStreaming\n");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Stream port verification failed in startStreaming()");
             return 0;
         }
         stream_port_verified = 1;
         printf("Stream port verified: %s\n", stream_port);
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Stream port verified: %s", stream_port);
     }
 
-    /* Send start command via the command port */
     char* result = write_to_port(verified_port, header, NULL, 0);
     if (is_error_result(result)) {
         printf("Failed to send start streaming command\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Failed to send start-streaming command");
         free(result);
         return 0;
     }
     free(result);
 
-    /* Create synchronization variables before starting the thread */
     stream_port_mutex  = CreateMutex(NULL, FALSE, NULL);
     stream_queue_mutex = CreateMutex(NULL, FALSE, NULL);
-    if (!stream_port_mutex) { printf("Failed to create mutex\n"); return 0; }
+    if (!stream_port_mutex) {
+        printf("Failed to create mutex\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Failed to create stream_port_mutex in startStreaming()");
+        return 0;
+    }
 
     stream_running = 1;
     stream_in_loop = 0;
     stream_thread_handle = CreateThread(NULL, 0, stream_thread, NULL, 0, NULL);
     if (!stream_thread_handle) {
         printf("Failed to create stream thread\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Failed to create stream thread in startStreaming()");
         stream_running = 0;
         return 0;
     }
 
-    /* Block until the thread has opened the port and is in the data loop,
-     * so the caller can safely start polling getNextStreamPacket() */
+    log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Streaming started (%s)", command);
+
     while (1) {
         WaitForSingleObject(stream_port_mutex, INFINITE);
         struct sp_port* h = stream_port_handle;
@@ -1041,16 +1078,16 @@ int startStreaming(const char* command) {
 int stopStreaming() {
     if (!stream_running) { printf("Stream is not running\n"); return 1; }
 
-    /* Send stop command through the command port */
     char* result = write_to_port(verified_port, STREAM_STOP_COMMAND, NULL, 0);
-    if (is_error_result(result)) printf("Warning: Failed to send stop streaming command\n");
+    if (is_error_result(result)) {
+        printf("Warning: Failed to send stop streaming command\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to send stop-streaming command");
+    }
     if (result) free(result);
 
-    /* Clear the running flag; the stream thread checks this each iteration */
     stream_running = 0;
     stream_in_loop = 0;
 
-    /* Wait for the thread to exit fully before releasing its handles */
     WaitForSingleObject(stream_thread_handle, INFINITE);
     CloseHandle(stream_thread_handle);
     stream_thread_handle = NULL;
@@ -1061,9 +1098,10 @@ int stopStreaming() {
     CloseHandle(stream_queue_mutex);
     stream_queue_mutex = NULL;
 
+    log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Streaming stopped");
+
     return 1;
 }
-
 /**
  * Fetches all current values for the given page from the hardware and returns
  * them as a heap-allocated JSON string (caller must free).
@@ -1081,15 +1119,18 @@ char* populateAll(const char* command) {
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
             printf("Port verification failed inside populateAll()\n");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Port verification failed in populateAll()");
             return strdup(NO_COM_PORT);
         }
         port_verified = 1;
         printf("Port verified: %s\n", verified_port);
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Command port verified: %s", verified_port);
     }
 
     char* result = write_to_port(verified_port, header, NULL, 0);
     if (is_error_result(result)) {
         printf("Communication failed — resetting port verification\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Communication failed in populateAll(%s) — resetting port", command);
         port_verified = 0;
         verified_port[0] = '\0';
         if (result == NULL) return strdup(NO_COM_PORT);
@@ -1109,22 +1150,26 @@ char* updateValue(const char* command, const char* payload) {
     unsigned short header = map_command(command);
     if (header == 0xFFFF) {
         printf("Invalid header in updateValue()\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Invalid header in updateValue(): %s", command);
         return strdup(NO_COM_PORT);
     }
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
             printf("Port verification failed inside updateValue()\n");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Port verification failed in updateValue()");
             return strdup(NO_COM_PORT);
         }
         port_verified = 1;
         printf("Port verified: %s\n", verified_port);
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Command port verified: %s", verified_port);
     }
 
     char* result = write_to_port(verified_port, header,
                                  (const unsigned char*)payload, strlen(payload));
     if (is_error_result(result)) {
         printf("Communication failed — resetting port verification\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Communication failed in updateValue(%s) — resetting port", command);
         port_verified = 0;
         verified_port[0] = '\0';
         if (result == NULL) return strdup(NO_COM_PORT);
@@ -1135,6 +1180,117 @@ char* updateValue(const char* command, const char* payload) {
 
 #pragma endregion
 
+#pragma region Log Queue
+
+#define LOG_QUEUE_SIZE 128
+
+static char*        log_queue[LOG_QUEUE_SIZE];
+static volatile int  log_queue_head = 0;   /* write index */
+static volatile int  log_queue_tail = 0;   /* read index  */
+static HANDLE        log_queue_mutex = NULL;
+static volatile int  log_queue_ready = 0;  /* one-time init guard */
+
+static const char* log_source_name(LogSource source) {
+    return source == LOG_SOURCE_FW ? "FW" : "SW";
+}
+
+static const char* log_level_name(LogLevel level) {
+    switch (level) {
+        case LOG_LEVEL_WARNING: return "WARNING";
+        case LOG_LEVEL_ERROR:   return "ERROR";
+        default:                return "INFO";
+    }
+}
+
+/* Lazily creates the log mutex on first use, since (unlike the stream
+ * queue) logging can happen before any streaming has started. */
+static void ensure_log_queue_ready(void) {
+    if (!log_queue_ready) {
+        log_queue_mutex = CreateMutex(NULL, FALSE, NULL);
+        log_queue_ready = 1;
+    }
+}
+
+/* Escapes '"', '\\' and newlines so `message` is safe to embed as a JSON
+ * string value. `out` should be roughly 2x the expected message length. */
+static void json_escape(const char* message, char* out, size_t out_size) {
+    size_t j = 0;
+    for (size_t i = 0; message[i] != '\0' && j + 2 < out_size; i++) {
+        char c = message[i];
+        if (c == '"' || c == '\\') { out[j++] = '\\'; out[j++] = c; }
+        else if (c == '\n')        { out[j++] = '\\'; out[j++] = 'n'; }
+        else                        { out[j++] = c; }
+    }
+    out[j] = '\0';
+}
+
+/**
+ * Pushes a heap copy of `json` onto the circular log queue. Thread-safe —
+ * uses log_queue_mutex only, so it never contends with stream_queue_mutex.
+ * If the queue is full, the OLDEST entry is dropped to make room, so a
+ * slow-draining UI still shows the most recent errors.
+ */
+void log_queue_push(const char* json) {
+    ensure_log_queue_ready();
+    WaitForSingleObject(log_queue_mutex, INFINITE);
+    int next_head = (log_queue_head + 1) % LOG_QUEUE_SIZE;
+    if (next_head == log_queue_tail) {
+        free(log_queue[log_queue_tail]);
+        log_queue_tail = (log_queue_tail + 1) % LOG_QUEUE_SIZE;
+    }
+    log_queue[log_queue_head] = strdup(json);
+    log_queue_head = next_head;
+    ReleaseMutex(log_queue_mutex);
+}
+
+/**
+ * Dequeues and returns the oldest log entry, or NULL if empty.
+ * Caller must free the returned string.
+ */
+char* getNextLogPacket() {
+    ensure_log_queue_ready();
+    WaitForSingleObject(log_queue_mutex, INFINITE);
+    if (log_queue_head == log_queue_tail) {
+        ReleaseMutex(log_queue_mutex);
+        return NULL;
+    }
+    char* json = log_queue[log_queue_tail];
+    log_queue_tail = (log_queue_tail + 1) % LOG_QUEUE_SIZE;
+    ReleaseMutex(log_queue_mutex);
+    return json;
+}
+
+/**
+ * Builds a JSON log entry ({source, level, timestamp, message}) and pushes
+ * it to the log queue. Safe to call from any thread — the command-port
+ * calls, the stream thread, wherever. Also still printf's for local
+ * console debugging.
+ */
+void log_event(LogSource source, LogLevel level, const char* format, ...) {
+    char message[512];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(message, sizeof(message), format, args);
+    va_end(args);
+
+    char escaped[1024];
+    json_escape(message, escaped, sizeof(escaped));
+
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+
+    char json[1200];
+    snprintf(json, sizeof(json),
+        "{\"source\":\"%s\",\"level\":\"%s\",\"timestamp\":\"%04d-%02d-%02d %02d:%02d:%02d\",\"message\":\"%s\"}",
+        log_source_name(source), log_level_name(level),
+        st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond,
+        escaped);
+
+    printf("[%s][%s] %s\n", log_source_name(source), log_level_name(level), message);
+    log_queue_push(json);
+}
+
+#pragma endregion
 
 #pragma region Main Testing
 

@@ -346,6 +346,73 @@ function createWindow() {
 
 //#endregion
 
+//#region Log Worker Thread
+
+let logWorker = null;
+let logPendingRequests = new Map();
+let logHistory = [];              // persists across page navigation for the session
+const MAX_LOG_HISTORY = 500;
+
+function getLogWorker() {
+  if (logWorker) return logWorker;
+
+  logWorker = new Worker(workerPath, {
+    workerData: { addonPath }
+  });
+
+  logWorker.on('message', ({ id, result }) => {
+    const resolve = logPendingRequests.get(id);
+    if (resolve) {
+      resolve(result);
+      logPendingRequests.delete(id);
+    }
+  });
+
+  logWorker.on('error', (err) => {
+    console.error("Log worker error:", err);
+    for (const [id, resolve] of logPendingRequests) {
+      resolve(null);
+    }
+    logPendingRequests.clear();
+    logWorker = null;
+  });
+
+  return logWorker;
+}
+
+function runInLogWorker(method, args) {
+  return new Promise((resolve) => {
+    const id = requestId++;
+    logPendingRequests.set(id, resolve);
+    getLogWorker().postMessage({ id, method, args });
+  });
+}
+
+/**
+ * Continuously drains the log queue for the entire app session — independent
+ * of whether the user is on the Error Logging page. Polled less aggressively
+ * than the stream (logs are low-frequency).
+ */
+let logPollFailures = 0;
+
+async function pollLogs() {
+  const packet = await runInLogWorker("getNextLogPacket", []);
+  if (packet) {
+    logPollFailures = 0;
+    logHistory.push(packet);
+    if (logHistory.length > MAX_LOG_HISTORY) logHistory.shift();
+    if (mainWindow) mainWindow.webContents.send("logData", packet);
+  }
+  const delay = 250;
+  setTimeout(pollLogs, delay);
+}
+
+ipcMain.handle("getLogHistory", () => {
+  return logHistory;
+});
+
+//#endregion
+
 
 //#region App Lifecycle
 
@@ -363,6 +430,7 @@ app.whenReady().then(() => {
   }
 
   createWindow();
+  pollLogs();  //Begin continuous log pulling
 
   //Only applies to macOS - backend will not work on MacOS but leaving 
     //this here as a precaution. Re-creates the window when the dock icon
