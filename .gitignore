@@ -156,3 +156,8 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+
+#Regression Scripts
+RegressionScripts/*.exe
+RegressionScripts/*.txt

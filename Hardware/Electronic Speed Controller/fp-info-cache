@@ -1,4 +1,8 @@
+<<<<<<< HEAD
+25657888109255732
+=======
 25629515675871508
+>>>>>>> origin/main
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -102641,32 +102645,122 @@ Varistor VF
 2
 2
 sd_dec_6
+<<<<<<< HEAD
+4 Channel TVS Diode
+
+
+0
+6
+6
+sd_dec_6
+25MHz_Crystal_TOGNJING
+=======
 3V3 LDO
+>>>>>>> origin/main
 
 
 0
 4
 4
 sd_dec_6
+<<<<<<< HEAD
+32kCrystal
+
+
+0
+2
+2
+sd_dec_6
+AP63203_3V3
+=======
 8V8 Buck Converter
+>>>>>>> origin/main
 
 
 0
 6
 6
 sd_dec_6
+<<<<<<< HEAD
+BNO055
+
+
+0
+28
+28
+sd_dec_6
+Board_Symbol
+
+
+0
+0
+0
+=======
 25MHz_Crystal
 
 
 0
 4
 4
+>>>>>>> origin/main
 sd_dec_6
 Button SPST
 
 
 0
 4
+<<<<<<< HEAD
+2
+sd_dec_6
+CyFly_Emblem
+
+
+0
+0
+0
+sd_dec_6
+DPS368
+
+
+0
+8
+8
+sd_dec_6
+DSGP1575124A02
+DSGP.1575.12.4.A.02-2
+Antenna
+0
+9
+9
+sd_dec_6
+ENS220S-BLGT
+
+
+0
+10
+10
+sd_dec_6
+GPS-SMD_18P-L10.1-W9.7-P1.10-TL
+
+
+0
+18
+18
+sd_dec_6
+IMU_BMI323
+
+
+0
+14
+14
+sd_dec_6
+IMU_ICM40609
+
+
+0
+24
+24
+=======
 4
 sd_dec_6
 DRV8300DRGER
@@ -102703,6 +102797,7 @@ SRN6045-100M
 0
 2
 2
+>>>>>>> origin/main
 sd_dec_6
 LED0805-R-RD
 
@@ -102711,6 +102806,23 @@ LED0805-R-RD
 2
 2
 sd_dec_6
+<<<<<<< HEAD
+LOGO
+
+
+0
+0
+0
+sd_dec_6
+MMC5983MA_MEM
+
+MMC5983MA 
+0
+16
+16
+sd_dec_6
+=======
+>>>>>>> origin/main
 MOLEX_10P_CONN
 
 
@@ -102718,13 +102830,49 @@ MOLEX_10P_CONN
 10
 10
 sd_dec_6
+<<<<<<< HEAD
+QMC5883
+
+
+0
+16
+16
+sd_dec_6
+RFSOLUTIONS_CON-SMA-EDGE-S
+
+
+0
+5
+5
+sd_dec_6
+SGGP.25.4.A.02_TAL
+
+SGGP.25.4.A.02 
+0
+9
+9
+sd_dec_6
+SMA_CONN
+
+
+0
+5
+5
+sd_dec_6
+SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL
+
+
+=======
 POWERFLAT_5X6_Type-B_STM
 
 STL165N4F8AG 
+>>>>>>> origin/main
 0
 8
 8
 sd_dec_6
+<<<<<<< HEAD
+=======
 STL165N4F8AG
 
 
@@ -102739,6 +102887,7 @@ STM32G071KBU3
 33
 33
 sd_dec_6
+>>>>>>> origin/main
 SW-SMD_MST-12D18G4-SPDT-SLIDE-SWITCH
 
 
@@ -102746,6 +102895,16 @@ SW-SMD_MST-12D18G4-SPDT-SLIDE-SWITCH
 3
 3
 sd_dec_6
+<<<<<<< HEAD
+SW_NRST
+
+
+0
+4
+2
+sd_dec_6
+=======
+>>>>>>> origin/main
 TVS_USBLC_6
 
 
@@ -102753,11 +102912,73 @@ TVS_USBLC_6
 6
 6
 sd_dec_6
+<<<<<<< HEAD
+Testpoint_Oscilliscope
+5000
+Test Point
+0
+1
+1
+sd_dec_6
+U-BLOX MAX
+
+
+0
+18
+18
+sd_dec_6
+=======
+>>>>>>> origin/main
 USB-C_SMD-TYPE-C-31-M-12
 
 
 0
 20
+<<<<<<< HEAD
+17
+sd_dec_6
+XCVR_ANT-GNSSCP-TH18L1
+
+
+0
+5
+5
+sd_dec_6
+XCVR_BLUENRG-M2SA
+
+
+0
+23
+23
+sd_dec_6
+diode_array
+
+
+0
+5
+5
+sd_dec_6
+smith_chart_logo
+
+
+0
+0
+0
+sd_dec_6
+smith_chart_silkscreen
+
+
+0
+0
+0
+sd_dec_6
+smithchart_logo
+
+
+0
+0
+0
+=======
 20
 sd_dec_6
 battery_pad
@@ -102773,3 +102994,4 @@ motor_pad
 0
 1
 1
+>>>>>>> origin/main
