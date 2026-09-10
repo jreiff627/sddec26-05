@@ -1572,7 +1572,7 @@ void EnterDShotWrite_Task(void *argument)
 		  }
 	  }
 
-	  if(dshot_get_usb_motors_enabled() == USB_MTR_DISABLED)
+	  if(dshot_get_usb_motors_enabled() == USB_MTR_ENABLED)
 	  {
 		  dshot_write(throttle);
 		  osDelay(10); //temporary
