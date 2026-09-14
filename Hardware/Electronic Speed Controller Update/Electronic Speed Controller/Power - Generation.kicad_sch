@@ -458,155 +458,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:FerriteBead"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "FB"
-				(at -3.81 0.635 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "FerriteBead"
-				(at 3.81 0 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at -1.778 0 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Ferrite bead"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "L ferrite bead inductor filter"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "Inductor_* L_* *Ferrite*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "FerriteBead_0_1"
-				(polyline
-					(pts
-						(xy -2.7686 0.4064) (xy -1.7018 2.2606) (xy 2.7686 -0.3048) (xy 1.6764 -2.159) (xy -2.7686 0.4064)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 1.27) (xy 0 1.2954)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy 0 -1.2192)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "FerriteBead_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 2.54)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 2.54)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:L"
 			(pin_numbers
 				(hide yes)
@@ -752,189 +603,6 @@
 					(at 0 -3.81 90)
 					(length 1.27)
 					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Device:LED"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "D"
-				(at 0 2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "LED"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Light emitting diode"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Sim.Pins" "1=K 2=A"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "LED diode"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "LED_0_1"
-				(polyline
-					(pts
-						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.27 0) (xy 1.27 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.27 -1.27) (xy -1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "LED_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "K"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1570,14 +1238,14 @@
 		)
 		(uuid "2a07e7ef-eb9f-42db-96bd-a786de49ce22")
 	)
-	(text_box "DC-Link Bulk Capacitors. 48 x 4.7 uF = 225.6 uF (100.8 uF at 33V)"
+	(text_box "DC-Link Bulk Capacitors"
 		(exclude_from_sim no)
 		(at 222.25 227.33 0)
 		(size 179.07 9.525)
 		(margins 1.9049 1.9049 1.9049 1.9049)
 		(stroke
 			(width -0.0001)
-			(type default)
+			(type solid)
 		)
 		(fill
 			(type none)
@@ -1617,15 +1285,15 @@
 		)
 		(uuid "524c500e-48b2-4d74-9c30-5c34bf6c2558")
 	)
-	(text_box "DESIGN NOTE:\nAn external precharge circuit is advised to charge the bulk capacitors if multiple boards are connected."
+	(text_box "DESIGN NOTE:\nStuff about the cap derating"
 		(exclude_from_sim no)
-		(at 224.79 226.06 0)
-		(size 33.02 10.16)
-		(margins 1.3525 1.3525 1.3525 1.3525)
+		(at 365.76 214.63 0)
+		(size 30.48 20.32)
+		(margins 2 2 2 2)
 		(stroke
-			(width 0.8)
+			(width 1)
 			(type solid)
-			(color 250 236 0 1)
+			(color 200 200 200 1)
 		)
 		(fill
 			(type none)
@@ -1633,12 +1301,12 @@
 		(effects
 			(font
 				(face "Arial")
-				(size 1.27 1.27)
+				(size 2 2)
 				(color 0 0 0 1)
 			)
 			(justify left top)
 		)
-		(uuid "52d4e263-12a7-42f9-a74a-d455f72b6812")
+		(uuid "940c2156-8ef1-44f2-a902-04209940949f")
 	)
 	(text_box "LAYOUT NOTE:\nRoute feedback traces away from switching node."
 		(exclude_from_sim no)
@@ -1665,13 +1333,13 @@
 		)
 		(uuid "973f0251-e63f-48a8-b4ea-1a9f95eca5f0")
 	)
-	(text_box "DESIGN NOTE:\nX6S 10uF is marginally better (but worse DC bias derating) at a higher price."
+	(text_box "DESIGN NOTE:\nLow ESR \nelectrolytic capacitor \nfor bulk capacitance"
 		(exclude_from_sim no)
-		(at 372.11 226.06 0)
-		(size 26.67 10.16)
-		(margins 1.3525 1.3525 1.3525 1.3525)
+		(at 227.33 213.36 0)
+		(size 30.48 20.32)
+		(margins 2 2 2 2)
 		(stroke
-			(width 0.8)
+			(width 1)
 			(type solid)
 			(color 200 200 200 1)
 		)
@@ -1681,12 +1349,12 @@
 		(effects
 			(font
 				(face "Arial")
-				(size 1.27 1.27)
+				(size 2 2)
 				(color 0 0 0 1)
 			)
 			(justify left top)
 		)
-		(uuid "cb495300-54aa-403e-bc25-b2d6473be45a")
+		(uuid "b19dcf2a-149d-4ebb-b3fe-c1fc05ae53da")
 	)
 	(text_box "Test Points"
 		(exclude_from_sim no)
@@ -1755,22 +1423,16 @@
 		(uuid "2921e06e-c986-426b-ab8d-7c62b34905c5")
 	)
 	(junction
-		(at 111.76 109.22)
+		(at 325.12 85.09)
 		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2afe47e7-d6c7-45e5-b513-06a6248ba20b")
+		(color 194 0 0 1)
+		(uuid "29fdb434-5d3c-4ad0-b461-594c18f36f41")
 	)
 	(junction
 		(at 287.02 190.5)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "2f6419bd-92c4-4c93-9523-9e27f6f4551f")
-	)
-	(junction
-		(at 111.76 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "311fa47d-7829-4d8f-8c35-0b56a8fe816c")
 	)
 	(junction
 		(at 306.07 190.5)
@@ -1805,7 +1467,7 @@
 	(junction
 		(at 270.51 85.09)
 		(diameter 0)
-		(color 0 0 0 0)
+		(color 221 133 0 1)
 		(uuid "460319c2-c6bb-4e84-b510-53952e930322")
 	)
 	(junction
@@ -1821,22 +1483,10 @@
 		(uuid "4dff4308-5c7a-420e-9df1-e865e71d4531")
 	)
 	(junction
-		(at 96.52 109.22)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5255421c-8134-4807-938d-954e4ca9d328")
-	)
-	(junction
 		(at 170.18 85.09)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5f660ee7-4f52-42b4-9ae8-01500d9aca41")
-	)
-	(junction
-		(at 125.73 109.22)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "626f29ca-0f4d-43f5-beca-5256a46c9551")
 	)
 	(junction
 		(at 143.51 85.09)
@@ -1869,22 +1519,16 @@
 		(uuid "7b87d72d-1e1b-4000-a14f-27ba2a6b63b1")
 	)
 	(junction
-		(at 96.52 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "81f63a30-d85a-4ca6-aed9-8017af12cb77")
-	)
-	(junction
 		(at 287.02 212.09)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "84661d6d-d5cb-4e00-80a0-264cbdde3363")
 	)
 	(junction
-		(at 325.12 85.09)
+		(at 138.43 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8ac31c5f-9317-41d9-b2aa-2ffeab89a558")
+		(uuid "95be6c3c-6053-420e-ad42-a5a5bb131ade")
 	)
 	(junction
 		(at 344.17 190.5)
@@ -1905,12 +1549,6 @@
 		(uuid "9a668767-cb46-480e-be17-e4ece59f80f5")
 	)
 	(junction
-		(at 309.88 109.22)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "a4f7a0ed-1c74-43e8-b906-8820f59f3940")
-	)
-	(junction
 		(at 270.51 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1919,7 +1557,7 @@
 	(junction
 		(at 257.81 85.09)
 		(diameter 0)
-		(color 0 0 0 0)
+		(color 221 133 0 1)
 		(uuid "abab9f5c-ecaa-45ca-8cb2-0f7cfa72bdda")
 	)
 	(junction
@@ -1989,12 +1627,6 @@
 		(uuid "e04ea81f-35c4-42f7-9aa1-834a4a50ecd6")
 	)
 	(junction
-		(at 331.47 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e080ec7b-9d52-4bfb-82a5-c8c680c0977c")
-	)
-	(junction
 		(at 267.97 190.5)
 		(diameter 1.016)
 		(color 0 0 0 0)
@@ -2051,26 +1683,6 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 85.09) (xy 125.73 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "09fa21c4-c0fe-4f10-829f-7e898a61787e")
-	)
-	(wire
-		(pts
-			(xy 331.47 105.41) (xy 331.47 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0d7eee4f-a55f-4e91-994d-2aace1f317fb")
-	)
-	(wire
-		(pts
 			(xy 146.05 92.71) (xy 143.51 92.71)
 		)
 		(stroke
@@ -2121,6 +1733,17 @@
 	)
 	(wire
 		(pts
+			(xy 325.12 85.09) (xy 331.47 85.09)
+		)
+		(stroke
+			(width 0.6096)
+			(type default)
+			(color 194 0 0 1)
+		)
+		(uuid "1ba3dbb2-9054-4d66-aa83-bca607d10ae3")
+	)
+	(wire
+		(pts
 			(xy 287.02 212.09) (xy 306.07 212.09)
 		)
 		(stroke
@@ -2151,16 +1774,6 @@
 	)
 	(wire
 		(pts
-			(xy 331.47 85.09) (xy 331.47 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "25b8d819-32d0-4f11-a192-de86210f64e3")
-	)
-	(wire
-		(pts
 			(xy 166.37 92.71) (xy 170.18 92.71)
 		)
 		(stroke
@@ -2184,8 +1797,9 @@
 			(xy 270.51 85.09) (xy 270.51 92.71)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 221 133 0 1)
 		)
 		(uuid "28f7de91-c641-4c7f-93b4-e1476b923f6d")
 	)
@@ -2221,16 +1835,6 @@
 	)
 	(wire
 		(pts
-			(xy 107.95 85.09) (xy 111.76 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "35e65d9e-46e0-4dcc-8b0a-dcf62b9438f4")
-	)
-	(wire
-		(pts
 			(xy 309.88 100.33) (xy 309.88 109.22)
 		)
 		(stroke
@@ -2255,14 +1859,15 @@
 			(xy 331.47 80.01) (xy 335.28 80.01)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 194 0 0 1)
 		)
 		(uuid "3ac6905e-25e4-4da6-a2fd-01783911f0f8")
 	)
 	(wire
 		(pts
-			(xy 125.73 109.22) (xy 156.21 109.22)
+			(xy 125.73 109.22) (xy 138.43 109.22)
 		)
 		(stroke
 			(width 0)
@@ -2295,20 +1900,11 @@
 			(xy 257.81 85.09) (xy 270.51 85.09)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 221 133 0 1)
 		)
 		(uuid "484202e0-8a32-4e4b-b0f2-2f3e70ca9a51")
-	)
-	(wire
-		(pts
-			(xy 111.76 100.33) (xy 111.76 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "48c0cea8-2267-48d9-8415-fc0322c9c654")
 	)
 	(wire
 		(pts
@@ -2375,8 +1971,9 @@
 			(xy 257.81 80.01) (xy 257.81 85.09)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 221 133 0 1)
 		)
 		(uuid "5689a16d-c109-4f20-a4ec-78c136d84223")
 	)
@@ -2389,16 +1986,6 @@
 			(type default)
 		)
 		(uuid "5931fb1f-5f4f-46f9-8453-3dd10a27618e")
-	)
-	(wire
-		(pts
-			(xy 111.76 85.09) (xy 111.76 92.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5a412d38-05a7-4ef5-b676-f4b4f78e6dcf")
 	)
 	(wire
 		(pts
@@ -2513,16 +2100,6 @@
 	)
 	(wire
 		(pts
-			(xy 325.12 85.09) (xy 322.58 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "748c2808-101f-42d4-b918-42e1108ec731")
-	)
-	(wire
-		(pts
 			(xy 325.12 212.09) (xy 344.17 212.09)
 		)
 		(stroke
@@ -2634,21 +2211,12 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 109.22) (xy 111.76 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8ea0f8e6-5b95-4ee2-adb1-4b1a458fe5ce")
-	)
-	(wire
-		(pts
 			(xy 254 85.09) (xy 257.81 85.09)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 221 133 0 1)
 		)
 		(uuid "8f5d2921-7d8e-49e9-9e80-683075e74e83")
 	)
@@ -2697,20 +2265,11 @@
 			(xy 270.51 85.09) (xy 281.94 85.09)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 221 133 0 1)
 		)
 		(uuid "966d8466-0516-43f7-9753-600c998e7a01")
-	)
-	(wire
-		(pts
-			(xy 96.52 85.09) (xy 96.52 92.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "96a7e419-757d-4160-8c5f-3f8eda4d79e5")
 	)
 	(wire
 		(pts
@@ -2804,6 +2363,16 @@
 	)
 	(wire
 		(pts
+			(xy 138.43 109.22) (xy 156.21 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ae8a3b0a-9d9a-4339-a3b3-efbc64cd40f9")
+	)
+	(wire
+		(pts
 			(xy 289.56 109.22) (xy 309.88 109.22)
 		)
 		(stroke
@@ -2814,7 +2383,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 85.09) (xy 96.52 85.09)
+			(xy 107.95 85.09) (xy 125.73 85.09)
 		)
 		(stroke
 			(width 0)
@@ -2851,16 +2420,6 @@
 			(type default)
 		)
 		(uuid "b1ee5a9a-1c84-4281-821e-3523de26bb46")
-	)
-	(wire
-		(pts
-			(xy 96.52 100.33) (xy 96.52 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b1f1ed0f-a5cd-4f2e-b9ad-def6249607e7")
 	)
 	(wire
 		(pts
@@ -2925,16 +2484,6 @@
 	)
 	(wire
 		(pts
-			(xy 331.47 99.06) (xy 331.47 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bf510552-afd5-4761-a107-fb17ac0bea27")
-	)
-	(wire
-		(pts
 			(xy 287.02 199.39) (xy 287.02 201.93)
 		)
 		(stroke
@@ -2968,20 +2517,11 @@
 			(xy 260.35 80.01) (xy 257.81 80.01)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 221 133 0 1)
 		)
 		(uuid "c1ec05f9-bc76-43cf-8555-38d2e5f0491b")
-	)
-	(wire
-		(pts
-			(xy 309.88 109.22) (xy 331.47 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c4601b7d-13cb-441b-a821-3a9487671943")
 	)
 	(wire
 		(pts
@@ -3055,16 +2595,6 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 85.09) (xy 100.33 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cffb8255-4a43-4287-b7cc-d61569dbc291")
-	)
-	(wire
-		(pts
 			(xy 344.17 199.39) (xy 363.22 199.39)
 		)
 		(stroke
@@ -3075,7 +2605,7 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 109.22) (xy 96.52 111.76)
+			(xy 138.43 109.22) (xy 138.43 110.49)
 		)
 		(stroke
 			(width 0)
@@ -3098,20 +2628,11 @@
 			(xy 331.47 80.01) (xy 331.47 85.09)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 194 0 0 1)
 		)
 		(uuid "d5dd91a5-d52b-4954-9bf7-32072b3c2d77")
-	)
-	(wire
-		(pts
-			(xy 111.76 109.22) (xy 125.73 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d64620e1-a798-4381-abc2-dfbe2ff5ff00")
 	)
 	(wire
 		(pts
@@ -3125,11 +2646,12 @@
 	)
 	(wire
 		(pts
-			(xy 331.47 85.09) (xy 325.12 85.09)
+			(xy 322.58 85.09) (xy 325.12 85.09)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 194 0 0 1)
 		)
 		(uuid "dd048ffe-cd21-4adc-b011-acae31ce2a02")
 	)
@@ -5315,7 +4837,7 @@
 	)
 	(hierarchical_label "+VBAT"
 		(shape input)
-		(at 77.47 85.09 180)
+		(at 107.95 85.09 180)
 		(effects
 			(font
 				(face "Arial")
@@ -5327,7 +4849,7 @@
 		)
 		(uuid "aef771e7-c20e-4596-a0b2-dafa860fa4cc")
 	)
-	(hierarchical_label "+A3V3"
+	(hierarchical_label "+3V3"
 		(shape output)
 		(at 335.28 80.01 0)
 		(effects
@@ -5377,10 +4899,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "08536a4d-35a4-49d7-b7fb-54c7578085f2")
 		(property "Reference" "C5"
-			(at 347.98 182.88 0)
+			(at 347.98 182.8799 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5388,8 +4909,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 347.98 185.42 0)
+		(property "Value" "22uF 35V X5R"
+			(at 347.218 186.436 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5447,10 +4968,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "0ea9bfca-a626-4b5c-b40b-fc3395833a88")
 		(property "Reference" "C12"
-			(at 367.03 204.47 0)
+			(at 367.03 204.4699 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5458,8 +4978,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 367.03 207.01 0)
+		(property "Value" "22uF 35V X5R"
+			(at 365.76 207.772 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5518,7 +5038,6 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "14736c16-214a-4972-9881-e364e733d198")
 		(property "Reference" "R1"
 			(at 207.01 102.87 0)
@@ -5530,7 +5049,7 @@
 			)
 		)
 		(property "Value" "10kΩ ±1%, 0.25 W"
-			(at 207.01 105.41 0)
+			(at 205.486 105.41 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5746,10 +5265,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "2430d910-5c4e-4cdd-a1fe-657e326b452e")
 		(property "Reference" "C11"
-			(at 347.98 204.47 0)
+			(at 347.98 204.4699 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5757,8 +5275,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 347.98 207.01 0)
+		(property "Value" "22uF 35V X5R"
+			(at 347.218 207.772 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5816,10 +5334,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "27f660c1-cbca-4eab-91db-1e93568b00d9")
 		(property "Reference" "C2"
-			(at 290.83 182.88 0)
+			(at 290.83 182.8799 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5827,8 +5344,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 290.83 185.42 0)
+		(property "Value" "22uF 35V X5R"
+			(at 290.068 186.182 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6107,10 +5624,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "2fd347a8-0f53-4f2b-96a3-d4bc5f5b72d8")
 		(property "Reference" "C3"
-			(at 309.88 182.88 0)
+			(at 309.88 182.8799 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6118,8 +5634,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 309.88 185.42 0)
+		(property "Value" "22uF 35V X5R"
+			(at 309.118 186.436 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6177,10 +5693,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "311137ba-9e0c-42c4-8d5e-c08b0888cdb8")
 		(property "Reference" "C9"
-			(at 309.88 204.47 0)
+			(at 309.88 204.4699 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6188,8 +5703,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 309.88 207.01 0)
+		(property "Value" "22uF 35V X5R"
+			(at 308.61 208.026 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6551,10 +6066,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "524aaf03-38fe-434a-be0d-e81edf855ebf")
 		(property "Reference" "C10"
-			(at 328.93 204.47 0)
+			(at 328.93 204.4699 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6562,8 +6076,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 328.93 207.01 0)
+		(property "Value" "22uF 35V X5R"
+			(at 327.66 208.026 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6615,130 +6129,15 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 111.76 96.52 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "5b208474-7119-4388-8a56-221b722c6fc7")
-		(property "Reference" "C15"
-			(at 114.3 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "22uF X7R 50V"
-			(at 114.3 97.79 0)
-			(effects
-				(font
-					(size 1.016 1.016)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 112.7252 100.33 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 111.76 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 111.76 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 111.76 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 111.76 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 111.76 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 111.76 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" ""
-			(at 111.76 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "e8038829-ef10-47a6-aa90-040652915cd9")
-		)
-		(pin "2"
-			(uuid "4ca82dc0-f7e4-45bc-a035-baf2fff4cf7e")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
-					(reference "C15")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
 		(at 363.22 184.15 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "65dc8b0d-f848-4030-8dc3-556c933875a0")
 		(property "Reference" "C6"
-			(at 367.03 182.88 0)
+			(at 367.03 182.8799 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6746,8 +6145,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 367.03 185.42 0)
+		(property "Value" "22uF 35V X5R"
+			(at 366.268 186.436 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6919,10 +6318,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "6d958a31-f2ee-4238-9030-d786bc8e7561")
 		(property "Reference" "C7"
-			(at 271.78 204.47 0)
+			(at 271.78 204.4699 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6930,8 +6328,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 271.78 207.01 0)
+		(property "Value" "22uF 35V X5R"
+			(at 270.51 208.026 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7277,7 +6675,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 96.52 111.76 0)
+		(at 138.43 110.49 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7286,7 +6684,7 @@
 		(fields_autoplaced yes)
 		(uuid "9f64990a-0313-4868-859b-8964655264d0")
 		(property "Reference" "#PWR012"
-			(at 96.52 118.11 0)
+			(at 138.43 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7295,7 +6693,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 96.52 116.84 0)
+			(at 138.43 115.57 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7304,7 +6702,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 96.52 111.76 0)
+			(at 138.43 110.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7313,7 +6711,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 111.76 0)
+			(at 138.43 110.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7322,7 +6720,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 96.52 111.76 0)
+			(at 138.43 110.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7461,129 +6859,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:LED")
-		(at 331.47 95.25 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "a3ef8331-bb9e-4643-84cc-f02c0f4594ad")
-		(property "Reference" "D8"
-			(at 334.772 95.504 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "ORANGE LED"
-			(at 334.518 98.044 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "LED_SMD:LED_0603_1608Metric_Pad1.05x0.95mm_HandSolder"
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C84256.html"
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Light emitting diode"
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Pins" "1=K 2=A"
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" ""
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" ""
-			(at 331.47 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "36a6cdaa-6b37-4e8d-a372-ab1866f8d698")
-		)
-		(pin "1"
-			(uuid "b1ea4b16-a92f-493e-9c90-d54b151205c6")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
-					(reference "D8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 170.18 88.9 0)
 		(unit 1)
@@ -7705,10 +6980,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "ae4eecc0-4040-43bd-b33f-cad759418139")
 		(property "Reference" "C4"
-			(at 328.93 182.88 0)
+			(at 328.93 182.8799 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7716,8 +6990,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 328.93 185.42 0)
+		(property "Value" "22uF 35V X5R"
+			(at 327.66 186.182 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8013,10 +7287,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "d09876de-a2da-4a60-aa91-e6501e46d303")
 		(property "Reference" "C8"
-			(at 290.83 204.47 0)
+			(at 290.83 204.4699 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8024,8 +7297,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 290.83 207.01 0)
+		(property "Value" "22uF 35V X5R"
+			(at 289.306 208.026 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8141,347 +7414,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:FerriteBead")
-		(at 104.14 85.09 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "e2e6708c-248c-4e88-a79d-c566d8eddd7a")
-		(property "Reference" "FB2"
-			(at 104.14 74.93 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1k @ 100MHz"
-			(at 104.14 77.47 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 104.14 86.868 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.we-online.com/katalog/datasheet/742792096.pdf"
-			(at 104.14 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "1 kOhms @ 100 MHz 1 Signal Line Ferrite Bead 0805 (2012 Metric) 1A 300mOhm"
-			(at 104.14 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" "742792096"
-			(at 104.14 80.01 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "Würth Elektronik"
-			(at 104.14 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 104.14 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" "732-4648-1-ND"
-			(at 104.14 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/742792096/4310376?s=N4IgTCBcDaIOwGYwFoAsA2VAOZBGZAcgCIgC6AvkA"
-			(at 104.14 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "bfa667c4-f3ce-41a0-a333-10a32c88d2ad")
-		)
-		(pin "2"
-			(uuid "cf9542e9-05fe-4b82-9df5-4cd84af6d0aa")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
-					(reference "FB2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 96.52 96.52 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "f194307a-033e-4a0e-9b4b-3ca3b672902b")
-		(property "Reference" "C14"
-			(at 99.06 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "22uF X7R 50V"
-			(at 99.06 97.79 0)
-			(effects
-				(font
-					(size 1.016 1.016)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 97.4852 100.33 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 96.52 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 96.52 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 96.52 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 96.52 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 96.52 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 96.52 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" ""
-			(at 96.52 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "42421b3d-d659-4e47-a2b3-abc5ffd5c4b9")
-		)
-		(pin "2"
-			(uuid "5976f1e6-cfe5-438f-a08e-2d1b70890509")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
-					(reference "C14")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "R_Small_1")
-		(lib_id "Device:R_Small")
-		(at 331.47 102.87 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "f50e86d2-4eb3-42cf-8ecf-d5f7091be067")
-		(property "Reference" "R4"
-			(at 334.01 101.6 0)
-			(effects
-				(font
-					(size 1.016 1.016)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "#Ω ±1%, 0.25 W"
-			(at 334.01 104.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 331.47 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 331.47 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, small symbol"
-			(at 331.47 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 331.47 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 331.47 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" ""
-			(at 331.47 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 331.47 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" ""
-			(at 331.47 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "42960124-b0b9-4f98-908c-10e6d2b06c24")
-		)
-		(pin "2"
-			(uuid "e70460b8-b4cc-4210-9abe-effc3d22a685")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/e6015f1e-cbce-46f4-85e1-3d5463a17dc1"
-					(reference "R4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Jumper:SolderJumper_2_Open")
 		(at 250.19 85.09 0)
 		(unit 1)
@@ -8557,10 +7489,9 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "f5f551af-f8d8-4781-8371-fe999d299602")
 		(property "Reference" "C1"
-			(at 271.78 182.88 0)
+			(at 271.78 182.8799 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8568,8 +7499,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF X7R 100V"
-			(at 271.78 185.42 0)
+		(property "Value" "22uF 35V X5R"
+			(at 270.51 186.182 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8630,7 +7561,7 @@
 		(fields_autoplaced yes)
 		(uuid "fe8563cb-192d-4fd7-9c32-59f667771a20")
 		(property "Reference" "C13"
-			(at 243.84 182.88 0)
+			(at 243.84 182.8799 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8638,8 +7569,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "470uF X7R 100V"
-			(at 243.84 185.42 0)
+		(property "Value" "470uF 35V"
+			(at 243.84 185.4199 0)
 			(effects
 				(font
 					(size 1.27 1.27)

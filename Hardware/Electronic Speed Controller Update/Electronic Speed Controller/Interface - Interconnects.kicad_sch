@@ -560,316 +560,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "CHASSIS_1"
-			(power)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board no)
-			(property "Reference" "#PWR"
-				(at -0.508 5.588 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Value" "CHASSIS"
-				(at 0 -3.048 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
-				(at -0.508 5.588 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "chassis ground"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "CHASSIS_1_0_1"
-				(polyline
-					(pts
-						(xy -1.016 -1.27) (xy -1.27 -2.032) (xy -1.27 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.508 -1.27) (xy -0.762 -2.032) (xy -0.762 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy 0 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy -0.254 -2.032) (xy -0.254 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.508 -1.27) (xy 0.254 -2.032) (xy 0.254 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -1.27) (xy -1.016 -1.27) (xy -1.016 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -1.27) (xy 0.762 -2.032) (xy 0.762 -2.032) (xy 0.762 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "CHASSIS_1_1_1"
-				(pin power_in line
-					(at 0 0 270)
-					(length 1.27)
-					(hide yes)
-					(name "Chassis"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Device:C_Small"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0.254)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "C"
-				(at 0.254 1.778 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "C_Small"
-				(at 0.254 -2.032 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Unpolarized capacitor, small symbol"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "capacitor cap"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "C_*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "C_Small_0_1"
-				(polyline
-					(pts
-						(xy -1.524 0.508) (xy 1.524 0.508)
-					)
-					(stroke
-						(width 0.3048)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.524 -0.508) (xy 1.524 -0.508)
-					)
-					(stroke
-						(width 0.3302)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "C_Small_1_1"
-				(pin passive line
-					(at 0 2.54 270)
-					(length 2.032)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -2.54 90)
-					(length 2.032)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "SM06B-SRSS-TB_1"
 			(pin_names
 				(hide yes)
@@ -1496,40 +1186,46 @@
 		(uuid "8b642eb1-3977-4359-91a9-59da04300c47")
 	)
 	(junction
-		(at 151.13 54.61)
+		(at 125.73 69.85)
 		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "00893d00-dab1-4efe-8c18-e1b979c79f1a")
+		(color 0 0 0 1)
+		(uuid "114adb3e-83ec-456c-a9fa-3ff128768b68")
 	)
 	(junction
-		(at 161.29 57.15)
+		(at 125.73 46.99)
 		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "04c740b6-cab8-45aa-ac28-c4d9ed194a03")
+		(color 204 102 0 1)
+		(uuid "4756f2e7-4d94-4cf6-b41b-04863b138b5b")
 	)
 	(junction
-		(at 59.69 129.54)
+		(at 151.13 69.85)
 		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "18a2d217-95e7-419b-a4d3-f3ca3f78d726")
+		(color 0 0 0 1)
+		(uuid "585c04c1-e200-491c-b67b-d9e6366b692f")
 	)
 	(junction
-		(at 130.81 36.83)
-		(diameter 0)
-		(color 112 48 160 1)
-		(uuid "4c2c7294-267f-4c27-8b35-5ba5f6bad557")
-	)
-	(junction
-		(at 116.84 69.85)
+		(at 100.33 129.54)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "4c965fb2-02e6-4fbe-b54f-4350be9f7a8f")
+		(uuid "599d8c93-3745-4725-acdb-174a057e9dd5")
 	)
 	(junction
-		(at 140.97 52.07)
+		(at 69.85 129.54)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8fc3c0be-62de-48c5-8889-110ad8ae47e6")
+		(uuid "75ff707f-bcd0-44b6-b664-421c32071270")
+	)
+	(junction
+		(at 151.13 57.15)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7cdd93f5-9b6e-4f17-81d9-382a8f65441a")
+	)
+	(junction
+		(at 219.71 129.54)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "815e3724-4d8b-482f-b084-a311e86c6d91")
 	)
 	(junction
 		(at 83.82 129.54)
@@ -1538,10 +1234,10 @@
 		(uuid "9c0fc68f-8b3b-433b-974e-a8f52c6d9fc2")
 	)
 	(junction
-		(at 130.81 49.53)
+		(at 189.23 129.54)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a0cb6a60-190c-4cdd-9208-b4da844faf1b")
+		(uuid "a60b958b-b642-4318-b8c5-0f3eba679b71")
 	)
 	(junction
 		(at 203.2 129.54)
@@ -1552,13 +1248,13 @@
 	(junction
 		(at 116.84 67.31)
 		(diameter 0)
-		(color 0 0 0 0)
+		(color 0 0 0 1)
 		(uuid "ab8271e7-1332-44c0-bd42-dc72f8cef019")
 	)
 	(junction
 		(at 130.81 69.85)
 		(diameter 0)
-		(color 0 0 0 0)
+		(color 0 0 0 1)
 		(uuid "bb980650-7bcb-434f-8539-69bebd8e39f6")
 	)
 	(junction
@@ -1580,27 +1276,27 @@
 		(uuid "cb59c2be-db8d-4952-b12a-6595d3951fea")
 	)
 	(junction
+		(at 179.07 57.15)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d269f7a7-ac37-48b4-83ab-d81532323df4")
+	)
+	(junction
 		(at 59.69 127)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "dbd53505-0c99-44b4-92c4-5eaf5df8d002")
 	)
 	(junction
-		(at 151.13 69.85)
+		(at 130.81 52.07)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e5261a0f-554e-4d86-b42e-fdc94e212b8d")
-	)
-	(junction
-		(at 179.07 129.54)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e761eb2c-3ad9-498e-9652-008f20823f37")
+		(uuid "de56650c-5ef0-4e69-8acc-73d3a20c22a2")
 	)
 	(junction
 		(at 140.97 69.85)
 		(diameter 0)
-		(color 0 0 0 0)
+		(color 0 0 0 1)
 		(uuid "e8471213-8756-4576-977a-ca737e915816")
 	)
 	(junction
@@ -1614,6 +1310,20 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f09fe4fe-da68-4672-976a-7f1d01ed0822")
+	)
+	(junction
+		(at 140.97 54.61)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f677d8cf-475a-452a-9adb-525e0165c462")
+	)
+	(no_connect
+		(at 185.42 111.76)
+		(uuid "14bbf5b2-c554-45eb-a766-bcc46650315e")
+	)
+	(no_connect
+		(at 66.04 111.76)
+		(uuid "1837cb30-a968-40a7-be43-d0cddfdec58f")
 	)
 	(bus_entry
 		(at 119.38 114.3)
@@ -1663,11 +1373,12 @@
 	)
 	(wire
 		(pts
-			(xy 116.84 69.85) (xy 130.81 69.85)
+			(xy 116.84 69.85) (xy 125.73 69.85)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "02da5baa-19c0-4109-b92a-8d693f2acc77")
 	)
@@ -1681,16 +1392,6 @@
 		)
 		(uuid "04ab7588-b831-44ed-bdf4-b1b47b5af21b")
 	)
-	(wire
-		(pts
-			(xy 179.07 130.81) (xy 179.07 129.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "04babd13-6bec-4ee6-bb2e-14f965a50ab4")
-	)
 	(bus
 		(pts
 			(xy 243.84 109.22) (xy 251.46 109.22)
@@ -1700,6 +1401,17 @@
 			(type default)
 		)
 		(uuid "075bad36-1b11-4909-bc30-07b7f60cc7e6")
+	)
+	(wire
+		(pts
+			(xy 125.73 59.69) (xy 125.73 69.85)
+		)
+		(stroke
+			(width 0.6096)
+			(type default)
+			(color 0 0 0 1)
+		)
+		(uuid "078cb029-dcb0-484c-b058-9c10fdaa4f81")
 	)
 	(wire
 		(pts
@@ -1733,16 +1445,6 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 110.49) (xy 77.47 107.95)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "111a6880-70cb-437d-93a4-45ca4c4785ae")
-	)
-	(wire
-		(pts
 			(xy 54.61 104.14) (xy 54.61 127)
 		)
 		(stroke
@@ -1753,24 +1455,24 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 101.6) (xy 203.2 101.6)
+			(xy 140.97 66.04) (xy 140.97 69.85)
 		)
 		(stroke
-			(width 0.3048)
+			(width 0.6096)
 			(type default)
 			(color 0 0 0 1)
 		)
-		(uuid "160d9e64-4450-4afa-8bf8-779e58c581f0")
+		(uuid "17d126a6-408f-4205-ba54-c6e5bac2a71d")
 	)
 	(wire
 		(pts
-			(xy 140.97 66.04) (xy 140.97 69.85)
+			(xy 140.97 54.61) (xy 180.34 54.61)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "17d126a6-408f-4205-ba54-c6e5bac2a71d")
+		(uuid "1a7bf681-1a29-4777-9a0b-3db9a1360f77")
 	)
 	(wire
 		(pts
@@ -1824,17 +1526,6 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 101.6) (xy 185.42 111.76)
-		)
-		(stroke
-			(width 0.3048)
-			(type default)
-			(color 0 0 0 1)
-		)
-		(uuid "227ecb95-4106-41f0-9937-a4880d34dc19")
-	)
-	(wire
-		(pts
 			(xy 203.2 114.3) (xy 203.2 118.11)
 		)
 		(stroke
@@ -1855,23 +1546,13 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 44.45) (xy 130.81 41.91)
+			(xy 189.23 129.54) (xy 203.2 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "265b50d7-e271-4fba-b053-aa4af0ddd577")
-	)
-	(wire
-		(pts
-			(xy 123.19 57.15) (xy 161.29 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "27baf7c9-ef3c-48f4-91e3-c5b749df1dd3")
+		(uuid "263819d8-b3af-4c38-aad0-7616e09dd634")
 	)
 	(wire
 		(pts
@@ -1895,35 +1576,14 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 101.6) (xy 77.47 102.87)
-		)
-		(stroke
-			(width 0.3048)
-			(type default)
-			(color 0 0 0 1)
-		)
-		(uuid "2c0fe5af-ed9a-4b12-9107-dde1d0df0031")
-	)
-	(wire
-		(pts
 			(xy 130.81 66.04) (xy 130.81 69.85)
 		)
 		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2ee89e1b-91bb-44a8-939d-aef257b12c9f")
-	)
-	(wire
-		(pts
-			(xy 66.04 101.6) (xy 66.04 111.76)
-		)
-		(stroke
-			(width 0.3048)
+			(width 0.6096)
 			(type default)
 			(color 0 0 0 1)
 		)
-		(uuid "2fa2a78c-5ba3-48cc-9dd0-ec2c7dd57c51")
+		(uuid "2ee89e1b-91bb-44a8-939d-aef257b12c9f")
 	)
 	(wire
 		(pts
@@ -1940,8 +1600,9 @@
 			(xy 130.81 69.85) (xy 140.97 69.85)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "4607c9d2-e29a-43ce-8450-2c532e8fe256")
 	)
@@ -1960,20 +1621,31 @@
 			(xy 111.76 39.37) (xy 116.84 39.37)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "526aff84-6ba5-4c4f-8a2d-b1876a200dbe")
 	)
 	(wire
 		(pts
-			(xy 125.73 59.69) (xy 125.73 64.77)
+			(xy 69.85 129.54) (xy 83.82 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "5422685b-281f-462a-9013-47dba33af0f7")
+		(uuid "52c6b2c6-9e89-45f7-bfef-ab1123d0048b")
+	)
+	(wire
+		(pts
+			(xy 140.97 54.61) (xy 140.97 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5519149f-9bd6-46be-85cd-ad1a68bac71a")
 	)
 	(wire
 		(pts
@@ -1987,17 +1659,38 @@
 	)
 	(wire
 		(pts
-			(xy 116.84 71.12) (xy 116.84 69.85)
+			(xy 151.13 69.85) (xy 151.13 71.12)
+		)
+		(stroke
+			(width 0.6096)
+			(type default)
+			(color 0 0 0 1)
+		)
+		(uuid "583a2d87-939c-438c-8517-834669910bf1")
+	)
+	(wire
+		(pts
+			(xy 219.71 129.54) (xy 219.71 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "56cc81a0-5045-4328-972d-6b5dacf6ae18")
+		(uuid "5a533d31-4401-46d4-a5ad-e58407dead90")
 	)
 	(wire
 		(pts
-			(xy 179.07 129.54) (xy 203.2 129.54)
+			(xy 179.07 57.15) (xy 179.07 59.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b0d04d9-85e0-4e2a-85c5-d5234f9839f6")
+	)
+	(wire
+		(pts
+			(xy 179.07 129.54) (xy 189.23 129.54)
 		)
 		(stroke
 			(width 0)
@@ -2007,17 +1700,7 @@
 	)
 	(wire
 		(pts
-			(xy 140.97 52.07) (xy 180.34 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "62da1294-fd76-4a60-ac9f-4559d1726d57")
-	)
-	(wire
-		(pts
-			(xy 123.19 54.61) (xy 151.13 54.61)
+			(xy 123.19 57.15) (xy 151.13 57.15)
 		)
 		(stroke
 			(width 0)
@@ -2030,8 +1713,9 @@
 			(xy 151.13 66.04) (xy 151.13 69.85)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "6403c0a9-badb-480f-8478-408f38eec123")
 	)
@@ -2057,7 +1741,7 @@
 	)
 	(wire
 		(pts
-			(xy 123.19 52.07) (xy 140.97 52.07)
+			(xy 123.19 54.61) (xy 140.97 54.61)
 		)
 		(stroke
 			(width 0)
@@ -2067,23 +1751,34 @@
 	)
 	(wire
 		(pts
-			(xy 151.13 69.85) (xy 161.29 69.85)
+			(xy 125.73 69.85) (xy 130.81 69.85)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
-		(uuid "6b8c3291-6355-4dd7-a0f9-241a1c440fc9")
+		(uuid "6b9817da-7e6b-4298-ab21-9293c6ebc0fe")
 	)
 	(wire
 		(pts
-			(xy 59.69 130.81) (xy 59.69 129.54)
+			(xy 100.33 129.54) (xy 100.33 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "6c1b17f5-7fe1-4802-ac6d-77ebdc538a21")
+		(uuid "6c85455f-628e-470f-9b9d-f95ed567fe24")
+	)
+	(wire
+		(pts
+			(xy 151.13 57.15) (xy 179.07 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "709ae6ad-49ab-46ce-9740-d1039bcdd7fc")
 	)
 	(wire
 		(pts
@@ -2130,8 +1825,9 @@
 			(xy 123.19 59.69) (xy 125.73 59.69)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "7b6bc375-89a9-40d2-b5cc-0ca8cf910776")
 	)
@@ -2167,13 +1863,13 @@
 	)
 	(wire
 		(pts
-			(xy 161.29 66.04) (xy 161.29 69.85)
+			(xy 130.81 52.07) (xy 130.81 58.42)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "80b375a9-55fa-4dfb-a349-807bb635a41a")
+		(uuid "80d2f2cf-e771-4391-a7d4-d3df910de501")
 	)
 	(wire
 		(pts
@@ -2197,12 +1893,12 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 36.83) (xy 144.78 36.83)
+			(xy 125.73 36.83) (xy 144.78 36.83)
 		)
 		(stroke
-			(width 0.5588)
+			(width 0.6096)
 			(type default)
-			(color 112 48 160 1)
+			(color 204 102 0 1)
 		)
 		(uuid "8738f37c-27c8-4471-b835-37f6da760a69")
 	)
@@ -2236,16 +1932,6 @@
 		)
 		(uuid "8ec5d946-3d8c-42b0-ab2d-e20a019bd289")
 	)
-	(wire
-		(pts
-			(xy 151.13 54.61) (xy 151.13 58.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "905317e8-6311-42b2-91d7-a874d20b090a")
-	)
 	(bus
 		(pts
 			(xy 241.3 111.76) (xy 243.84 109.22)
@@ -2258,37 +1944,38 @@
 	)
 	(wire
 		(pts
-			(xy 203.2 110.49) (xy 203.2 107.95)
+			(xy 179.07 59.69) (xy 180.34 59.69)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "992e71bb-080f-46b0-a44a-b71388914570")
-	)
-	(wire
-		(pts
-			(xy 123.19 49.53) (xy 130.81 49.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "99dd3f44-e52b-49e5-bf6a-8d02d89916ab")
+		(uuid "995d621a-ab74-4457-8b8f-9407f775ba57")
 	)
 	(wire
 		(pts
 			(xy 116.84 39.37) (xy 116.84 40.64)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "9da9b901-18cd-4242-8e6b-70b01a147cc0")
 	)
 	(wire
 		(pts
-			(xy 69.85 119.38) (xy 69.85 123.19)
+			(xy 179.07 57.15) (xy 180.34 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a238f3c7-243c-488c-902b-c867bfa2355c")
+	)
+	(wire
+		(pts
+			(xy 69.85 119.38) (xy 69.85 129.54)
 		)
 		(stroke
 			(width 0)
@@ -2308,18 +1995,7 @@
 	)
 	(wire
 		(pts
-			(xy 203.2 101.6) (xy 203.2 102.87)
-		)
-		(stroke
-			(width 0.3048)
-			(type default)
-			(color 0 0 0 1)
-		)
-		(uuid "aef2b00c-a239-4eda-a7e7-c2bd50a1a9b9")
-	)
-	(wire
-		(pts
-			(xy 130.81 49.53) (xy 180.34 49.53)
+			(xy 123.19 52.07) (xy 130.81 52.07)
 		)
 		(stroke
 			(width 0)
@@ -2329,58 +2005,29 @@
 	)
 	(wire
 		(pts
-			(xy 140.97 52.07) (xy 140.97 58.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b50eda0a-54be-418e-b262-c594cf726c6d")
-	)
-	(wire
-		(pts
-			(xy 125.73 36.83) (xy 130.81 36.83)
-		)
-		(stroke
-			(width 0.5588)
-			(type default)
-			(color 112 48 160 1)
-		)
-		(uuid "b787da64-4054-459d-aab1-fe7eb3fa63c9")
-	)
-	(wire
-		(pts
 			(xy 111.76 39.37) (xy 111.76 67.31)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "b7c6c465-610d-4792-8ca2-d3642807a73b")
-	)
-	(wire
-		(pts
-			(xy 161.29 57.15) (xy 180.34 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bafd00ae-e00e-483f-b10c-f04aa8b39319")
 	)
 	(wire
 		(pts
 			(xy 116.84 67.31) (xy 116.84 66.04)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "c02a6bdf-8298-49c7-bd30-cec20e0d1a00")
 	)
 	(wire
 		(pts
-			(xy 189.23 119.38) (xy 189.23 123.19)
+			(xy 189.23 119.38) (xy 189.23 129.54)
 		)
 		(stroke
 			(width 0)
@@ -2390,33 +2037,35 @@
 	)
 	(wire
 		(pts
+			(xy 123.19 49.53) (xy 125.73 49.53)
+		)
+		(stroke
+			(width 0.6096)
+			(type default)
+			(color 204 102 0 1)
+		)
+		(uuid "c5b1b3fe-65ea-4f17-a4a7-1fbb24a24afd")
+	)
+	(wire
+		(pts
 			(xy 111.76 67.31) (xy 116.84 67.31)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "c9e18c30-219b-4d0a-bf93-037ce3048f54")
 	)
 	(wire
 		(pts
-			(xy 59.69 129.54) (xy 83.82 129.54)
+			(xy 59.69 129.54) (xy 69.85 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "caca00e9-98bf-48be-bb45-2939b9b13554")
-	)
-	(wire
-		(pts
-			(xy 130.81 49.53) (xy 130.81 58.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "caf36241-c457-4eb7-abc4-1e56875e78ef")
 	)
 	(wire
 		(pts
@@ -2443,9 +2092,9 @@
 			(xy 125.73 46.99) (xy 123.19 46.99)
 		)
 		(stroke
-			(width 0.5588)
+			(width 0.6096)
 			(type default)
-			(color 112 48 160 1)
+			(color 204 102 0 1)
 		)
 		(uuid "d94ad61c-7f26-4281-8af9-c82c5b094103")
 	)
@@ -2454,20 +2103,22 @@
 			(xy 140.97 69.85) (xy 151.13 69.85)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "da84e9a7-8158-4e68-b0d9-d9b26d060ccd")
 	)
 	(wire
 		(pts
-			(xy 151.13 54.61) (xy 180.34 54.61)
+			(xy 125.73 49.53) (xy 125.73 46.99)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 204 102 0 1)
 		)
-		(uuid "dca43e9f-2e4d-4f46-b9f1-85e3befcafb3")
+		(uuid "db6fdad9-0d57-44c5-9cd8-2601fcf5ce19")
 	)
 	(wire
 		(pts
@@ -2484,31 +2135,21 @@
 			(xy 116.84 69.85) (xy 116.84 67.31)
 		)
 		(stroke
-			(width 0)
+			(width 0.6096)
 			(type default)
+			(color 0 0 0 1)
 		)
 		(uuid "e36be52f-0605-450f-88b3-8deb7ca55f9a")
 	)
 	(wire
 		(pts
-			(xy 66.04 101.6) (xy 77.47 101.6)
-		)
-		(stroke
-			(width 0.3048)
-			(type default)
-			(color 0 0 0 1)
-		)
-		(uuid "e480a383-fdcd-480e-99a0-11a184663f09")
-	)
-	(wire
-		(pts
-			(xy 161.29 57.15) (xy 161.29 58.42)
+			(xy 130.81 52.07) (xy 180.34 52.07)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e706e0e5-e4d8-45c1-b65a-20a64301d33c")
+		(uuid "eb80a2fd-4c02-4a59-b24f-f0ef99c01b6f")
 	)
 	(wire
 		(pts
@@ -2525,11 +2166,21 @@
 			(xy 125.73 36.83) (xy 125.73 46.99)
 		)
 		(stroke
-			(width 0.5588)
+			(width 0.6096)
 			(type default)
-			(color 112 48 160 1)
+			(color 204 102 0 1)
 		)
 		(uuid "f12f89c1-62b9-4327-8015-255591292753")
+	)
+	(wire
+		(pts
+			(xy 151.13 57.15) (xy 151.13 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f177c9b3-f292-45a1-9507-c1027060c518")
 	)
 	(wire
 		(pts
@@ -8555,7 +8206,7 @@
 		(uuid "377843d3-2a32-47b3-80a3-c76b31ae0c7a")
 	)
 	(label "DSHOT_2"
-		(at 163.83 52.07 0)
+		(at 163.83 54.61 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8574,8 +8225,8 @@
 		)
 		(uuid "48734a8c-4d05-4928-b1ef-a974f451c38b")
 	)
-	(label "ESC_USART_TX"
-		(at 163.83 54.61 0)
+	(label "KISS_ESC_TELEM"
+		(at 163.83 57.15 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8595,7 +8246,7 @@
 		(uuid "add65d4d-34a9-410b-989c-3cba0f6a98ab")
 	)
 	(label "DSHOT_1"
-		(at 163.83 49.53 0)
+		(at 163.83 52.07 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8604,17 +8255,7 @@
 		)
 		(uuid "b30607f4-f0e7-4d2f-90ea-38eb5eb05714")
 	)
-	(label "ESC_USART_RX"
-		(at 163.83 57.15 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e2a0097c-a6b3-457c-9fdf-4baf5dc564cb")
-	)
-	(hierarchical_label "VIN_EXT_10V"
+	(hierarchical_label "VOUT_10V"
 		(shape input)
 		(at 144.78 36.83 0)
 		(effects
@@ -8624,6 +8265,17 @@
 			(justify left)
 		)
 		(uuid "1a14f8bb-a57f-4884-8533-87cec46f76cd")
+	)
+	(hierarchical_label "ESC_TELEM_2"
+		(shape input)
+		(at 180.34 59.69 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1a3b21be-3bbf-4452-8388-ac29ed7059ab")
 	)
 	(hierarchical_label "{SWD - 2}"
 		(shape bidirectional)
@@ -8637,20 +8289,9 @@
 		)
 		(uuid "2842e8ae-b247-475c-8dcc-9bd29640fde9")
 	)
-	(hierarchical_label "USART_RX"
+	(hierarchical_label "ESC_TELEM_1"
 		(shape input)
 		(at 180.34 57.15 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "4e764426-04b5-4b0d-b4c8-5f546735f426")
-	)
-	(hierarchical_label "USART_TX"
-		(shape input)
-		(at 180.34 54.61 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8673,7 +8314,7 @@
 	)
 	(hierarchical_label "DSHOT - 1"
 		(shape bidirectional)
-		(at 180.34 49.53 0)
+		(at 180.34 52.07 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8684,7 +8325,7 @@
 	)
 	(hierarchical_label "DSHOT - 2"
 		(shape bidirectional)
-		(at 180.34 52.07 0)
+		(at 180.34 54.61 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -9043,7 +8684,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 69.85 123.19 0)
+		(at 100.33 132.08 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9052,7 +8693,7 @@
 		(fields_autoplaced yes)
 		(uuid "261ea080-1dcd-42d9-9764-e44ff45b1c85")
 		(property "Reference" "#PWR044"
-			(at 69.85 129.54 0)
+			(at 100.33 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9061,7 +8702,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 69.85 128.27 0)
+			(at 100.33 137.16 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9070,7 +8711,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 69.85 123.19 0)
+			(at 100.33 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9079,7 +8720,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 69.85 123.19 0)
+			(at 100.33 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9088,7 +8729,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 69.85 123.19 0)
+			(at 100.33 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9102,136 +8743,6 @@
 			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
 					(reference "#PWR044")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 77.47 110.49 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "29643224-fd53-4260-9d35-17eda03b1872")
-		(property "Reference" "#PWR043"
-			(at 77.47 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 81.28 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 77.47 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 77.47 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 77.47 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "cbe304d9-2b96-46b8-943f-d226704801bd")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "#PWR043")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 130.81 44.45 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "2cdfb63c-6ee0-4951-b58d-8fdfa29a9766")
-		(property "Reference" "#PWR038"
-			(at 130.81 50.8 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 134.62 46.99 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 130.81 44.45 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 130.81 44.45 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 130.81 44.45 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d12a8fea-fa39-4c16-8cd0-6bb3e506550a")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "#PWR038")
 					(unit 1)
 				)
 			)
@@ -9470,179 +8981,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Small")
-		(at 130.81 39.37 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "39b6cd48-bf55-41e9-a483-a97750c4da57")
-		(property "Reference" "C39"
-			(at 133.858 39.116 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100nF X7R 25V"
-			(at 133.35 41.402 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 130.81 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 130.81 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 130.81 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 130.81 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 130.81 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 130.81 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 130.81 39.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "849c4551-ac0a-41a4-a2ff-cd86ad868e20")
-		)
-		(pin "2"
-			(uuid "94766350-db50-450a-b6cc-a1132b09dfec")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "C39")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
-		(at 125.73 64.77 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "50d7c408-098b-4cf9-90ed-7020e71ea3c4")
-		(property "Reference" "#PWR039"
-			(at 125.73 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 125.73 69.85 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 125.73 64.77 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 125.73 64.77 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 125.73 64.77 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "dda31cce-7269-4567-a2f0-3fc61f4ce8c6")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "#PWR039")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 189.23 123.19 0)
+		(at 219.71 132.08 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9651,7 +8991,7 @@
 		(fields_autoplaced yes)
 		(uuid "5685b663-e09b-4fe5-a877-8132920818e0")
 		(property "Reference" "#PWR011"
-			(at 189.23 129.54 0)
+			(at 219.71 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9660,7 +9000,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 189.23 128.27 0)
+			(at 219.71 137.16 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9669,7 +9009,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 189.23 123.19 0)
+			(at 219.71 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9678,7 +9018,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 189.23 123.19 0)
+			(at 219.71 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9687,7 +9027,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 189.23 123.19 0)
+			(at 219.71 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9701,178 +9041,6 @@
 			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
 					(reference "#PWR011")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C_Small")
-		(at 77.47 105.41 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "81187600-f337-4ab5-9981-9c57b8099ea0")
-		(property "Reference" "C40"
-			(at 81.28 103.886 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100nF X7R 25V"
-			(at 81.026 106.172 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 77.47 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 77.47 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 77.47 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 77.47 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 77.47 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 77.47 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 77.47 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "60c8158f-82eb-4fed-9412-2c6276bbcdc7")
-		)
-		(pin "2"
-			(uuid "a54f78f2-64ed-4cbc-afdb-19a464d2f4d0")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "C40")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "CHASSIS_1")
-		(lib_id "0_power_symbols:CHASSIS")
-		(at 116.84 71.12 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "86740f7b-a3c0-425a-b479-59fb499cc79e")
-		(property "Reference" "#PWR040"
-			(at 116.332 65.532 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "CHASSIS"
-			(at 116.713 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 116.84 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 116.84 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
-			(at 116.332 65.532 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "5e32de0d-1625-4aa5-abeb-d924e0c12454")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "#PWR040")
 					(unit 1)
 				)
 			)
@@ -9989,205 +9157,6 @@
 			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
 					(reference "D12")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 203.2 110.49 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "89de7308-351e-4257-a273-9906f71fdbaf")
-		(property "Reference" "#PWR010"
-			(at 203.2 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 207.01 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 203.2 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 203.2 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 203.2 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d95af5cc-4869-45a3-8760-9c0caa491298")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "#PWR010")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "CHASSIS_1")
-		(lib_id "0_power_symbols:CHASSIS")
-		(at 59.69 130.81 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "8bbc8d24-8068-43a1-948e-8d02592519ff")
-		(property "Reference" "#PWR045"
-			(at 59.182 125.222 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "CHASSIS"
-			(at 59.563 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 59.69 130.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 59.69 130.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
-			(at 59.182 125.222 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "5fd5c727-2a81-476d-bdf0-5ff3833c5218")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "#PWR045")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "CHASSIS_1")
-		(lib_id "0_power_symbols:CHASSIS")
-		(at 179.07 130.81 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "99259e80-b141-4f23-b3cf-4f9d8d9367ae")
-		(property "Reference" "#PWR013"
-			(at 178.562 125.222 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "CHASSIS"
-			(at 178.943 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 179.07 130.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 179.07 130.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
-			(at 178.562 125.222 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "033d920d-74cc-4316-9f0c-2b5f30e2cdf1")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "#PWR013")
 					(unit 1)
 				)
 			)
@@ -10314,122 +9283,6 @@
 			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
 					(reference "J5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "0_diodes:ESD351DPYR")
-		(at 161.29 62.23 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "cd1a64b1-eae4-4a6c-ac7b-57fd30fabc9a")
-		(property "Reference" "D15"
-			(at 163.83 60.96 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "ESD351"
-			(at 163.83 63.5 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "0_diodes:ESD351DPYR"
-			(at 166.878 61.468 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fesd351"
-			(at 166.116 60.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "TVS DIODE 3.6VWM 6.5VC 2X1SON"
-			(at 166.116 61.214 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Texas Instruments"
-			(at 166.37 61.468 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" "ESD351DPYR"
-			(at 166.37 61.468 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "DigiKey"
-			(at 166.116 61.722 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" "296-51109-2-ND"
-			(at 166.37 61.468 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1 Link" "https://www.digikey.com/en/products/detail/texas-instruments/ESD351DPYR/9597828"
-			(at 166.116 60.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "bbe05aa1-1929-41b6-8a01-d24c1f50a666")
-		)
-		(pin "1"
-			(uuid "2e884d37-c2f6-44ad-af25-2db43bdec1c3")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "D15")
 					(unit 1)
 				)
 			)
@@ -10563,6 +9416,72 @@
 			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
 					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 151.13 71.12 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e23408cb-53f5-40ae-be65-d34c3b8d7f96")
+		(property "Reference" "#PWR033"
+			(at 151.13 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 151.13 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 151.13 71.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 151.13 71.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 151.13 71.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d7b3a12d-98f6-4ab5-b140-20e651bf4438")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
+					(reference "#PWR033")
 					(unit 1)
 				)
 			)
@@ -10805,111 +9724,6 @@
 			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
 					(reference "J3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C_Small")
-		(at 203.2 105.41 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "f043cf9b-e7c3-4065-9d9c-8a5dbb8d407a")
-		(property "Reference" "C24"
-			(at 207.01 103.886 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100nF X7R 25V"
-			(at 206.756 106.172 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 203.2 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 203.2 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 203.2 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 203.2 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" ""
-			(at 203.2 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 203.2 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" ""
-			(at 203.2 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "ecb6b642-c1a8-4409-b55b-794996dae8af")
-		)
-		(pin "2"
-			(uuid "d5a48080-f3e8-433e-8c3b-8a337fa98f07")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/3e3d3e97-6fed-43cf-aaf7-1aab624e2840"
-					(reference "C24")
 					(unit 1)
 				)
 			)
