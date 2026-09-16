@@ -301,12 +301,24 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char * pilotName = get_pilot_name();
 				char * droneName = get_drone_name();
 
+				cJSON_AddNumberToObject(HomeJSON, "FirmwareVersion", REVISION);		//FirmwareVersion
 				cJSON_AddStringToObject(HomeJSON, "PilotName", pilotName); 			//PilotName
 				cJSON_AddStringToObject(HomeJSON, "DroneName", droneName); 			//DroneName
 
 				//add to over-arching JSON object
 				cJSON_AddItemToObject(ResponseJSON, "HomePageValues", HomeJSON);
 				ResponseCmd = e_ResGetHomePageData;
+				break;
+			}
+
+			case(e_GetFirmwareVersion):
+			{
+				char buf[4];
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Firmware", "Version");
+
+				cJSON_AddNumberToObject(ResponseJSON, "VersionNumber", REVISION);
+				ResponseCmd = e_ResGetFirmwareVersion;
 				break;
 			}
 
@@ -768,7 +780,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr); // FIXME DUMMY DATA
 				//cJSON_AddItemToObject(SetupPortnJSON, "BattVolt", JSONValue); // FIXME DUMMY DATA
 				//cJSON_AddItemToObject(SetupPortnJSON, "CurrDrawn", JSONValue2); // FIXME DUMMY DATA
-				cJSON_AddStringToObject(SetupPortnJSON, "FirmwareVersion", "1.0"); // FIXME DUMMY DATA
+				cJSON_AddNumberToObject(SetupPortnJSON, "FirmwareVersion", REVISION);
 
 				//add to over-arching JSON object
 				cJSON_AddItemToObject(ResponseJSON, "SetupPortPageValues", SetupPortnJSON);
