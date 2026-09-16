@@ -155,21 +155,21 @@ int MMC5983MA_ReadXYZ_uT(float *x, float *y, float *z)
     return 0;
 }
 
-int MMC5983MA_getHeading(float *heading)
+float MMC5983MA_getHeading( void )
 {
-	  float x,y,z, magnitude;
+	  float x,y,z, magnitude, heading;
 	  if (MMC5983MA_ReadXYZ_uT( &x,  &y,  &z) != 0)
 	  {
 		  return -1;
 	  }
 
 	   magnitude = sqrtf(x*x + y*y + z*z);
-	   *heading = atan2f(y, x) * (180.0f / M_PI);
+	   heading = atan2f(y, x) * (180.0f / M_PI);
 
-	  if (*heading < 0)
-	      *heading += 360.0f;
+	  if (heading < 0)
+	      heading += 360.0f;
 
-	  return 0;
+	  return heading;
 }
 //------------------------- I2C FUNCTIONS -------------------------
 

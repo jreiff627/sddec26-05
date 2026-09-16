@@ -26,6 +26,8 @@
 #include "MMC5983MA.h"
 #include "droneInfo.h"
 #include "Revision.h"
+#include "CRSF_Comm.h"
+#include "quaternionHelpers.h"
 
 
 //Variables/////////////

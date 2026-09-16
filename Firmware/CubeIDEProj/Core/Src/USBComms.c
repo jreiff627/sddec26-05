@@ -87,16 +87,16 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	//Receiving and Storing Data Helpers
 	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
 
-	char payload[1];//payloadLen]; //FIXME init the payload receive
-//	for(int i = 0; i < payloadLen; i++){
-//
-//		payload[i] = RxBuf[6 + i];
-//	}
+	char payload[payloadLen];
+	for(int i = 0; i < payloadLen; i++){
 
-	//CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+		payload[i] = RxBuf[6 + i];
+	}
 
-//	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-//	 {
+	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+
+	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	 {
 
 		switch(cmd)
 		{
@@ -313,7 +313,6 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case(e_GetFirmwareVersion):
 			{
-				char buf[4];
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Firmware", "Version");
 
@@ -692,6 +691,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char i2cStr[128] = "";
 				char spiStr[64] = "";
 				char uartStr[64] = "";
+				char angle_mode[10] = "";
 
 				//Check Barometer chip
 				switch ( ENS220_checkChipID() )
@@ -703,7 +703,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 					case -1:
 					{
-						strcat(i2cStr, "BAR - Unkown chip ID, ");
+						strcat(i2cStr, "BAR - Unknown chip ID, ");
 						break;
 					}
 					default:
@@ -723,7 +723,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 					case -1:
 					{
-						strcat(spiStr, "IMU - Unkown chip ID");
+						strcat(spiStr, "IMU - Unknown chip ID");
 						break;
 					}
 					default:
@@ -758,7 +758,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 					case -1:
 					{
-						strcat(i2cStr, "MAG - Unkown chip ID");
+						strcat(i2cStr, "MAG - Unknown chip ID");
 						break;
 					}
 					default:
@@ -775,9 +775,15 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				//create the JSON object that will hold all the data
 				cJSON* SetupPortnJSON = cJSON_CreateObject();
 
+				//get FC Info
+				float heading = MMC5983MA_getHeading();
+				getAngleMode(angle_mode);
+
 				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", i2cStr);
 				cJSON_AddStringToObject(SetupPortnJSON, "SPIPorts", spiStr);
-				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr); // FIXME DUMMY DATA
+				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr);
+				cJSON_AddNumberToObject(SetupPortnJSON, "Heading", heading);
+				cJSON_AddStringToObject(SetupPortnJSON, "Angle Mode", angle_mode);
 				//cJSON_AddItemToObject(SetupPortnJSON, "BattVolt", JSONValue); // FIXME DUMMY DATA
 				//cJSON_AddItemToObject(SetupPortnJSON, "CurrDrawn", JSONValue2); // FIXME DUMMY DATA
 				cJSON_AddNumberToObject(SetupPortnJSON, "FirmwareVersion", REVISION);
@@ -864,11 +870,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-//	}
-//	else
-//	{
-//		ResponseCmd = e_CRCFailure;
-//	}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
+	}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -938,10 +944,10 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
-//	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
-//
-//	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-//	{
+	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+
+	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	{
 
 		switch(cmd)
 		{
@@ -965,11 +971,11 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 		}
 
-//	}
-//	else
-//	{
-//		ResponseCmd = e_CRCFailure;
-//	}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
+	}
 
 	//clear the transmit buffer before filling
 	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
