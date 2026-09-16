@@ -291,12 +291,6 @@ int main(void)
   //------------------------------------------
 
 
-
-//  while(1)
-//  {
-//	    crsf_poll_test();
-//  }
-
  // MX_I2C4_Init();
  // MX_SPI4_Init();
   /* USER CODE BEGIN 2 */

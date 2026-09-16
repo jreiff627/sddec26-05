@@ -812,20 +812,79 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char spiStr[64] = "";
 				char uartStr[64] = "";
 
-				int first = 1;
-//				if (BNO055_checkChipID() == 0) {
-//				    strcat(i2cStr, "BNO055");
-//				    first = 0;
-//				}
-				if (ENS220_checkChipID() == 0) {
-				    if (!first) strcat(i2cStr, ", ");
-					strcat(i2cStr, "ENS220");
+				//Check Barometer chip
+				switch ( ENS220_checkChipID() )
+				{
+					case 1: 
+					{
+						strcat(i2cStr, "BAR - ENS220, ");
+						break;
+					}
+					case -1:
+					{
+						strcat(i2cStr, "BAR - Unkown chip ID, ");
+						break;
+					}
+					default:
+					{
+						strcat(i2cStr, "BAR - Disconnected, ");
+						break;
+					}
 				}
-				if (ICM40609_checkChipID() == 0) {
-				    strcat(spiStr, "ICM40609");
+
+				//Check IMU chip
+				switch ( ICM40609_checkChipID() )
+				{
+					case 1: 
+					{						
+				    	strcat(spiStr, "IMU - ICM40609");
+						break;
+					}
+					case -1:
+					{
+						strcat(spiStr, "IMU - Unkown chip ID");
+						break;
+					}
+					default:
+					{
+						strcat(spiStr, "IMU - Disconnected");
+						break;
+					}
 				}
-				if (ICM40609_checkChipID() == 0) {
-				    strcat(uartStr, "EP1 (420000)");
+
+				//Check ExpressLRS chip
+				switch ( crsf_check_chip() )
+				{
+					case 1: 
+					{						
+				    	strcat(uartStr, "ELRS - ESP8285");
+						break;
+					}
+					default:
+					{
+						strcat(uartStr, "ELRS - Disconnected");
+						break;
+					}
+				}
+
+				//Check Magnetometer chip
+				switch ( MMC5983MA_checkChipID() )
+				{
+					case 1: 
+					{
+						strcat(i2cStr, "MAG - MMC5983MA");
+						break;
+					}
+					case -1:
+					{
+						strcat(i2cStr, "MAG - Unkown chip ID");
+						break;
+					}
+					default:
+					{
+						strcat(i2cStr, "MAG - Disconnected");
+						break;
+					}
 				}
 
 				//create the over-arching JSON object
@@ -834,9 +893,6 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 				//create the JSON object that will hold all the data
 				cJSON* SetupPortnJSON = cJSON_CreateObject();
-
-//				cJSON* JSONValue = cJSON_CreateNumber(3.3);
-//				cJSON* JSONValue2 = cJSON_CreateNumber(10);
 
 				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", i2cStr);
 				cJSON_AddStringToObject(SetupPortnJSON, "SPIPorts", spiStr);

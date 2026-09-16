@@ -76,8 +76,13 @@ int ICM40609_checkChipID(void)
 	uint8_t chipIDRecieved = 0;
 	chipIDRecieved = ICM40609_readByte(ICM40609_CHIP_ID) & 0xFF;
 
-	if(chipIDRecieved != 0x3B)
-	{	//doesn't match 0x3B, number got from pg 72 user Manual
+	if(chipIDRecieved == 0x3B)
+    {
+        return 1;
+    }
+    else if (chipIDRecieved != 0)
+	{	
+        //doesn't match 0x3B, number got from pg 72 user Manual
 	    //printf("Unexpected Chip ID: 0x%02X\n", chipIDRecieved);
 		return -1;
 	}
@@ -419,9 +424,7 @@ int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 
     SPI4_CS_LOW();
 
-    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, size + 1, HAL_MAX_DELAY);
-
-
+    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, size + 1, HAL_30S_DELAY);
 
     SPI4_CS_HIGH();
 

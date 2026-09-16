@@ -302,18 +302,20 @@ void crsf_process_battery(const uint8_t *payload, uint8_t payload_len)
     crsf_battery.remaining = payload[7];
 }
 
-void crsf_poll_test(void)
+int crsf_check_chip(void)
 {
     uint8_t byte;
     HAL_StatusTypeDef status;
 
-    status = HAL_UART_Receive(&huart2, &byte, 1, 100); // 100ms timeout
+    status = HAL_UART_Receive(&huart2, &byte, 1, HAL_30S_DELAY);
 
     if (status == HAL_OK)
     {
-        crsf_rx_byte_count++;
-        raw_byte_log[raw_log_idx % 64] = byte;
-        raw_log_idx++;
+        return 1;
+    }
+    else
+    {
+        return 0;
     }
 }
 
