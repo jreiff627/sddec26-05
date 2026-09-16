@@ -106,7 +106,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResGetConnection;
 				break;
 			}
-
+			
+			//-------------------------------- POWER PAGE CASES -------------------------------------
 			case (e_SetVoltMeterSource):
 			{
 				//Get whatever data was sent
@@ -282,111 +283,29 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
 				ResponseCmd = e_ResGetPowerStateCurrentDraw;
 				break;
-			}
+			}			
+			//--------------------------------- END POWER PAGES -------------------------------------
 
-			//------------------------------- CONFIGURATION PAGE CASES -------------------------------
-			case(e_GetConfigPageData):
+			//--------------------------------- HOME PAGE CASES -------------------------------------
+			case(e_GetHomePageData):
 			{
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "ConfigurationPage", "Initial Values");
+				cJSON_AddStringToObject(ResponseJSON, "HomePage", "Initial Values");
 
 				//create the JSON object that will hold all the data
-				cJSON* ConfigurationJSON = cJSON_CreateObject();
+				cJSON* HomeJSON = cJSON_CreateObject();
 
-				//create Num Data
-				cJSON* GyroUpFreqJSONValue  = cJSON_CreateNumber( IMU_getGyroUpdateFrequency() );
-				cJSON* IMUEnabledJSONValue  = cJSON_CreateNumber( ICM40609_checkChipID() );
-				cJSON* BarEnabledJSONValue  = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* MagEnabledJSONValue  = cJSON_CreateNumber( MMC5983MA_checkChipID() );
-				cJSON* RollDegCalJSONValue  = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* PitchDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* YawDegCalJSONValue   = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* GPSEnabledJSONValue  = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-
+				//get the initial pilot and drone names
 				char * pilotName = get_pilot_name();
 				char * droneName = get_drone_name();
 
-				cJSON_AddItemToObject(ConfigurationJSON, "GyroUpFreq", GyroUpFreqJSONValue); 	//GyroUpFreq
-				cJSON_AddItemToObject(ConfigurationJSON, "IMUEnabled", IMUEnabledJSONValue);	//IMUEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "BarEnabled", BarEnabledJSONValue);	//BarEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "MagEnabled", MagEnabledJSONValue);	//MagEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "RollDegCal", RollDegCalJSONValue); 	//RollDegCal
-				cJSON_AddItemToObject(ConfigurationJSON, "PitchDegCal", PitchDegCalJSONValue); 	//PitchDegCal
-				cJSON_AddItemToObject(ConfigurationJSON, "YawDegCal", YawDegCalJSONValue); 		//YawDegCal
-				cJSON_AddStringToObject(ConfigurationJSON, "MagAlign", "default"); 				//MagAlign
-				cJSON_AddStringToObject(ConfigurationJSON, "PilotName", pilotName); 			//PilotName
-				cJSON_AddStringToObject(ConfigurationJSON, "DroneName", droneName); 			//DroneName
-				cJSON_AddItemToObject(ConfigurationJSON, "GPSEnabled", GPSEnabledJSONValue); 	//GPSEnabled
+				cJSON_AddStringToObject(HomeJSON, "PilotName", pilotName); 			//PilotName
+				cJSON_AddStringToObject(HomeJSON, "DroneName", droneName); 			//DroneName
 
 				//add to over-arching JSON object
-				cJSON_AddItemToObject(ResponseJSON, "ConfigurationPageValues", ConfigurationJSON);
-				ResponseCmd = e_ResGetConfigPageData;
-				break;
-			}
-
-			case (e_SetGyroUpdateFreq):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				uint8_t value = (uint8_t) atoi(payload);
-				IMU_setGyroUpdateFrequency(value);
-
-				cJSON_AddStringToObject(ResponseJSON, "GyroUpFreq", "Done");
-				ResponseCmd = e_ResSetGyroUpdateFreq;
-				break;
-			}
-
-			case (e_SetBarometerEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "BarDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "BarEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetBarometerEnable;
-				break;
-			}
-
-			case (e_SetRollDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "RollDegCal", "Done");
-				ResponseCmd = e_ResSetRollDeg;
-				break;
-			}
-
-			case (e_SetPitchDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "PitchDegCal", "Done");
-				ResponseCmd = e_ResSetPitchDeg;
-				break;
-			}
-
-			case (e_SetYawDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "YawDegCal", "Done");
-				ResponseCmd = e_ResSetYawDeg;
-				break;
-			}
-
-			case (e_SetMagAlign):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "MagAlign", "Done");
-				ResponseCmd = e_ResSetMagAlign;
+				cJSON_AddItemToObject(ResponseJSON, "HomePageValues", HomeJSON);
+				ResponseCmd = e_ResGetHomePageData;
 				break;
 			}
 
@@ -409,25 +328,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResSetDroneName;
 				break;
 			}
-
-			case (e_SetGPSEnabled):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "GPSDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "GPSEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetGPSEnabled;
-				break;
-			}
-
-
-			//------------------------------- END CONFIGURATION PAGES -------------------------------
+			//--------------------------------- END HOME PAGES --------------------------------------
 
 			//------------------------------- START MOTOR PAGES -------------------------------------
 			case(e_GetMotorPage):
