@@ -495,7 +495,24 @@ void slerpQuaternion(float qa[4], float qb[4], float t, float out[4])
 /// None
 ///
 ///////////////////////////////////////////////////////////////
-void setAngleMode( angle_mode_type type)
+void setAngleMode( int type )
 {
-    angle_type = type;
+    switch( type )
+    {
+        case 0:
+        {
+            angle_type = DEGREE;
+            break;
+        }
+        case 1:
+        {
+            angle_type = RADIAN;
+            break;
+        }
+        default:
+        {
+            angle_type = DEGREE;
+            break;
+        }
+    }
 }

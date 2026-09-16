@@ -794,6 +794,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 
 			}
+
+
 			case(e_SetAccelCal):
 			{
 				ICM40609_Init();
@@ -806,6 +808,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResSetResetCalToDefault;
 				break;
 			}
+
+
 			case(e_SetGyroCal):
 			{
 				ICM40609_Init();
@@ -817,6 +821,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResSetResetCalToDefault;
 				break;
 			}
+
+
 			case(e_SetMagCal):
 			{
 			    resetQuatFlag = 1;
@@ -835,6 +841,19 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "ResetCalToDefault", "Done");
 				ResponseCmd = e_ResSetResetCalToDefault;
+				break;
+			}
+
+			case(e_SetAngleMode):
+			{
+				// Get the angle mode sent from software from the buffer, 
+				// and set the quaternions to either radians or degrees
+				int type = atoi(payload);
+				setAngleMode(type);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetAngleMode", "Done");
+				ResponseCmd = e_ResSetAngleMode;
 				break;
 			}
 

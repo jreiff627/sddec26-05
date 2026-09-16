@@ -26,5 +26,5 @@ void quatToDeg(float q[4], float *roll, float *pitch, float *yaw);
 void alignQuaternionToGravity(float q[4]);
 void slerpQuaternion(float qa[4], float qb[4], float t, float out[4]);
 
-void setAngleMode(angle_mode_type);
+void setAngleMode(int type);
 #endif /* QUATERNIONHELPERS_H_ */

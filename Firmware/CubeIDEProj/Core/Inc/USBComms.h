@@ -67,6 +67,8 @@ typedef enum
 	e_SetGyroCal = 						0x8102u,
 	e_SetMagCal = 						0x8103u,
 	e_SetResetCalToDefault = 			0x8104u,
+	e_SetAngleMode = 					0x8105u,
+
 
 	//Configuration Section - System Configuration
 	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
@@ -140,6 +142,7 @@ typedef enum
 	e_ResSetGyroCal = 					0x5102u,
 	e_ResSetMagCal = 					0x5103u,
 	e_ResSetResetCalToDefault = 		0x5104u,
+	e_ResSetAngleMode = 				0x5105u,
 
 	//Personalization Section - Home Page	
 	e_ResGetHomePageData =				0x5200u,
