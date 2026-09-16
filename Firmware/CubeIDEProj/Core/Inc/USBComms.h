@@ -95,18 +95,11 @@ typedef enum
 	e_SetMotorControlEnable =			0x840Cu,
 	e_SetMotorControlDisable =			0x840Du,
 
-	// Configuration Stuff  – Configuration Page 0x82xx series
-	e_GetConfigPageData= 		0x8200u,
-	e_SetGyroUpdateFreq= 		0x8201u,  //included on get page data
-	e_SetAccelEnable= 			0x8203u,  //included on get page data
-	e_SetBarometerEnable=		0x8204u,  //included on get page data
-	e_SetRollDeg	=			0x8206u,  //included on get page data
-	e_SetPitchDeg=				0x8207u,  //included on get page data
-	e_SetYawDeg	=				0x8208u,  //included on get page data
-	e_SetMagAlign=				0x8209u,  //included on get page data
-	e_SetPilotName = 			0x820Au,  //included on get page data
-	e_SetDroneName = 			0x820Bu,  //included on get page data
-	e_SetGPSEnabled= 			0x820Cu,  //included on get page data
+	//Personalization Section - Home Page	
+	e_GetHomePageData =					0x8200u,
+	e_GetFirmwareVersion =				0x8201u,
+	e_SetPilotName = 					0x8202u,
+	e_SetDroneName = 					0x8203u,
 
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
@@ -139,26 +132,18 @@ typedef enum
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
+	//Ports Section - Setup and Ports Page
 	e_ResGetSetupPortPageData = 		0x5100u,
 	e_ResSetAccelCal = 					0x5101u,
 	e_ResSetGyroCal = 					0x5102u,
 	e_ResSetMagCal = 					0x5103u,
 	e_ResSetResetCalToDefault = 		0x5104u,
 
-	// Configuration Stuff  – Configuration Page 0x52xx series
-	e_ResGetConfigPageData= 		0x5200u,
-	e_ResSetGyroUpdateFreq= 		0x5201u,  //included on get page data
-	e_ResSetMaxPIDLoopUpdateFreq =	0x5202u,  //included on get page data
-	e_ResSetAccelEnable= 			0x5203u,  //included on get page data
-	e_ResSetBarometerEnable=		0x5204u,  //included on get page data
-	e_ResSetMagEnable=				0x5205u,  //included on get page data
-	e_ResSetRollDeg	=				0x5206u,  //included on get page data
-	e_ResSetPitchDeg=				0x5207u,  //included on get page data
-	e_ResSetYawDeg	=				0x5208u,  //included on get page data
-	e_ResSetMagAlign=				0x5209u,  //included on get page data
-	e_ResSetPilotName = 			0x520Au,  //included on get page data
-	e_ResSetDroneName = 			0x520Bu,  //included on get page data
-	e_ResSetGPSEnabled= 			0x520Cu,  //included on get page data
+	//Personalization Section - Home Page	
+	e_ResGetHomePageData =				0x5200u,
+	e_ResGetFirmwareVersion =			0x5201u,
+	e_ResSetPilotName = 				0x5202u,
+	e_ResSetDroneName = 				0x5203u,
 
 	//Motor Section - Motor Page
 	e_ResGetMotorPage = 				0x5400u,
