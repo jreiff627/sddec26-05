@@ -48,12 +48,12 @@ int ICM40609_Init(void)
 		 return -1;
 
 	 HAL_Delay(10);
-
-	 if(ICM40609_gyroConfig() != 0)
 		 return -1;
 
 	 // gyro update frequency
 	 gyro_freq = UPDATE2000; // 2000 dps 32kHZ
+
+	 if(ICM40609_gyroConfig() != 0)
 
 	 //HAL_Delay(10);
 

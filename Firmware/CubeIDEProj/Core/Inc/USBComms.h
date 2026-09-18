@@ -59,17 +59,12 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
-	e_GetFirmwareVersion = 				0x800Eu,
-
 	//Setup and  Port Page
 	e_GetSetupPortPageData = 			0x8100u,
 	e_SetAccelCal = 					0x8101u,
 	e_SetGyroCal = 						0x8102u,
 	e_SetMagCal = 						0x8103u,
 	e_SetResetCalToDefault = 			0x8104u,
-
-	//Configuration Section - System Configuration
-	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
 
 	//Motor Section - Motor Page
 	e_GetMotorPage = 					0x8400u,
