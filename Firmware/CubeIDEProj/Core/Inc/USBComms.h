@@ -69,10 +69,6 @@ typedef enum
 	e_SetResetCalToDefault = 			0x8104u,
 	e_SetAngleMode = 					0x8105u,
 
-
-	//Configuration Section - System Configuration
-	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
-
 	//Motor Section - Motor Page
 	e_GetMotorPage = 					0x8400u,
 
