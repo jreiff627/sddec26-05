@@ -511,7 +511,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_one(IDLE_DISABLED);
-					osMessageQueuePut(DShotMotor1_QueueHandle, &motor_value, 0, 0);
+					dshot_switch_usb_motor_one(USB_MTR_ENABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -542,7 +543,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_two(IDLE_DISABLED);
-					osMessageQueuePut(DShotMotor2_QueueHandle, &motor_value, 0, 0);
+					dshot_switch_usb_motor_two(USB_MTR_ENABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -573,7 +575,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_three(IDLE_DISABLED);
-					osMessageQueuePut(DShotMotor3_QueueHandle, &motor_value, 0, 0);
+					dshot_switch_usb_motor_three(USB_MTR_ENABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -604,7 +607,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_four(IDLE_DISABLED);
-					osMessageQueuePut(DShotMotor4_QueueHandle, &motor_value, 0, 0);
+					dshot_switch_usb_motor_four(USB_MTR_ENABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -635,6 +639,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motors(IDLE_DISABLED);
+					dshot_switch_usb_motors(USB_MTR_ENABLED);
 					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
@@ -660,6 +665,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// TODO
 				// send zero ?
 				osSemaphoreRelease(ZeroThrottleSemHandle);
+				dshot_switch_usb_motors(USB_MTR_DISABLED);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorControlDisable", "Done");

@@ -15,13 +15,14 @@
     <div id="nav-bar">
       <nav>
         <a href="index.html" class="active">Home</a>
-        <a href="setupAndPort.html">Setup & Ports</a>
-        <a href="configuration.html">Configuration</a>
+        <a href="setupAndPort.html">Setup &amp; Ports</a>
+        <a href="loadAndSave.html">Load &amp; Save</a>
+        <!-- <a href="configuration.html">Configuration</a> -->
         <a href="powerBattery.html">Power & Battery</a>
         <a href="motors.html">Motors</a>
-        <a href="pidTuning.html">PID Tuning</a>
+        <!-- <a href="pidTuning.html">PID Tuning</a> -->
         <a href="receiver.html">Receiver</a>
-        <a href="gps.html">GPS</a>
+        <!-- <a href="gps.html">GPS</a> -->
 
       </nav>
     </div>
@@ -34,26 +35,50 @@
         Website</a>
     </div>
   </div>
+  <div class="pb-container">
+      <div class="config-box">
+        <div class="config-header">About OSCAR</div>
+        <div class="config-content">
+            <p class="paragraph-home">OSCAR is an open-source quadcopter drone project designed for academic research. It
+              provides a highly customizable and modular platform for researchers, students, and hobbyists to develop and
+              learn about various aspects of drone technology; from hardware design, to embedded systems, to software
+              development.</p>
+            <p class="paragraph-home">This is the home page for the OSCAR Ground Station application. Use the
+              navigation bar above to access different sections of the application, configure your settings, and view
+              information.</p>
+          </div>
+      </div>
+    </div>
 
   <div class="pb-container">
-    <div class="config-box">
-      <div class="config-header">About OSCAR</div>
-      <p class="paragraph-home">OSCAR is an open-source quadcopter drone project designed for academic research. It
-        provides a highly customizable and modular platform for researchers, students, and hobbyists to develop and
-        learn about various aspects of drone technology; from hardware design, to embedded systems, to software
-        development.</p>
-      <p class="paragraph-home">This is the home page for the OSCAR Ground Station application. Use the
-        navigation bar above to access different sections of the application, configure your settings, and view
-        information.</p>
-    </div>
 
     <!-- FW Version here temporarily until we set up data streaming to work for the page this actual goes on -->
     <div class="config-box fc-info-box">
-      <div class="config-header">Firmware Version</div>
+      <div class="config-header">Version Numbers</div>
       <div class="config-content">
         <div class="status-row">
           <span>Firmware Version:</span>
           <span class="status-indicator" data-telemetry="firmwareVersion">--</span>
+        </div>
+        <br>
+        <div class="status-row">
+          <span>Software Version:</span>
+          <span class="status-indicator" data-telemetry="softwareVersion">2.0</span>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="config-box">
+      <div class="config-header">Personalization</div>
+      <div class="config-content">
+        <div class="form-row">
+          <label for="pilotName">Pilot Name</label>
+          <input type="text" id="pilotName" data-setting="SetPilotName" placeholder="Enter your name">
+        </div>
+        <div class="form-row">
+          <label for="droneNickname">Drone Nickname</label>
+          <input type="text" id="droneNickname" data-setting="SetDroneName" placeholder="Enter your drone's nickname">
         </div>
       </div>
     </div>
@@ -155,6 +180,7 @@
   </div>
 
   <script src="../Components/home.js"></script>
+  <script src="../Components/errorHandler.js"></script>
 
 </body>
 

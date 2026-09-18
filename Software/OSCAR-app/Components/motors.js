@@ -352,7 +352,10 @@ async function refreshBackendStatus() {
     }
 
     const data = await window.backendAPI.populateAll("GetMotorPage");
-    if (!data) return;
+    if (!data){
+        showError();
+        return;
+    } 
 
     if (data.ERROR) {
         showError(data.ERROR);
