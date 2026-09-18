@@ -109,6 +109,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			}
 			
 			//-------------------------------- POWER PAGE CASES -------------------------------------
+
 			case (e_SetVoltMeterSource):
 			{
 				//Get whatever data was sent
@@ -307,6 +308,18 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				//add to over-arching JSON object
 				cJSON_AddItemToObject(ResponseJSON, "HomePageValues", HomeJSON);
 				ResponseCmd = e_ResGetHomePageData;
+				break;
+			}
+
+			case(e_GetFirmwareVersion):
+			{
+				char buf[4];
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Firmware", "Version");
+				snprintf(buf, sizeof(buf), "%1.2f", REVISION);
+				cJSON* JSONValue = cJSON_CreateRaw(buf);
+				cJSON_AddItemToObject(ResponseJSON, "VersionNumber", JSONValue);
+				ResponseCmd = e_ResGetFirmwareVersion;
 				break;
 			}
 

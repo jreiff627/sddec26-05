@@ -59,6 +59,8 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
+	e_GetFirmwareVersion = 				0x800Eu,
+
 	//Setup and  Port Page
 	e_GetSetupPortPageData = 			0x8100u,
 	e_SetAccelCal = 					0x8101u,
