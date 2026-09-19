@@ -136,6 +136,14 @@ typedef enum
 	IDLE_ENABLED,
 } idle_enabled_e;
 
+// USB Motor Write Enabled
+typedef enum
+{
+	USB_MTR_DISABLED,
+	USB_MTR_ENABLED,
+} USB_motor_enabled_e;
+
+
 /* Functions */
 void dshot_init(dshot_type_e dshot_type);
 void dshot_set_type(dshot_type_e dshot_type);
@@ -159,8 +167,15 @@ void dshot_switch_idle_motor_one(idle_enabled_e enabled);
 void dshot_switch_idle_motor_two(idle_enabled_e enabled);
 void dshot_switch_idle_motor_three(idle_enabled_e enabled);
 void dshot_switch_idle_motor_four(idle_enabled_e enabled);
+void dshot_switch_usb_motors(USB_motor_enabled_e enabled);
+void dshot_switch_usb_motor_one(USB_motor_enabled_e enabled);
+void dshot_switch_usb_motor_two(USB_motor_enabled_e enabled);
+void dshot_switch_usb_motor_three(USB_motor_enabled_e enabled);
+void dshot_switch_usb_motor_four(USB_motor_enabled_e enabled);
 void switch_motor_stop_enabled(motor_stop_enabled_e enabled);
 
+
+bool dshot_get_armed();
 uint32_t dshot_get_type();
 uint32_t dshot_get_max_pid_loop_frequency();
 uint32_t dshot_get_motor_direction();
@@ -170,12 +185,16 @@ uint16_t dshot_get_motor_one_throttle_value();
 uint16_t dshot_get_motor_two_throttle_value();
 uint16_t dshot_get_motor_three_throttle_value();
 uint16_t dshot_get_motor_four_throttle_value();
-float dshot_get_idle_percentage();
 uint16_t dshot_get_idle_motor_value();
-bool dshot_get_armed();
+float dshot_get_idle_percentage();
 idle_enabled_e dshot_get_idle_motor_one_enabled();
 idle_enabled_e dshot_get_idle_motor_two_enabled();
 idle_enabled_e dshot_get_idle_motor_three_enabled();
 idle_enabled_e dshot_get_idle_motor_four_enabled();
+USB_motor_enabled_e dshot_get_usb_motors_enabled();
+USB_motor_enabled_e dshot_get_usb_motor_one_enabled();
+USB_motor_enabled_e dshot_get_usb_motor_two_enabled();
+USB_motor_enabled_e dshot_get_usb_motor_three_enabled();
+USB_motor_enabled_e dshot_get_usb_motor_four_enabled();
 
 #endif /* DSHOT_H */

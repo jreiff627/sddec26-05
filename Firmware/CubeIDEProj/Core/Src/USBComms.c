@@ -11,6 +11,7 @@
 
 #include "USBComms.h"
 
+
 //defines/////////////
 #define SIZE_OF_COMMAND_IN_BYTES 2
 #define SIZE_OF_CRC_IN_BYTES 2
@@ -86,16 +87,16 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	//Receiving and Storing Data Helpers
 	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
 
-	char payload[payloadLen]; //FIXME init the payload receive
-	for(int i = 0; i < payloadLen; i++){
+	char payload[1];//payloadLen]; //FIXME init the payload receive
+//	for(int i = 0; i < payloadLen; i++){
+//
+//		payload[i] = RxBuf[6 + i];
+//	}
 
-		payload[i] = RxBuf[6 + i];
-	}
+	//CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
-	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
-
-	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	 {
+//	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+//	 {
 
 		switch(cmd)
 		{
@@ -106,6 +107,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResGetConnection;
 				break;
 			}
+			
+			//-------------------------------- POWER PAGE CASES -------------------------------------
 
 			case (e_SetVoltMeterSource):
 			{
@@ -282,153 +285,49 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
 				ResponseCmd = e_ResGetPowerStateCurrentDraw;
 				break;
-			}
+			}			
+			//--------------------------------- END POWER PAGES -------------------------------------
 
-			//------------------------------- CONFIGURATION PAGE CASES -------------------------------
-			case(e_GetConfigPageData):
+			//--------------------------------- HOME PAGE CASES -------------------------------------
+			case(e_GetHomePageData):
 			{
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "ConfigurationPage", "Initial Values");
+				cJSON_AddStringToObject(ResponseJSON, "HomePage", "Initial Values");
 
 				//create the JSON object that will hold all the data
-				cJSON* ConfigurationJSON = cJSON_CreateObject();
+				cJSON* HomeJSON = cJSON_CreateObject();
 
-				//create Num Data
-				cJSON* GyroUpFreqJSONValue = cJSON_CreateNumber(2000);  //FIXME DUMMY DATA
-				cJSON* PIDLoopFreqJSONValue = cJSON_CreateNumber(8000);  //FIXME DUMMY DATA
-				cJSON* AccelEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* BarEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* MagEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* RollDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* PitchDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* YawDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* GPSEnabledJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+				//get the initial pilot and drone names
+				char * pilotName = get_pilot_name();
+				char * droneName = get_drone_name();
 
-				cJSON_AddItemToObject(ConfigurationJSON, "GyroUpFreq", GyroUpFreqJSONValue); 	//GyroUpFreq
-				cJSON_AddItemToObject(ConfigurationJSON, "PIDLoopFreq", PIDLoopFreqJSONValue); 	//PIDLoopFreq
-				cJSON_AddItemToObject(ConfigurationJSON, "AccelEnabled", AccelEnabledJSONValue); //AccelEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "BarEnabled", BarEnabledJSONValue); //BarEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "MagEnabled", MagEnabledJSONValue); //MagEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "RollDegCal", RollDegCalJSONValue); 	//RollDegCal
-				cJSON_AddItemToObject(ConfigurationJSON, "PitchDegCal", PitchDegCalJSONValue); 	//PitchDegCal
-				cJSON_AddItemToObject(ConfigurationJSON, "YawDegCal", YawDegCalJSONValue); 	//YawDegCal
-				cJSON_AddStringToObject(ConfigurationJSON, "MagAlign", "default"); //MagAlign
-				cJSON_AddStringToObject(ConfigurationJSON, "PilotName", "PilotyMcPilotFace"); //PilotName
-				cJSON_AddStringToObject(ConfigurationJSON, "DroneName", "DronyMcDroneFace"); //DroneName
-				cJSON_AddItemToObject(ConfigurationJSON, "GPSEnabled", GPSEnabledJSONValue); 	//GPSEnabled
+				cJSON_AddStringToObject(HomeJSON, "PilotName", pilotName); 			//PilotName
+				cJSON_AddStringToObject(HomeJSON, "DroneName", droneName); 			//DroneName
 
 				//add to over-arching JSON object
-				cJSON_AddItemToObject(ResponseJSON, "ConfigurationPageValues", ConfigurationJSON);
-				ResponseCmd = e_ResGetConfigPageData;
+				cJSON_AddItemToObject(ResponseJSON, "HomePageValues", HomeJSON);
+				ResponseCmd = e_ResGetHomePageData;
 				break;
 			}
 
-			case (e_SetGyroUpdateFreq):
+			case(e_GetFirmwareVersion):
 			{
-				//FIXME Process Data
+				char buf[4];
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "GyroUpFreq", "Done");
-				ResponseCmd = e_ResSetGyroUpdateFreq;
-				break;
-			}
-
-
-			case (e_SetAccelEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "AccelDisabled", "Done");
-				}
-
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "AccelEnabled", "Done");
-				}
-				else{
-					cJSON_AddStringToObject(ResponseJSON, "DidNotReceiveProperly", "Done");
-				}
-
-				ResponseCmd = e_ResSetAccelEnable;
-				break;
-			}
-
-			case (e_SetBarometerEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "BarDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "BarEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetBarometerEnable;
-				break;
-			}
-
-			case (e_SetMagEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "MagDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "MagEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetMagEnable;
-				break;
-			}
-
-			case (e_SetRollDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "RollDegCal", "Done");
-				ResponseCmd = e_ResSetRollDeg;
-				break;
-			}
-
-			case (e_SetPitchDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "PitchDegCal", "Done");
-				ResponseCmd = e_ResSetPitchDeg;
-				break;
-			}
-
-			case (e_SetYawDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "YawDegCal", "Done");
-				ResponseCmd = e_ResSetYawDeg;
-				break;
-			}
-
-			case (e_SetMagAlign):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "MagAlign", "Done");
-				ResponseCmd = e_ResSetMagAlign;
+				cJSON_AddStringToObject(ResponseJSON, "Firmware", "Version");
+				snprintf(buf, sizeof(buf), "%1.2f", REVISION);
+				cJSON* JSONValue = cJSON_CreateRaw(buf);
+				cJSON_AddItemToObject(ResponseJSON, "VersionNumber", JSONValue);
+				ResponseCmd = e_ResGetFirmwareVersion;
 				break;
 			}
 
 			case (e_SetPilotName):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
+				set_pilot_name(payload);
+
 				cJSON_AddStringToObject(ResponseJSON, "PilotName", "Done");
 				ResponseCmd = e_ResSetPilotName;
 				break;
@@ -436,31 +335,14 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_SetDroneName):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
+				set_drone_name(payload);
+
 				cJSON_AddStringToObject(ResponseJSON, "DroneName", "Done");
 				ResponseCmd = e_ResSetDroneName;
 				break;
 			}
-
-			case (e_SetGPSEnabled):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "GPSDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "GPSEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetGPSEnabled;
-				break;
-			}
-
-
-			//------------------------------- END CONFIGURATION PAGES -------------------------------
+			//--------------------------------- END HOME PAGES --------------------------------------
 
 			//------------------------------- START MOTOR PAGES -------------------------------------
 			case(e_GetMotorPage):
@@ -642,7 +524,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_one(IDLE_DISABLED);
-					osMessageQueuePut(DShotMotor1_QueueHandle, &motor_value, 0, 0);
+					dshot_switch_usb_motor_one(USB_MTR_ENABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -673,7 +556,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_two(IDLE_DISABLED);
-					osMessageQueuePut(DShotMotor2_QueueHandle, &motor_value, 0, 0);
+					dshot_switch_usb_motor_two(USB_MTR_ENABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -704,7 +588,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_three(IDLE_DISABLED);
-					osMessageQueuePut(DShotMotor3_QueueHandle, &motor_value, 0, 0);
+					dshot_switch_usb_motor_three(USB_MTR_ENABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -735,7 +620,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motor_four(IDLE_DISABLED);
-					osMessageQueuePut(DShotMotor4_QueueHandle, &motor_value, 0, 0);
+					dshot_switch_usb_motor_four(USB_MTR_ENABLED);
+					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -766,6 +652,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 
 					dshot_switch_idle_motors(IDLE_DISABLED);
+					dshot_switch_usb_motors(USB_MTR_ENABLED);
 					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
 				}
 
@@ -791,6 +678,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// TODO
 				// send zero ?
 				osSemaphoreRelease(ZeroThrottleSemHandle);
+				dshot_switch_usb_motors(USB_MTR_DISABLED);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMotorControlDisable", "Done");
@@ -815,10 +703,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				    if (!first) strcat(i2cStr, ", ");
 					strcat(i2cStr, "ENS220");
 				}
-				if (ICM40609_checkChipID() == 0) {
+				if ( ICM40609_checkChipID() == 1) {
 				    strcat(spiStr, "ICM40609");
 				}
-				if (ICM40609_checkChipID() == 0) {
+				if ( ICM40609_checkChipID() == 1 ) {
 				    strcat(uartStr, "EP1 (420000)");
 				}
 
@@ -921,11 +809,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+//	}
+//	else
+//	{
+//		ResponseCmd = e_CRCFailure;
+//	}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -995,10 +883,10 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
-	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
-
-	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-	{
+//	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+//
+//	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+//	{
 
 		switch(cmd)
 		{
@@ -1022,11 +910,11 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 		}
 
-	}
-	else
-	{
-		ResponseCmd = e_CRCFailure;
-	}
+//	}
+//	else
+//	{
+//		ResponseCmd = e_CRCFailure;
+//	}
 
 	//clear the transmit buffer before filling
 	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
