@@ -1,0 +1,115 @@
+/* ERROR LOGGING PAGE */
+
+.log-list {
+    /* Log colors */
+    --logError: #FF6B6B;
+    --logWarning: #F5C542;
+    --logInfo: #5DADFF;
+    --logFW: #3DDC97;
+    --logSW: #B78CFF;
+
+    height: 65vh;
+    overflow-y: auto;
+    padding: 6px 0;
+
+    background-color: var(--backgroundNavBar);
+    border: 1px solid var(--pageOutline);
+    border-radius: 6px;
+
+    font-family: Consolas, "Courier New", ui-monospace, monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* One row = timestamp | source | level | message, in fixed columns so the
+   message text always lines up no matter how long the level name is. */
+.log-entry {
+    display: grid;
+    grid-template-columns: 19ch 3ch 8ch 1fr;
+    column-gap: 14px;
+    align-items: baseline;
+
+    padding: 3px 12px;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.log-entry:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.log-time {
+    color: var(--fontGrey);
+    white-space: nowrap;
+}
+
+.log-source,
+.log-level {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.log-message {
+    color: var(--fontWhite);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Source colors */
+.src-sw .log-source {
+    color: var(--logSW);
+}
+
+.src-fw .log-source {
+    color: var(--logFW);
+}
+
+/* Level colors (label + left border; warnings and errors also get a row tint) */
+.log-info {
+    border-left-color: var(--logInfo);
+}
+
+.log-info .log-level {
+    color: var(--logInfo);
+}
+
+.log-warning {
+    border-left-color: var(--logWarning);
+    background-color: rgba(245, 197, 66, 0.06);
+}
+
+.log-warning .log-level {
+    color: var(--logWarning);
+}
+
+.log-error {
+    border-left-color: var(--logError);
+    background-color: rgba(255, 107, 107, 0.09);
+}
+
+.log-error .log-level {
+    color: var(--logError);
+}
+
+/* Narrow windows: put the timestamp on its own line above the rest */
+@media (max-width: 700px) {
+    .log-entry {
+        grid-template-columns: 3ch 8ch 1fr;
+    }
+
+    .log-time {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Flight log card is a one-time read, so it doesn't need as much height */
+.log-list.log-list-flight {
+    height: 40vh;
+}
+
+/* Placeholder text shown when a log list has no entries yet */
+.log-empty {
+    padding: 12px;
+    color: var(--fontGrey);
+    font-style: italic;
+}
