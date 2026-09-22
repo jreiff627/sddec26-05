@@ -12,10 +12,17 @@
 #include "stm32h7xx_hal_i2c.h"
 
 int ENS220_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size) {
-    if (HAL_I2C_Mem_Read(&hi2c2, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT,
-                         pData, size, HAL_MAX_DELAY) == HAL_OK)
-        return 0;
-    return -1;
+	switch ( HAL_I2C_Mem_Read( &hi2c2, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT, pData, size, HAL_30S_DELAY ) )
+	{
+		case HAL_OK:
+			return 1;
+			break;
+		case HAL_BUSY:
+			return -1;
+		default:
+    		return 0;
+			break;
+	}
 }
 
 int ENS220_WriteBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size) {
@@ -35,14 +42,19 @@ void ENS220_write8(uint8_t reg, uint8_t value)
 uint8_t ENS220_read8(uint8_t reg)
 {
     uint8_t val = 0;
-    if (ENS220_ReadBytes(ENS220_I2C_ADDR, reg, &val, 1) != 0) {
+    if (ENS220_ReadBytes(ENS220_I2C_ADDR, reg, &val, 1) == 0) 
+	{
         printf("I2C Read Error at reg 0x%02X\n", reg);
     }
+	else if(ENS220_ReadBytes(ENS220_I2C_ADDR, reg, &val, 1) == -1)
+	{
+		printf("Peripheral currently locked");
+	}
     return val;
 }
 
 int ENS220_init(void){
-    if (ENS220_checkChipID() != 0) return -1;
+    if (ENS220_checkChipID() != 1) return -1;
 
 	if (ENS220_softReset() != 0) return -1;
 
@@ -140,8 +152,9 @@ float ENS220_readPressure_poll(void){
 	return pressure;
 }
 
-int ENS220_checkChipID(void){
 //This function is for verifying the ENS220 is connected and transmitting data
+int ENS220_checkChipID( void )
+{
 	uint8_t chipIDL = 0;
 	uint8_t chipIDH = 0;
 	uint16_t chipIDRecieved = 0;
@@ -151,7 +164,12 @@ int ENS220_checkChipID(void){
 
 	chipIDRecieved = (chipIDH <<8) | chipIDL;
 
-	if(chipIDRecieved != 0x0321){
+	if( chipIDRecieved == 0x0321 )
+	{
+		return 1;
+	}	
+	else if ( chipIDRecieved != 0 )
+	{
 		//doesn't match 0x0321, number got from pg 27 user Manual
 	    printf("Unexpected ENS220 Chip ID: 0x%04X\n", chipIDRecieved);
 		return -1;

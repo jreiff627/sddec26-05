@@ -101,6 +101,7 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "SetGyroCal") == 0)                 return 0x8102;
     if (strcmp(command, "SetMagCal") == 0)                  return 0x8103;
     if (strcmp(command, "SetResetCalToDefault") == 0)       return 0x8104;
+    if (strcmp(command, "SetAngleMode") == 0)               return 0x8105;
 
     if (strcmp(command, "GetHomePageData") == 0)            return 0x8200;
     if (strcmp(command, "GetFirmwareVersion") == 0)         return 0x8201;
@@ -504,6 +505,7 @@ static const TestCase g_tests[] = {
     { "Gyro Calibration",             "SetGyroCal",                   NULL, 0,              CAT_SAFE },
     { "Mag Calibration",              "SetMagCal",                    NULL, 0,              CAT_SAFE },
     { "Reset Calibration to Default", "SetResetCalToDefault",         NULL, 0,              CAT_DESTRUCTIVE },
+    { "Angle Mode Calibration",       "SetAngleMode",                 NULL, 0,              CAT_SAFE },
 
     /* --- Home Page --- */
     { "Home Page Data",               "GetHomePageData",              NULL, 0,              CAT_SAFE },

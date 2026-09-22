@@ -3,7 +3,7 @@
 
 int BNO055_Quat_Init(void)
 {
-	if (BNO055_checkChipID() != 0) return -1;
+	if (BNO055_checkChipID() != 1) return -1;
 
 	//reset chip
 	BNO055_writeByte(SYS_TRIGGER, 0x20);
@@ -11,7 +11,7 @@ int BNO055_Quat_Init(void)
 	HAL_Delay(700);
 
 	//check again that sensor is back on
-	if (BNO055_checkChipID() != 0) return -1;
+	if (BNO055_checkChipID() != 1) return -1;
 
 	//set operation mode to CONFIG_MODE (pg. 53)
 	BNO055_writeByte(OPR_MODE, BNO055_OPR_MODE_CONFIG);
@@ -45,7 +45,11 @@ int BNO055_checkChipID(void)
 	uint8_t chipIDRecieved = 0;
 	chipIDRecieved = BNO055_readByte(BNO055_CHIP_ID) & 0xFF;
 
-	if(chipIDRecieved != 0xA0)
+	if(chipIDRecieved == 0xA0)
+    {
+        return 1;
+    }
+    else if (chipIDRecieved != 0)
 	{
 		//doesn't match 0xA0, number got from pg 60 user Manual
 	    //printf("Unexpected Chip ID: 0x%02X\n", chipIDRecieved);
@@ -74,11 +78,11 @@ int I2C_WriteByte(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t siz
 uint8_t BNO055_readByte(uint8_t reg)
 {    // Read 1 byte from a register
     uint8_t buf;
-    if(I2C_ReadByte(BNO055_I2C_ADDR, reg, &buf, 1) != 0){
-        //printf("I2C Read Error at reg 0x%02X\n", reg);
+    if( I2C_ReadByte(BNO055_I2C_ADDR, reg, &buf, 1) != 0 ){
+        printf("I2C Read Error at reg 0x%02X\n", reg);
         return 0;
     }
-
+    
     return buf;
 }
 
