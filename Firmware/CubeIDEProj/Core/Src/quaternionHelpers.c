@@ -1,7 +1,8 @@
-
-
 #include "quaternionHelpers.h"
 #include "ICM40609.h"
+
+angle_mode_type angle_type;
+float           q[4];
 
 ///////////////////////////////////////////////////////////////
 /// Function: initQuaternion
@@ -22,6 +23,9 @@ void initQuaternion(float q[4])
     q[1] = 0.0f;
     q[2] = 0.0f;
     q[3] = 0.0f;
+
+    //default angle mode is degree
+    angle_type = DEGREE;
 }
 
 ///////////////////////////////////////////////////////////////
@@ -182,6 +186,114 @@ void madgwickUpdateIMU(float q[4], float gx, float gy, float gz, float ax, float
     normalizeQuaternion(q);
 }
 
+
+///////////////////////////////////////////////////////////////
+/// Function: getAngleMode
+///
+/// Description: Return whether the roll, pitch, and yaw
+/// are in degrees or radians
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// angle  - The character string being sent, either degree
+///          or radians.
+///
+///////////////////////////////////////////////////////////////
+void getAngleMode(char* angle)
+{
+    switch( angle_type )
+    {
+        case DEGREE:
+        {
+            strcpy(angle, "Degree");
+            break;
+        }
+        case RADIAN:
+        {
+            strcpy(angle, "Radian");
+            break;
+        }
+        default:
+        {
+            strcpy(angle, "Degree");   
+            break;
+        }
+    }
+}
+
+
+///////////////////////////////////////////////////////////////
+/// Function: getSmoothedQuaternion
+///
+/// Description: Read raw IMU data and convert it to a
+/// smoothed quaternion.
+///
+/// Inputs:
+/// qa[4]    - Smoothed Unit quaternion [qw, qx, qy, qz]
+/// q[4]     - Unit quaternion [qw, qx, qy, qz]
+/// dt       - Time since sending the previous quat
+///
+/// Outputs:
+/// None
+///
+///////////////////////////////////////////////////////////////
+void getSmoothedQuaternion(float *qa, float *q, float dt)
+{
+    int16_t raw[7] = {0};
+    float imuData[7] = {0};
+
+    IMU_ReadDataDirect(raw);
+    IMU_ScaleData(raw, imuData);
+
+    float gx_rad = imuData[3] * (M_PI / 180.0f);
+    float gy_rad = imuData[4] * (M_PI / 180.0f);
+    float gz_rad = imuData[5] * (M_PI / 180.0f);
+
+    madgwickUpdateIMU(q, gx_rad , gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.25f, dt);
+    slerpQuaternion(qa, q, 0.3f, qa);
+}
+
+
+///////////////////////////////////////////////////////////////
+/// Function: getRollPitchYaw
+///
+/// Description: Get the current roll, pitch, and yaw in
+/// the specified angle type.
+///
+/// Inputs:
+/// q[4]     - Unit quaternion [qw, qx, qy, qz]
+///
+/// Outputs:
+/// roll    - Rotation about X axis
+/// pitch   - Rotation about Y axis
+/// yaw     - Rotation about Z axis
+///
+///////////////////////////////////////////////////////////////
+void getRollPitchYaw(float q[4], float *roll, float *pitch, float *yaw)
+{    
+    switch( angle_type )
+    {
+        case DEGREE:
+        {
+            quatToDeg(q, roll, pitch, yaw);        
+            break;
+        }
+        case RADIAN:
+        {
+            quatToEuler(q, roll, pitch, yaw);
+            break;
+        }
+        default:
+        {
+            quatToDeg(q, roll, pitch, yaw);        
+            break;
+        }
+    }
+}
+
+
 ///////////////////////////////////////////////////////////////
 /// Function: quatToEuler
 ///
@@ -215,6 +327,29 @@ void quatToEuler(float q[4], float *roll, float *pitch, float *yaw)
     *yaw = atan2f(siny_cosp, cosy_cosp);
 }
 
+
+///////////////////////////////////////////////////////////////
+/// Function: quatToDeg
+///
+/// Description: Converts a unit quaternion to Degrees
+/// using the ZYX (yaw-pitch-roll) convention.
+///
+/// Inputs:
+/// q[4]    - Unit quaternion [qw, qx, qy, qz]
+///
+/// Outputs:
+/// roll    - Rotation about X axis (degrees)
+/// pitch   - Rotation about Y axis (degrees)
+/// yaw     - Rotation about Z axis (degrees)
+///
+///////////////////////////////////////////////////////////////
+void quatToDeg(float q[4], float *roll, float *pitch, float *yaw)
+{
+    quatToEuler(q, roll,  pitch,  yaw);
+    *roll  = *roll  * (180.0f / M_PI);
+    *pitch = *pitch * (180.0f / M_PI);
+    *yaw   = *yaw   * (180.0f / M_PI);
+}
 
 
 void alignQuaternionToGravity(float q[4])
@@ -344,4 +479,40 @@ void slerpQuaternion(float qa[4], float qb[4], float t, float out[4])
     out[3] = s0*qa[3] + s1*qb_[3];
 
     normalizeQuaternion(out);
+}
+
+
+///////////////////////////////////////////////////////////////
+/// Function: setAngleMode
+///
+/// Description: Set roll, pitch, and yaw as either degrees
+/// or radians.
+///
+/// Inputs:
+/// type   - Angle mode type (degrees or radians)
+///
+/// Outputs:
+/// None
+///
+///////////////////////////////////////////////////////////////
+void setAngleMode( int type )
+{
+    switch( type )
+    {
+        case 0:
+        {
+            angle_type = DEGREE;
+            break;
+        }
+        case 1:
+        {
+            angle_type = RADIAN;
+            break;
+        }
+        default:
+        {
+            angle_type = DEGREE;
+            break;
+        }
+    }
 }

@@ -279,6 +279,8 @@ int main(void)
 
   // Initialize the drone's about me info
   init_drone_info();
+  // Initialize the Magnotometer
+  MMC5983MA_init();   // FIXME I don't know if this needs a task or not
 
   //MX_USB_OTG_FS_PCD_Init();
 //  //-------Fixme checking connections---------
@@ -295,12 +297,6 @@ int main(void)
 //  }
   //------------------------------------------
 
-
-
-//  while(1)
-//  {
-//	    crsf_poll_test();
-//  }
 
  // MX_I2C4_Init();
  // MX_SPI4_Init();
@@ -1310,7 +1306,6 @@ void Start_StreamQuaternion(void *argument)
 
     while(1)
     {
-
     	//If the streaming state is set to not stream stop the stream
     	if(USBComms_GetStreamingState() == e_NotStreaming)
     	{
@@ -1322,85 +1317,67 @@ void Start_StreamQuaternion(void *argument)
     	//Create the overall JSON object
     	ResponseJSON = cJSON_CreateObject();
 
-		cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
+      cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
 
-		//create the JSON object that will hold all the data
-		cJSON* QuaternionJSON = cJSON_CreateObject();
+      //create the JSON object that will hold all the data
+      cJSON* QuaternionJSON = cJSON_CreateObject();
 
-		//Create a JSON object for all the numbers to be used
-        int16_t raw[7] = {0};
-        float imuData[7] = {0};
+      uint32_t now = HAL_GetTick();
+      float dt = (now - lastTick) / 1000.0f;
+      if (dt <= 0.0f) dt = 0.001f;
+      lastTick = now;
 
-        uint32_t now = HAL_GetTick();
-        float dt = (now - lastTick) / 1000.0f;
-        if (dt <= 0.0f) dt = 0.001f;
-        lastTick = now;
+      if (resetQuatFlag)
+      {
+          HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+          alignQuaternionToGravity(q);
+          alignQuaternionToGravity(qSmoothed);
+          lastTick = HAL_GetTick();
+          resetQuatFlag = 0;
+      }
 
-        if (resetQuatFlag)
-        {
-            HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-            alignQuaternionToGravity(q);
-            alignQuaternionToGravity(qSmoothed);
-            lastTick = HAL_GetTick();
-            resetQuatFlag = 0;
-        }
+      getSmoothedQuaternion(qSmoothed, q, dt);
+      getRollPitchYaw(qSmoothed, &roll, &pitch, &yaw);
 
-        IMU_ReadDataDirect(raw);
-        IMU_ScaleData(raw, imuData);
+      //limit output to only have 4 decimal places and be a float
+      snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[0]);
+      cJSON* QuaternionWValue = cJSON_CreateRaw(buf);
 
-        float gx_rad = imuData[3] * (M_PI / 180.0f);
-        float gy_rad = imuData[4] * (M_PI / 180.0f);
-        float gz_rad = imuData[5] * (M_PI / 180.0f);
+      snprintf(buf, sizeof(buf), "%.4f", qSmoothed[1]);
+      cJSON* QuaternionXValue = cJSON_CreateRaw(buf);
 
-		madgwickUpdateIMU(q, gx_rad , gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.25f, dt);
-		slerpQuaternion(qSmoothed, q, 0.3f, qSmoothed);
+      snprintf(buf, sizeof(buf), "%.4f", qSmoothed[2]);
+      cJSON* QuaternionYValue = cJSON_CreateRaw(buf);
 
-		quatToEuler(qSmoothed, &roll,  &pitch,  &yaw);
+      snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[3]);
+      cJSON* QuaternionZValue = cJSON_CreateRaw(buf);
 
-		float roll_deg  = roll  * (180.0f / M_PI);
-		float pitch_deg = pitch * (180.0f / M_PI);
-		float yaw_deg   = yaw   * (180.0f / M_PI);
+      snprintf(buf, sizeof(buf), "%.2f", roll);
+      cJSON* RollValue = cJSON_CreateRaw(buf);
 
-		//limit output to only have 4 decimal places and be a float
-		snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[0]);
-		cJSON* QuaternionWValue = cJSON_CreateRaw(buf);
+      snprintf(buf, sizeof(buf), "%.2f", pitch);
+      cJSON* PitchValue = cJSON_CreateRaw(buf);
 
-		snprintf(buf, sizeof(buf), "%.4f", qSmoothed[1]);
-		cJSON* QuaternionXValue = cJSON_CreateRaw(buf);
+      snprintf(buf, sizeof(buf), "%.2f", yaw);
+      cJSON* YawValue = cJSON_CreateRaw(buf);
 
-		snprintf(buf, sizeof(buf), "%.4f", qSmoothed[2]);
-		cJSON* QuaternionYValue = cJSON_CreateRaw(buf);
+      cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
 
-		snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[3]);
-		cJSON* QuaternionZValue = cJSON_CreateRaw(buf);
+      //Add each number with a name to the JSON that holds all the data
+      cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
+      cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionXValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionYValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionZValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Roll", RollValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Pitch", PitchValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Yaw", YawValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Heading", HeadingValue);
+      cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
 
-
-		snprintf(buf, sizeof(buf), "%.2f", roll_deg);
-		cJSON* RollValue = cJSON_CreateRaw(buf);
-
-		snprintf(buf, sizeof(buf), "%.2f", pitch_deg);
-		cJSON* PitchValue = cJSON_CreateRaw(buf);
-
-		snprintf(buf, sizeof(buf), "%.2f", yaw_deg);
-		cJSON* YawValue = cJSON_CreateRaw(buf);
-
-		cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
-
-		//Add each number with a name to the JSON that holds all the data
-		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
-		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionXValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionYValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionZValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Roll", RollValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Pitch", PitchValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Yaw", YawValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Heading", HeadingValue);
-		cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
-
-		//Send the Quaternion values over COM port 2
-		USBComms_SendQuaterions(ResponseJSON);
-        //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-		osDelay(60); //can not be less than 20 (found in testing)
+      //Send the Quaternion values over COM port 2
+      USBComms_SendQuaterions(ResponseJSON);
+          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+      osDelay(60); //can not be less than 20 (found in testing)
     }
   }
   /* USER CODE END Start_StreamQuaternion */

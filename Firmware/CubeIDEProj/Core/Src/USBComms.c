@@ -302,6 +302,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char * pilotName = get_pilot_name();
 				char * droneName = get_drone_name();
 
+				cJSON_AddNumberToObject(HomeJSON, "FirmwareVersion", REVISION);		//FirmwareVersion
 				cJSON_AddStringToObject(HomeJSON, "PilotName", pilotName); 			//PilotName
 				cJSON_AddStringToObject(HomeJSON, "DroneName", droneName); 			//DroneName
 
@@ -693,23 +694,82 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char i2cStr[128] = "";
 				char spiStr[64] = "";
 				char uartStr[64] = "";
+				char angle_mode[10] = "";
 
-				int first = 1;
-//				if (BNO055_checkChipID() == 0) {
-//				    strcat(i2cStr, "BNO055");
-//				    first = 0;
-//				}
-				if (ENS220_checkChipID() == 0) {
-				    if (!first) strcat(i2cStr, ", ");
-					strcat(i2cStr, "ENS220");
-				}
-				if ( ICM40609_checkChipID() == 1) {
-				    strcat(spiStr, "ICM40609");
-				}
-				if ( ICM40609_checkChipID() == 1 ) {
-				    strcat(uartStr, "EP1 (420000)");
+				//Check Barometer chip
+				switch ( ENS220_checkChipID() )
+				{
+					case 1: 
+					{
+						strcat(i2cStr, "BAR - ENS220, ");
+						break;
+					}
+					case -1:
+					{
+						strcat(i2cStr, "BAR - Unknown chip ID, ");
+						break;
+					}
+					default:
+					{
+						strcat(i2cStr, "BAR - Disconnected, ");
+						break;
+					}
 				}
 
+				//Check IMU chip
+				switch ( ICM40609_checkChipID() )
+				{
+					case 1: 
+					{						
+				    	strcat(spiStr, "IMU - ICM40609");
+						break;
+					}
+					case -1:
+					{
+						strcat(spiStr, "IMU - Unknown chip ID");
+						break;
+					}
+					default:
+					{
+						strcat(spiStr, "IMU - Disconnected");
+						break;
+					}
+				}
+
+				//Check ExpressLRS chip
+				switch ( crsf_check_chip() )
+				{
+					case 1: 
+					{						
+				    	strcat(uartStr, "ELRS - ESP8285");
+						break;
+					}
+					default:
+					{
+						strcat(uartStr, "ELRS - Disconnected");
+						break;
+					}
+				}
+
+				//Check Magnetometer chip
+				switch ( MMC5983MA_checkChipID() )
+				{
+					case 1: 
+					{
+						strcat(i2cStr, "MAG - MMC5983MA");
+						break;
+					}
+					case -1:
+					{
+						strcat(i2cStr, "MAG - Unknown chip ID");
+						break;
+					}
+					default:
+					{
+						strcat(i2cStr, "MAG - Disconnected");
+						break;
+					}
+					
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetupPortPageValues", "Initial Values");
@@ -717,15 +777,18 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				//create the JSON object that will hold all the data
 				cJSON* SetupPortnJSON = cJSON_CreateObject();
 
-//				cJSON* JSONValue = cJSON_CreateNumber(3.3);
-//				cJSON* JSONValue2 = cJSON_CreateNumber(10);
+				//get FC Info
+				float heading = MMC5983MA_getHeading();
+				getAngleMode(angle_mode);
 
 				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", i2cStr);
 				cJSON_AddStringToObject(SetupPortnJSON, "SPIPorts", spiStr);
-				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr); // FIXME DUMMY DATA
+				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr);
+				cJSON_AddNumberToObject(SetupPortnJSON, "Heading", heading);
+				cJSON_AddStringToObject(SetupPortnJSON, "Angle Mode", angle_mode);
 				//cJSON_AddItemToObject(SetupPortnJSON, "BattVolt", JSONValue); // FIXME DUMMY DATA
 				//cJSON_AddItemToObject(SetupPortnJSON, "CurrDrawn", JSONValue2); // FIXME DUMMY DATA
-				cJSON_AddStringToObject(SetupPortnJSON, "FirmwareVersion", "1.0"); // FIXME DUMMY DATA
+				cJSON_AddNumberToObject(SetupPortnJSON, "FirmwareVersion", REVISION);
 
 				//add to over-arching JSON object
 				cJSON_AddItemToObject(ResponseJSON, "SetupPortPageValues", SetupPortnJSON);
@@ -733,11 +796,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 
 			}
+
+
 			case(e_SetAccelCal):
 			{
-				ICM40609_Init();
-				 HAL_Delay(10);
-
 			    resetQuatFlag = 1;
 
 				ResponseJSON = cJSON_CreateObject();
@@ -745,10 +807,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResSetResetCalToDefault;
 				break;
 			}
+
+
 			case(e_SetGyroCal):
 			{
-				ICM40609_Init();
-				 HAL_Delay(10);
 			    resetQuatFlag = 1;
 
 				ResponseJSON = cJSON_CreateObject();
@@ -756,6 +818,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResSetResetCalToDefault;
 				break;
 			}
+
+
 			case(e_SetMagCal):
 			{
 			    resetQuatFlag = 1;
@@ -774,6 +838,19 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "ResetCalToDefault", "Done");
 				ResponseCmd = e_ResSetResetCalToDefault;
+				break;
+			}
+
+			case(e_SetAngleMode):
+			{
+				// Get the angle mode sent from software from the buffer, 
+				// and set the quaternions to either radians or degrees
+				int type = atoi(payload);
+				setAngleMode(type);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetAngleMode", "Done");
+				ResponseCmd = e_ResSetAngleMode;
 				break;
 			}
 

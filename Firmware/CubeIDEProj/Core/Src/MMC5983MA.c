@@ -25,18 +25,18 @@ int MMC5983MA_init(void)
 	return 0;
 }
 
-int MMC5983MA_checkChipID(void)
-{
 //This function is for verifying the Mag is connected and transmitting data
+int MMC5983MA_checkChipID( void )
+{
 	uint8_t chipIDRecieved = 0;
-	chipIDRecieved = MMC5983MA_read8(MMC5983MA_CHIPID) & 0xFF;
+	chipIDRecieved = MMC5983MA_read8( MMC5983MA_CHIPID ) & 0xFF;
 
-	if(chipIDRecieved == 0x30)
-	{
-		return 1;
-	}
-	else
-	{
+	if( chipIDRecieved == 0x30 )
+    {
+        return 1;
+    }
+    else if( chipIDRecieved != 0 )
+    {
 		//doesn't match 0x30, number got from pg 16 user Manual
 	    printf("Unexpected Chip ID: 0x%02X\n", chipIDRecieved);
 		return -1;
@@ -155,28 +155,28 @@ int MMC5983MA_ReadXYZ_uT(float *x, float *y, float *z)
     return 0;
 }
 
-int MMC5983MA_getHeading(float *heading)
+float MMC5983MA_getHeading( void )
 {
-	  float x,y,z, magnitude;
+	  float x,y,z, magnitude, heading;
 	  if (MMC5983MA_ReadXYZ_uT( &x,  &y,  &z) != 0)
 	  {
 		  return -1;
 	  }
 
 	   magnitude = sqrtf(x*x + y*y + z*z);
-	   *heading = atan2f(y, x) * (180.0f / M_PI);
+	   heading = atan2f(y, x) * (180.0f / M_PI);
 
-	  if (*heading < 0)
-	      *heading += 360.0f;
+	  if (heading < 0)
+	      heading += 360.0f;
 
-	  return 0;
+	  return heading;
 }
 //------------------------- I2C FUNCTIONS -------------------------
 
 int MMC5983MA_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size)
 {
     if (HAL_I2C_Mem_Read(&hi2c4, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT,
-                         pData, size, HAL_MAX_DELAY) == HAL_OK)
+                         pData, size, HAL_30S_DELAY) == HAL_OK)
         return 0;
     return -1;
 }

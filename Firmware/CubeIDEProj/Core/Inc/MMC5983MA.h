@@ -35,7 +35,7 @@ int MMC5983MA_ReadXYZ(int32_t *x, int32_t *y, int32_t *z);
 int MMC5983MA_ReadXYZ_uT(float *x, float *y, float *z);
 float MMC5983MA_RawTo_uT(int32_t raw);
 float MMC5983MA_RawToGauss(int32_t raw);
-int MMC5983MA_getHeading(float *heading);
+float MMC5983MA_getHeading(void);
 
 //I2C Functions
 void MMC5983MA_write8(uint8_t reg, uint8_t value);
