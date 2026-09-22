@@ -769,8 +769,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 						strcat(i2cStr, "MAG - Disconnected");
 						break;
 					}
-				}
-
+					
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetupPortPageValues", "Initial Values");

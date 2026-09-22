@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Logging</title>
+
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+
+    <link rel="stylesheet" href="../Styles/log.css">
+    <link rel="stylesheet" href="../Styles/mainStyles.css">
+</head>
+
+<body>
+
+    <!-- Header section and Navigation bar -->
+    <div id="header">
+        <div id="nav-bar">
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="setupAndPort.html">Setup &amp; Ports</a>
+                <a href="powerBattery.html">Power &amp; Battery</a>
+                <a href="motors.html">Motors</a>
+                <a href="receiver.html">Receiver</a>
+                <a href="loadAndSave.html">Load &amp; Save</a>
+                <a href="log.html" class="active">Error Logging</a>
+            </nav>
+        </div>
+        <h1>Error Logging</h1>
+    </div>
+
+    <!-- Logging Content -->
+    <main class="configuration-container">
+
+        <!-- About -->
+        <div class="pb-container">
+            <div class="config-box">
+                <div class="config-header">About Error Logging</div>
+                <div class="config-content">
+                    <p class="paragraph-home">This page collects the logs you need to debug OSCAR. The Flight Logs
+                        card shows events, errors, and diagnostic output that the drone recorded and stored on its
+                        own, including flights where it was not connected to OSCAR Ground Station. These logs are
+                        read from the drone once, when the page loads.</p>
+                    <p class="paragraph-home">The Ground Station Debug Log shows live messages from OSCAR Ground
+                        Station itself, including debug output, warnings, and errors from the communication layer
+                        between the desktop app and the drone. It updates in real time while the app is running.</p>
+                    <p class="paragraph-home">Use these logs to track down problems and to guide development when
+                        implementing new features in either the hardware or firmware.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flight Logs (stored on the drone, read once on page load) -->
+        <div class="pb-container">
+            <div class="config-box">
+                <div class="config-header">Flight Logs</div>
+                <div class="config-content">
+                    <div id="flightLogList" class="log-list log-list-flight">
+                        <p class="log-empty">No flight logs have been loaded from the drone yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ground Station Debug Log (live entries from the desktop app) -->
+        <div class="pb-container"> 
+            <div class="config-box">
+                <div class="config-header">Ground Station Debug Log</div>
+                <div class="config-content">
+                    <div id="logList" class="log-list"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <span>Error</span>
+                <span class="close">&times;</span>
+            </div>
+
+            <div class="modal-body">
+                <p id="errorMessage"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="../Components/log.js"></script>
+    <script src="../Components/errorHandler.js"></script>
+
+</body>
+
+</html>

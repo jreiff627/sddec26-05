@@ -41,5 +41,14 @@ contextBridge.exposeInMainWorld("backendAPI", {
   },
   offStreamData: () => {
     ipcRenderer.removeAllListeners("streamData");
+  },
+  getLogHistory: () => {
+    return ipcRenderer.invoke("getLogHistory");
+  },
+  onLogData: (callback) => {
+    ipcRenderer.on("logData", (event, packet) => callback(packet));
+  },
+  offLogData: () => {
+    ipcRenderer.removeAllListeners("logData");
   }
 });
