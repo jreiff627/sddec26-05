@@ -28,6 +28,7 @@
 #include "Revision.h"
 #include "CRSF_Comm.h"
 #include "quaternionHelpers.h"
+#include "CRSF_Comm.h"
 
 
 //Variables/////////////
@@ -61,7 +62,7 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
-	//Setup and  Port Page
+	//Setup and Ports Page
 	e_GetSetupPortPageData = 			0x8100u,
 	e_SetAccelCal = 					0x8101u,
 	e_SetGyroCal = 						0x8102u,
@@ -104,6 +105,9 @@ typedef enum
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
 	e_StopQuaternionStream	=			0x8501u,
+
+	//Receiver Section - Receiver Page
+	e_GetReceiverPage =					0x8600u,
 
 } RecieveMessageType;
 
@@ -175,6 +179,9 @@ typedef enum
 	//Second COM port streaming
 	e_ResStartQuaternionStream	=		0x5500u,
 	e_ResStopQuaternionStream	=		0x5501u,
+
+	//Receiver Section - Receiver Page
+	e_ResGetReceiverPage =				0x5600u,
 
 } ResponseMessageType;
 

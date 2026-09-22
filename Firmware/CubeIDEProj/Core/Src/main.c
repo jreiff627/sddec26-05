@@ -1583,10 +1583,12 @@ void Start_ELRS_Task(void *argument)
 	for(;;)
 	{
 		HAL_GPIO_TogglePin(GPIOE, GPIO_PIN_3);
-		if (HAL_UART_Receive_DMA(&huart2, &byte, 1) == HAL_OK)
-		{
-			crsf_parse_byte(byte);
-		}
+
+
+	    if (huart2.RxState == HAL_UART_STATE_READY)
+	    {
+	        HAL_UART_Receive_IT(&huart2, &byte, 1);
+	    }
 
 		if (crsf_channels.updated)
 		{

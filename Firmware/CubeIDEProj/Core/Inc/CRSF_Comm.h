@@ -116,4 +116,10 @@ void crsf_process_link_stats(const uint8_t *payload, uint8_t payload_len);
 void crsf_process_battery(const uint8_t *payload, uint8_t payload_len);
 void crsf_uart_init(void);
 int crsf_check_chip(void);
+
+//USB functions
+int get_link_quality(void);
+int get_RSSI(void);
+int get_SNR(void);
+int get_TX_Power(void);
 #endif

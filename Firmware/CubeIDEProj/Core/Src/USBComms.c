@@ -879,6 +879,54 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 
+			// ----------------------------------- RECEIVER PAGE START -----------------------------------
+
+			case(e_GetReceiverPage):
+			{					
+				//create the over-arching JSON object
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ReceiverPageValues", "Initial Values");
+
+				//create the JSON object that will hold all the data
+				cJSON* ReceiverJSON = cJSON_CreateObject();
+
+				char uartStr[64] = "";
+
+				//Check ExpressLRS chip
+				switch ( crsf_check_chip() )
+				{
+					case 1: 
+					{						
+				    	strcat(uartStr, "Connected");
+						break;
+					}
+					default:
+					{
+						strcat(uartStr, "Disconnected");
+						break;
+					}
+				}
+
+				int linkQuality = get_link_quality();
+				int rssi = get_RSSI();
+				int snr = get_SNR();
+				int TXPower = get_TX_Power();
+
+				cJSON_AddStringToObject(ReceiverJSON, "Receiver Status", uartStr);
+				cJSON_AddStringToObject(ReceiverJSON, "Receiver Protocol", "CRSF");
+				cJSON_AddNumberToObject(ReceiverJSON, "Link Quality", linkQuality);
+				cJSON_AddNumberToObject(ReceiverJSON, "RSSI", rssi);
+				cJSON_AddNumberToObject(ReceiverJSON, "SNR", snr);
+				cJSON_AddNumberToObject(ReceiverJSON, "TX Power", TXPower);
+
+				//add to over-arching JSON object
+				cJSON_AddItemToObject(ResponseJSON, "ReceiverValues", ReceiverJSON);
+				ResponseCmd = e_ResGetReceiverPage;
+				break;
+			}
+
+			// ----------------------------------- RECEIVER PAGE END -----------------------------------
+
 
 			default:
 			{
