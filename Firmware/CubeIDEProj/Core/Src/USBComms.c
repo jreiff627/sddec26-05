@@ -769,6 +769,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 						strcat(i2cStr, "MAG - Disconnected");
 						break;
 					}
+				}
 					
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
@@ -886,7 +887,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-	}
+	// }
 //	else
 //	{
 //		ResponseCmd = e_CRCFailure;
