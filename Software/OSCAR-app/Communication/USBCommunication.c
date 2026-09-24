@@ -1,4 +1,4 @@
-/*
+/**
  * USBCommunication.c - C Backend for OSCAR
  *
  * This module acts as a hardware abstraction layer between the Electron
@@ -54,7 +54,7 @@
 #define FW_CRC_ERROR        0xFFFE  /* Firmware signals it received a bad CRC */
 #define STREAM_STOP_COMMAND 0x8501  /* Header sent to halt the quaternion stream */
 
-/* Stream packets arrive at a high rate, so only one is forwarded to the log
+/** Stream packets arrive at a high rate, so only one is forwarded to the log
  * queue per interval (packets are still queued for JS and printf'd every time). */
 #define STREAM_LOG_INTERVAL_MS 60000
 
@@ -84,7 +84,7 @@ void log_event(LogSource source, LogLevel level, const char* format, ...);
 
 #pragma region State Variables
 
-/*  Command port state:
+/** Command port state:
  * verified_port is found once via COM port handshake and reused for all
  * subsequent request/response commands. port_verified acts as a lazy-init
  * flag so the handshake only runs once per session (or after a comm failure). */
@@ -93,7 +93,7 @@ static int  port_verified     = 0;
 static const char* NO_COM_PORT =
     "{ \"ERROR\": \"No device detected. Consider reconnecting device\" }";
 
-/* Stream port state:
+/** Stream port state:
  * The stream port is a separate COM port dedicated to high-frequency read-only
  * data. It is opened by the stream thread and must not be shared with commands. */
 static char             stream_port[64]        = {0};
@@ -105,7 +105,7 @@ static struct sp_port*  stream_port_handle     = NULL;
 static HANDLE           stream_port_mutex      = NULL;
 static volatile int     stream_in_loop         = 0;
 
-/* Stream packet queue:
+/** Stream packet queue:
  * A fixed-size circular buffer of heap-allocated JSON strings produced by the
  * stream thread and consumed by getNextStreamPacket(). Access is serialized
  * via stream_queue_mutex to prevent data races between the thread and JS calls. */
@@ -121,7 +121,7 @@ static HANDLE       stream_queue_mutex = NULL;
 #pragma region Node-API 
 
 
-/* 
+/** 
  * These wrapper functions translate between JavaScript types and C types.
  * Each wrapper extracts its arguments from the JS call, invokes the
  * corresponding C function, and returns the result as a JS-compatible value.
@@ -321,7 +321,7 @@ NAPI_MODULE(NODE_GYP_MODULE_NAME, Init)
 #pragma region Command Mapping
 
 
-/*
+/**
  * Maps human-readable command strings (used by the JS layer) to the 2-byte
  * hex headers defined by the firmware protocol. Add new commands here as
  * the firmware expands. Returns 0xFFFF for unknown commands.
@@ -416,21 +416,21 @@ int check(enum sp_return result) {
     switch (result) {
         case SP_ERR_ARG:
             printf("Error: Invalid argument.\n");
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Error: Invalid argument.");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Error: Invalid argument. - libserialport");
             abort();
         case SP_ERR_FAIL:
             error_message = sp_last_error_message();
             printf("Error: Failed: %s\n", error_message);
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Error: Failed: %s", error_message);
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Error: Failed: %s - libserialport", error_message);
             sp_free_error_message(error_message);
             abort();
         case SP_ERR_SUPP:
             printf("Error: Not supported.\n");
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Error: Not supported.");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Error: Not supported. - libserialport");
             abort();
         case SP_ERR_MEM:
             printf("Error: Couldn't allocate memory.\n");
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Error: Couldn't allocate memory.");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Error: Couldn't allocate memory. - libserialport");
             abort();
         case SP_OK:
         default:
@@ -488,7 +488,7 @@ static void log_hex_bytes(LogSource source, LogLevel level,
 
 #pragma region Port Interactions
 
-/* 
+/** 
  * Functions that directly open, configure, and communicate over serial ports.
  */
 
@@ -526,7 +526,7 @@ int find_com_port(unsigned short handshake_header,
 
         if (skip_port && strcmp(port_name, skip_port) == 0) {
             printf("Skipping %s\n", port_name);
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Skipping %s", port_name);
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Skipping %s", port_name);
             continue;
         }
 
@@ -569,7 +569,7 @@ int find_com_port(unsigned short handshake_header,
         int bytes_read = sp_blocking_read(port, response, 6, 1000);
         if (bytes_read != 6) {
             printf("Failed to read header/length\n");
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to read header/length");
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "Failed to read header/length - Handshake Failed");
             sp_close(port);
             continue;
         }
@@ -584,7 +584,7 @@ int find_com_port(unsigned short handshake_header,
         int offset = 6;
         while (remaining > 0) {
             int n = sp_blocking_read(port, response + offset, remaining, 1000);
-            if (n <= 0) { printf("Failed to read remaining bytes\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to read remaining bytes"); break; }
+            if (n <= 0) { printf("Failed to read remaining bytes\n"); log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "Failed to read remaining bytes - Handshake Failed"); break; }
             offset += n;
             remaining -= n;
         }
@@ -602,7 +602,7 @@ int find_com_port(unsigned short handshake_header,
             ((uint32_t)response[4] <<  8) |  (uint32_t)response[5];
         if (bytes_read != (int)(2 + 4 + response_length)) {
             printf("Packet size is not expected length\n");
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Packet size is not expected length");
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "Packet size is not expected length - Handshake Failed");
             sp_close(port);
             continue;
         }
@@ -614,7 +614,7 @@ int find_com_port(unsigned short handshake_header,
             if (received_crc != computed_crc) {
                 printf("Handshake CRC failed — expected %04X, got %04X\n",
                        computed_crc, received_crc);
-                log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Handshake CRC failed");
+                log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "Handshake CRC failed");
                 sp_close(port);
                 continue;
             }
@@ -695,13 +695,16 @@ char* write_to_port(const char* port_name, unsigned short header,
         /* If flushing fails the port may be in a bad state so we reopen it */
         if (sp_flush(port, SP_BUF_BOTH) != SP_OK) {
             printf("Flush failed on attempt %d — reopening port\n", attempt + 1);
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Flush failed on attempt %d — reopening port\n", attempt + 1);
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Flush failed on attempt %d — reopening port\n", attempt + 1);
             sp_close(port);
             sp_free_port(port);
-            if (sp_get_port_by_name(port_name, &port) != SP_OK)
+            if (sp_get_port_by_name(port_name, &port) != SP_OK){
+                log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Reconnection to port failed");
                 return strdup("{ \"ERROR\": \"Communication failed\" }");
+            }
             if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK) {
                 sp_free_port(port);
+                log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Reconnection to port failed");
                 return strdup("{ \"ERROR\": \"Communication failed\" }");
             }
             check(sp_set_baudrate(port, BAUD_RATE));
@@ -743,7 +746,7 @@ char* write_to_port(const char* port_name, unsigned short header,
             sp_free_error_message(err);
             continue;
         }
-        if (bytes_written != index) { printf("Short write — retrying\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Short write — retrying"); continue; }
+        if (bytes_written != index) { printf("Short write — retrying\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Fewer bytes than requested — retrying"); continue; }
 
         /* Read fixed 6-byte prefix (header + length) */
         bytes_read = sp_blocking_read(port, response, 6, 1000);
@@ -751,7 +754,7 @@ char* write_to_port(const char* port_name, unsigned short header,
             printf("Failed to read header/length (got %d, waiting=%d) — retrying\n",
                    bytes_read, sp_input_waiting(port));
 
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to read header/length (got %d, waiting=%d) — retrying\n",
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "Failed to read header/length (got %d, waiting=%d) — retrying\n",
                    bytes_read, sp_input_waiting(port));
             continue;
         }
@@ -765,7 +768,7 @@ char* write_to_port(const char* port_name, unsigned short header,
         int offset    = 6;
         while (remaining > 0) {
             int n = sp_blocking_read(port, response + offset, remaining, 1000);
-            if (n <= 0) { printf("Failed to read remaining bytes\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to read remaining bytes"); break; }
+            if (n <= 0) { printf("Failed to read remaining bytes\n"); log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "Failed to read remaining bytes"); break; }
             offset    += n;
             remaining -= n;
         }
@@ -773,12 +776,12 @@ char* write_to_port(const char* port_name, unsigned short header,
 
         printf("Raw bytes received (%d):\n", bytes_read);
         // log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Raw bytes received (%d):\n", bytes_read);
-        log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Raw bytes received (%d):", bytes_read);
+        log_event(LOG_SOURCE_FW, LOG_LEVEL_INFO, "Raw bytes received (%d):", bytes_read);
         for (int i = 0; i < bytes_read; i++) printf("%02X ", response[i]);
         printf("\n");
         log_hex_bytes(LOG_SOURCE_SW, LOG_LEVEL_INFO, response, bytes_read);
 
-        if (bytes_read < 8) { printf("Packet too small — retrying\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Packet too small — retrying"); continue; }
+        if (bytes_read < 8) { printf("Packet too small — retrying\n"); log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "Packet too small — retrying"); continue; }
 
         /* Validate total length */
         uint32_t response_length =
@@ -786,7 +789,7 @@ char* write_to_port(const char* port_name, unsigned short header,
             ((uint32_t)response[4] <<  8) |  (uint32_t)response[5];
         if (bytes_read != (int)(2 + 4 + response_length)) {
             printf("Packet size mismatch — retrying\n");
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Packet size mismatch — retrying");
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "Packet size mismatch — retrying");
             continue;
         }
 
@@ -795,7 +798,7 @@ char* write_to_port(const char* port_name, unsigned short header,
         uint16_t computed_crc = CRC_crc16_ccitt(response, bytes_read - 2);
         if (received_crc != computed_crc) {
             printf("CRC mismatch — retrying (%04X vs %04X)\n", computed_crc, received_crc);
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "CRC mismatch — retrying (%04X vs %04X)\n", computed_crc, received_crc);
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_INFO, "CRC mismatch — retrying (%04X vs %04X)\n", computed_crc, received_crc);
             continue;
         }
 
@@ -811,7 +814,7 @@ char* write_to_port(const char* port_name, unsigned short header,
         /* Valid response headers start with 0x5 */
         if ((response_header & 0xF000) != 0x5000) {
             printf("Unexpected response header — retrying\n");
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Unexpected response header (should start with 0x5) — retrying");
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_INFO, "Unexpected response header (should start with 0x5) — retrying");
             continue;
         }
 
@@ -893,7 +896,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     int ack_read = sp_blocking_read(port, ack_buf, 6, 2000);
     if (ack_read != 6) {
         printf("[STREAM] Failed to read start ack header\n");
-        log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "[Stream] Failed to read start ack header");
+        log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "[Stream] Failed to read start ack header");
         sp_close(port); sp_free_port(port);
         return 1;
     }
@@ -914,7 +917,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     unsigned short ack_header = (ack_buf[0] << 8) | ack_buf[1];
     if ((ack_header & 0xF000) != 0x2000) {
         printf("[STREAM] Unexpected ack header: %02X\n", ack_header);
-        log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "[Stream] Unexpected ack header");
+        log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "[Stream] Unexpected ack header");
         sp_close(port); sp_free_port(port);
         return 1;
     }
@@ -943,13 +946,13 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
         int header_read = sp_blocking_read(port, buffer, 6, 500);
         if (header_read < 0)  { 
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "[Stream] Read error");
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_ERROR, "[Stream] Read error");
             printf("[STREAM] Read error\n"); 
             break; 
         }
         if (header_read == 0) continue;
         if (header_read != 6) { 
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "[STREAM] Partial header: %d bytes\n", header_read);
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_ERROR, "[STREAM] Partial header: %d bytes\n", header_read);
             printf("[STREAM] Partial header: %d bytes\n", header_read); 
             continue; 
         }
@@ -966,7 +969,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
         /* All valid stream data headers start with 0x2 */
         if ((data_header & 0xF000) != 0x2000) {
             printf("[STREAM] Unexpected data header: %02X\n", data_header);
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "[STREAM] Unexpected data header: %02X", data_header);
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "[STREAM] Unexpected data header: %02X", data_header);
             continue;
         }
 
@@ -976,7 +979,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
         if (payload_crc_len < 2 || payload_crc_len > sizeof(buffer) - 6) {
             printf("[STREAM] Invalid payload length: %u\n", payload_crc_len);
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "[STREAM] Invalid payload length: %u", payload_crc_len);
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "[STREAM] Invalid payload length: %u", payload_crc_len);
             continue;
         }
 
@@ -996,7 +999,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
         if (received_crc != computed_crc) {
             printf("[STREAM] CRC mismatch — received: %04X computed: %04X\n",
                    received_crc, computed_crc);
-            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "[STREAM] CRC mismatch — received: %04X computed: %04X",
+            log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "[STREAM] CRC mismatch — received: %04X computed: %04X",
                    received_crc, computed_crc);
             continue;
         }
@@ -1271,7 +1274,13 @@ static char*        log_queue[LOG_QUEUE_SIZE];
 static volatile int  log_queue_head = 0;   /* write index */
 static volatile int  log_queue_tail = 0;   /* read index  */
 static HANDLE        log_queue_mutex = NULL;
-static volatile int  log_queue_ready = 0;  /* one-time init guard */
+//static volatile int  log_queue_ready = 0;  /* one-time init guard */
+static INIT_ONCE log_queue_init_once = INIT_ONCE_STATIC_INIT;
+
+static BOOL CALLBACK log_queue_init_callback(PINIT_ONCE init_once, PVOID param, PVOID* context){
+    log_queue_mutex = CreateMutex(NULL, FALSE, NULL);
+    return TRUE;
+}
 
 static const char* log_source_name(LogSource source) {
     return source == LOG_SOURCE_FW ? "FW" : "SW";
@@ -1286,26 +1295,49 @@ static const char* log_level_name(LogLevel level) {
     }
 }
 
-/* Lazily creates the log mutex on first use, since (unlike the stream
- * queue) logging can happen before any streaming has started. 
+/** Guarantees log_queue_mutex is created exactly once, no matter how many
+ * threads call this concurrently (see the comment above log_queue_init_once).
+ * Logging can happen before any streaming has started, so this can't rely
+ * on being called from a single known thread.
  */
 static void ensure_log_queue_ready(void) {
-    if (!log_queue_ready) {
-        log_queue_mutex = CreateMutex(NULL, FALSE, NULL);
-        log_queue_ready = 1;
-    }
+    InitOnceExecuteOnce(&log_queue_init_once, log_queue_init_callback, NULL, NULL);
 }
 
-/* Escapes '"', '\\' and newlines so `message` is safe to embed as a JSON
- * string value. `out` should be roughly 2x the expected message length. 
+/** Escapes '"', '\\', and every C0 control character (0x00-0x1F, which
+ * includes '\n', '\r', '\t', etc.) so `message` is safe to embed as a JSON
+ * string value. Raw control bytes anywhere in the message — including ones
+ * that arrive via a %s argument, such as the trailing \r\n that Windows'
+ * FormatMessage() appends to sp_last_error_message() — would otherwise
+ * produce invalid JSON that JSON.parse rejects with "Bad control character
+ * in string literal". `out` should be roughly 2x the expected message
+ * length (worst case 6x, if every byte were a control character).
  */
 static void json_escape(const char* message, char* out, size_t out_size) {
     size_t j = 0;
-    for (size_t i = 0; message[i] != '\0' && j + 2 < out_size; i++) {
-        char c = message[i];
-        if (c == '"' || c == '\\') { out[j++] = '\\'; out[j++] = c; }
-        else if (c == '\n')        { out[j++] = '\\'; out[j++] = 'n'; }
-        else                        { out[j++] = c; }
+    for (size_t i = 0; message[i] != '\0'; i++) {
+        unsigned char c = (unsigned char)message[i];
+ 
+        if (c == '"' || c == '\\') {
+            if (j + 2 >= out_size) break;
+            out[j++] = '\\'; out[j++] = (char)c;
+        } else if (c == '\n') {
+            if (j + 2 >= out_size) break;
+            out[j++] = '\\'; out[j++] = 'n';
+        } else if (c == '\r') {
+            if (j + 2 >= out_size) break;
+            out[j++] = '\\'; out[j++] = 'r';
+        } else if (c == '\t') {
+            if (j + 2 >= out_size) break;
+            out[j++] = '\\'; out[j++] = 't';
+        } else if (c < 0x20) {
+            /* Any other control character: \u00XX escape */
+            if (j + 6 >= out_size) break;
+            j += snprintf(out + j, out_size - j, "\\u%04x", c);
+        } else {
+            if (j + 1 >= out_size) break;
+            out[j++] = (char)c;
+        }
     }
     out[j] = '\0';
 }
