@@ -101,7 +101,13 @@ void MX_TIM1_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM1_Init 2 */
-
+  TIM1->CCR5   = 0u;
+  TIM1->CCMR3 &= ~TIM_CCMR3_OC5M;
+  TIM1->CCMR3 |= (TIM_CCMR3_OC5M_2 | TIM_CCMR3_OC5M_1 | TIM_CCMR3_OC5M_0);  /* 111 */
+  TIM1->CCER  |= TIM_CCER_CC5E;
+  TIM1->CCMR1 &= ~(TIM_CCMR1_OC1PE | TIM_CCMR1_OC2PE);
+  TIM1->CCMR2 &= ~TIM_CCMR2_OC3PE;
+  TIM1->BDTR = (TIM1->BDTR & ~TIM_BDTR_DTG) | 32u;   /* 32 x 15.6 ns = 500 ns at 64 MHz */
   /* USER CODE END TIM1_Init 2 */
   HAL_TIM_MspPostInit(&htim1);
 
@@ -211,7 +217,8 @@ void MX_TIM14_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM14_Init 2 */
-  TIM14->CR1 |= TIM_CR1_OPM;
+  //TIM14->CR1 |= TIM_CR1_OPM;
+  TIM14->CR1 |= TIM_CR1_OPM | TIM_CR1_URS;
   /* USER CODE END TIM14_Init 2 */
 
 }

@@ -69,6 +69,20 @@ uint16_t comp_en = 0u;
 
 unsigned short flags = 0;
 
+static uint16_t ol_fail_steps = 0u;   /* commutations at min period, no handoff */
+static uint32_t ol_start_ms   = 0u;   /* when this open-loop attempt began */
+static uint32_t ol_retry_ms   = 0u;   /* when the last attempt gave up */
+//static uint8_t  ol_attempts   = 0u;   /* consecutive failed attempts */
+
+volatile uint32_t ol_step_period = OPEN_LOOP_START_US;
+volatile uint8_t  settle_count   = 0u;
+volatile uint8_t  ol_good_zc     = 0u;
+volatile uint8_t  ol_attempts    = 0u;
+
+volatile uint32_t g_dbg_gu_period, g_dbg_gu_duty, g_dbg_gu_step;
+
+
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -127,10 +141,18 @@ int main(void)
   Motors_comparator2_init();
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
   HAL_TIM_Base_Start_IT(&htim2);
-  TIM14->DIER |= TIM_DIER_UIE;
-  TIM14->SR = 0U;
 
-  NVIC_SetPriority(TIM14_IRQn, 0);
+  TIM14->SR = 0U;
+  NVIC_ClearPendingIRQ(TIM14_IRQn);
+  TIM14->DIER |= TIM_DIER_UIE;
+
+  /* ===== FIX 3 prerequisite: TIM14 must be able to preempt the comparator ===== */
+   NVIC_SetPriority(TIM14_IRQn, 0);
+   NVIC_SetPriority(ADC1_COMP_IRQn, 1);   /* comp.c MspInit set this to 0 */
+   NVIC_SetPriority(DMA1_Channel1_IRQn, 2);
+   NVIC_SetPriority(TIM16_IRQn, 1);
+
+ // NVIC_SetPriority(TIM14_IRQn, 0);
   NVIC_EnableIRQ(TIM14_IRQn);
 
 
@@ -166,12 +188,15 @@ int main(void)
 
   htim1.Instance->BDTR |= TIM_BDTR_MOE;
   HAL_TIM_Base_Start(&htim16);
-  TIM16->DIER |= TIM_DIER_UIE;
-  NVIC_SetPriority(TIM16_IRQn, 1);   // below TIM14, above main loop
-  NVIC_EnableIRQ(TIM16_IRQn);
+  TIM16->SR = 0U;
+    NVIC_ClearPendingIRQ(TIM16_IRQn);
+    TIM16->DIER |= TIM_DIER_UIE;
+    NVIC_EnableIRQ(TIM16_IRQn);
+
+  //NVIC_SetPriority(TIM16_IRQn, 1);   // below TIM14, above main loop
 
   //test throttle
-  g_throttle = 100u;
+  g_throttle = 300u;
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
   HAL_Delay(100);
@@ -281,99 +306,504 @@ void SystemClock_Config(void)
 /* USER CODE BEGIN 4 */
 
 
-void Main_ESCUpdate()
-{
-	static uint32_t align_start_ms = 0u;
-	static uint32_t ol_last_comm_us = 0u;
-	static uint32_t ol_step_period = OPEN_LOOP_START_US;
-	static uint8_t  settle_count     = 0u;
+//void Main_ESCUpdate()
+//{
+//	static uint32_t align_start_ms = 0u;
+//	static uint32_t ol_last_comm_us = 0u;
+//	static uint32_t ol_step_period = OPEN_LOOP_START_US;
+//	static uint8_t  settle_count     = 0u;
+//
+//	/* ===== FIX 5: open-loop BEMF validation state ===== */
+//		static uint8_t  ol_bemf_count = 0u;   /* consecutive confirming polls this step */
+//		static uint8_t  ol_zc_seen    = 0u;   /* a crossing was confirmed this step */
+//		static uint8_t  ol_good_zc    = 0u;   /* consecutive steps with a confirmed crossing */
+//
+//
+//	//grab the start times for later reference in calculations
+//	uint32_t now_us = micros();
+//	uint32_t now_ms = millis();
+//
+//	//get the duty cycle from the most recent received DSHOT throttle capture
+//	g_pwm_duty = Motors_throttle_to_duty(g_throttle);
+//
+//	//start a state machine for the ESC
+//	switch (g_esc_state)
+//	{
+//	    //motors are in idle
+//		case(e_MotorIDLE):
+//		{
+//
+//			//everything should be turned off
+//			Motors_comparator2_disarm();
+//			TIM1->CCR1 = 0u;
+//			TIM1->CCR2 = 0u;
+//			TIM1->CCR3 = 0u;
+//			TIM1->CCER &= ~( TIM_CCER_CC1E  | TIM_CCER_CC1NE
+//			                 | TIM_CCER_CC2E  | TIM_CCER_CC2NE
+//			                 | TIM_CCER_CC3E  | TIM_CCER_CC3NE );
+//
+//			/* ===== FIX 4 + 5: clear estimator and validation counters ===== */
+//				Motors_bemf_reset();
+//				ol_bemf_count = 0u;
+//				ol_zc_seen    = 0u;
+//				ol_good_zc    = 0u;
+//				settle_count  = 0u;
+//
+//
+//
+//			//check for valid movement throttle that wouldn't be a special command
+//				if (g_throttle < 48u)
+//				{
+//				    ol_attempts = 0u;      /* throttle returned to idle, pilot re-armed */
+//				}
+//				else if (((now_ms - ol_retry_ms) >= OL_RETRY_COOLDOWN_MS)
+//				         && (ol_attempts < OL_MAX_ATTEMPTS))
+//				{
+//				    g_step = 0u;
+//				    align_start_ms = now_ms;
+//				    g_esc_state = e_MotorALIGN;
+//				    Motors_commutation_step(0u, ALIGN_DUTY);
+//				    g_last_comm_us = now_us;
+//				}
+////			if(g_throttle >= 48u)
+////			{
+////				//start from the beginning of commutation coming out of idle
+////				g_step = 0u;
+////				align_start_ms = now_ms;
+////				g_esc_state = e_MotorALIGN;
+////
+////				//start commutation with the known duty cycle for allignment
+////				Motors_commutation_step(0u, ALIGN_DUTY);
+////				g_last_comm_us = now_us;   /* ===== FIX 3 ===== */
+////			}
+//			break;
+//		}
+//
+//		//motors need to be alligned
+//		case(e_MotorALIGN):
+//		{
+//			//if the throttle a special command one idle the motors
+//			if(g_throttle < 48u)
+//			{
+//				g_esc_state = e_MotorIDLE;
+//				break;
+//			}
+//
+//			//if the motor have been aligned
+//			if((now_ms - align_start_ms) >= ALIGN_HOLD_MS)
+//			{
+//				ol_step_period = OPEN_LOOP_START_US;
+//				ol_last_comm_us = now_us;
+//			    ol_start_ms     = now_ms;      /* new */
+//			    ol_fail_steps   = 0u;          /* new */
+//				g_esc_state = e_MotorOPENLOOP;
+//			}
+//			break;
+//
+//		}
+//
+//		case(e_MotorOPENLOOP):
+//		{
+//			if(g_throttle < 48u)
+//			{
+//				g_esc_state = e_MotorIDLE;
+//				break;
+//			}
+//
+//			uint16_t ol_duty = (g_pwm_duty < ALIGN_DUTY) ? ALIGN_DUTY : g_pwm_duty;
+//
+//			uint32_t elapsed = now_us - ol_last_comm_us;
+//
+//			if(elapsed >= ol_step_period)
+//			{
+//				/* ===== FIX 5: score the step that just finished ===== */
+//				if (ol_step_period <= OPEN_LOOP_VALIDATE_US)
+//				{
+//					if (ol_zc_seen)
+//					{
+//						if (ol_good_zc < 255u) { ol_good_zc++; }
+//					}
+//					else
+//					{
+//						ol_good_zc = 0u;   /* any miss restarts the run */
+//					}
+//				}
+//				ol_zc_seen    = 0u;
+//				ol_bemf_count = 0u;
+//
+//				g_step = (g_step + 1u) % 6u;
+//				Motors_commutation_step(g_step, ol_duty);
+//
+//				/* ===== FIX 5: keep the comparator following the floating phase =====
+//				 * It stays disarmed, we only poll COMP2_CSR VALUE.
+//				 */
+//				Motors_comparator2_set_phase(g_step);
+//
+//				ol_last_comm_us = now_us;
+//				g_last_comm_us  = now_us;   /* ===== FIX 3 ===== */
+//
+//				/* ===== FIX 6: count commutations, not main-loop iterations ===== */
+//				if (ol_step_period <= OPEN_LOOP_MIN_US)
+//				{
+//					if (settle_count < 255u) { settle_count++; }
+//				    if (ol_fail_steps < 65535u) { ol_fail_steps++; }   /* new */
+//				}
+//
+//				if(ol_step_period > OPEN_LOOP_MIN_US + OPEN_LOOP_RAMP_US)
+//				{
+//					ol_step_period -= OPEN_LOOP_RAMP_US;
+//				}
+//				else
+//				{
+//					ol_step_period = OPEN_LOOP_MIN_US;
+//				}
+//			}
+//			else
+//			{
+//				/* ===== FIX 5: poll for a real crossing mid-step =====
+//				 * Skip the first quarter of the step, that is switching noise.
+//				 * Require OL_BEMF_CONFIRM consecutive agreeing samples, which is
+//				 * AM32's bemfcounter / bad_count scheme in getBemfState().
+//				 */
+//				if ((ol_step_period <= OPEN_LOOP_VALIDATE_US)
+//				    && (elapsed > (ol_step_period / 4u)))
+//				{
+//					if (Motors_comp_level() == Motors_comp_expected(g_step))
+//					{
+//						if (ol_bemf_count < 255u) { ol_bemf_count++; }
+//
+//						if (ol_bemf_count >= OL_BEMF_CONFIRM)
+//						{
+//							ol_zc_seen = 1u;
+//						}
+//					}
+//					else
+//					{
+//						ol_bemf_count = 0u;
+//					}
+//				}
+//			}
+//
+//			/* ===== FIX 1 + 5: handoff, gated on confirmed crossings =====
+//			 * Seed the estimator from the ramp rather than a constant, and go
+//			 * through the blanking path instead of arming the comparator bare.
+//			 */
+//			if ((ol_step_period <= OPEN_LOOP_MIN_US)
+//			    && (settle_count >= OL_SETTLE_STEPS)
+//			    && (ol_good_zc   >= OL_GOOD_ZC_REQUIRED))
+//			{
+//				settle_count  = 0u;
+//				ol_good_zc    = 0u;
+//				ol_bemf_count = 0u;
+//				ol_zc_seen    = 0u;
+//
+//				g_period_filt   = ol_step_period;
+//				g_period_prev   = ol_step_period;
+//				g_comm_delay_us = ol_step_period / 2u;
+//				g_last_zc_us    = now_us;
+//				g_filter_level  = FILTER_LEVEL_START;
+//				zc_count        = 0u;
+//
+//				Motors_comparator2_set_phase(g_step);
+//
+//				/* blank first, TIM14 arms the comparator when it expires */
+//				g_tim14_purpose = e_TIM14_BLANK_DONE;
+//				Motors_tim14_start(Motors_blank_us());
+//
+//				g_esc_state = e_MotorCLOSEDLOOP;
+//			} else if (((ol_step_period <= OPEN_LOOP_MIN_US) && (ol_fail_steps >= OL_GIVEUP_STEPS))
+//			         || ((now_ms - ol_start_ms) >= OL_GIVEUP_MS))
+//			{
+//			    Motors_coast();
+//
+//			    Motors_bemf_reset();
+//			    ol_bemf_count  = 0u;
+//			    ol_zc_seen     = 0u;
+//			    ol_good_zc     = 0u;
+//			    ol_fail_steps  = 0u;
+//			    settle_count   = 0u;
+//			    ol_step_period = OPEN_LOOP_START_US;
+//
+//			    if (ol_attempts < 255u) { ol_attempts++; }
+//			    ol_retry_ms = now_ms;
+//			    g_esc_state = e_MotorIDLE;
+//			}
+//
+//			break;
+//		}
+//
+//		//motor need to ramp in open loop until fast enough for BEMF
+////		case(e_MotorOPENLOOP):
+////		{
+////			level = (COMP2->CSR >> 30) & 1u;
+////			//HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+////			//if the throttle is a special command kick back to idle
+////			if(g_throttle < 48u)
+////			{
+////				g_esc_state = e_MotorIDLE;
+////				break;
+////			}
+////
+////			//setup high enough throttle to get the motor going
+////			uint16_t ol_duty = (g_pwm_duty < ALIGN_DUTY) ? ALIGN_DUTY : g_pwm_duty;
+////			comp_en = COMP2->CSR & COMP_CSR_EN;
+////
+////			uint32_t elapsed = now_us - ol_last_comm_us;
+////			if(elapsed >= ol_step_period)
+////			{
+////				g_step = (g_step + 1u) % 6u;
+////				Motors_commutation_step(g_step, ol_duty);
+////				ol_last_comm_us = now_us;
+////
+////
+////				//ramp the speed up
+////				if(ol_step_period > OPEN_LOOP_MIN_US + OPEN_LOOP_RAMP_US)
+////				{
+////					ol_step_period -= OPEN_LOOP_RAMP_US;
+////				}
+////				else
+////				{
+////					ol_step_period = OPEN_LOOP_MIN_US;
+////				}
+////			}
+////
+////			//move to closed loop after enough speed has been gained
+////			if(ol_step_period <= OPEN_LOOP_MIN_US)
+////			{
+////				//static uint8_t settle_count = 0;
+////				settle_count++;
+////				if (settle_count >= 12) {
+////					settle_count        = 0;
+////					g_last_zc_us        = now_us;
+////					g_comm_delay_us     = OPEN_LOOP_MIN_US / 2u;
+////					Motors_comparator2_set_phase(g_step);
+////					Motors_comparator2_arm();
+////					g_esc_state = e_MotorCLOSEDLOOP;
+////				}
+//////				g_last_zc_us = now_us;
+//////				g_comm_delay_us = OPEN_LOOP_MIN_US / 2u;
+//////				Motors_comparator2_set_phase(g_step);
+//////				Motors_comparator2_arm();
+//////				g_esc_state = e_MotorCLOSEDLOOP;
+////			}
+////
+////			break;
+////		}
+//
+//		//Motors have reached sufficient speed for the interrupt dirven BEMF commutation to take over
+//		case(e_MotorCLOSEDLOOP):
+//		{
+//			//HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
+//
+//			if (zc_count > 100u)
+//					{
+//						ol_attempts = 0u;
+//					}
+//
+//
+//			 if(g_throttle < 48u)
+//				{
+//					Motors_comparator2_disarm();
+//					TIM1->CCR1 = 0u;
+//					TIM1->CCR2 = 0u;
+//					TIM1->CCR3 = 0u;
+//					TIM1->CCER &= ~(TIM_CCER_CC1E | TIM_CCER_CC1NE
+//								  | TIM_CCER_CC2E | TIM_CCER_CC2NE
+//								  | TIM_CCER_CC3E | TIM_CCER_CC3NE);
+//					g_esc_state    = e_MotorIDLE;
+//					ol_step_period = OPEN_LOOP_START_US;
+//					settle_count   = 0u;
+//					g_tim14_purpose = e_TIM14_COMMUTATE;
+//					break;
+//				}
+//
+//				// Stall detection — if no ZC for too long, re-align
+//				uint32_t time_since_zc = now_us - g_last_zc_us;
+//				long long stall_limit   = g_comm_delay_us * STALL_TIMEOUT_MULT;
+//
+//				if((stall_limit > 0u) && (time_since_zc > stall_limit))
+//				{
+//
+//					if (ol_attempts < 255u) { ol_attempts++; }
+//						ol_fail_steps = 0u;
+//
+//					if (ol_attempts >= OL_MAX_ATTEMPTS)
+//					{
+//						Motors_coast();
+//						g_stall_step   = g_step;
+//						ol_retry_ms    = now_ms;
+//						ol_step_period = OPEN_LOOP_START_US;
+//						settle_count   = 0u;
+//						Motors_bemf_reset();
+//						ol_bemf_count  = 0u;
+//						ol_zc_seen     = 0u;
+//						ol_good_zc     = 0u;
+//						g_esc_state    = e_MotorIDLE;
+//						break;
+//					}
+//
+//
+//					Motors_comparator2_disarm();
+//					TIM1->CCR1 = 0u;
+//					TIM1->CCR2 = 0u;
+//					TIM1->CCR3 = 0u;
+//					g_stall_step = g_step;
+//					g_step         = 0u;
+//					align_start_ms = now_ms;
+//					ol_step_period = OPEN_LOOP_START_US;
+//					settle_count   = 0u;
+//					g_tim14_purpose = e_TIM14_COMMUTATE;
+//
+//					/* ===== FIX 4 + 5: clear estimator and validation state ===== */
+//										Motors_bemf_reset();
+//										ol_bemf_count = 0u;
+//										ol_zc_seen    = 0u;
+//										ol_good_zc    = 0u;
+//
+//					g_esc_state    = e_MotorALIGN;
+//					Motors_commutation_step(0u, ALIGN_DUTY);
+//					g_last_comm_us = now_us;   /* ===== FIX 3 ===== */
+//				}
+//				break;
+//		}
+//
+//
+//	}
+//
+//}
 
-	//grab the start times for later reference in calculations
+
+void Main_ESCUpdate(void)
+{
+	static uint32_t align_start_ms  = 0u;
+	static uint32_t ol_last_comm_us = 0u;
+	//static uint32_t ol_step_period  = OPEN_LOOP_START_US;
+	//static uint8_t  settle_count    = 0u;
+
+	/* open-loop BEMF validation state */
+	static uint8_t  ol_bemf_count = 0u;   /* consecutive confirming polls this step */
+	static uint8_t  ol_zc_seen    = 0u;   /* a crossing was confirmed this step */
+	//static uint8_t  ol_good_zc    = 0u;   /* consecutive steps with a confirmed crossing */
+
+	/* give-up state */
+	static uint16_t ol_fail_steps = 0u;   /* commutations at min period, no handoff */
+	static uint32_t ol_start_ms   = 0u;   /* when this open-loop attempt began */
+	static uint32_t ol_retry_ms   = 0u;   /* when the last attempt gave up */
+	//static uint8_t  ol_attempts   = 0u;   /* consecutive failed attempts */
+
 	uint32_t now_us = micros();
 	uint32_t now_ms = millis();
 
-	//get the duty cycle from the most recent received DSHOT throttle capture
-	g_pwm_duty = Motors_throttle_to_duty(g_throttle);
+	//g_pwm_duty = Motors_throttle_to_duty(g_throttle);
 
-	//start a state machine for the ESC
+	static uint32_t duty_ramp_ms = 0u;
+	uint16_t duty_target = Motors_throttle_to_duty(g_throttle);
+
+	if (g_esc_state != e_MotorCLOSEDLOOP)
+	{
+	    g_pwm_duty = duty_target;
+	}
+	else if ((now_ms - duty_ramp_ms) >= 1u)
+	{
+	    duty_ramp_ms = now_ms;
+	    if ((g_pwm_duty + DUTY_RAMP_STEP) < duty_target) { g_pwm_duty += DUTY_RAMP_STEP; }
+	    else                                             { g_pwm_duty  = duty_target;    }
+	}
+
 	switch (g_esc_state)
 	{
-	    //motors are in idle
-		case(e_MotorIDLE):
+		case (e_MotorIDLE):
 		{
+			Motors_coast();
 
-			//everything should be turned off
-			Motors_comparator2_disarm();
-			TIM1->CCR1 = 0u;
-			TIM1->CCR2 = 0u;
-			TIM1->CCR3 = 0u;
-			TIM1->CCER &= ~( TIM_CCER_CC1E  | TIM_CCER_CC1NE
-			                 | TIM_CCER_CC2E  | TIM_CCER_CC2NE
-			                 | TIM_CCER_CC3E  | TIM_CCER_CC3NE );
+			Motors_bemf_reset();
+			ol_bemf_count = 0u;
+			ol_zc_seen    = 0u;
+			ol_good_zc    = 0u;
+			settle_count  = 0u;
+			ol_fail_steps = 0u;
 
-
-
-			//check for valid movement throttle that wouldn't be a special command
-			if(g_throttle >= 48u)
+			if (g_throttle < 48u)
 			{
-				//start from the beginning of commutation coming out of idle
+				/* throttle back at idle, pilot re-armed */
+				ol_attempts = 0u;
+			}
+			else if (((now_ms - ol_retry_ms) >= OL_RETRY_COOLDOWN_MS)
+			      && (ol_attempts < OL_MAX_ATTEMPTS))
+			{
 				g_step = 0u;
 				align_start_ms = now_ms;
 				g_esc_state = e_MotorALIGN;
 
-				//start commutation with the known duty cycle for allignment
 				Motors_commutation_step(0u, ALIGN_DUTY);
+				g_last_comm_us = now_us;
 			}
 			break;
 		}
 
-		//motors need to be alligned
-		case(e_MotorALIGN):
+		case (e_MotorALIGN):
 		{
-			//if the throttle a special command one idle the motors
-			if(g_throttle < 48u)
+			if (g_throttle < 48u)
 			{
 				g_esc_state = e_MotorIDLE;
 				break;
 			}
 
-			//if the motor have been aligned
-			if((now_ms - align_start_ms) >= ALIGN_HOLD_MS)
+			if ((now_ms - align_start_ms) >= ALIGN_HOLD_MS)
 			{
-				ol_step_period = OPEN_LOOP_START_US;
+				ol_step_period  = OPEN_LOOP_START_US;
 				ol_last_comm_us = now_us;
-				g_esc_state = e_MotorOPENLOOP;
+				ol_start_ms     = now_ms;
+				ol_fail_steps   = 0u;
+				g_esc_state     = e_MotorOPENLOOP;
 			}
 			break;
-
 		}
 
-		//motor need to ramp in open loop until fast enough for BEMF
-		case(e_MotorOPENLOOP):
+		case (e_MotorOPENLOOP):
 		{
-			level = (COMP2->CSR >> 30) & 1u;
-			//HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
-			//if the throttle is a special command kick back to idle
-			if(g_throttle < 48u)
+			if (g_throttle < 48u)
 			{
 				g_esc_state = e_MotorIDLE;
 				break;
 			}
 
-			//setup high enough throttle to get the motor going
-			uint16_t ol_duty = (g_pwm_duty < ALIGN_DUTY) ? ALIGN_DUTY : g_pwm_duty;
-			comp_en = COMP2->CSR & COMP_CSR_EN;
-
+			//uint16_t ol_duty = (g_pwm_duty < ALIGN_DUTY) ? ALIGN_DUTY : g_pwm_duty;
+			uint16_t ol_duty = OPEN_LOOP_DUTY;
 			uint32_t elapsed = now_us - ol_last_comm_us;
-			if(elapsed >= ol_step_period)
+
+			if (elapsed >= ol_step_period)
 			{
+				/* score the step that just finished */
+				if (ol_step_period <= OPEN_LOOP_VALIDATE_US)
+				{
+					if (ol_zc_seen)
+					{
+						if (ol_good_zc < 255u) { ol_good_zc++; }
+						if (ol_good_zc > g_dbg_best_zc) { g_dbg_best_zc = ol_good_zc; }
+					}
+					else
+					{
+						ol_good_zc = 0u;   /* any miss restarts the run */
+					}
+				}
+				ol_zc_seen    = 0u;
+				ol_bemf_count = 0u;
+
 				g_step = (g_step + 1u) % 6u;
 				Motors_commutation_step(g_step, ol_duty);
+				Motors_comparator2_set_phase(g_step);   /* stays disarmed, we poll */
+
 				ol_last_comm_us = now_us;
+				g_last_comm_us  = now_us;
 
+				if (ol_step_period <= OPEN_LOOP_MIN_US)
+				{
+					if (settle_count  < 255u)   { settle_count++; }
+					if (ol_fail_steps < 65535u) { ol_fail_steps++; }
+				}
 
-				//ramp the speed up
-				if(ol_step_period > OPEN_LOOP_MIN_US + OPEN_LOOP_RAMP_US)
+				if (ol_step_period > OPEN_LOOP_MIN_US + OPEN_LOOP_RAMP_US)
 				{
 					ol_step_period -= OPEN_LOOP_RAMP_US;
 				}
@@ -382,76 +812,163 @@ void Main_ESCUpdate()
 					ol_step_period = OPEN_LOOP_MIN_US;
 				}
 			}
-
-			//move to closed loop after enough speed has been gained
-			if(ol_step_period <= OPEN_LOOP_MIN_US)
+			else
 			{
-				//static uint8_t settle_count = 0;
-				settle_count++;
-				if (settle_count >= 12) {
-					settle_count        = 0;
-					g_last_zc_us        = now_us;
-					g_comm_delay_us     = OPEN_LOOP_MIN_US / 2u;
-					Motors_comparator2_set_phase(g_step);
-					Motors_comparator2_arm();
-					g_esc_state = e_MotorCLOSEDLOOP;
+				if ((ol_step_period <= OPEN_LOOP_VALIDATE_US)
+				 && (elapsed > (ol_step_period / 4u)))
+				{
+					uint8_t lvl = Motors_comp_sample();
+
+					if (lvl == Motors_comp_expected(g_step))
+					{
+						if (ol_bemf_count < 255u) { ol_bemf_count++; }
+						if (ol_bemf_count >= OL_BEMF_CONFIRM) { ol_zc_seen = 1u; }
+					}
+					else if (lvl != 2u)
+					{
+						/* up/down rather than reset: one noisy sample should
+						 * not discard the evidence already gathered */
+						if (ol_bemf_count > 0u) { ol_bemf_count--; }
+					}
 				}
-//				g_last_zc_us = now_us;
-//				g_comm_delay_us = OPEN_LOOP_MIN_US / 2u;
-//				Motors_comparator2_set_phase(g_step);
-//				Motors_comparator2_arm();
-//				g_esc_state = e_MotorCLOSEDLOOP;
+			}
+
+			/* handoff, gated on confirmed crossings */
+			if ((ol_step_period <= OPEN_LOOP_MIN_US)
+			 && (settle_count >= OL_SETTLE_STEPS)
+			 && (ol_good_zc   >= OL_GOOD_ZC_REQUIRED))
+			{
+				settle_count  = 0u;
+				ol_good_zc    = 0u;
+				ol_bemf_count = 0u;
+				ol_zc_seen    = 0u;
+				ol_fail_steps = 0u;
+
+				g_period_filt   = ol_step_period;
+				g_period_prev   = ol_step_period;
+				g_comm_delay_us = (ol_step_period * (30u - ZC_ADVANCE_DEG)) / 60u;   /* CHANGE: match ISR formula */
+				g_last_zc_us    = now_us;
+				g_filter_level  = FILTER_LEVEL_START;
+				zc_count        = 0u;
+				g_pwm_duty = OPEN_LOOP_DUTY;
+
+				Motors_comparator2_set_phase(g_step);
+
+				/* blank first, TIM14 arms the comparator when it expires */
+				g_tim14_purpose = e_TIM14_BLANK_DONE;
+				Motors_tim14_start(Motors_blank_us());
+
+				g_dbg_handoffs++;
+				g_esc_state = e_MotorCLOSEDLOOP;
+			}
+			/* give up: ramp bottomed out with no handoff, or attempt ran too long */
+			else if (((ol_step_period <= OPEN_LOOP_MIN_US) && (ol_fail_steps >= OL_GIVEUP_STEPS))
+			      || ((now_ms - ol_start_ms) >= OL_GIVEUP_MS))
+			{
+				Motors_coast();
+
+				Motors_bemf_reset();
+				ol_bemf_count  = 0u;
+				ol_zc_seen     = 0u;
+				ol_good_zc     = 0u;
+				ol_fail_steps  = 0u;
+				settle_count   = 0u;
+				ol_step_period = OPEN_LOOP_START_US;
+
+				if (ol_attempts < 255u) { ol_attempts++; }
+				ol_retry_ms = now_ms;
+				g_dbg_giveups++;
+				g_esc_state = e_MotorIDLE;
 			}
 
 			break;
 		}
 
-		//Motors have reached sufficient speed for the interrupt dirven BEMF commutation to take over
-		case(e_MotorCLOSEDLOOP):
+		case (e_MotorCLOSEDLOOP):
 		{
-			//HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
+			/* closed loop has proven itself, forgive past failures */
+			if (zc_count > 100u)
+			{
+				ol_attempts = 0u;
+			}
 
-			 if(g_throttle < 48u)
+			if (g_throttle < 48u)
+			{
+				Motors_coast();
+				g_esc_state    = e_MotorIDLE;
+				ol_step_period = OPEN_LOOP_START_US;
+				settle_count   = 0u;
+				ol_fail_steps  = 0u;
+				break;
+			}
+
+			if (g_miss_run >= ZC_MAX_MISSES)
+			{
+				g_dbg_gu_period = g_period_filt;
+				g_dbg_gu_duty   = g_pwm_duty;
+				g_dbg_gu_step   = g_step;
+			    g_dbg_giveups++;
+			    if (ol_attempts < 255u) { ol_attempts++; }
+			    ol_retry_ms    = now_ms;
+			    ol_step_period = OPEN_LOOP_START_US;
+			    settle_count   = 0u;
+			    ol_fail_steps  = 0u;
+			    g_esc_state    = e_MotorIDLE;
+			    break;
+			}
+
+			/* stall detection: no ZC for too long */
+//			uint32_t time_since_zc = now_us - g_last_zc_us;
+//			uint32_t stall_limit   = g_comm_delay_us * STALL_TIMEOUT_MULT;
+
+			int32_t  zc_delta      = (int32_t)(micros() - g_last_zc_us);
+			uint32_t time_since_zc = (zc_delta > 0) ? (uint32_t)zc_delta : 0u;
+
+			uint32_t stall_limit   = g_comm_delay_us * STALL_TIMEOUT_MULT;
+			if (stall_limit < STALL_MIN_US) { stall_limit = STALL_MIN_US; }
+
+			if ((stall_limit > 0u) && (time_since_zc > stall_limit))
+			{
+				g_dbg_stalls++;
+				g_stall_step = g_step;
+
+				if (ol_attempts < 255u) { ol_attempts++; }
+				ol_fail_steps = 0u;
+
+				if (ol_attempts >= OL_MAX_ATTEMPTS)
 				{
-					Motors_comparator2_disarm();
-					TIM1->CCR1 = 0u;
-					TIM1->CCR2 = 0u;
-					TIM1->CCR3 = 0u;
-					TIM1->CCER &= ~(TIM_CCER_CC1E | TIM_CCER_CC1NE
-								  | TIM_CCER_CC2E | TIM_CCER_CC2NE
-								  | TIM_CCER_CC3E | TIM_CCER_CC3NE);
-					g_esc_state    = e_MotorIDLE;
-					ol_step_period = OPEN_LOOP_START_US;
+					Motors_coast();
+					Motors_bemf_reset();
+					ol_bemf_count  = 0u;
+					ol_zc_seen     = 0u;
+					ol_good_zc     = 0u;
 					settle_count   = 0u;
-					g_tim14_purpose = e_TIM14_COMMUTATE;
+					ol_step_period = OPEN_LOOP_START_US;
+					ol_retry_ms    = now_ms;
+					g_esc_state    = e_MotorIDLE;
 					break;
 				}
 
-				// Stall detection — if no ZC for too long, re-align
-				uint32_t time_since_zc = now_us - g_last_zc_us;
-				long long stall_limit   = g_comm_delay_us * STALL_TIMEOUT_MULT;
+				/* otherwise re-align and try again */
+				Motors_coast();
 
-				if((stall_limit > 0u) && (time_since_zc > stall_limit))
-				{
-					Motors_comparator2_disarm();
-					TIM1->CCR1 = 0u;
-					TIM1->CCR2 = 0u;
-					TIM1->CCR3 = 0u;
-					g_stall_step = g_step;
-					g_step         = 0u;
-					align_start_ms = now_ms;
-					ol_step_period = OPEN_LOOP_START_US;
-					settle_count   = 0u;
-					g_tim14_purpose = e_TIM14_COMMUTATE;
-					g_esc_state    = e_MotorALIGN;
-					Motors_commutation_step(0u, ALIGN_DUTY);
-				}
-				break;
+				g_step         = 0u;
+				align_start_ms = now_ms;
+				ol_step_period = OPEN_LOOP_START_US;
+				settle_count   = 0u;
+
+				Motors_bemf_reset();
+				ol_bemf_count = 0u;
+				ol_zc_seen    = 0u;
+				ol_good_zc    = 0u;
+
+				g_esc_state = e_MotorALIGN;
+				Motors_commutation_step(0u, ALIGN_DUTY);
+				g_last_comm_us = now_us;
+			}
+			break;
 		}
-
-
 	}
-
 }
 
 void Main_ProcessDshotFrame()
@@ -592,17 +1109,48 @@ uint16_t DSHOT_CRC_calc(uint16_t value)
 
 uint32_t micros(void)
 {
-	uint32_t of1, of2;
-	uint16_t cnt;
+	uint32_t prim = __get_PRIMASK();
+	__disable_irq();
 
-	do {
-		of1 = g_tim16_overflow;
-		cnt = TIM16->CNT;
-		of2 = g_tim16_overflow;
-	} while (of1 != of2);   // retry if an overflow happened mid-read
+	uint32_t of  = g_tim16_overflow;
+	uint16_t cnt = TIM16->CNT;
 
-	return (of1 << 16) | cnt;
+	if (TIM16->SR & TIM_SR_UIF) { cnt = TIM16->CNT; of++; }
+
+	__set_PRIMASK(prim);
+	return (of << 16) | cnt;
 }
+
+//uint32_t micros(void)
+//{
+//
+//	uint32_t prim = __get_PRIMASK();
+//	__disable_irq();
+//
+//	uint32_t of  = g_tim16_overflow;
+//	uint16_t cnt = TIM16->CNT;
+//
+//	/* overflow already happened but its ISR has not been able to run */
+//	if (TIM16->SR & TIM_SR_UIF)
+//	{
+//		cnt = TIM16->CNT;
+//		of++;
+//	}
+//
+//	__set_PRIMASK(prim);
+//	return (of << 16) | cnt;
+//
+////	uint32_t of1, of2;
+////	uint16_t cnt;
+////
+////	do {
+////		of1 = g_tim16_overflow;
+////		cnt = TIM16->CNT;
+////		of2 = g_tim16_overflow;
+////	} while (of1 != of2);   // retry if an overflow happened mid-read
+////
+////	return (of1 << 16) | cnt;
+//}
 
 uint32_t millis(void)
 {

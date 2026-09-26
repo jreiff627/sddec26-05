@@ -42,7 +42,11 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-
+volatile uint32_t g_dbg_isr_in, g_dbg_gate_hold, g_dbg_confirm_bad, g_dbg_guard_out, g_dbg_bail;
+volatile uint32_t g_dbg_fail_cnt, g_dbg_fail_confirms, g_dbg_fail_step;
+volatile uint32_t g_dbg_fail_early, g_dbg_fail_mid, g_dbg_fail_late, g_dbg_fail_oddstep;
+volatile uint32_t g_dbg_pre_crossed;
+volatile uint32_t g_dbg_period_min = 0xFFFFFFFFu;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -166,45 +170,304 @@ void DMA1_Channel1_IRQHandler(void)
 void ADC1_COMP_IRQHandler(void)
 {
   /* USER CODE BEGIN ADC1_COMP_IRQn 0 */
-		uint32_t rpr = EXTI->RPR1 & (1UL << 18);
+
+	 uint32_t rpr = EXTI->RPR1 & (1UL << 18);
 	    uint32_t fpr = EXTI->FPR1 & (1UL << 18);
 
 	    if (!rpr && !fpr) return;
 
+	    g_dbg_isr_in++;
+
+	    const uint8_t expected = Motors_comp_expected(g_step);
+	    uint32_t now = micros();
+	    const uint8_t  step_at_entry = g_step;       /* CHANGE: detect TIM14 commutating under us */
+	    const uint32_t blank = Motors_blank_us();    /* CHANGE: same window that armed us */
+
+	    /* ===== FIX 3a: speed-proportional time gate =====
+	     *
+	     * A crossing arriving sooner than half the expected commutation delay is
+	     * switching noise, not BEMF. If the comparator has already snapped back
+	     * to the pre-crossing level it was a glitch, so clear it. If it is still
+	     * sitting at the crossed level we leave the flag pending so the interrupt
+	     * re-enters and gets re-evaluated once the gate expires. This is AM32's
+	     * behaviour in Mcu/g071/Src/stm32g0xx_it.c.
+	     */
+	    //if ((now - g_last_comm_us) < (g_comm_delay_us / ZC_GATE_DIV))
+	    int32_t comm_delta = (int32_t)(now - g_last_comm_us);
+		if ((comm_delta >= 0) && ((uint32_t)comm_delta < blank))   /* CHANGE: gate = blanking window */
+//	    int32_t comm_delta = (int32_t)(now - g_last_comm_us);
+//
+//	    /* A negative delta means TIM14 committed a new commutation while this
+//	     * handler was mid-flight. The crossing belongs to the step that just
+//	     * ended, not the one starting, so discard it rather than credit it to
+//	     * the wrong step and poison the period estimate. */
+//	    if (comm_delta < 0)
+//	    {
+//	        EXTI->RPR1 = (1UL << 18);
+//	        EXTI->FPR1 = (1UL << 18);
+//	        g_zc_rejected++;
+//	        return;
+//	    }
+//
+//	    if ((uint32_t)comm_delta < (g_comm_delay_us / ZC_GATE_DIV))
+	    {
+	        if (Motors_comp_level() != expected)
+	        {
+	            EXTI->RPR1 = (1UL << 18);
+	            EXTI->FPR1 = (1UL << 18);
+	            g_zc_rejected++;
+	        }
+	        else
+			{
+				g_dbg_gate_hold++;   /* level already crossed inside the gate, flag left pending */
+			}
+
+	        return;
+	    }
+
+	    /* ===== FIX 3b: N consecutive confirming samples =====
+	     * Any disagreement means we bail out and stay armed.
+	     */
+//	    for (uint8_t i = 0u; i < g_filter_level; i++)
+	    {
+	    /* Confirming samples, taken ONLY inside the PWM on time. Bounded
+	     * spin: if we cannot collect them within about 1.5 PWM periods,
+	     * reject and stay armed. */
+	        uint8_t  confirms = 0u;
+	        uint16_t guard    = 0u;
+	        uint8_t  bad      = 0u;
+	        while (confirms < g_filter_level)
+	        {
+	            if (++guard > ZC_SAMPLE_GUARD) { bad = 1u; g_dbg_guard_out++; break; }
+	            if (!Motors_quiet_window())      { continue; }
+	            uint8_t lvl = Motors_comp_level();
+	            if (!Motors_quiet_window())      { continue; }   /* window closed during the read: discard */
+	            if (lvl != expected)
+	            {
+	                bad = 1u;
+	                g_dbg_confirm_bad++;
+	                g_dbg_fail_confirms = confirms;
+	                g_dbg_fail_step     = g_step;
+	                {
+	                    uint32_t c = TIM1->CNT, d = TIM1->CCR5;
+	                    if (c >= d)              { g_dbg_fail_late++;  }
+	                    else if (c < (d >> 1))   { g_dbg_fail_early++; }
+	                    else                     { g_dbg_fail_mid++;   }
+	                }
+	                if (g_step & 1u) { g_dbg_fail_oddstep++; }
+	                break;
+	            }
+	            confirms++;
+	        }
+//	        while (confirms < g_filter_level)
+//	        {
+//	            if (++guard > ZC_SAMPLE_GUARD)
+//	            {
+//	            	bad = 1u;
+//	            	g_dbg_guard_out++;
+//	            	break;
+//	            }
+//	            if (!Motors_pwm_window())      { continue; }
+//
+//	            if (Motors_comp_level() != expected)
+//	            {
+//	            	bad = 1u;
+//	            	g_dbg_confirm_bad++;
+//	            	g_dbg_fail_cnt      = TIM1->CNT;   /* where in the PWM period it failed */
+//					g_dbg_fail_confirms = confirms;    /* how many good samples came first */
+//					g_dbg_fail_step     = g_step;
+//	            	break;
+//	            }
+//	            confirms++;
+//	        }
+
+	        if (bad)
+	        {
+	            EXTI->RPR1 = (1UL << 18);
+	            EXTI->FPR1 = (1UL << 18);
+	            g_zc_rejected++;
+	            return;
+	        }
+//	        if (Motors_comp_level() != expected)
+//	        {
+//	            EXTI->RPR1 = (1UL << 18);
+//	            EXTI->FPR1 = (1UL << 18);
+//	            g_zc_rejected++;
+//	            return;
+//	        }
+	    }
+
+	    /* CHANGE: commit atomically. TIM14 (priority 0) can time out and
+	     * commutate while the confirm loop above is spinning. If it did,
+	     * this crossing belongs to a step that is already gone, and stopping
+	     * TIM14 here would kill the new step's blanking timer. */
+	    __disable_irq();
+	    if ((g_step != step_at_entry) || (g_tim14_purpose != e_TIM14_ZC_TIMEOUT))
+	    {
+	        EXTI->RPR1 = (1UL << 18);
+	        EXTI->FPR1 = (1UL << 18);
+	        g_zc_rejected++;
+	        g_dbg_bail++;
+	        __enable_irq();
+	        return;
+	    }
+	    /* cancel the pending ZC timeout */
+	    TIM14->CR1 &= ~TIM_CR1_CEN;
+	    TIM14->SR   = 0u;
+	    NVIC_ClearPendingIRQ(TIM14_IRQn);
+	    g_tim14_purpose = e_TIM14_COMMUTATE;
+	    __enable_irq();
+
+	    /* accepted from here down */
 	    EXTI->RPR1 = (1UL << 18);
 	    EXTI->FPR1 = (1UL << 18);
+	    Motors_comparator2_disarm();
 
-
-
-
-		const s_CommutationStep *s = &COMMUTATION_TABLE[g_step];
-
-		uint8_t edge_is_rising = rpr ? 1U : 0U;
-
-		    /* Only process if this is the correct crossing direction for this step */
-		    //if (edge_is_rising == s->ZeroCrossingRising) return; //!=
-
-		Motors_comparator2_disarm();
+	    /* CHANGE: diagnostic. A crossing accepted within one PWM period of
+	     * arming probably happened during blanking (we are late) or is the
+	     * demag clamp. If this climbs, commutation is lagging the rotor. */
+	    if ((uint32_t)comm_delta < (blank + 55u)) { g_dbg_zc_at_arm++; }
 
 		zc_count++;
+		g_dbg_zc_total++;
+		g_miss_run = 0u;
+		g_dbg_zc_offset = (uint32_t)comm_delta;   /* commutation -> accepted ZC */
+		if ((uint32_t)comm_delta < g_dbg_off_min) { g_dbg_off_min = (uint32_t)comm_delta; }
+		if ((uint32_t)comm_delta > g_dbg_off_max) { g_dbg_off_max = (uint32_t)comm_delta; }
 
-		uint32_t now = micros();
-		uint32_t period = now - g_last_zc_us;
-		g_last_zc_us = now;
+//	    Motors_comparator2_disarm();
+//	    zc_count++;
+//	    g_dbg_zc_total++;
 
-		g_comm_delay_us = period/2u;
-		if(g_comm_delay_us < 50u)
+	    /* ===== FIX 4: plausibility check, then IIR filter =====
+	     * Never clamp a bad measurement into g_comm_delay_us, because
+	     * stall_limit is derived from it and a clamp collapses the stall window.
+	     */
+	    uint32_t period = now - g_last_zc_us;
+	    g_last_zc_us = now;
+
+//	    if (g_period_filt == 0u)
+//	    {
+//	        g_period_filt = period;
+//	        g_period_prev = period;
+//	    }
+//	    else if (period < (g_period_filt / ZC_MIN_PERIOD_DIV))
+//	    {
+//	        /* implausibly short, keep the previous estimate rather than poison it */
+//	        g_zc_rejected++;
+//	    }
+//	    else
+//	    {
+//	        /* AM32: interval = (interval + ((last + this) >> 1)) >> 1 */
+//	        g_period_filt = (g_period_filt + ((g_period_prev + period) >> 1)) >> 1;
+//	        g_period_prev = period;
+//	    }
+
+	    if (g_period_filt == 0u)
+	    {
+	        g_period_filt = period;
+	        g_period_prev = period;
+	    }
+	    else if (!g_period_valid)
 		{
-			g_comm_delay_us = 50u;
+			/* measured from a timeout instant, not from a crossing */
+			g_period_valid = 1u;
 		}
-
-		if(g_comm_delay_us > 3000u)
+	    else
 		{
-			g_comm_delay_us = 3000u;
-		}
+			/* Rate-limit in BOTH directions. The old code only rejected short
+			 * intervals below filt/4, so a 0.75x error compounded freely: each
+			 * false crossing shortened the estimate, which shortened blanking,
+			 * which produced the next false crossing. */
+			uint32_t p  = period;
+			uint32_t hi = g_period_filt * ZC_MAX_PERIOD_MULT;
+			uint32_t lo = g_period_filt / ZC_MAX_PERIOD_MULT;
 
-		Motors_tim14_start(g_comm_delay_us);
-		return;
+			if (p > hi)      { p = hi; g_zc_rejected++; }
+			else if (p < lo) { p = lo; g_zc_rejected++; }
+
+			g_period_filt = (g_period_filt + ((g_period_prev + p) >> 1)) >> 1;
+			g_period_prev = p;
+		}
+//	    else if (period < (g_period_filt / ZC_MIN_PERIOD_DIV))
+//	    {
+//	        g_zc_rejected++;
+//	    }
+//	    else
+//	    {
+//	        /* Clamp the growth rate. A single long interval must not be able
+//	         * to double the estimate, because blanking scales with it and an
+//	         * inflated blank hides the next crossing. 2x per step still
+//	         * tracks any real deceleration. */
+//	        uint32_t p = period;
+//	        uint32_t hi = g_period_filt * ZC_MAX_PERIOD_MULT;
+//
+//	        if (p > hi)
+//	        {
+//	            p = hi;
+//	            g_zc_rejected++;
+//	        }
+//
+//	        g_period_filt = (g_period_filt + ((g_period_prev + p) >> 1)) >> 1;
+//	        g_period_prev = p;
+//	    }
+
+	    /* CHANGE: commutate (30 - advance) deg after the crossing, was exactly 30 */
+	    g_comm_delay_us = (g_period_filt * (30u - ZC_ADVANCE_DEG)) / 60u;
+	    if (g_period_filt < g_dbg_period_min) { g_dbg_period_min = g_period_filt; }
+
+	    if (g_comm_delay_us < ZC_MIN_DELAY_US)   { g_comm_delay_us = ZC_MIN_DELAY_US; }
+	    if (g_comm_delay_us > 3000u) { g_comm_delay_us = 3000u; }
+
+	    Motors_update_filter_level();
+	    /* CHANGE: measure the delay from the crossing (now), not from here.
+	     * Previously the confirm-loop time was added on top of comm_delay. */
+	    {
+	        uint32_t spent = micros() - now;
+	        uint32_t wait  = (g_comm_delay_us > (spent + 5u)) ? (g_comm_delay_us - spent) : 5u;
+	        Motors_tim14_start(wait);
+	    }
+	    return;
+
+//		uint32_t rpr = EXTI->RPR1 & (1UL << 18);
+//	    uint32_t fpr = EXTI->FPR1 & (1UL << 18);
+//
+//	    if (!rpr && !fpr) return;
+//
+//	    EXTI->RPR1 = (1UL << 18);
+//	    EXTI->FPR1 = (1UL << 18);
+//
+//
+//
+//
+//		const s_CommutationStep *s = &COMMUTATION_TABLE[g_step];
+//
+//		uint8_t edge_is_rising = rpr ? 1U : 0U;
+//
+//		    /* Only process if this is the correct crossing direction for this step */
+//		    //if (edge_is_rising == s->ZeroCrossingRising) return; //!=
+//
+//		Motors_comparator2_disarm();
+//
+//		zc_count++;
+//
+//		uint32_t now = micros();
+//		uint32_t period = now - g_last_zc_us;
+//		g_last_zc_us = now;
+//
+//		g_comm_delay_us = period/2u;
+//		if(g_comm_delay_us < 50u)
+//		{
+//			g_comm_delay_us = 50u;
+//		}
+//
+//		if(g_comm_delay_us > 3000u)
+//		{
+//			g_comm_delay_us = 3000u;
+//		}
+//
+//		Motors_tim14_start(g_comm_delay_us);
+//		return;
   /* USER CODE END ADC1_COMP_IRQn 0 */
   HAL_COMP_IRQHandler(&hcomp2);
   /* USER CODE BEGIN ADC1_COMP_IRQn 1 */
@@ -254,18 +517,78 @@ void TIM14_IRQHandler(void)
 
     if (g_tim14_purpose == e_TIM14_COMMUTATE)
     {
-        g_step = (g_step + 1u) % 6u;
-        Motors_commutation_step(g_step, g_pwm_duty);
-        Motors_comparator2_set_phase(g_step);
-
-        g_tim14_purpose = e_TIM14_BLANK_DONE;
-        Motors_tim14_start(BEMF_BLANK_US);   // schedule end of blanking, non-blocking
+        Motors_do_commutate();
     }
-    else /* e_TIM14_BLANK_DONE */
+    else if (g_tim14_purpose == e_TIM14_BLANK_DONE)
     {
         Motors_comparator2_arm();
-        g_tim14_purpose = e_TIM14_COMMUTATE;
+        g_tim14_purpose = e_TIM14_ZC_TIMEOUT;
+        Motors_tim14_start(Motors_zc_timeout_us());
+
+		uint8_t exp = Motors_comp_expected(g_step);
+//		if ((Motors_comp_level() == exp) && (Motors_comp_level() == exp))
+//		{
+//			g_period_valid = 0u;
+//			EXTI->SWIER1 = (1UL << 18);   /* sets RPR1 bit 18, comparator ISR runs next */
+//			g_dbg_pre_crossed++;
+//		}
+
+		if ((Motors_comp_level() == exp) && (Motors_comp_level() == exp))
+		{
+		    /* rotor is ahead: pull the estimate in by 1/16 so the drive speeds up */
+		    g_period_filt -= (g_period_filt >> 4);
+		    if (g_period_filt < ZC_MIN_PERIOD_US) { g_period_filt = ZC_MIN_PERIOD_US; }
+		    g_period_prev  = g_period_filt;
+		    g_period_valid = 0u;              /* keep: the arm-time stamp itself is not a measurement */
+		    EXTI->SWIER1   = (1UL << 18);
+		    g_dbg_pre_crossed++;
+		}
+
     }
+    else /* e_TIM14_ZC_TIMEOUT: no crossing arrived, keep turning on the estimate */
+    {
+        Motors_comparator2_disarm();
+
+        g_dbg_missed++;
+        g_miss_run++;
+
+        g_last_zc_us = micros();   /* keeps the stall detector from firing */
+        g_period_valid = 0u;
+        g_period_filt += (g_period_filt >> 4);
+        if (g_period_filt > 3000u) { g_period_filt = 3000u; }
+        g_period_prev = g_period_filt;
+
+        if (g_miss_run >= ZC_MAX_MISSES)
+        {
+            Motors_coast();
+            //g_esc_state = e_MotorIDLE;
+        }
+        else
+        {
+            Motors_do_commutate();
+        }
+    }
+
+
+//    if (g_tim14_purpose == e_TIM14_COMMUTATE)
+//    {
+//        g_step = (g_step + 1u) % 6u;
+//        Motors_commutation_step(g_step, g_pwm_duty);
+//        Motors_comparator2_set_phase(g_step);
+//
+//        /* ===== FIX 3: reference point for the time gate ===== */
+//                g_last_comm_us = micros();
+//
+//        g_tim14_purpose = e_TIM14_BLANK_DONE;
+//        /* ===== FIX 2: was Motors_tim14_start(BEMF_BLANK_US) ===== */
+//               Motors_tim14_start(Motors_blank_us());
+//       // Motors_tim14_start(BEMF_BLANK_US);   // schedule end of blanking, non-blocking
+//    }
+//    else /* e_TIM14_BLANK_DONE */
+//    {
+//        Motors_comparator2_arm();
+//        g_tim14_purpose = e_TIM14_COMMUTATE;
+//    }
     return;
   /* USER CODE END TIM14_IRQn 0 */
   HAL_TIM_IRQHandler(&htim14);
