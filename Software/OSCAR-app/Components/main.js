@@ -31,14 +31,15 @@
 
 
 //#region Imports & Path Setup
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const path = require('path');
 const { Worker } = require('worker_threads');
+const fs = require("fs/promises");
 
 const isDev = !app.isPackaged;
 
 //Get the loaction of the native addon depending on if the app is
-  //in dev mode or packaged.
+//in dev mode or packaged.
 const addonPath = isDev
   ? path.join(__dirname, '../build/Release/serial_addon.node')
   : path.join(process.resourcesPath, 'app.asar.unpacked/build/Release/serial_addon.node');
@@ -221,6 +222,46 @@ function runInStreamWorker(method, args) {
 
 //#region IPC Handlers
 
+const frontendConfiguration = {
+  config: {},
+  motors: {},
+  battery: {}
+};
+
+const configurationSettingKeys = {
+  config: new Set(['PilotName', 'DroneName']),
+  motors: new Set(['mixerType', 'motorDirection', 'escProtocol', 'motorStop', 'escSensor', 'motorIdle']),
+  battery: new Set([
+    'VoltMeterSource_M1', 'CurrentMeterSource_M1', 'MinCellVoltage_M1',
+    'WarningCellVoltage_M1', 'BatteryCapacity_M1',
+    'VoltMeterSource_M2', 'CurrentMeterSource_M2', 'MinCellVoltage_M2',
+    'WarningCellVoltage_M2', 'BatteryCapacity_M2'
+  ])
+};
+
+ipcMain.handle('cacheConfiguration', (_event, update) => {
+  if (!update || typeof update !== 'object') return false;
+
+  for (const [group, allowedKeys] of Object.entries(configurationSettingKeys)) {
+    const values = update[group];
+    if (!values || typeof values !== 'object') continue;
+
+    for (const [key, value] of Object.entries(values)) {
+      if (allowedKeys.has(key) && ['string', 'number', 'boolean'].includes(typeof value)) {
+        frontendConfiguration[group][key] = value;
+      }
+    }
+  }
+
+  return true;
+});
+
+ipcMain.handle('getCachedConfiguration', () => ({
+  config: { ...frontendConfiguration.config },
+  motors: { ...frontendConfiguration.motors },
+  battery: { ...frontendConfiguration.battery }
+}));
+
 /**
  * Fetches current page drone values and poopulates UI
  */
@@ -292,6 +333,25 @@ ipcMain.handle("stopStreaming", async () => {
   return await runAddonInWorker("stopStreaming", []);
 });
 
+/**
+ * Saves current configuration to a file
+ */
+ipcMain.handle("saveConfiguration", async (event, configuration) => {
+  const { canceled, filePath } = await dialog.showSaveDialog(
+    BrowserWindow.fromWebContents(event.sender),
+    {
+      title: "Save OSCAR Configuration",
+      defaultPath: "oscar-configuration.json",
+      filters: [{ name: "OSCAR Configuration", extensions: ["json"] }]
+    }
+  );
+
+  if (canceled || !filePath) return { canceled: true };
+
+  await fs.writeFile(filePath, JSON.stringify(configuration, null, 2), "utf8");
+  return { canceled: false, filePath };
+});
+
 //#endregion
 
 
@@ -332,7 +392,7 @@ function createWindow() {
     });
   });
   // This opens the webpages in the systems default browser so that the user has
-    //full access to the pdfs on our websites
+  //full access to the pdfs on our websites
   const { shell } = require('electron');
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -433,8 +493,8 @@ app.whenReady().then(() => {
   pollLogs();  //Begin continuous log pulling
 
   //Only applies to macOS - backend will not work on MacOS but leaving 
-    //this here as a precaution. Re-creates the window when the dock icon
-    //is clickec and no windows are open
+  //this here as a precaution. Re-creates the window when the dock icon
+  //is clickec and no windows are open
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -442,8 +502,8 @@ app.whenReady().then(() => {
 
 
 //Quit the app when all windows are closed, except macOS because they
-  //conventionally leave apps active until explicitly quit for some reason
-  //Should not run app on macOS as backend is only functional on windows
+//conventionally leave apps active until explicitly quit for some reason
+//Should not run app on macOS as backend is only functional on windows
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });

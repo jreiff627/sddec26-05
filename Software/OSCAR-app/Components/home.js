@@ -130,6 +130,7 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.HomePageValues);
+  await cacheFrontendConfiguration();
 }
 
 //#endregion
