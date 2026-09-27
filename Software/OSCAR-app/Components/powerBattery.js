@@ -177,6 +177,7 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.VoltagePageValues);
+  await cacheFrontendConfiguration();
   updateTelemetry(data.VoltagePageValues);
 }
 

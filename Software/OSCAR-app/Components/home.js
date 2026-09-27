@@ -101,7 +101,7 @@ async function refreshBackendStatus() {
   }
 
   const data = await window.backendAPI.populateAll("GetConfigPageData");
-  if (!data){
+  if (!data) {
     showError();
     return;
   }
@@ -112,6 +112,7 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.VoltagePageValues);
+  await cacheFrontendConfiguration();
 }
 
 //#endregion

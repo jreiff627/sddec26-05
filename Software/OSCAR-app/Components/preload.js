@@ -24,6 +24,12 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("backendAPI", {
+  cacheConfiguration: (settings) => {
+    return ipcRenderer.invoke("cacheConfiguration", settings);
+  },
+  getCachedConfiguration: () => {
+    return ipcRenderer.invoke("getCachedConfiguration");
+  },
   populateAll: (command) => {
     return ipcRenderer.invoke("populateAll", command);
   },
@@ -33,7 +39,7 @@ contextBridge.exposeInMainWorld("backendAPI", {
   startStreaming: (command) => {
     return ipcRenderer.invoke("startStreaming", command);
   },
-  stopStreaming: () =>{
+  stopStreaming: () => {
     return ipcRenderer.invoke("stopStreaming");
   },
   onStreamData: (callback) => {
@@ -50,5 +56,8 @@ contextBridge.exposeInMainWorld("backendAPI", {
   },
   offLogData: () => {
     ipcRenderer.removeAllListeners("logData");
+  },
+  saveConfiguration: (configuration) => {
+    return ipcRenderer.invoke("saveConfiguration", configuration);
   }
 });
