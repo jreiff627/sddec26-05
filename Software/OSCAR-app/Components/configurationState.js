@@ -12,7 +12,7 @@
  */
 const configurationSettingGroups = {
     config: new Set(["PilotName", "DroneName"]),
-    motors: new Set(["mixerType", "motorDirection", "escProtocol", "motorStop", "escSensor", "motorIdle"]),
+    motors: new Set(["mixerType", "motorDirection", "escProtocol", "motorStop", "escSensor"]),
     battery: new Set([
         "VoltMeterSource", "CurrentMeterSource", "MinCellVoltage",
         "WarningCellVoltage", "BatteryCapacity",
