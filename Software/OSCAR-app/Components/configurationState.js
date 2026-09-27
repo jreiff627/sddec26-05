@@ -11,11 +11,11 @@
  * configurationSettingGroups stores the relevant configuration settings to the Load and Save page
  */
 const configurationSettingGroups = {
-    config: new Set(["SetPilotName", "SetDroneName"]),
-    motors: new Set(["mixerType", "motorDirection", "escProtocol", "motorStop", "escSensor", "motorIdle"]),
+    config: new Set(["PilotName", "DroneName"]),
+    motors: new Set(["mixerType", "motorDirection", "escProtocol", "motorStop", "escSensor"]),
     battery: new Set([
-        "VoltMeterSource_M1", "CurrentMeterSource_M1", "MinCellVoltage_M1",
-        "WarningCellVoltage_M1", "BatteryCapacity_M1",
+        "VoltMeterSource", "CurrentMeterSource", "MinCellVoltage",
+        "WarningCellVoltage", "BatteryCapacity",
         "VoltMeterSource_M2", "CurrentMeterSource_M2", "MinCellVoltage_M2",
         "WarningCellVoltage_M2", "BatteryCapacity_M2"
     ])

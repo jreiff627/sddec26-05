@@ -356,20 +356,29 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "GetGyroCal") == 0)                 return 0x8102;
     if (strcmp(command, "GetMagCal") == 0)                  return 0x8103;
     if (strcmp(command, "GetResetCalToDefault") == 0)       return 0x8104;
+    if (strcmp(command, "GetSetAngleMode") == 0)            return 0x8105;
 
-    /* Configuration page */
-    if (strcmp(command, "GetConfigPageData") == 0)          return 0x8200;
-    if (strcmp(command, "SetGyroUpdateFreq") == 0)          return 0x8201;
-    if (strcmp(command, "SetAccelEnable") == 0)             return 0x8203;
-    if (strcmp(command, "SetBarometerEnable") == 0)         return 0x8204;
-    if (strcmp(command, "SetMagEnable") == 0)               return 0x8205;
-    if (strcmp(command, "SetRollDeg") == 0)                 return 0x8206;
-    if (strcmp(command, "SetPitchDeg") == 0)                return 0x8207;
-    if (strcmp(command, "SetYawDeg") == 0)                  return 0x8208;
-    if (strcmp(command, "SetMagAlign") == 0)                return 0x8209;
-    if (strcmp(command, "SetPilotName") == 0)               return 0x820Au;
-    if (strcmp(command, "SetDroneName") == 0)               return 0x820Bu;
-    if (strcmp(command, "SetGPSEnable") == 0)              return 0x820Cu;
+    // /* Configuration page */
+    // if (strcmp(command, "GetConfigPageData") == 0)          return 0x8200;
+    // if (strcmp(command, "SetGyroUpdateFreq") == 0)          return 0x8201;
+    // if (strcmp(command, "SetAccelEnable") == 0)             return 0x8203;
+    // if (strcmp(command, "SetBarometerEnable") == 0)         return 0x8204;
+    // if (strcmp(command, "SetMagEnable") == 0)               return 0x8205;
+    // if (strcmp(command, "SetRollDeg") == 0)                 return 0x8206;
+    // if (strcmp(command, "SetPitchDeg") == 0)                return 0x8207;
+    // if (strcmp(command, "SetYawDeg") == 0)                  return 0x8208;
+    // if (strcmp(command, "SetMagAlign") == 0)                return 0x8209;
+    // if (strcmp(command, "SetPilotName") == 0)               return 0x820Au;
+    // if (strcmp(command, "SetDroneName") == 0)               return 0x820Bu;
+    // if (strcmp(command, "SetGPSEnable") == 0)              return 0x820Cu;
+
+    /* Home Page */
+    if (strcmp(command, "GetHomePageData") == 0)                return 0x8200;
+    if (strcmp(command, "GetFrimwareVersion") == 0)             return 0x8201;
+    if (strcmp(command, "SetPilotName") == 0)                   return 0x8202;
+    if (strcmp(command, "SetDroneName") == 0)                   return 0x8203;
+
+    /* Motors Page */
 
     /* Motors — page population & general control */
     if (strcmp(command, "GetMotorPage") == 0)               return 0x8400;
@@ -398,6 +407,9 @@ unsigned short map_command(const char* command) {
     /* Streaming */
     if (strcmp(command, "StartStreamingQuaternionData") == 0) return 0x8500;
     if (strcmp(command, "StopStreamingQuaternionData") == 0)  return 0x8501;
+
+    /* Receiver Page */
+    if (strcmp(command, "GetReceiverPage") == 0)                return 0x8600;
 
     return 0xFFFF;  /* Unknown command */
 }

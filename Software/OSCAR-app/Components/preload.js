@@ -1,4 +1,4 @@
-/*
+/**
  * preload.js - Electron Preload Script
  *
  * This script runs in a privileged context between the main process and the

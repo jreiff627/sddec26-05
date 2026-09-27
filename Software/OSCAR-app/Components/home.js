@@ -22,19 +22,34 @@ function setDropdownByText(selectEl, text) {
  * @param {Object} data - Key/value map of setting names to current values
  */
 function populateSettings(data) {
-  if (!data) return;
-  document.querySelectorAll("[data-setting]").forEach(el => {
-    const key = el.dataset.setting;
-    if (data[key] !== undefined) {
-      if (el.tagName === "SELECT") {
-        setDropdownByText(el, String(data[key]));
-      } else if (el.type === "checkbox") {
-        el.checked = data[key] === true || data[key] === "True" || data[key] === "true";
-      } else {
-        el.value = String(data[key]);
-      }
-    }
-  });
+    if (!data) return;
+
+    document.querySelectorAll("[data-setting]").forEach(el => {
+        const key = el.dataset.setting;
+
+        if (data[key] === undefined) return;
+
+        if (el.tagName === "SELECT") {
+            setDropdownByText(el, String(data[key]));
+
+        } else if (el.type === "checkbox") {
+            el.checked = data[key] === true ||
+                         data[key] === "True" ||
+                         data[key] === "true";
+
+        } else if (el.tagName === "SPAN") {
+            if (key === "FirmwareVersion") {
+                el.textContent = Number(data[key]).toFixed(2);
+            } else {
+                el.textContent = String(data[key]);
+            }
+
+        } else {
+            el.value = String(data[key]);
+        }
+
+        el.dataset.lastValue = String(data[key]);
+    });
 }
 
 // Debounce helper - waits until user stops firing events for `delay` ms
@@ -67,26 +82,29 @@ function attachUpdateListeners() {
  * @param {HTMLElement} element - The changed data-setting element
  */
 async function sendUpdate(element) {
-  const settingKey = element.dataset.setting;
-  var newValue = element.value;
+    const settingKey = element.dataset.setting;
+    const command = element.dataset.cmd || settingKey;
 
-  if (element.type === "checkbox") {
-    newValue = element.checked ? "1" : "0";
-  }
+    let newValue = element.value;
 
-  if (element.dataset.lastValue === newValue) return;
-  element.dataset.lastValue = newValue;
+    if (element.type === "checkbox") {
+        newValue = element.checked ? "1" : "0";
+    }
 
-  // debounce handles the throttling
-  console.log("Updating:", settingKey, "=", newValue);
-  const response = await window.backendAPI.updateValue(settingKey, newValue);
+    if (element.dataset.lastValue === newValue) return;
 
-  if (response && response.ERROR) {
-    showError(response.ERROR);
-    return;
-  }
+    element.dataset.lastValue = newValue;
 
-  console.log("Update response:", response);
+    console.log("Updating:", command, "=", newValue);
+
+    const response = await window.backendAPI.updateValue(command, newValue);
+
+    if (response && response.ERROR) {
+        showError(response.ERROR);
+        return;
+    }
+
+    console.log("Update response:", response);
 }
 
 /**
@@ -100,8 +118,8 @@ async function refreshBackendStatus() {
     return;
   }
 
-  const data = await window.backendAPI.populateAll("GetConfigPageData");
-  if (!data) {
+  const data = await window.backendAPI.populateAll("GetHomePageData");
+  if (!data){
     showError();
     return;
   }
@@ -111,7 +129,7 @@ async function refreshBackendStatus() {
     return;
   }
 
-  populateSettings(data.VoltagePageValues);
+  populateSettings(data.HomePageValues);
   await cacheFrontendConfiguration();
 }
 

@@ -9,11 +9,11 @@
 async function collectCurrentConfiguration() {
     const settings = await window.backendAPI.getCachedConfiguration();
     const requiredSettings = {
-        config: ["SetPilotName", "SetDroneName"],
-        motors: ["mixerType", "motorDirection", "escProtocol", "motorStop", "escSensor", "motorIdle"],
+        config: ["PilotName", "DroneName"],
+        motors: ["mixerType", "motorDirection", "escProtocol", "motorStop", "escSensor"],
         battery: [
-            "VoltMeterSource_M1", "CurrentMeterSource_M1", "MinCellVoltage_M1",
-            "WarningCellVoltage_M1", "BatteryCapacity_M1",
+            "VoltMeterSource", "CurrentMeterSource", "MinCellVoltage",
+            "WarningCellVoltage", "BatteryCapacity",
             "VoltMeterSource_M2", "CurrentMeterSource_M2", "MinCellVoltage_M2",
             "WarningCellVoltage_M2", "BatteryCapacity_M2"
         ]
