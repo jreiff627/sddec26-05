@@ -1,4 +1,4 @@
-/*
+/**
  * powerBattery.js - Power & Battery Page Renderer Script
  *
  * This script handles all UI logic for the Power & Battery page. It is
@@ -177,6 +177,7 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.VoltagePageValues);
+  await cacheFrontendConfiguration();
   updateTelemetry(data.VoltagePageValues);
 }
 

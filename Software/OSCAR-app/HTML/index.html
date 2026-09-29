@@ -59,12 +59,12 @@
       <div class="config-content">
         <div class="status-row">
           <span>Firmware Version:</span>
-          <span class="status-indicator" data-telemetry="firmwareVersion">--</span>
+          <span class="status-indicator" data-setting="FirmwareVersion">--</span>
         </div>
         <br>
         <div class="status-row">
           <span>Software Version:</span>
-          <span class="status-indicator" data-telemetry="softwareVersion">2.10</span>
+          <span class="status-indicator" data-setting="softwareVersion">2.11</span>
         </div>
       </div>
     </div>
@@ -75,11 +75,21 @@
       <div class="config-content">
         <div class="form-row">
           <label for="pilotName">Pilot Name</label>
-          <input type="text" id="pilotName" data-setting="SetPilotName" placeholder="Enter your name">
+          <input
+            type="text"
+            id="pilotName"
+            data-setting="PilotName"
+            data-cmd="SetPilotName"
+            placeholder="Enter your name">
         </div>
         <div class="form-row">
           <label for="droneNickname">Drone Nickname</label>
-          <input type="text" id="droneNickname" data-setting="SetDroneName" placeholder="Enter your drone's nickname">
+          <input
+            type="text"
+            id="pilotName"
+            data-setting="DroneName"
+            data-cmd="SetDroneName"
+            placeholder="Enter your name">
         </div>
       </div>
     </div>
@@ -180,6 +190,7 @@
     </div>
   </div>
 
+  <script src="../Components/configurationState.js"></script>
   <script src="../Components/home.js"></script>
   <script src="../Components/errorHandler.js"></script>
 

@@ -126,24 +126,6 @@
 
 
 /* =========================================================
-   Configuration Section Headers
-   ========================================================= */
-
-.configuration-subheader {
-    margin: 5px 0 10px 0;
-    padding-bottom: 8px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--fontWhite);
-    border-bottom: 2px solid var(--accentGreen);
-}
-
-.configuration-subheader-spaced {
-    margin-top: 25px;
-}
-
-
-/* =========================================================
    Full-height / full-width cards
    ========================================================= */
 

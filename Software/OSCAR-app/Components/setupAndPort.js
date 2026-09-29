@@ -368,7 +368,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Update the quaternion with incoming data
         if (packet && packet.Quaternions) {
           updateQuaternion(packet.Quaternions?.W, packet.Quaternions?.X, packet.Quaternions?.Y, packet.Quaternions?.Z);
-          updateFCInfo(packet.Quaternions?.Roll, packet.Quaternions?.Pitch, packet.Quaternions?.Yaw, packet.Quaternions?.Heading);
+          updateFCInfo(packet.Quaternions?.Roll, packet.Quaternions?.Pitch, packet.Quaternions?.Yaw, packet.Quaternions?.Heading, packet.Quaternions?.Temp, packet.Quaternions?.Pressure);
         }
       } catch (err) {
         console.error("Error processing stream packet:", err);
