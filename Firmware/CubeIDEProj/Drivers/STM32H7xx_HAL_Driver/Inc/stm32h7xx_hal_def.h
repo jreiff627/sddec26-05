@@ -56,8 +56,6 @@ typedef enum
 /* Exported macro ------------------------------------------------------------*/
 
 #define HAL_MAX_DELAY      0xFFFFFFFFU
-//30 second delay
-#define HAL_30S_DELAY      0x7530U
 
 #define HAL_IS_BIT_SET(REG, BIT)         (((REG) & (BIT)) == (BIT))
 #define HAL_IS_BIT_CLR(REG, BIT)         (((REG) & (BIT)) == 0U)
