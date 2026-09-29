@@ -20,7 +20,7 @@
  * a routine regression run can't spin motors or wipe calibration by accident.
  *
  * QUATERNION STREAMING: this is tested separately from every other command
- * (see run_streaming_test()), because the stream port does not answer its
+ * (see run_quat_streaming_test()), because the stream port does not answer its
  * handshake until AFTER the device has received StartStreamingQuaternionData
  * over the command port — it can't be located up front the way every other
  * test's target port can. The streaming test also reads and CRC-validates a
@@ -62,12 +62,13 @@ static const char* NO_COM_PORT =
  * IMPORTANT: on this hardware the stream port does not answer any handshake
  * until AFTER the device has received StartStreamingQuaternionData over the
  * command port. It must be discovered AFTER sending that command, never
- * before — see run_streaming_test(). */
+ * before — see run_quat_streaming_test(). */
 static char stream_port[64] = {0};
 
 #define STREAM_HANDSHAKE_HEADER 0x4000
 #define STREAM_HANDSHAKE_ACK    0x2000
-#define STREAM_STOP_ACK         0x5501
+#define QUAT_STREAM_STOP_ACK    0x5501
+#define RECV_STREAM_STOP_ACK    0x5503
 #define STREAM_READ_TIMEOUT_MS  2000
 #define STREAM_MIN_PACKETS      3   /* number of valid data packets required to call streaming "working" */
 
@@ -130,6 +131,13 @@ unsigned short map_command(const char* command) {
 
     if (strcmp(command, "StartStreamingQuaternionData") == 0) return 0x8500;
     if (strcmp(command, "StopStreamingQuaternionData") == 0)  return 0x8501;
+    if (strcmp(command, "StartReceiverStream") == 0)        return 0x8502;
+    if (strcmp(command, "StopReceiverStream") == 0)         return 0x8503;
+
+    if (strcmp(command, "GetReceiverPage") == 0)            return 0x8600;
+    if (strcmp(command, "SetStickMin") == 0)                return 0x8601;
+    if (strcmp(command, "SetStickCenter") == 0)             return 0x8602;
+    if (strcmp(command, "SetStickMax") == 0)                return 0x8603;
 
     return 0xFFFF;  /* Unknown command */
 }
@@ -482,7 +490,7 @@ typedef struct {
 static const TestCase g_tests[] = {
 
     /* --- Connection --- */
-    { "Connection Handshake",         "GetConnection",                NULL, 0,             CAT_SAFE },
+    { "Connection Handshake",         "GetConnection",                NULL, 0,              CAT_SAFE },
 
     /* --- Power & Battery --- */
     { "Volt Meter Source",            "VoltMeterSource",              PAYLOAD("1"),         CAT_SAFE },
@@ -514,27 +522,33 @@ static const TestCase g_tests[] = {
     { "Drone Name",                   "SetDroneName",                 PAYLOAD("TestDrone"), CAT_SAFE },
 
     /* --- Motors (gated behind confirmation — these can move the motors) --- */
-    { "Motor Page Data",              "GetMotorPage",                 NULL, 0,             CAT_SAFE },
-    { "DShot Speed",                  "GetDShotSpeed",                NULL, 0,             CAT_SAFE },
+    { "Motor Page Data",              "GetMotorPage",                 NULL, 0,             CAT_SAFE  },
+    { "DShot Speed",                  "GetDShotSpeed",                NULL, 0,             CAT_SAFE  },
     { "Motor Stop",                   "SetMotorStop",                 NULL, 0,             CAT_MOTOR },
     { "Release Motor Stop",           "ReleaseMotorStop",             NULL, 0,             CAT_MOTOR },
-    { "UART Telemetry Enable",        "SetUARTTelemetryLineEnabled",  NULL, 0,             CAT_SAFE },
-    { "UART Telemetry Disable",       "SetUARTTelemetryLineDisabled", NULL, 0,             CAT_SAFE },
+    { "UART Telemetry Enable",        "SetUARTTelemetryLineEnabled",  NULL, 0,             CAT_SAFE  },
+    { "UART Telemetry Disable",       "SetUARTTelemetryLineDisabled", NULL, 0,             CAT_SAFE  },
     { "Motor Idle",                   "SetMotorIdle",                 NULL, 0,             CAT_MOTOR },
     { "Motors Reversed",              "SetMotorsRevered",             NULL, 0,             CAT_MOTOR },
     { "Motors Default Direction",     "SetMotorsDefault",             NULL, 0,             CAT_MOTOR },
-    { "Motor One Throttle",           "SetMotorOneThrottle",          PAYLOAD("0"),         CAT_MOTOR },
-    { "Motor Two Throttle",           "SetMotorTwoThrottle",          PAYLOAD("0"),         CAT_MOTOR },
-    { "Motor Three Throttle",         "SetMotorThreeThrottle",        PAYLOAD("0"),         CAT_MOTOR },
-    { "Motor Four Throttle",          "SetMotorFourThrottle",         PAYLOAD("0"),         CAT_MOTOR },
-    { "Motor Throttle Master",        "SetMotorThrottleMaster",       PAYLOAD("0"),         CAT_MOTOR },
+    { "Motor One Throttle",           "SetMotorOneThrottle",          PAYLOAD("0"),        CAT_MOTOR },
+    { "Motor Two Throttle",           "SetMotorTwoThrottle",          PAYLOAD("0"),        CAT_MOTOR },
+    { "Motor Three Throttle",         "SetMotorThreeThrottle",        PAYLOAD("0"),        CAT_MOTOR },
+    { "Motor Four Throttle",          "SetMotorFourThrottle",         PAYLOAD("0"),        CAT_MOTOR },
+    { "Motor Throttle Master",        "SetMotorThrottleMaster",       PAYLOAD("0"),        CAT_MOTOR },
     { "Motor Control Enable",         "SetMotorControlEnable",        NULL, 0,             CAT_MOTOR },
-    { "Motor Control Disable",        "SetMotorControlDisable",       NULL, 0,             CAT_SAFE },
+    { "Motor Control Disable",        "SetMotorControlDisable",       NULL, 0,             CAT_SAFE  },
+
+    /* --- Receiver Page --- */
+    { "Receiver Page Data",           "GetReceiverPage",              NULL, 0,             CAT_SAFE  },
+    { "Minimum Stick Value",          "SetStickMin",                  NULL, 0,             CAT_SAFE  },
+    { "Center Stick Value",           "SetStickCenter",               NULL, 0,             CAT_SAFE  },
+    { "Maximum Stick Value",          "SetStickMax",                  NULL, 0,             CAT_SAFE  },
 
 };
 
 /* Quaternion streaming is NOT in the table above — it's handled by the
- * dedicated run_streaming_test() below instead of the generic test loop.
+ * dedicated run_quat_streaming_test() below instead of the generic test loop.
  * Reasons:
  *   1. The stream port only responds to its handshake AFTER the device has
  *      received StartStreamingQuaternionData over the command port — it
@@ -557,7 +571,7 @@ static int ask_yes_no(const char* prompt) {
 }
 
 /*
- * run_streaming_test() - full round-trip validation of quaternion streaming.
+ * run_quat_streaming_test() - full round-trip validation of quaternion streaming.
  *
  * Unlike the generic test loop, this:
  *   1. Sends StartStreamingQuaternionData over the (already-verified) command port.
@@ -573,15 +587,15 @@ static int ask_yes_no(const char* prompt) {
  * Writes a [FAIL] entry to `log` (with the specific step and reason) on any
  * failure. Returns 1 on pass, 0 on fail.
  */
-static int run_streaming_test(FILE* log) {
+static int run_quat_streaming_test(FILE* log) {
     printf("%-38s ", "Quaternion Data Streaming");
     fflush(stdout);
 
-    unsigned short start_header = map_command("StartStreamingQuaternionData");
-    unsigned short stop_header  = map_command("StopStreamingQuaternionData");
+    unsigned short quat_start_header = map_command("StartStreamingQuaternionData");
+    unsigned short quat_stop_header  = map_command("StopStreamingQuaternionData");
 
     /* Step 1: send the start command over the command port */
-    // char* start_result = write_to_port(verified_port, start_header, NULL, 0);
+    // char* start_result = write_to_port(verified_port, quat_start_header, NULL, 0);
     // if (is_error_result(start_result)) {
     //     printf("[FAIL] %s\n", start_result ? start_result : "(no response)");
     //     if (log) {
@@ -605,12 +619,12 @@ static int run_streaming_test(FILE* log) {
             fprintf(log, "         Reason: No port answered the 0x%04X handshake after StartStreamingQuaternionData was sent\n\n",
                     STREAM_HANDSHAKE_HEADER);
         }
-        char* stop_result = write_to_port(verified_port, stop_header, NULL, 0);
+        char* stop_result = write_to_port(verified_port, quat_stop_header, NULL, 0);
         if (stop_result) free(stop_result);
         return 0;
     }
 
-    char* start_result = write_to_port(verified_port, start_header, NULL, 0);
+    char* start_result = write_to_port(verified_port, quat_start_header, NULL, 0);
     if (is_error_result(start_result)) {
         printf("[FAIL] %s\n", start_result ? start_result : "(no response)");
         if (log) {
@@ -632,7 +646,7 @@ static int run_streaming_test(FILE* log) {
             fprintf(log, "         Step:   Opening stream port\n");
             fprintf(log, "         Reason: sp_get_port_by_name failed for %s\n\n", stream_port);
         }
-        char* stop_result = write_to_port(verified_port, stop_header, NULL, 0);
+        char* stop_result = write_to_port(verified_port, quat_stop_header, NULL, 0);
         if (stop_result) free(stop_result);
         return 0;
     }
@@ -644,7 +658,7 @@ static int run_streaming_test(FILE* log) {
             fprintf(log, "         Reason: sp_open failed for %s\n\n", stream_port);
         }
         sp_free_port(port);
-        char* stop_result = write_to_port(verified_port, stop_header, NULL, 0);
+        char* stop_result = write_to_port(verified_port, quat_stop_header, NULL, 0);
         if (stop_result) free(stop_result);
         return 0;
     }
@@ -665,7 +679,7 @@ static int run_streaming_test(FILE* log) {
             fprintf(log, "         Reason: Expected 6-byte header, got %d bytes\n\n", ack_read);
         }
         sp_close(port); sp_free_port(port);
-        char* stop_result = write_to_port(verified_port, stop_header, NULL, 0);
+        char* stop_result = write_to_port(verified_port, quat_stop_header, NULL, 0);
         if (stop_result) free(stop_result);
         return 0;
     }
@@ -691,7 +705,7 @@ static int run_streaming_test(FILE* log) {
             fprintf(log, "         Reason: Header 0x%04X is not in the 0x2000 family\n\n", ack_header);
         }
         sp_close(port); sp_free_port(port);
-        char* stop_result = write_to_port(verified_port, stop_header, NULL, 0);
+        char* stop_result = write_to_port(verified_port, quat_stop_header, NULL, 0);
         if (stop_result) free(stop_result);
         return 0;
     }
@@ -709,7 +723,7 @@ static int run_streaming_test(FILE* log) {
         if (header_read != 6) continue;
 
         unsigned short data_header = (buffer[0] << 8) | buffer[1];
-        if (data_header == STREAM_STOP_ACK) break; /* shouldn't happen yet, but bail safely */
+        if (data_header == QUAT_STREAM_STOP_ACK) break; /* shouldn't happen yet, but bail safely */
         if ((data_header & 0xF000) != 0x2000) continue;
 
         uint32_t payload_crc_len =
@@ -740,7 +754,7 @@ static int run_streaming_test(FILE* log) {
 
     /* Step 6: always send the stop command, regardless of read outcome,
      * so the device isn't left thinking it should keep streaming. */
-    char* stop_result = write_to_port(verified_port, stop_header, NULL, 0);
+    char* stop_result = write_to_port(verified_port, quat_stop_header, NULL, 0);
     int stop_ok = !is_error_result(stop_result);
     if (!stop_ok && log) {
         fprintf(log, "[WARN] Quaternion Data Streaming\n");
@@ -766,6 +780,198 @@ static int run_streaming_test(FILE* log) {
             fprintf(log, "[FAIL] Quaternion Data Streaming\n");
             fprintf(log, "         Step:   Sending stop-streaming command\n");
             fprintf(log, "         Reason: Streaming and CRC checks passed, but the stop command was not acknowledged\n\n");
+        }
+        return 0;
+    }
+
+    printf("[PASS]\n");
+    return 1;
+}
+
+static int run_receiver_streaming_test(FILE* log) {
+    printf("%-38s ", "Receiver Data Streaming");
+    fflush(stdout);
+
+    unsigned short recv_start_header = map_command("StartReceiverStream");
+    unsigned short recv_stop_header  = map_command("StopReceiverStream");
+
+    /* Step 1: locate the stream port now that streaming has been started */
+    if (!find_com_port(STREAM_HANDSHAKE_HEADER, STREAM_HANDSHAKE_ACK,
+                       stream_port, sizeof(stream_port), verified_port)) {
+        printf("[FAIL] Stream port never responded to handshake after start command\n");
+        if (log) {
+            fprintf(log, "[FAIL] Receiver Data Streaming\n");
+            fprintf(log, "         Step:   Locating stream port\n");
+            fprintf(log, "         Reason: No port answered the 0x%04X handshake after StartReceiverStream was sent\n\n",
+                    STREAM_HANDSHAKE_HEADER);
+        }
+        char* stop_result = write_to_port(verified_port, recv_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+
+    /* Step 2: send the start command over the command port */
+    char* start_result = write_to_port(verified_port, recv_start_header, NULL, 0);
+    if (is_error_result(start_result)) {
+        printf("[FAIL] %s\n", start_result ? start_result : "(no response)");
+        if (log) {
+            fprintf(log, "[FAIL] Receiver Data Streaming\n");
+            fprintf(log, "         Step:   Sending start-streaming command\n");
+            fprintf(log, "         Reason: %s\n\n", start_result ? start_result : "No response received from device");
+        }
+        if (start_result) free(start_result);
+        return 0;
+    }
+    if (start_result) free(start_result);
+
+    /* Step 3: open the stream port */
+    struct sp_port* port;
+    if (sp_get_port_by_name(stream_port, &port) != SP_OK) {
+        printf("[FAIL] Could not get handle for stream port %s\n", stream_port);
+        if (log) {
+            fprintf(log, "[FAIL] Receiver Data Streaming\n");
+            fprintf(log, "         Step:   Opening stream port\n");
+            fprintf(log, "         Reason: sp_get_port_by_name failed for %s\n\n", stream_port);
+        }
+        char* stop_result = write_to_port(verified_port, recv_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+    if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK) {
+        printf("[FAIL] Could not open stream port %s\n", stream_port);
+        if (log) {
+            fprintf(log, "[FAIL] Receiver Data Streaming\n");
+            fprintf(log, "         Step:   Opening stream port\n");
+            fprintf(log, "         Reason: sp_open failed for %s\n\n", stream_port);
+        }
+        sp_free_port(port);
+        char* stop_result = write_to_port(verified_port, recv_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+    check(sp_set_baudrate(port, BAUD_RATE));
+    check(sp_set_bits(port, DATA_BITS));
+    check(sp_set_parity(port, SP_PARITY_NONE));
+    check(sp_set_stopbits(port, STOP_BITS));
+    sp_flush(port, SP_BUF_BOTH);
+
+    /* Step 4: read the start-streaming ack packet */
+    unsigned char ack_buf[256];
+    int ack_read = sp_blocking_read(port, ack_buf, 6, STREAM_READ_TIMEOUT_MS);
+    if (ack_read != 6) {
+        printf("[FAIL] Timed out waiting for stream start-ack header\n");
+        if (log) {
+            fprintf(log, "[FAIL] Receiver Data Streaming\n");
+            fprintf(log, "         Step:   Reading start-ack from stream port\n");
+            fprintf(log, "         Reason: Expected 6-byte header, got %d bytes\n\n", ack_read);
+        }
+        sp_close(port); sp_free_port(port);
+        char* stop_result = write_to_port(verified_port, recv_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+
+    uint32_t ack_payload_len =
+        ((uint32_t)ack_buf[2] << 24) | ((uint32_t)ack_buf[3] << 16) |
+        ((uint32_t)ack_buf[4] <<  8) |  (uint32_t)ack_buf[5];
+    int ack_remaining = (int)ack_payload_len;
+    int ack_offset    = 6;
+    while (ack_remaining > 0 && ack_offset < (int)sizeof(ack_buf)) {
+        int n = sp_blocking_read(port, ack_buf + ack_offset, ack_remaining, 1000);
+        if (n <= 0) break;
+        ack_offset    += n;
+        ack_remaining -= n;
+    }
+
+    unsigned short ack_header = (ack_buf[0] << 8) | ack_buf[1];
+    if ((ack_header & 0xF000) != 0x2000) {
+        printf("[FAIL] Unexpected stream start-ack header 0x%04X\n", ack_header);
+        if (log) {
+            fprintf(log, "[FAIL] Receiver Data Streaming\n");
+            fprintf(log, "         Step:   Reading start-ack from stream port\n");
+            fprintf(log, "         Reason: Header 0x%04X is not in the 0x2000 family\n\n", ack_header);
+        }
+        sp_close(port); sp_free_port(port);
+        char* stop_result = write_to_port(verified_port, recv_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+
+    /* Step 5: read real data packets, CRC-validate each, and confirm they
+     * contain receiver data (not quaternion data or anything else). */
+    unsigned char buffer[2048];
+    int valid_packets = 0;
+    int attempts       = 0;
+    const int max_attempts = STREAM_MIN_PACKETS * 10;
+
+    while (valid_packets < STREAM_MIN_PACKETS && attempts < max_attempts) {
+        attempts++;
+
+        int header_read = sp_blocking_read(port, buffer, 6, STREAM_READ_TIMEOUT_MS);
+        if (header_read != 6) continue;
+
+        unsigned short data_header = (buffer[0] << 8) | buffer[1];
+        if (data_header == RECV_STREAM_STOP_ACK) break;
+        if ((data_header & 0xF000) != 0x2000) continue;
+
+        uint32_t payload_crc_len =
+            ((uint32_t)buffer[2] << 24) | ((uint32_t)buffer[3] << 16) |
+            ((uint32_t)buffer[4] <<  8) |  (uint32_t)buffer[5];
+        if (payload_crc_len < 2 || payload_crc_len > sizeof(buffer) - 6) continue;
+
+        int remaining = (int)payload_crc_len;
+        int offset    = 6;
+        while (remaining > 0) {
+            int n = sp_blocking_read(port, buffer + offset, remaining, 500);
+            if (n <= 0) break;
+            offset    += n;
+            remaining -= n;
+        }
+        int total_bytes = offset;
+        if (total_bytes < 8) continue;
+
+        uint16_t received_crc = (buffer[total_bytes - 2] << 8) | buffer[total_bytes - 1];
+        uint16_t computed_crc = CRC_crc16_ccitt(buffer, total_bytes - 2);
+        if (received_crc != computed_crc) continue;
+
+        /* Content check: overwrite the CRC bytes with a terminator and look
+         * for the key the firmware adds in Start_StreamReceiver. */
+        buffer[total_bytes - 2] = '\0';
+        if (strstr((const char*)&buffer[6], "ReceiverData") == NULL) continue;
+
+        valid_packets++;
+    }
+
+    sp_close(port);
+    sp_free_port(port);
+
+    /* Step 6: always send the stop command */
+    char* stop_result = write_to_port(verified_port, recv_stop_header, NULL, 0);
+    int stop_ok = !is_error_result(stop_result);
+    if (!stop_ok && log) {
+        fprintf(log, "[WARN] Receiver Data Streaming\n");
+        fprintf(log, "         Step:   Sending stop-streaming command\n");
+        fprintf(log, "         Reason: %s\n\n", stop_result ? stop_result : "No response received from device");
+    }
+    if (stop_result) free(stop_result);
+
+    if (valid_packets < STREAM_MIN_PACKETS) {
+        printf("[FAIL] Only received %d/%d valid receiver packets\n", valid_packets, STREAM_MIN_PACKETS);
+        if (log) {
+            fprintf(log, "[FAIL] Receiver Data Streaming\n");
+            fprintf(log, "         Step:   Reading receiver data packets\n");
+            fprintf(log, "         Reason: Only %d/%d packets passed CRC and content validation within %d read attempts\n\n",
+                    valid_packets, STREAM_MIN_PACKETS, max_attempts);
+        }
+        return 0;
+    }
+
+    if (!stop_ok) {
+        printf("[FAIL] Data streamed correctly but stop command was not acknowledged\n");
+        if (log) {
+            fprintf(log, "[FAIL] Receiver Data Streaming\n");
+            fprintf(log, "         Step:   Sending stop-streaming command\n");
+            fprintf(log, "         Reason: Streaming and validation passed, but the stop command was not acknowledged\n\n");
         }
         return 0;
     }
@@ -852,9 +1058,11 @@ int main(void) {
         if (result) free(result);
     }
 
-    /* Quaternion streaming gets its own routine — see run_streaming_test() for why. */
+    /* Quaternion streaming gets its own routine — see run_quat_streaming_test() for why. */
     total++;
-    if (run_streaming_test(log)) passed++;
+    if (run_quat_streaming_test(log)) passed++;
+    total++;
+    if (run_receiver_streaming_test(log)) passed++;
 
     printf("\n==== Results: %d / %d tests passed", passed, total);
     if (skipped > 0) printf(" (%d skipped)", skipped);

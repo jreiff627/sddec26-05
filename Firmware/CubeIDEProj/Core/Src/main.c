@@ -133,30 +133,17 @@ const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
+/* Definitions for StreamReceiver */
+osThreadId_t StreamReceiverHandle;
+const osThreadAttr_t StreamReceiver_attributes = {
+  .name = "StreamReceiver",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityNormal1,
+};
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
 const osMessageQueueAttr_t DShotWrite_Queue_attributes = {
   .name = "DShotWrite_Queue"
-};
-/* Definitions for DShotMotor1_Queue */
-osMessageQueueId_t DShotMotor1_QueueHandle;
-const osMessageQueueAttr_t DShotMotor1_Queue_attributes = {
-  .name = "DShotMotor1_Queue"
-};
-/* Definitions for DShotMotor2_Queue */
-osMessageQueueId_t DShotMotor2_QueueHandle;
-const osMessageQueueAttr_t DShotMotor2_Queue_attributes = {
-  .name = "DShotMotor2_Queue"
-};
-/* Definitions for DShotMotor3_Queue */
-osMessageQueueId_t DShotMotor3_QueueHandle;
-const osMessageQueueAttr_t DShotMotor3_Queue_attributes = {
-  .name = "DShotMotor3_Queue"
-};
-/* Definitions for DShotMotor4_Queue */
-osMessageQueueId_t DShotMotor4_QueueHandle;
-const osMessageQueueAttr_t DShotMotor4_Queue_attributes = {
-  .name = "DShotMotor4_Queue"
 };
 /* Definitions for DShotWrite_Mutex */
 osMutexId_t DShotWrite_MutexHandle;
@@ -182,6 +169,11 @@ const osSemaphoreAttr_t ZeroThrottleSem_attributes = {
 osSemaphoreId_t QuaternioSemHandle;
 const osSemaphoreAttr_t QuaternioSem_attributes = {
   .name = "QuaternioSem"
+};
+/* Definitions for ReceiverSem */
+osSemaphoreId_t ReceiverSemHandle;
+const osSemaphoreAttr_t ReceiverSem_attributes = {
+  .name = "ReceiverSem"
 };
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
@@ -214,6 +206,7 @@ void EnterArmTask(void *argument);
 void EnterZeroThrottle(void *argument);
 void EnterDShotWrite_Task(void *argument);
 void Start_ELRS_Task(void *argument);
+void Start_StreamReceiver(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -367,6 +360,9 @@ int main(void)
   /* creation of QuaternioSem */
   QuaternioSemHandle = osSemaphoreNew(1, 0, &QuaternioSem_attributes);
 
+  /* creation of ReceiverSem */
+  ReceiverSemHandle = osSemaphoreNew(1, 0, &ReceiverSem_attributes);
+
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* creation of Idle Motor 1 Sem */
  // IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
@@ -436,6 +432,9 @@ int main(void)
 
   /* creation of ELRS_Comms_Task */
   ELRS_Comms_TaskHandle = osThreadNew(Start_ELRS_Task, NULL, &ELRS_Comms_Task_attributes);
+
+  /* creation of StreamReceiver */
+  StreamReceiverHandle = osThreadNew(Start_StreamReceiver, NULL, &StreamReceiver_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -1307,7 +1306,7 @@ void Start_StreamQuaternion(void *argument)
     while(1)
     {
     	//If the streaming state is set to not stream stop the stream
-    	if(USBComms_GetStreamingState() == e_NotStreaming)
+    	if(USBComms_GetQuatStreamingState() == e_NotStreaming)
     	{
     		break;
     	}
@@ -1383,13 +1382,13 @@ void Start_StreamQuaternion(void *argument)
   /* USER CODE END Start_StreamQuaternion */
 }
 
-/* USER CODE BEGIN Header_EnterIdleMotor1 */
+/* USER CODE BEGIN Header_EnterIdleMotors */
 /**
 * @brief Function implementing the IdleMotors thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END EnterIdleMotors */
+/* USER CODE END Header_EnterIdleMotors */
 void EnterIdleMotors(void *argument)
 {
   /* USER CODE BEGIN EnterIdleMotors */
@@ -1585,27 +1584,149 @@ void Start_ELRS_Task(void *argument)
 		HAL_GPIO_TogglePin(GPIOE, GPIO_PIN_3);
 
 
-	    if (huart2.RxState == HAL_UART_STATE_READY)
-	    {
-	        HAL_UART_Receive_IT(&huart2, &byte, 1);
-	    }
-
-		if (crsf_channels.updated)
+		if (huart2.RxState == HAL_UART_STATE_READY)
 		{
-			crsf_channels.updated = 0;
-
-			throttle = crsf_channels.ch[2];
-			roll     = crsf_channels.ch[0];
-			pitch    = crsf_channels.ch[1];
-			yaw      = crsf_channels.ch[3];
-
-			throttle = 2 * throttle - 1952;
-			dshot_switch_idle_motors(IDLE_DISABLED);
-			osMessageQueuePut(DShotWrite_QueueHandle, &throttle, 0, 0);
+			HAL_UART_Receive_IT(&huart2, &byte, 1);
 		}
+
+			if (crsf_channels.updated)
+			{
+				crsf_channels.updated = 0;
+
+				throttle = crsf_channels.ch[2];
+				roll     = crsf_channels.ch[0];
+				pitch    = crsf_channels.ch[1];
+				yaw      = crsf_channels.ch[3];
+
+				//limit values
+				if (throttle > get_stick_max())
+				{
+					throttle = get_stick_max();
+				}
+				else if (throttle < get_stick_min())
+				{
+					throttle = get_stick_min();
+				}
+
+				if (roll > get_stick_max())
+				{
+					roll = get_stick_max();
+				}
+				else if (roll < get_stick_min())
+				{
+					roll = get_stick_min();
+				}
+
+				if (pitch > get_stick_max())
+				{
+					pitch = get_stick_max();
+				}
+				else if (pitch < get_stick_min())
+				{
+					pitch = get_stick_min();
+				}
+
+				if (yaw > get_stick_max())
+				{
+					yaw = get_stick_max();
+				}
+				else if (yaw < get_stick_min())
+				{
+					yaw = get_stick_min();
+				}
+
+				//update values before modifying throttle value
+				update_attitude(throttle, roll, pitch, yaw);
+
+				throttle = 2 * throttle - 1952;
+				dshot_switch_idle_motors(IDLE_DISABLED);
+				osMessageQueuePut(DShotWrite_QueueHandle, &throttle, 0, 0);
+			}
 			osDelay(10);
 	}
   /* USER CODE END Start_ELRS_Task */
+}
+
+/* USER CODE BEGIN Header_Start_StreamReceiver */
+/**
+* @brief Function implementing the StreamReceiver thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_StreamReceiver */
+void Start_StreamReceiver(void *argument)
+{
+  /* USER CODE BEGIN Start_StreamReceiver */
+	float throttle, roll, pitch, yaw;
+	int linkQuality, rssi, snr, txPower;
+	char buf[16];
+
+  //create the object for the response
+  cJSON *ResponseJSON;
+
+  /* Infinite loop */
+  for(;;)
+  {
+	//wait on semaphore
+	osSemaphoreAcquire(ReceiverSemHandle, osWaitForever);
+
+	while(1)
+	{
+		//If the streaming state is set to not stream stop the stream
+		if(USBComms_GetCtrlrStreamingState() == e_NotStreaming)
+		{
+			break;
+		}
+
+		//Create the overall JSON object
+		ResponseJSON = cJSON_CreateObject();
+
+	  cJSON_AddStringToObject(ResponseJSON, "name", "ReceiverValues");
+
+	  //create the JSON object that will hold all the data
+	  cJSON* ReceiverJSON = cJSON_CreateObject();
+
+	  linkQuality = get_link_quality();
+	  rssi = get_RSSI();
+	  snr = get_SNR();
+	  txPower = get_TX_Power();
+
+	  throttle = get_throttle();
+	  roll = get_roll();
+	  pitch = get_pitch();
+	  yaw = get_yaw();
+
+	  //limit output to only have 2 decimal places
+	  snprintf(buf, sizeof(buf), "%.2f", throttle);
+	  cJSON* ThrottleValue = cJSON_CreateRaw(buf);
+
+	  snprintf(buf, sizeof(buf), "%.2f", roll);
+	  cJSON* RollValue = cJSON_CreateRaw(buf);
+
+	  snprintf(buf, sizeof(buf), "%.2f", pitch);
+	  cJSON* PitchValue = cJSON_CreateRaw(buf);
+
+	  snprintf(buf, sizeof(buf), "%.2f", yaw);
+	  cJSON* YawValue = cJSON_CreateRaw(buf);
+
+	  //Add each number with a name to the JSON that holds all the data
+	  cJSON_AddNumberToObject(ReceiverJSON, "Link Quality", linkQuality);
+	  cJSON_AddNumberToObject(ReceiverJSON, "RSSI",         rssi);
+	  cJSON_AddNumberToObject(ReceiverJSON, "SNR",          snr);
+	  cJSON_AddNumberToObject(ReceiverJSON, "TX Power",     txPower);
+	  cJSON_AddItemToObject(ReceiverJSON,   "Throttle",     ThrottleValue);
+	  cJSON_AddItemToObject(ReceiverJSON,   "Roll",         RollValue);
+	  cJSON_AddItemToObject(ReceiverJSON,   "Pitch",        PitchValue);
+	  cJSON_AddItemToObject(ReceiverJSON,   "Yaw",          YawValue);
+	  cJSON_AddItemToObject(ResponseJSON,   "ReceiverData", ReceiverJSON);
+
+	  //Send the Receiver values over COM port 2
+	  USBComms_SendReceiverData(ResponseJSON);
+
+	  osDelay(60); //can not be less than 20 (found in testing)
+	}
+  }
+  /* USER CODE END Start_StreamReceiver */
 }
 
  /* MPU Configuration */

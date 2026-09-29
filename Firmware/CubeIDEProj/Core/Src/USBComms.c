@@ -24,8 +24,10 @@
 //variables////////////
 uint8_t TxBuf[APP_TX_DATA_SIZE];
 uint8_t QuaternionTxBuf[APP_TX_DATA_SIZE];
+uint8_t ReceiverTxBuf[APP_TX_DATA_SIZE];
 uint8_t RxBuf[APP_RX_DATA_SIZE];
-QuaternionStreamState CurrentState = e_NotStreaming;
+StreamState QuatCurrentState = e_NotStreaming;
+StreamState CtrlrCurrentState = e_NotStreaming;
 //extern osSemaphoreId_t QuaternionSemHandle;
 
 
@@ -860,7 +862,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case(e_StartQuaternionStream):
 			{
-				CurrentState = e_Streaming;
+				QuatCurrentState = e_Streaming;
 				osSemaphoreRelease(QuaternioSemHandle);
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
@@ -871,11 +873,31 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case(e_StopQuaternionStream):
 			{
-				CurrentState = e_NotStreaming;
+				QuatCurrentState = e_NotStreaming;
 				tud_cdc_n_write_flush(1);
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
 				ResponseCmd = e_ResStopQuaternionStream;
+				break;
+			}
+			case(e_StartReceiverStream):
+			{
+				CtrlrCurrentState = e_Streaming;
+				osSemaphoreRelease(ReceiverSemHandle);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
+				ResponseCmd = e_ResStartReceiverStream;
+				tud_cdc_n_write_flush(1);
+				break;
+			}
+
+			case(e_StopReceiverStream):
+			{
+				CtrlrCurrentState = e_NotStreaming;
+				tud_cdc_n_write_flush(1);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
+				ResponseCmd = e_ResStopReceiverStream;
 				break;
 			}
 
@@ -907,21 +929,55 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 					}
 				}
 
-				int linkQuality = get_link_quality();
-				int rssi = get_RSSI();
-				int snr = get_SNR();
-				int TXPower = get_TX_Power();
+				int stickMin = get_stick_min();
+				int stickMax = get_stick_max();
+				int stickCenter = get_stick_center();
 
 				cJSON_AddStringToObject(ReceiverJSON, "Receiver Status", uartStr);
 				cJSON_AddStringToObject(ReceiverJSON, "Receiver Protocol", "CRSF");
-				cJSON_AddNumberToObject(ReceiverJSON, "Link Quality", linkQuality);
-				cJSON_AddNumberToObject(ReceiverJSON, "RSSI", rssi);
-				cJSON_AddNumberToObject(ReceiverJSON, "SNR", snr);
-				cJSON_AddNumberToObject(ReceiverJSON, "TX Power", TXPower);
+
+				cJSON_AddStringToObject(ReceiverJSON, "Reciever Protocol", "ExpressLRS");
+				cJSON_AddStringToObject(ReceiverJSON, "Serial Reciever Protocol", "CRSF");
+				cJSON_AddNumberToObject(ReceiverJSON, "Stick Min", stickMin);
+				cJSON_AddNumberToObject(ReceiverJSON, "Stick Center", stickCenter);
+				cJSON_AddNumberToObject(ReceiverJSON, "Stick Max", stickMax);
 
 				//add to over-arching JSON object
 				cJSON_AddItemToObject(ResponseJSON, "ReceiverValues", ReceiverJSON);
 				ResponseCmd = e_ResGetReceiverPage;
+				break;
+			}
+
+			case(e_SetStickMin):
+			{
+				int data = atoi(payload);
+				set_stick_min(data);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetStickMin", "Done");
+				ResponseCmd = e_ResSetStickMin;
+				break;
+			}
+
+			case(e_SetStickCenter):
+			{
+				int data = atoi(payload);
+				set_stick_center(data);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetStickCenter", "Done");
+				ResponseCmd = e_ResSetStickCenter;
+				break;
+			}
+
+			case(e_SetStickMax):
+			{
+				int data = atoi(payload);
+				set_stick_max(data);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetStickMax", "Done");
+				ResponseCmd = e_ResSetStickMax;
 				break;
 			}
 
@@ -1018,8 +1074,6 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 		{
 			case(e_GetStreamingConnection):
 			{
-
-
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
 				ResponseCmd = e_ResGetStreamingConnection;
@@ -1097,7 +1151,6 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 ///////////////////////////////////////////////////////////////
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 {
-
 	StreamingResponseMessageType QuaternionCmd = e_ResQuaternionData;
 	char *JSONAsString;
 	size_t JSONLen;
@@ -1145,9 +1198,72 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 	return e_TRUE;
 }
 
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_SendReceiverData
+///
+/// Description:Function to load the receiver buffer to be sent out
+///
+///
+/// Inputs: cJSON* ResponseJSON
+///
+///
+/// Outputs: Boolean
+///
+///
+///////////////////////////////////////////////////////////////
+BOOL USBComms_SendReceiverData(cJSON *ResponseJSON)
+{
+
+	StreamingResponseMessageType ReceiverCmd = e_ResReceiverData;
+	char *JSONAsString;
+	size_t JSONLen;
+	uint16_t CRC_Calculation = 0u;
+	uint32_t TransmissionLength = 0u;
+
+	//clear the transmit buffer before filling
+	memset(ReceiverTxBuf, 0, sizeof(ReceiverTxBuf));
+
+	//Load the command header for the response
+	ReceiverTxBuf[0] = (uint8_t)(ReceiverCmd >> 8);
+	ReceiverTxBuf[1] = (uint8_t)(ReceiverCmd & 0xFF);
+
+	//turn the JSON into a string that we can send
+	JSONAsString = cJSON_Print(ResponseJSON);
+	JSONLen = strlen(JSONAsString);
+
+	//Add the transmission size of the packet minus the header and this length data
+	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
+	ReceiverTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	ReceiverTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	ReceiverTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	ReceiverTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+
+	//Copy over the JSON to the buffer
+
+	memcpy(&ReceiverTxBuf[6], JSONAsString, JSONLen);
+
+	CRC_Calculation = CRC_crc16_ccitt(ReceiverTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	ReceiverTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	ReceiverTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+
+
+	tud_cdc_n_write(COM_PORT_2, ReceiverTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+
+
+	//Clean up memory
+	cJSON_Delete(ResponseJSON);
+	free(JSONAsString);
+
+
+	tud_cdc_n_write_flush(COM_PORT_2);
+
+
+	return e_TRUE;
+}
+
 
 //////////////////////////////////////////////////////////////
-/// Function: USBComms_GetStreamingState
+/// Function: USBComms_GetQuatStreamingState
 ///
 /// Description: Retrieves the current streaming state
 ///
@@ -1159,7 +1275,26 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 ///
 ///
 ///////////////////////////////////////////////////////////////
-QuaternionStreamState USBComms_GetStreamingState()
+StreamState USBComms_GetQuatStreamingState()
 {
-	return CurrentState;
+	return QuatCurrentState;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_GetCtrlrStreamingState
+///
+/// Description: Retrieves the current streaming state
+///
+///
+/// Inputs: None
+///
+///
+/// Outputs: QuaternionStreamState
+///
+///
+///////////////////////////////////////////////////////////////
+StreamState USBComms_GetCtrlrStreamingState()
+{
+	return CtrlrCurrentState;
 }

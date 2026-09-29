@@ -10,6 +10,14 @@ volatile uint8_t raw_log_idx = 0;
 volatile uint32_t crsf_last_valid_tick = 0;
 volatile uint8_t  crsf_valid_seen = 0;
 
+volatile uint16_t throttle = 0;
+volatile uint16_t roll = 0;
+volatile uint16_t pitch = 0;
+volatile uint16_t yaw = 0;
+
+int stick_min = STICK_MIN_VAL;
+int stick_max = STICK_MAX_VAL;
+int stick_center = STICK_CENTER_VAL; 
 
 //-------------------------- Processing Data/Packets Functions --------------------------
  crsf_channels_t   crsf_channels;
@@ -342,6 +350,13 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     }
 }
 
+void update_attitude( uint16_t new_throttle, uint16_t new_roll, uint16_t new_pitch, uint16_t new_yaw )
+{
+    throttle = new_throttle;
+    roll = new_roll;
+    pitch = new_pitch;
+    yaw = new_yaw;
+}
 
 //-------------------------- USB Functions --------------------------
 
@@ -365,4 +380,54 @@ int get_SNR(void)
 int get_TX_Power(void)
 {
     return crsf_link_stats.uplink_tx_power;
+}
+
+int get_stick_min(void)
+{
+    return stick_min;
+}
+
+int get_stick_max(void)
+{
+    return stick_max;
+}
+
+int get_stick_center(void)
+{
+    return stick_center;
+}
+
+void set_stick_min(int data)
+{
+    stick_min = data;
+}
+
+void set_stick_max(int data)
+{
+    stick_max = data;
+}
+
+void set_stick_center(int data)
+{
+    stick_center = data;
+}
+
+uint16_t get_throttle(void)
+{
+    return throttle;
+}
+
+uint16_t get_roll(void)
+{
+    return roll;
+}
+
+uint16_t get_pitch(void)
+{
+    return pitch;
+}
+
+uint16_t get_yaw(void)
+{
+    return yaw;
 }
