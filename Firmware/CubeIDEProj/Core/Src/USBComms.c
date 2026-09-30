@@ -359,34 +359,22 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 				cJSON* ESCMotorFeatures = cJSON_CreateObject();
 				cJSON* ESCProtocol = cJSON_CreateObject();
-				cJSON* Protocol = cJSON_CreateNumber(dshot_get_type());
+				uint32_t Protocol = dshot_get_type();
 
-				cJSON_AddItemToObject(ESCProtocol, "DShot150 is 0, DShot300 is 1, DShot600 is 2", Protocol);
+				cJSON_AddNumberToObject(ESCProtocol, "DShot150 is 0, DShot300 is 1, DShot600 is 2", Protocol);
 				cJSON_AddItemToObject(ESCMotorFeatures, "ESC Protocol", ESCProtocol);
 
 				cJSON* MotorStop = cJSON_CreateObject();
-				cJSON* MotorStopEnabled = cJSON_CreateNumber(dshot_get_motor_stop());
+				uint32_t MotorStopEnabled = dshot_get_motor_stop();
 
-				cJSON_AddItemToObject(MotorStop, "Disabled is 0, Enabled is 1", MotorStopEnabled);
+				cJSON_AddNumberToObject(MotorStop, "Disabled is 0, Enabled is 1", MotorStopEnabled);
 				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Stop", MotorStop);
 
 				cJSON* USARTTelemetry = cJSON_CreateObject();
-				cJSON* USARTTelemetryEnabled = cJSON_CreateNumber(0);
+				int USARTTelemetryEnabled = dshot_get_telemetry_enabled();
 
-				cJSON_AddItemToObject(USARTTelemetry, "Disabled is 0, Enabled is 1", USARTTelemetryEnabled);
+				cJSON_AddNumberToObject(USARTTelemetry, "Disabled is 0, Enabled is 1", USARTTelemetryEnabled);
 				cJSON_AddItemToObject(ESCMotorFeatures, "Separate Telemetry Wire", USARTTelemetry);
-
-				cJSON* BidirectionalDShot = cJSON_CreateObject();
-				cJSON* BidirectionalDShotEnabled = cJSON_CreateNumber(0);
-
-				cJSON_AddItemToObject(BidirectionalDShot, "Disabled is 0, Enabled is 1", BidirectionalDShotEnabled);
-				cJSON_AddItemToObject(ESCMotorFeatures, "Bidirectional DShot", BidirectionalDShot);
-
-				cJSON* MotorPoles = cJSON_CreateObject();
-				cJSON* PoleNumber = cJSON_CreateNumber(14);
-
-				cJSON_AddItemToObject(MotorPoles, "This is a completely fake number with no bearing in reality", PoleNumber);
-				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Poles", MotorPoles);
 
 				cJSON* MotorIdle = cJSON_CreateNumber(dshot_get_idle_percentage());
 
