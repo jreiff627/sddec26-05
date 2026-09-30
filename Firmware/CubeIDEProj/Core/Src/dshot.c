@@ -469,6 +469,11 @@ uint32_t dshot_get_motor_stop()
 	return motor_stop_enabled;
 }
 
+uint32_t dshot_get_telemetry_enabled()
+{
+	return telemetry_enabled;
+}
+
 uint16_t dshot_get_master_throttle_value()
 {
 	return master_throttle_value;
