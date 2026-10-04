@@ -223,31 +223,23 @@ function runInStreamWorker(method, args) {
 //#region IPC Handlers
 
 const frontendConfiguration = {
-  config: {},
-  motors: {},
-  battery: {}
-};
-
-const configurationSettingKeys = {
-  config: new Set(['PilotName', 'DroneName']),
-  motors: new Set(['mixerType', 'motorDirection', 'escProtocol', 'motorStop', 'escSensor', 'motorIdle']),
-  battery: new Set([
-    'VoltMeterSource', 'CurrentMeterSource', 'MinCellVoltage',
-    'WarningCellVoltage', 'BatteryCapacity',
-    'VoltMeterSource_M2', 'CurrentMeterSource_M2', 'MinCellVoltage_M2',
-    'WarningCellVoltage_M2', 'BatteryCapacity_M2'
-  ])
+  config: Object.create(null),
+  motors: Object.create(null),
+  battery: Object.create(null)
 };
 
 ipcMain.handle('cacheConfiguration', (_event, update) => {
-  if (!update || typeof update !== 'object') return false;
+  if (!update || typeof update !== 'object' || Array.isArray(update)) return false;
 
-  for (const [group, allowedKeys] of Object.entries(configurationSettingKeys)) {
-    const values = update[group];
-    if (!values || typeof values !== 'object') continue;
+  const validKeyPattern = /^[A-Za-z0-9_]+$/;
+  const validValueTypes = ['string', 'number', 'boolean'];
+
+  for (const [group, values] of Object.entries(update)) {
+    if (!Object.prototype.hasOwnProperty.call(frontendConfiguration, group) ||
+        !values || typeof values !== 'object' || Array.isArray(values)) continue;
 
     for (const [key, value] of Object.entries(values)) {
-      if (allowedKeys.has(key) && ['string', 'number', 'boolean'].includes(typeof value)) {
+      if (validKeyPattern.test(key) && validValueTypes.includes(typeof value)) {
         frontendConfiguration[group][key] = value;
       }
     }
