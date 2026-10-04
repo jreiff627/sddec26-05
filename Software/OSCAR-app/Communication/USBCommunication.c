@@ -407,9 +407,14 @@ unsigned short map_command(const char* command) {
     /* Streaming */
     if (strcmp(command, "StartStreamingQuaternionData") == 0) return 0x8500;
     if (strcmp(command, "StopStreamingQuaternionData") == 0)  return 0x8501;
+    if (strcmp(command, "StartReceiverStreamData") == 0)      return 0x8502;
+    if (strcmp(command, "StopReceiverStreamData") == 0)       return 0x8503;
 
     /* Receiver Page */
     if (strcmp(command, "GetReceiverPage") == 0)                return 0x8600;
+    if (strcmp(command, "SetStickMin") == 0)                    return 0x8601;
+    if (strcmp(command, "SetStickCenter") == 0)                 return 0x8602;
+    if (strcmp(command, "SetStickMax") == 0)                    return 0x8603;
 
     return 0xFFFF;  /* Unknown command */
 }
