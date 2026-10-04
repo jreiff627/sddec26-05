@@ -24,8 +24,8 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("backendAPI", {
-  cacheConfiguration: (settings) => {
-    return ipcRenderer.invoke("cacheConfiguration", settings);
+  cacheConfiguration: (settings, displayLabels) => {
+    return ipcRenderer.invoke("cacheConfiguration", settings, displayLabels);
   },
   getCachedConfiguration: () => {
     return ipcRenderer.invoke("getCachedConfiguration");

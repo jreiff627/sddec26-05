@@ -13,6 +13,16 @@ function getConfigurationSettingValue(element) {
     return element.value;
 }
 
+function getConfigurationSettingDisplayLabel(element) {
+    if (element.tagName === "SELECT") {
+        return element.selectedOptions[0]?.textContent.trim();
+    }
+    if (element.type === "checkbox") {
+        return element.checked ? element.dataset.displayOn : element.dataset.displayOff;
+    }
+    return undefined;
+}
+
 /**
  *  Takes a full snapshot of the current page’s settings. 
  *  It scans all annotated controls and groups their values as declared
@@ -21,14 +31,21 @@ function getConfigurationSettingValue(element) {
  */
 function cacheFrontendConfiguration() {
     const settings = {};
+    const displayLabels = {};
 
     document.querySelectorAll("[data-setting][data-group]").forEach(element => {
         const { setting: key, group } = element.dataset;
         if (!settings[group]) settings[group] = {};
         settings[group][key] = getConfigurationSettingValue(element);
+
+        const displayLabel = getConfigurationSettingDisplayLabel(element);
+        if (displayLabel !== undefined) {
+            if (!displayLabels[group]) displayLabels[group] = {};
+            displayLabels[group][key] = displayLabel;
+        }
     });
 
-    return window.backendAPI.cacheConfiguration(settings);
+    return window.backendAPI.cacheConfiguration(settings, displayLabels);
 }
 
 /**
@@ -39,7 +56,9 @@ function cacheChangedConfigurationSetting(element) {
 
     const { setting: key, group } = element.dataset;
     const update = { [group]: { [key]: getConfigurationSettingValue(element) } };
-    window.backendAPI.cacheConfiguration(update);
+    const displayLabel = getConfigurationSettingDisplayLabel(element);
+    const displayLabels = displayLabel === undefined ? {} : { [group]: { [key]: displayLabel } };
+    window.backendAPI.cacheConfiguration(update, displayLabels);
 }
 
 document.addEventListener("input", event => cacheChangedConfigurationSetting(event.target));

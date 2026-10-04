@@ -227,8 +227,13 @@ const frontendConfiguration = {
   motors: Object.create(null),
   battery: Object.create(null)
 };
+const frontendConfigurationDisplayLabels = {
+  config: Object.create(null),
+  motors: Object.create(null),
+  battery: Object.create(null)
+};
 
-ipcMain.handle('cacheConfiguration', (_event, update) => {
+ipcMain.handle('cacheConfiguration', (_event, update, displayLabels) => {
   if (!update || typeof update !== 'object' || Array.isArray(update)) return false;
 
   const validKeyPattern = /^[A-Za-z0-9_]+$/;
@@ -245,13 +250,31 @@ ipcMain.handle('cacheConfiguration', (_event, update) => {
     }
   }
 
+  if (displayLabels && typeof displayLabels === 'object' && !Array.isArray(displayLabels)) {
+    for (const [group, labels] of Object.entries(displayLabels)) {
+      if (!Object.prototype.hasOwnProperty.call(frontendConfigurationDisplayLabels, group) ||
+          !labels || typeof labels !== 'object' || Array.isArray(labels)) continue;
+
+      for (const [key, label] of Object.entries(labels)) {
+        if (validKeyPattern.test(key) && typeof label === 'string') {
+          frontendConfigurationDisplayLabels[group][key] = label;
+        }
+      }
+    }
+  }
+
   return true;
 });
 
 ipcMain.handle('getCachedConfiguration', () => ({
   config: { ...frontendConfiguration.config },
   motors: { ...frontendConfiguration.motors },
-  battery: { ...frontendConfiguration.battery }
+  battery: { ...frontendConfiguration.battery },
+  displayLabels: {
+    config: { ...frontendConfigurationDisplayLabels.config },
+    motors: { ...frontendConfigurationDisplayLabels.motors },
+    battery: { ...frontendConfigurationDisplayLabels.battery }
+  }
 }));
 
 /**

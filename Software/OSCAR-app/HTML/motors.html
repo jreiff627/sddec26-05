@@ -130,6 +130,7 @@
               <span>Reverse Motor Direction</span>
               <label class="toggle">
                 <input type="checkbox" id="SetMotorsRevered" data-setting="motorDirection" data-group="motors"
+                  data-display-on="Reversed" data-display-off="Default"
                   data-cmd-on="SetMotorsRevered" data-cmd-off="SetMotorsDefault">
                 <span class="slider"></span>
               </label>
@@ -155,7 +156,8 @@
 
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>MOTOR_STOP</span>
-            <label class="toggle"><input type="checkbox" data-setting="motorStop" data-group="motors" data-cmd-on="SetMotorStop"
+            <label class="toggle"><input type="checkbox" data-setting="motorStop" data-group="motors"
+                data-display-on="Enabled" data-display-off="Disabled" data-cmd-on="SetMotorStop"
                 data-cmd-off="ReleaseMotorStop"><span class="slider"></span></label>
             <span class="desc-text">Don't spin motors when armed</span>
           </div>
@@ -163,6 +165,7 @@
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>ESC_SENSOR</span>
             <label class="toggle"><input type="checkbox" data-setting="escSensor" data-group="motors"
+                data-display-on="Enabled" data-display-off="Disabled"
                 data-cmd-on="SetUARTTelemetryLineEnabled" data-cmd-off="SetUARTTelemetryLineDisabled"><span
                 class="slider"></span></label>
             <span class="desc-text">Use ESC telemetry over a separate wire</span>
