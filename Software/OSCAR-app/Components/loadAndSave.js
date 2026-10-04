@@ -8,31 +8,17 @@
  */
 async function collectCurrentConfiguration() {
     const settings = await window.backendAPI.getCachedConfiguration();
-    const requiredSettings = {
-        config: ["PilotName", "DroneName"],
-        motors: ["mixerType", "motorDirection", "escProtocol", "motorStop", "escSensor"],
-        battery: [
-            "VoltMeterSource", "CurrentMeterSource", "MinCellVoltage",
-            "WarningCellVoltage", "BatteryCapacity",
-            "VoltMeterSource_M2", "CurrentMeterSource_M2", "MinCellVoltage_M2",
-            "WarningCellVoltage_M2", "BatteryCapacity_M2"
-        ]
-    };
+    const missingPages = new Set();
 
-    const pageNames = {
-        config: "Home",
-        motors: "Motors",
-        battery: "Power & Battery"
-    };
+    document.querySelectorAll("[data-setting][data-group][data-source-page]").forEach(element => {
+        const { setting: key, group, sourcePage } = element.dataset;
+        if (!settings[group] || settings[group][key] === undefined) {
+            missingPages.add(sourcePage);
+        }
+    });
 
-    // If one of the required pages has not been cached, the user will be prompted to 
-    // select the settings from the required page(s) detected as missing.
-    const pagesToLoad = Object.entries(requiredSettings)
-        .filter(([group, keys]) => !settings[group] || keys.some(key => settings[group][key] === undefined))
-        .map(([group]) => pageNames[group]);
-
-    if (pagesToLoad.length > 0) {
-        throw new Error(`Open these pages to load their settings before saving: ${pagesToLoad.join(", ")}.`);
+    if (missingPages.size > 0) {
+        throw new Error(`Open these pages to load their settings before saving: ${[...missingPages].join(", ")}.`);
     }
 
     return {

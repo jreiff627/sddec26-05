@@ -241,7 +241,7 @@ function updateTelemetry(flat) {
  * (except the mastor motor control)
  */
 function attachUpdateListeners() {
-    document.querySelectorAll("[data-setting]").forEach(el => {
+    document.querySelectorAll("[data-setting]:not([data-cache-only])").forEach(el => {
         const eventType = (el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
         const debouncedSend = debounce(() => sendUpdate(el), 300);
         el.addEventListener(eventType, debouncedSend);
