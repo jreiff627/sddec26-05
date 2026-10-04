@@ -21,12 +21,57 @@ async function collectCurrentConfiguration() {
         throw new Error(`Open these pages to load their settings before saving: ${[...missingPages].join(", ")}.`);
     }
 
+    const { displayLabels, ...configurationSettings } = settings;
     return {
         formatVersion: 1,
         savedAt: new Date().toISOString(),
-        settings
+        settings: configurationSettings
     };
 }
+
+/**
+ * Displays the cached settings represented by the preview cards.
+ */
+async function refreshConfigurationPreview() {
+    const settings = await window.backendAPI.getCachedConfiguration();
+    if (!settings || typeof settings !== "object") {
+        throw new Error("Could not load the cached configuration.");
+    }
+
+    document.querySelectorAll("[data-setting][data-group][data-source-page]").forEach(element => {
+        const { setting: key, group } = element.dataset;
+        const groupSettings = settings[group];
+        const hasValue = groupSettings &&
+            Object.prototype.hasOwnProperty.call(groupSettings, key) &&
+            groupSettings[key] !== undefined &&
+            groupSettings[key] !== null &&
+            groupSettings[key] !== "";
+
+        if (!hasValue) {
+            element.textContent = "Unset";
+            element.classList.add("is-unset");
+            return;
+        }
+
+        const value = String(groupSettings[key]);
+        element.textContent = settings.displayLabels?.[group]?.[key] || value;
+        element.classList.remove("is-unset");
+    });
+}
+
+document.querySelectorAll("[data-setting][data-group][data-source-page]").forEach(element => {
+    if (element.textContent.trim() === "Unset") {
+        element.classList.add("is-unset");
+    }
+});
+
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        await refreshConfigurationPreview();
+    } catch (error) {
+        showError(error.message);
+    }
+});
 
 /**
  * Save Configuration Click listener - invokes the backend saveConfiguration function

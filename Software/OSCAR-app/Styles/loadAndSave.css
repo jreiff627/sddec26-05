@@ -118,6 +118,10 @@
     color: var(--fontWhite);
 }
 
+.configuration-setting-value.is-unset {
+    color: #ff6b6b;
+}
+
 .configuration-setting-unit {
     min-width: 50px;
     margin-left: 8px;
