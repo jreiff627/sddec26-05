@@ -186,7 +186,7 @@ function updateFCInfo(roll, pitch, yaw, heading, temp, pressure) {
 
   const headingFormatter  = (val) => val.toFixed(2);
   const tempFormatter     = (val) => val.toFixed(1) + " °C";
-  const pressureFormatter = (val) => val.toFixed(1) + " hPa";   // adjust units to match your sensor
+  const pressureFormatter = (val) => val.toFixed(1) + " Pa";
 
   updateElement(rollEl, roll, angleFormatter);
   updateElement(pitchEl, pitch, angleFormatter);
