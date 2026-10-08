@@ -236,11 +236,24 @@ const frontendConfigurationDisplayLabels = {
   battery: Object.create(null)
 };
 
-let disclaimerAccepted = false;
+async function getDisclaimerAccepted() {
+  const acceptancePath = path.join(app.getPath('userData'), 'disclaimer-acceptance.json');
+  try {
+    const savedAcceptance = JSON.parse(await fs.readFile(acceptancePath, 'utf8'));
+    return savedAcceptance.accepted === true;
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+}
 
-ipcMain.handle('getDisclaimerAccepted', () => disclaimerAccepted);
-ipcMain.handle('acceptDisclaimer', () => {
-  disclaimerAccepted = true;
+ipcMain.handle('getDisclaimerAccepted', getDisclaimerAccepted);
+ipcMain.handle('acceptDisclaimer', async () => {
+  const acceptancePath = path.join(app.getPath('userData'), 'disclaimer-acceptance.json');
+  await fs.mkdir(path.dirname(acceptancePath), { recursive: true });
+  const temporaryPath = `${acceptancePath}.${process.pid}.tmp`;
+  await fs.writeFile(temporaryPath, JSON.stringify({ accepted: true }), 'utf8');
+  await fs.rename(temporaryPath, acceptancePath);
   return true;
 });
 ipcMain.handle('declineDisclaimer', () => {
