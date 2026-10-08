@@ -203,7 +203,7 @@
     if (acceptButton.disabled || !api) return;
 
     acceptButton.disabled = true;
-    statusMessage.textContent = "Saving your agreement for this app session…";
+    statusMessage.textContent = "Saving your agreement on this device…";
     try {
       await api.acceptDisclaimer();
       root.classList.remove("disclaimer-pending");
