@@ -965,6 +965,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
         if (header_read < 0)  { 
             log_event(LOG_SOURCE_FW, LOG_LEVEL_ERROR, "[Stream] Read error");
             printf("[STREAM] Read error\n"); 
+            sp_flush(port, SP_BUF_INPUT);
             break; 
         }
         if (header_read == 0) continue;
