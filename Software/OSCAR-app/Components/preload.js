@@ -24,6 +24,10 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("backendAPI", {
+  getDisclaimerAccepted: () => ipcRenderer.invoke("getDisclaimerAccepted"),
+  acceptDisclaimer: () => ipcRenderer.invoke("acceptDisclaimer"),
+  declineDisclaimer: () => ipcRenderer.invoke("declineDisclaimer"),
+  getDisclaimerText: () => ipcRenderer.invoke("getDisclaimerText"),
   cacheConfiguration: (settings, displayLabels) => {
     return ipcRenderer.invoke("cacheConfiguration", settings, displayLabels);
   },
