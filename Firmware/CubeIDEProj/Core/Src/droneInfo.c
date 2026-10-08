@@ -27,8 +27,8 @@ char * droneName;
 ///////////////////////////////////////////////////////////////
 void init_drone_info( void )
 {
-	pilotName = PILOT_NAME;
-	droneName = DRONE_NAME;
+	set_pilot_name(PILOT_NAME, strlen(PILOT_NAME));
+	set_drone_name(DRONE_NAME, strlen(DRONE_NAME));
 }
 
 
@@ -74,15 +74,22 @@ char * get_drone_name( void )
 /// Description: Sets the new name of the pilot.
 ///
 /// Inputs:
-/// newPilotName
+/// newPilotName, newPilotNameLen
 ///
 /// Outputs:
 /// None
 ///
 ///////////////////////////////////////////////////////////////
-void set_pilot_name( char * newPilotName )
+void set_pilot_name( const char * newPilotName, size_t newPilotNameLen )
 {
-	pilotName = newPilotName;
+	char * newCopy = malloc(newPilotNameLen + 1);
+
+	memcpy(newCopy, newPilotName, newPilotNameLen);
+	newCopy[newPilotNameLen] = '\0';
+
+	char * old = pilotName;
+	pilotName = newCopy;
+	free(old);
 }
 
 
@@ -92,13 +99,20 @@ void set_pilot_name( char * newPilotName )
 /// Description: Sets the new name of the drone.
 ///
 /// Inputs:
-/// newDroneName
+/// newDroneName, newDroneNameLen
 ///
 /// Outputs:
 /// None
 ///
 ///////////////////////////////////////////////////////////////
-void set_drone_name( char * newDroneName )
+void set_drone_name( const char * newDroneName, size_t newDroneNameLen )
 {
-	droneName = newDroneName;
+	char * newCopy = malloc(newDroneNameLen + 1);
+
+	memcpy(newCopy, newDroneName, newDroneNameLen);
+	newCopy[newDroneNameLen] = '\0';
+
+	char * old = droneName;
+	droneName = newCopy;
+	free(old);
 }
