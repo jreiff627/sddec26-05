@@ -84,8 +84,17 @@ function trimLogList(list) {
   }
 }
 
+/* Listeners that want a copy of every incoming log entry (used by integrationTests.js) */
+const logTaps = new Set();
+
 function appendLogEntry(entry) {
   const list = document.getElementById("logList");
+
+    if (logTaps.size) {
+    const parsed = parseLogEntry(entry);
+    logTaps.forEach((tap) => tap(parsed));
+  }
+  
   if (!list) return;
 
   /* Measure before adding the row: only auto-scroll if the user is already at

@@ -118,6 +118,19 @@
                     <p class="paragraph-home">Runs through the available commands and requests to check that
                         communication between the firmware and OSCAR Ground Station is working end to end.</p>
 
+
+                    <div class="log-filter-panel" id="integrationOptions">
+                        <span class="log-filter-heading">Test Groups</span>
+                        <div class="log-filter-group">
+                            <label><input type="checkbox" checked disabled> Read commands</label>
+                            <label><input type="checkbox" data-test-group="settings" checked> Settings (write back current value)</label>
+                            <label><input type="checkbox" data-test-group="streaming" checked> Streaming</label>
+                        </div>
+                        <div class="log-filter-group">
+                            <label><input type="checkbox" data-test-group="calibration"> Calibration &amp; reset ⚠</label>
+                            <label><input type="checkbox" data-test-group="motors"> Motors ⚠ (props OFF)</label>
+                        </div>
+                    </div> 
                     <div class="status-row">
                         <span>Status:</span>
                         <span id="integrationTestStatus">Not run</span>
@@ -162,6 +175,7 @@
 
 
     <script src="../Components/log.js"></script>
+    <script src="../Components/integrationTests.js"></script>
     <script src="../Components/errorHandler.js"></script>
 
 </body>
