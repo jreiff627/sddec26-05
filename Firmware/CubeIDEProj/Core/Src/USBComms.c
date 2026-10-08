@@ -1,6 +1,6 @@
 ////////////////////////////////////////
 // USB communication implementation
-// Handles message recieving and
+// Handles message receiving and
 // and responses
 //
 //
@@ -48,7 +48,7 @@ StreamState CtrlrCurrentState = e_NotStreaming;
 void tud_cdc_rx_cb(uint8_t itf)
 {
 	//read in the data that was received
-	tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
+	uint32_t num_bytes_received = tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
 
 	//Go to the COM port specific message handler
 	if(itf == COM_PORT_1)
@@ -81,7 +81,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
-	uint32_t Len = ((uint32_t)Buf[2] >> 8) | Buf[3];
+	uint32_t Len = ((uint32_t)Buf[2] << 24) | 
+				   ((uint32_t)Buf[3] << 16) |
+               	   ((uint32_t)Buf[4] << 8)  |  
+				   (uint32_t)Buf[5];
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
@@ -89,16 +92,18 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	//Receiving and Storing Data Helpers
 	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
 
-	char payload[1];//payloadLen]; //FIXME init the payload receive
-//	for(int i = 0; i < payloadLen; i++){
-//
-//		payload[i] = RxBuf[6 + i];
-//	}
+	char payload[payloadLen + 1];
+	for(int i = 0; i < payloadLen; i++){
 
-	//CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+		payload[i] = Buf[6 + i];
+	}
+	//Add a null terminator to received payload
+	payload[payloadLen] = '\0';
 
-//	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-//	 {
+	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+
+	 if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	 {
 
 		switch(cmd)
 		{
@@ -319,7 +324,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char buf[4];
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Firmware", "Version");
-				snprintf(buf, sizeof(buf), "%1.2f", REVISION);
+				snprintf(buf, sizeof(buf), "%.1f", REVISION);
 				cJSON* JSONValue = cJSON_CreateRaw(buf);
 				cJSON_AddItemToObject(ResponseJSON, "VersionNumber", JSONValue);
 				ResponseCmd = e_ResGetFirmwareVersion;
@@ -329,7 +334,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case (e_SetPilotName):
 			{
 				ResponseJSON = cJSON_CreateObject();
-				set_pilot_name(payload);
+				set_pilot_name(payload, payloadLen);
 
 				cJSON_AddStringToObject(ResponseJSON, "PilotName", "Done");
 				ResponseCmd = e_ResSetPilotName;
@@ -339,7 +344,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case (e_SetDroneName):
 			{
 				ResponseJSON = cJSON_CreateObject();
-				set_drone_name(payload);
+				set_drone_name(payload, payloadLen);
 
 				cJSON_AddStringToObject(ResponseJSON, "DroneName", "Done");
 				ResponseCmd = e_ResSetDroneName;
@@ -922,7 +927,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				int stickCenter = get_stick_center();
 
 				cJSON_AddStringToObject(ReceiverJSON, "Receiver Status", uartStr);
-				cJSON_AddStringToObject(ReceiverJSON, "Receiver Protocol", "CRSF");
+				cJSON_AddStringToObject(ReceiverJSON, "Receiver Protocol", "ExpressLRS");
 
 				cJSON_AddStringToObject(ReceiverJSON, "Reciever Protocol", "ExpressLRS");
 				cJSON_AddStringToObject(ReceiverJSON, "Serial Reciever Protocol", "CRSF");
@@ -979,11 +984,13 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
 			}
 		}
-	// }
-//	else
-//	{
-//		ResponseCmd = e_CRCFailure;
-//	}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
+		ResponseJSON = cJSON_CreateObject();
+    	cJSON_AddStringToObject(ResponseJSON, "Error", "CRC Failure");
+	}
 
 	//clear the transmit buffer before filling
 	memset(TxBuf, 0, sizeof(TxBuf));
@@ -1053,10 +1060,10 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
 
-//	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
-//
-//	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
-//	{
+	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
+
+	if(CRC_Check == (((uint16_t)Buf[Len -2] << 8) | Buf[Len - 1]))
+	{
 
 		switch(cmd)
 		{
@@ -1078,11 +1085,11 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 		}
 
-//	}
-//	else
-//	{
-//		ResponseCmd = e_CRCFailure;
-//	}
+	}
+	else
+	{
+		ResponseCmd = e_CRCFailure;
+	}
 
 	//clear the transmit buffer before filling
 	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
