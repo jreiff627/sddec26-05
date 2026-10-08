@@ -59,7 +59,7 @@
 #define STREAM_LOG_INTERVAL_MS 60000
 
 typedef enum { LOG_SOURCE_SW = 0, LOG_SOURCE_FW = 1 } LogSource;
-typedef enum { LOG_LEVEL_INFO = 0, LOG_LEVEL_WARNING = 1, LOG_LEVEL_ERROR = 2 } LogLevel;
+typedef enum { LOG_LEVEL_INFO = 0, LOG_LEVEL_WARNING = 1, LOG_LEVEL_ERROR = 2, LOG_LEVEL_TIMING = 3 } LogLevel;
 
 #pragma endregion
 
@@ -684,7 +684,7 @@ int find_com_port(unsigned short handshake_header,
  * Packet format:
  *   [2B header][4B length = payload_len + 2][payload bytes][2B CRC-16/CCITT]
  */
-/* ======================================================================
+/** ======================================================================
  * Persistent command port
  *
  * Opening + configuring the COM port costs ~195 ms on Windows, and the old
@@ -982,7 +982,7 @@ static char* write_to_port_impl(const char* port_name, unsigned short header,
      *   read_rest       = remaining payload + CRC bytes
      *   total           = whole function, including any retries */
     double t_end = now_ms();
-    log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO,
+    log_event(LOG_SOURCE_SW, LOG_LEVEL_TIMING,
         "Timing: port=%s open+config=%.1f write=%.1f wait_first_byte=%.1f read_rest=%.1f total=%.1f ms",
         reused ? "reused" : "opened",
         t_open - t0, t_w1 - t_w0, t_r2 - t_r1, t_r3 - t_r2, t_end - t0);
@@ -1442,7 +1442,7 @@ static const char* log_level_name(LogLevel level) {
     switch (level) {
         case LOG_LEVEL_WARNING: return "WARNING";
         case LOG_LEVEL_ERROR:   return "ERROR";
-        case LOG_LEVEL_INFO:    return "INFO";
+        case LOG_LEVEL_TIMING:    return "TIMING";
         default:                return "INFO";
     }
 }

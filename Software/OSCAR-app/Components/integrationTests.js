@@ -866,7 +866,7 @@ async function runIntegrationTests() {
 
   const summary = itBuildSummary(results, performance.now() - startedAt, abortNote);
 
-  itCreateRow().final("info", "SUMMARY", "----- Statistics -----");
+  itCreateRow().final("info", "SUMMARY", "----- Statistics -----\n\n");
   summary.lines.forEach((l) => itCreateRow().final(l.level, l.tag, l.text));
 
   itSetStatus(

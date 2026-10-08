@@ -10,7 +10,7 @@ const MAX_LOG_ENTRIES = 5000;
  * to keep auto-scrolling. Scroll up further than this and the view stays put. */
 const AUTOSCROLL_THRESHOLD_PX = 40;
 
-const KNOWN_LEVELS  = ["INFO", "WARNING", "ERROR"];
+const KNOWN_LEVELS  = ["INFO", "WARNING", "ERROR", "TIMING"];
 const KNOWN_SOURCES = ["SW", "FW"];
 
 /* Ground Station Debug Log filter state. Everything is shown by default. */
