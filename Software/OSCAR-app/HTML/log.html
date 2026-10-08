@@ -94,6 +94,7 @@
                         <div class="log-filter-group">
                             <span class="log-filter-title">Level</span>
                             <label><input type="checkbox" data-filter="level" value="INFO" checked> INFO</label>
+                            <label><input type="checkbox" data-filter="level" value="TIMING" checked> TIMING</label>
                             <label><input type="checkbox" data-filter="level" value="WARNING" checked> WARNING</label>
                             <label><input type="checkbox" data-filter="level" value="ERROR" checked> ERROR</label>
                         </div>
@@ -114,11 +115,27 @@
         <!-- Integration Tests (UI only for now) -->
         <div class="pb-container">
             <div class="config-box">
-                <div class="config-header">Integration Tests</div>
+                <div class="config-header">Integration & Regression Testing</div>
                 <div class="config-content">
                     <p class="paragraph-home">Runs through the available commands and requests to check that
-                        communication between the firmware and OSCAR Ground Station is working end to end.</p>
+                        communication between the firmware and OSCAR Ground Station is working end to end. These tests can
+                        be used for Integration and Regression Testing in relation to the Software and Firmware parts of the 
+                        OSCAR Platform. If changes in relation to adding new commands or changing JSON values it is recommended
+                        that these tests be updated as they will no longer be completely accurate and may produce incorrect results.</p>
 
+
+                    <div class="log-filter-panel" id="integrationOptions">
+                        <span class="log-filter-heading">Test Groups</span>
+                        <div class="log-filter-group">
+                            <label><input type="checkbox" checked disabled> Read commands</label>
+                            <label><input type="checkbox" data-test-group="settings" checked> Settings (write back current value)</label>
+                            <label><input type="checkbox" data-test-group="streaming" checked> Streaming</label>
+                        </div>
+                        <div class="log-filter-group">
+                            <label><input type="checkbox" data-test-group="calibration"> Calibration &amp; reset ⚠</label>
+                            <label><input type="checkbox" data-test-group="motors"> Motors ⚠ (props OFF)</label>
+                        </div>
+                    </div> 
                     <div class="status-row">
                         <span>Status:</span>
                         <span id="integrationTestStatus">Not run</span>
@@ -163,6 +180,7 @@
 
 
     <script src="../Components/log.js"></script>
+    <script src="../Components/integrationTests.js"></script>
     <script src="../Components/errorHandler.js"></script>
 
 </body>

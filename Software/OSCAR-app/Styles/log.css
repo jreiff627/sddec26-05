@@ -5,6 +5,7 @@
     --logError: #FF6B6B;
     --logWarning: #F5C542;
     --logInfo: #5DADFF;
+    --logTiming: #FF7AC6;
     --logFW: #3DDC97;
     --logSW: #B78CFF;
 
@@ -89,6 +90,15 @@
 
 .log-error .log-level {
     color: var(--logError);
+}
+
+.log-timing {
+    border-left-color: var(--logTiming);
+    background-color: rgba(255, 107, 107, 0.09);
+}
+
+.log-timing .log-level {
+    color: var(--logTiming);
 }
 
 /* Narrow windows: put the timestamp on its own line above the rest */

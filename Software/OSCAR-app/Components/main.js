@@ -418,7 +418,8 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, //Isolates renderer from main-process APIs
       nodeIntegration: false, //Rendered cannot require() node modules
-      sandbox: false          //Needed to allow preload scritp access
+      sandbox: false,          //Needed to allow preload scritp access
+      backgroundThrottling: false,
     }
   });
 
@@ -496,18 +497,22 @@ function runInLogWorker(method, args) {
  * of whether the user is on the Error Logging page. Polled less aggressively
  * than the stream (logs are low-frequency).
  */
-let logPollFailures = 0;
+// let logPollFailures = 0;
 
 async function pollLogs() {
-  const packet = await runInLogWorker("getNextLogPacket", []);
-  if (packet) {
-    logPollFailures = 0;
-    logHistory.push(packet);
-    if (logHistory.length > MAX_LOG_HISTORY) logHistory.shift();
-    if (mainWindow) mainWindow.webContents.send("logData", packet);
+  try {
+    for (let i = 0; i < 200; i++) {
+      const packet = await runInLogWorker("getNextLogPacket", []);
+      if (!packet) break;
+      logHistory.push(packet);
+      if (logHistory.length > MAX_LOG_HISTORY) logHistory.shift();
+      if (mainWindow) mainWindow.webContents.send("logData", packet);
+    }
+  } catch (err) {
+    console.error("pollLogs error:", err);
+  } finally {
+    setTimeout(pollLogs, 100);
   }
-  const delay = 250;
-  setTimeout(pollLogs, delay);
 }
 
 ipcMain.handle("getLogHistory", () => {

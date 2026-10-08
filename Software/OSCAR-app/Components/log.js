@@ -10,7 +10,7 @@ const MAX_LOG_ENTRIES = 5000;
  * to keep auto-scrolling. Scroll up further than this and the view stays put. */
 const AUTOSCROLL_THRESHOLD_PX = 40;
 
-const KNOWN_LEVELS  = ["INFO", "WARNING", "ERROR"];
+const KNOWN_LEVELS  = ["INFO", "WARNING", "ERROR", "TIMING"];
 const KNOWN_SOURCES = ["SW", "FW"];
 
 /* Ground Station Debug Log filter state. Everything is shown by default. */
@@ -84,8 +84,17 @@ function trimLogList(list) {
   }
 }
 
+/* Listeners that want a copy of every incoming log entry (used by integrationTests.js) */
+const logTaps = new Set();
+
 function appendLogEntry(entry) {
   const list = document.getElementById("logList");
+
+    if (logTaps.size) {
+    const parsed = parseLogEntry(entry);
+    logTaps.forEach((tap) => tap(parsed));
+  }
+  
   if (!list) return;
 
   /* Measure before adding the row: only auto-scroll if the user is already at
