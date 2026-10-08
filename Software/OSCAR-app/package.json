@@ -37,7 +37,8 @@
         },
         "icon": "./images/oscarLogoRounded",
         "extraResources": [
-          "./images"
+          "./images",
+          "../../DISCLAIMER.md"
         ]
       },
       "makers": [

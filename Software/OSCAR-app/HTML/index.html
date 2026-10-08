@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
   <title>Home Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
 </head>
 
 <body>
@@ -37,19 +38,19 @@
     </div>
   </div>
   <div class="pb-container">
-      <div class="config-box">
-        <div class="config-header">About OSCAR</div>
-        <div class="config-content">
-            <p class="paragraph-home">OSCAR is an open-source quadcopter drone project designed for academic research. It
-              provides a highly customizable and modular platform for researchers, students, and hobbyists to develop and
-              learn about various aspects of drone technology; from hardware design, to embedded systems, to software
-              development.</p>
-            <p class="paragraph-home">This is the home page for the OSCAR Ground Station application. Use the
-              navigation bar above to access different sections of the application, configure your settings, and view
-              information.</p>
-          </div>
+    <div class="config-box">
+      <div class="config-header">About OSCAR</div>
+      <div class="config-content">
+        <p class="paragraph-home">OSCAR is an open-source quadcopter drone project designed for academic research. It
+          provides a highly customizable and modular platform for researchers, students, and hobbyists to develop and
+          learn about various aspects of drone technology; from hardware design, to embedded systems, to software
+          development.</p>
+        <p class="paragraph-home">This is the home page for the OSCAR Ground Station application. Use the
+          navigation bar above to access different sections of the application, configure your settings, and view
+          information.</p>
       </div>
     </div>
+  </div>
 
   <div class="pb-container">
 
@@ -75,22 +76,12 @@
       <div class="config-content">
         <div class="form-row">
           <label for="pilotName">Pilot Name</label>
-          <input
-            type="text"
-            id="pilotName"
-            data-setting="PilotName"
-            data-group="config"
-            data-cmd="SetPilotName"
+          <input type="text" id="pilotName" data-setting="PilotName" data-group="config" data-cmd="SetPilotName"
             placeholder="Enter your name">
         </div>
         <div class="form-row">
           <label for="droneNickname">Drone Nickname</label>
-          <input
-            type="text"
-            id="pilotName"
-            data-setting="DroneName"
-            data-group="config"
-            data-cmd="SetDroneName"
+          <input type="text" id="pilotName" data-setting="DroneName" data-group="config" data-cmd="SetDroneName"
             placeholder="Enter your name">
         </div>
       </div>
@@ -107,8 +98,8 @@
           <div class="carousel-slide active">
             <img src="../images/newTeamPhoto.jpg" alt="Full Team" class="carousel-team-image">
             <h3>The OSCAR Team</h3>
-            <p>(Left to Right): Matthew Smith, Grace White, Paul Zell, Chloe Atwood, Grace Finger, Jessica Reiff,
-              Collin Van Weelden.</p>
+            <p>(Left to Right): Collin Van Weelden, Grace White, Paul Zell, Chloe Atwood, Matthew Smith, Jessica Reiff,
+              Gracie Finger.</p>
           </div>
 
           <!-- Slide 2: Matthew Smith -->
