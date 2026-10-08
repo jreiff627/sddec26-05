@@ -47,6 +47,9 @@ const addonPath = isDev
 console.log("Addon path:", addonPath);
 
 const workerPath = path.join(__dirname, 'addonWorker.js');
+const disclaimerPath = app.isPackaged
+  ? path.join(process.resourcesPath, 'DISCLAIMER.md')
+  : path.resolve(__dirname, '../../..', 'DISCLAIMER.md');
 
 //To handle app install and uninstalled
 const { spawn } = require('child_process');
@@ -232,6 +235,18 @@ const frontendConfigurationDisplayLabels = {
   motors: Object.create(null),
   battery: Object.create(null)
 };
+
+let disclaimerAccepted = false;
+
+ipcMain.handle('getDisclaimerAccepted', () => disclaimerAccepted);
+ipcMain.handle('acceptDisclaimer', () => {
+  disclaimerAccepted = true;
+  return true;
+});
+ipcMain.handle('declineDisclaimer', () => {
+  app.quit();
+});
+ipcMain.handle('getDisclaimerText', async () => fs.readFile(disclaimerPath, 'utf8'));
 
 ipcMain.handle('cacheConfiguration', (_event, update, displayLabels) => {
   if (!update || typeof update !== 'object' || Array.isArray(update)) return false;
