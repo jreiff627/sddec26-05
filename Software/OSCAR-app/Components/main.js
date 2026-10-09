@@ -305,6 +305,15 @@ ipcMain.handle('getCachedConfiguration', () => ({
   }
 }));
 
+ipcMain.handle('getConfigurationSourceHtml', async () => {
+  const sourcePages = ['index.html', 'motors.html', 'powerBattery.html'];
+  const entries = await Promise.all(sourcePages.map(async (page) => [
+    page,
+    await fs.readFile(path.join(__dirname, '../HTML', page), 'utf8')
+  ]));
+  return Object.fromEntries(entries);
+});
+
 /**
  * Fetches current page drone values and poopulates UI
  */

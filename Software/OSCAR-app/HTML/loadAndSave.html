@@ -65,17 +65,17 @@
                     <div class="configuration-action-text">
                         <h3>Load Configuration</h3>
                         <p>
-                            Load configuration settings from a previously
-                            saved file.
+                            Choose an OSCAR JSON file, review its supported
+                            settings, and apply them to the connected controller.
                         </p>
                     </div>
 
                     <div>
                         <button id="loadConfiguration">
-                            Load Configuration
+                            Choose Configuration File
                         </button>
 
-                        <input type="file" id="configurationFile" accept=".json,.cfg" hidden>
+                        <input type="file" id="configurationFile" accept=".json,application/json" hidden>
                     </div>
                 </div>
 
@@ -119,6 +119,10 @@
                         Loading a file may change settings on the flight
                         controller. Verify the configuration before operating the
                         drone.
+                    </p>
+                    <p>
+                        Settings without a supported controller write command are
+                        shown during review and left unchanged.
                     </p>
 
                 </div>
@@ -452,6 +456,41 @@
         </div>
 
     </div>
+
+    <dialog id="configurationReviewDialog" class="configuration-review-dialog"
+        aria-labelledby="configurationReviewTitle">
+        <div class="configuration-review-header">
+            <div>
+                <p class="configuration-review-eyebrow">CONFIGURATION REVIEW</p>
+                <h2 id="configurationReviewTitle">Review configuration</h2>
+            </div>
+            <button id="cancelConfiguration" class="configuration-review-close"
+                type="button" aria-label="Cancel configuration upload">&times;</button>
+        </div>
+
+        <div class="configuration-review-body">
+            <aside class="configuration-review-warning">
+                <strong>Before applying</strong>
+                <span>Remove propellers, confirm the values are appropriate for this aircraft, and verify the setup before flight.</span>
+            </aside>
+
+            <p id="configurationReviewSummary" class="configuration-review-summary"></p>
+            <div id="configurationReviewSettings" class="configuration-review-settings"></div>
+
+            <section id="configurationReviewSkippedSection" class="configuration-review-skipped" hidden>
+                <h3>Not applied</h3>
+                <p>These settings are included in the file but are not currently writable by the controller.</p>
+                <ul id="configurationReviewSkipped"></ul>
+            </section>
+        </div>
+
+        <div class="configuration-review-footer">
+            <button id="cancelConfigurationFooter" class="configuration-review-cancel"
+                type="button">Cancel</button>
+            <button id="applyConfiguration" class="configuration-review-apply"
+                type="button">Apply settings</button>
+        </div>
+    </dialog>
 
 
     <script src="../Components/errorHandler.js"></script>

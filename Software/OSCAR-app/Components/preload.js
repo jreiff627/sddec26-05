@@ -34,6 +34,9 @@ contextBridge.exposeInMainWorld("backendAPI", {
   getCachedConfiguration: () => {
     return ipcRenderer.invoke("getCachedConfiguration");
   },
+  getConfigurationSourceHtml: () => {
+    return ipcRenderer.invoke("getConfigurationSourceHtml");
+  },
   populateAll: (command) => {
     return ipcRenderer.invoke("populateAll", command);
   },
