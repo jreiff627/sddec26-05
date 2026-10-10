@@ -45,12 +45,19 @@
 volatile uint32_t g_dbg_isr_in, g_dbg_gate_hold, g_dbg_confirm_bad, g_dbg_guard_out, g_dbg_bail;
 volatile uint32_t g_dbg_fail_cnt, g_dbg_fail_confirms, g_dbg_fail_step;
 volatile uint32_t g_dbg_fail_early, g_dbg_fail_mid, g_dbg_fail_late, g_dbg_fail_oddstep;
-volatile uint32_t g_dbg_pre_crossed;
+/* PATCH: g_dbg_pre_crossed moved to Motors.c (declared in Motors.h) */
+static uint32_t g_confirm_took_us;   /* PATCH 3: confirm time of the crossing being processed */
+volatile uint32_t g_dbg_isr_unarmed; /* PATCH 4: comparator IRQs taken while not armed (should stay 0) */
+volatile uint32_t g_dbg_isr_us_comp;  /* PATCH 5: total us in the comparator ISR (excl. nested TIM14) */
+volatile uint32_t g_dbg_isr_us_tim14; /* PATCH 5: total us in the TIM14 ISR */
 volatile uint32_t g_dbg_period_min = 0xFFFFFFFFu;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN PFP */
+/* PATCH 5: ISR bodies moved into these (unchanged), so the handlers can time them */
+static void BEMF_CompIrq(void);
+static void BEMF_Tim14Irq(void);
 
 /* USER CODE END PFP */
 
@@ -170,11 +177,123 @@ void DMA1_Channel1_IRQHandler(void)
 void ADC1_COMP_IRQHandler(void)
 {
   /* USER CODE BEGIN ADC1_COMP_IRQn 0 */
+	{
+		/* PATCH 5: CPU-time meter. Time spent in the comparator ISR, minus any
+		 * TIM14 that pre-empted it (TIM14 counts its own time). */
+		const uint16_t t_in   = (uint16_t)TIM16->CNT;
+		const uint32_t t14_in = g_dbg_isr_us_tim14;
+		BEMF_CompIrq();
+		const uint32_t spent  = (uint16_t)((uint16_t)TIM16->CNT - t_in);
+		const uint32_t nested = g_dbg_isr_us_tim14 - t14_in;
+		g_dbg_isr_us_comp += (spent > nested) ? (spent - nested) : 0u;
+	}
+	return;
+  /* USER CODE END ADC1_COMP_IRQn 0 */
+  HAL_COMP_IRQHandler(&hcomp2);
+  /* USER CODE BEGIN ADC1_COMP_IRQn 1 */
+
+  /* USER CODE END ADC1_COMP_IRQn 1 */
+}
+
+/**
+  * @brief This function handles TIM2 global interrupt.
+  */
+void TIM2_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM2_IRQn 0 */
+
+  /* USER CODE END TIM2_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim2);
+  /* USER CODE BEGIN TIM2_IRQn 1 */
+
+  /* USER CODE END TIM2_IRQn 1 */
+}
+
+/**
+  * @brief This function handles TIM3 global interrupt.
+  */
+void TIM3_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM3_IRQn 0 */
+
+  /* USER CODE END TIM3_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim3);
+  /* USER CODE BEGIN TIM3_IRQn 1 */
+
+  /* USER CODE END TIM3_IRQn 1 */
+}
+
+/**
+  * @brief This function handles TIM14 global interrupt.
+  */
+void TIM14_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM14_IRQn 0 */
+	{
+		/* PATCH 5: CPU-time meter (TIM14 is priority 0, nothing pre-empts it
+		 * except TIM2 at the same level, which cannot) */
+		const uint16_t t_in = (uint16_t)TIM16->CNT;
+		BEMF_Tim14Irq();
+		g_dbg_isr_us_tim14 += (uint16_t)((uint16_t)TIM16->CNT - t_in);
+	}
+	return;
+  /* USER CODE END TIM14_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim14);
+  /* USER CODE BEGIN TIM14_IRQn 1 */
+
+  /* USER CODE END TIM14_IRQn 1 */
+}
+
+/**
+  * @brief This function handles TIM16 global interrupt.
+  */
+void TIM16_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM16_IRQn 0 */
+	{
+		/* PATCH 5: clear-and-count must be atomic. TIM14 (priority 0) can
+		 * pre-empt this handler. If it landed between the flag clear and the
+		 * increment, micros() saw UIF already cleared but the overflow count
+		 * not yet bumped, and returned a time 65.536 ms in the PAST. Your
+		 * g_dbg_arm_max_us = 0xFFFF0015 (= -65536 + 21 us) is that event.
+		 * A stamp like that in g_last_zc_us trips the stall detector
+		 * (straight back to ALIGN); in g_last_comm_us it forces a miss. */
+		uint32_t prim = __get_PRIMASK();
+		__disable_irq();
+		TIM16->SR = ~TIM_SR_UIF;          /* rc_w0: clears UIF only (no read-modify-write) */
+		g_tim16_overflow++;
+		__set_PRIMASK(prim);
+	}
+	return;
+  /* USER CODE END TIM16_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim16);
+  /* USER CODE BEGIN TIM16_IRQn 1 */
+
+  /* USER CODE END TIM16_IRQn 1 */
+}
+
+/* USER CODE BEGIN 1 */
+
+/* PATCH 5: the comparator ISR body, moved verbatim from ADC1_COMP_IRQHandler */
+static void BEMF_CompIrq(void)
+{
+
 
 	 uint32_t rpr = EXTI->RPR1 & (1UL << 18);
 	    uint32_t fpr = EXTI->FPR1 & (1UL << 18);
 
 	    if (!rpr && !fpr) return;
+
+	    /* PATCH 4: only do work while armed for a crossing. Outside of that
+	     * the commit check further down rejects the edge anyway, so this
+	     * changes no outcome; it just skips the confirm loop. */
+	    if (g_tim14_purpose != e_TIM14_ZC_TIMEOUT)
+	    {
+	        EXTI->RPR1 = (1UL << 18);
+	        EXTI->FPR1 = (1UL << 18);
+	        g_dbg_isr_unarmed++;
+	        return;
+	    }
 
 	    g_dbg_isr_in++;
 
@@ -230,21 +349,65 @@ void ADC1_COMP_IRQHandler(void)
 	     */
 //	    for (uint8_t i = 0u; i < g_filter_level; i++)
 	    {
-	    /* Confirming samples, taken ONLY inside the PWM on time. Bounded
-	     * spin: if we cannot collect them within about 1.5 PWM periods,
-	     * reject and stay armed. */
-	        uint8_t  confirms = 0u;
-	        uint16_t guard    = 0u;
-	        uint8_t  bad      = 0u;
-	        while (confirms < g_filter_level)
+	    /* PATCH: confirming samples, taken away from PWM edges, counted up
+	     * and down instead of bailing on the first disagreement.
+	     *
+	     * The old loop threw a real crossing away on one noisy sample. If
+	     * the comparator then sat steadily at the crossed level, nothing
+	     * re-triggered until the next PWM switching glitch, 16-50 us later
+	     * at 20 kHz, which at a ~71 us step is most of the margin.
+	     *
+	     * Now a bad sample only cancels one good one. We still bail fast on
+	     * a switching glitch: if the first two quiet samples disagree with
+	     * no good evidence yet, the phase was never crossed. Bounded in
+	     * TIM16 time so a comparator chattering right at threshold cannot
+	     * hold us here.
+	     *
+	     * PATCH 2: the bound scales with the number of samples wanted.
+	     * Round 1's flat 20 us could not fit 12 samples, so every crossing
+	     * after handoff ran out the clock (g_dbg_guard_out) and was thrown
+	     * away: 8 misses, coast, retry, 5 attempts, stop. */
+	        uint8_t        confirms = 0u;
+	        uint8_t        strikes  = 0u;
+	        (void)strikes;                                              /* unused unless BEMF_CONFIRM_UPDOWN */
+	        uint8_t        bad      = 0u;
+	        const uint8_t  level    = g_filter_level;                   /* read once */
+	        const uint16_t budget   = (uint16_t)(ZC_CONFIRM_BASE_US
+	                                  + ((uint16_t)level * ZC_CONFIRM_US_PER_SAMPLE));
+	        const uint16_t t0       = (uint16_t)TIM16->CNT;            /* 1 MHz, 16-bit wrap-safe */
+	        uint16_t       guard    = 0u;
+	        while (confirms < level)
 	        {
-	            if (++guard > ZC_SAMPLE_GUARD) { bad = 1u; g_dbg_guard_out++; break; }
+	            /* PATCH 4: the time budget alone was not a guaranteed exit. If
+	             * TIM16 is stopped it never expires, and if TIM1 is stopped no
+	             * quiet window ever opens, so the loop spun forever. Your
+	             * original iteration guard is back as a hard backstop. */
+	            if (((uint16_t)((uint16_t)TIM16->CNT - t0) > budget)
+	             || (++guard > ZC_SAMPLE_GUARD))
+	            {
+	                bad = 1u;
+	                g_dbg_guard_out++;
+	                break;
+	            }
 	            if (!Motors_quiet_window())      { continue; }
 	            uint8_t lvl = Motors_comp_level();
 	            if (!Motors_quiet_window())      { continue; }   /* window closed during the read: discard */
-	            if (lvl != expected)
+
+	            if (lvl == expected)
 	            {
-	                bad = 1u;
+	                confirms++;
+	            }
+#if BEMF_CONFIRM_UPDOWN
+	            else if (confirms > 0u)
+	            {
+	                confirms--;              /* one noisy sample does not erase the crossing */
+	            }
+	            else if (++strikes >= 2u)
+#else
+	            else                         /* original: any disagreement rejects */
+#endif
+	            {
+	                bad = 1u;                /* never crossed: switching glitch */
 	                g_dbg_confirm_bad++;
 	                g_dbg_fail_confirms = confirms;
 	                g_dbg_fail_step     = g_step;
@@ -257,7 +420,6 @@ void ADC1_COMP_IRQHandler(void)
 	                if (g_step & 1u) { g_dbg_fail_oddstep++; }
 	                break;
 	            }
-	            confirms++;
 	        }
 //	        while (confirms < g_filter_level)
 //	        {
@@ -288,6 +450,8 @@ void ADC1_COMP_IRQHandler(void)
 	            g_zc_rejected++;
 	            return;
 	        }
+
+	        g_confirm_took_us = (uint16_t)((uint16_t)TIM16->CNT - t0);   /* PATCH 3: logged only if committed */
 //	        if (Motors_comp_level() != expected)
 //	        {
 //	            EXTI->RPR1 = (1UL << 18);
@@ -323,10 +487,18 @@ void ADC1_COMP_IRQHandler(void)
 	    EXTI->FPR1 = (1UL << 18);
 	    Motors_comparator2_disarm();
 
+	    /* PATCH 3: confirm time, recorded only for crossings that were actually
+	     * committed. Round 2 logged it before the step-changed check, so a
+	     * confirm that was pre-empted by a TIM14 timeout and then bailed could
+	     * show up here (that is where your 64 us came from). */
+	    if (g_confirm_took_us > g_dbg_confirm_us_max) { g_dbg_confirm_us_max = g_confirm_took_us; }
+
 	    /* CHANGE: diagnostic. A crossing accepted within one PWM period of
 	     * arming probably happened during blanking (we are late) or is the
 	     * demag clamp. If this climbs, commutation is lagging the rotor. */
-	    if ((uint32_t)comm_delta < (blank + 55u)) { g_dbg_zc_at_arm++; }
+	    /* PATCH: arming can now be later than blank (demag re-checks), so measure
+	     * from the actual arm time, and use the real PWM period, not 50 us. */
+	    if ((uint32_t)comm_delta < (g_arm_offset_us + PWM_PERIOD_US + 5u)) { g_dbg_zc_at_arm++; }
 
 		zc_count++;
 		g_dbg_zc_total++;
@@ -413,7 +585,7 @@ void ADC1_COMP_IRQHandler(void)
 //	    }
 
 	    /* CHANGE: commutate (30 - advance) deg after the crossing, was exactly 30 */
-	    g_comm_delay_us = (g_period_filt * (30u - ZC_ADVANCE_DEG)) / 60u;
+	    g_comm_delay_us = ZC_COMM_DELAY(g_period_filt);   /* PATCH 5: was "* (30 - adv) / 60u" */
 	    if (g_period_filt < g_dbg_period_min) { g_dbg_period_min = g_period_filt; }
 
 	    if (g_comm_delay_us < ZC_MIN_DELAY_US)   { g_comm_delay_us = ZC_MIN_DELAY_US; }
@@ -468,47 +640,12 @@ void ADC1_COMP_IRQHandler(void)
 //
 //		Motors_tim14_start(g_comm_delay_us);
 //		return;
-  /* USER CODE END ADC1_COMP_IRQn 0 */
-  HAL_COMP_IRQHandler(&hcomp2);
-  /* USER CODE BEGIN ADC1_COMP_IRQn 1 */
-
-  /* USER CODE END ADC1_COMP_IRQn 1 */
 }
 
-/**
-  * @brief This function handles TIM2 global interrupt.
-  */
-void TIM2_IRQHandler(void)
+/* PATCH 5: the TIM14 ISR body, moved verbatim from TIM14_IRQHandler */
+static void BEMF_Tim14Irq(void)
 {
-  /* USER CODE BEGIN TIM2_IRQn 0 */
 
-  /* USER CODE END TIM2_IRQn 0 */
-  HAL_TIM_IRQHandler(&htim2);
-  /* USER CODE BEGIN TIM2_IRQn 1 */
-
-  /* USER CODE END TIM2_IRQn 1 */
-}
-
-/**
-  * @brief This function handles TIM3 global interrupt.
-  */
-void TIM3_IRQHandler(void)
-{
-  /* USER CODE BEGIN TIM3_IRQn 0 */
-
-  /* USER CODE END TIM3_IRQn 0 */
-  HAL_TIM_IRQHandler(&htim3);
-  /* USER CODE BEGIN TIM3_IRQn 1 */
-
-  /* USER CODE END TIM3_IRQn 1 */
-}
-
-/**
-  * @brief This function handles TIM14 global interrupt.
-  */
-void TIM14_IRQHandler(void)
-{
-  /* USER CODE BEGIN TIM14_IRQn 0 */
 
   //clear update flag
   TIM14->CR1 &= ~TIM_CR1_CEN;
@@ -521,29 +658,68 @@ void TIM14_IRQHandler(void)
     }
     else if (g_tim14_purpose == e_TIM14_BLANK_DONE)
     {
+        const uint32_t since = micros() - g_last_comm_us;
+        const uint8_t  exp   = Motors_comp_expected(g_step);
+
+#if BEMF_DEMAG_WAIT
+        /* PATCH 3: short demag wait. Re-check with a quiet-window read while
+         * the floating phase still reads "crossed", for at most
+         * min(DEMAG_MAX_US, step/4) after commutation. Round 1 waited up to
+         * half a step, which made every rotor-ahead step commutate ~22 deg
+         * late; this caps the extra lateness at a few degrees. */
+        const uint8_t lvl = Motors_comp_read_quiet();
+        uint32_t cap = g_period_filt >> 2;
+        if (cap > DEMAG_MAX_US) { cap = DEMAG_MAX_US; }
+
+        if ((lvl == exp) && (since < cap))
+        {
+            g_demag_waiting = 1u;
+            g_dbg_demag_ext++;
+            Motors_tim14_start(DEMAG_RECHECK_US);       /* purpose stays BLANK_DONE */
+            return;
+        }
+        if (g_demag_waiting && (lvl != exp))
+        {
+            /* it cleared: that really was demag, and this is how long it lasted */
+            if (since > g_dbg_demag_max_us) { g_dbg_demag_max_us = since; }
+        }
+        g_demag_waiting = 0u;
+        const uint8_t crossed = (lvl == exp) ? 1u : 0u;
+#else
+        /* original: two raw reads right at the end of blanking */
+        const uint8_t crossed = ((Motors_comp_level() == exp) && (Motors_comp_level() == exp)) ? 1u : 0u;
+#endif
+
+        g_arm_offset_us = since;
+        if (since > g_dbg_arm_max_us) { g_dbg_arm_max_us = since; }
+
         Motors_comparator2_arm();
         g_tim14_purpose = e_TIM14_ZC_TIMEOUT;
-        Motors_tim14_start(Motors_zc_timeout_us());
+        Motors_tim14_start(Motors_zc_timeout_us(since));
 
-		uint8_t exp = Motors_comp_expected(g_step);
-//		if ((Motors_comp_level() == exp) && (Motors_comp_level() == exp))
-//		{
-//			g_period_valid = 0u;
-//			EXTI->SWIER1 = (1UL << 18);   /* sets RPR1 bit 18, comparator ISR runs next */
-//			g_dbg_pre_crossed++;
-//		}
-
-		if ((Motors_comp_level() == exp) && (Motors_comp_level() == exp))
-		{
-		    /* rotor is ahead: pull the estimate in by 1/16 so the drive speeds up */
-		    g_period_filt -= (g_period_filt >> 4);
-		    if (g_period_filt < ZC_MIN_PERIOD_US) { g_period_filt = ZC_MIN_PERIOD_US; }
-		    g_period_prev  = g_period_filt;
-		    g_period_valid = 0u;              /* keep: the arm-time stamp itself is not a measurement */
-		    EXTI->SWIER1   = (1UL << 18);
-		    g_dbg_pre_crossed++;
-		}
-
+        if (crossed)
+        {
+#if BEMF_PRECROSS_NO_CUT
+            /* PATCH 6: take the crossing now, but do not touch the estimate.
+             * Your 1400 give-up recorded g_dbg_gu_period = 48: that is the
+             * 30-32 us floor plus eight +1/16 misses, so just before the
+             * failure the estimate was under half the real step. The original
+             * cut below ratchets: each one also overwrites g_period_prev and
+             * voids the next measurement, so a run of late commutations walks
+             * the estimate to the floor with nothing pulling it back. Then the
+             * 1.25-step timeout fires before the real crossing, 8 times. */
+#else
+            /* your original pre-crossed path: rotor is ahead, pull the
+             * estimate in by 1/16 so the drive speeds up, and take the
+             * crossing now */
+            g_period_filt -= (g_period_filt >> 4);
+            if (g_period_filt < ZC_MIN_PERIOD_US) { g_period_filt = ZC_MIN_PERIOD_US; }
+            g_period_prev  = g_period_filt;
+#endif
+            g_period_valid = 0u;              /* the accept time is not a measurement */
+            EXTI->SWIER1   = (1UL << 18);     /* comparator ISR runs next and confirms */
+            g_dbg_pre_crossed++;
+        }
     }
     else /* e_TIM14_ZC_TIMEOUT: no crossing arrived, keep turning on the estimate */
     {
@@ -590,29 +766,6 @@ void TIM14_IRQHandler(void)
 //        g_tim14_purpose = e_TIM14_COMMUTATE;
 //    }
     return;
-  /* USER CODE END TIM14_IRQn 0 */
-  HAL_TIM_IRQHandler(&htim14);
-  /* USER CODE BEGIN TIM14_IRQn 1 */
-
-  /* USER CODE END TIM14_IRQn 1 */
 }
-
-/**
-  * @brief This function handles TIM16 global interrupt.
-  */
-void TIM16_IRQHandler(void)
-{
-  /* USER CODE BEGIN TIM16_IRQn 0 */
-	TIM16->SR &= ~TIM_SR_UIF;
-	g_tim16_overflow++;
-	return;
-  /* USER CODE END TIM16_IRQn 0 */
-  HAL_TIM_IRQHandler(&htim16);
-  /* USER CODE BEGIN TIM16_IRQn 1 */
-
-  /* USER CODE END TIM16_IRQn 1 */
-}
-
-/* USER CODE BEGIN 1 */
 
 /* USER CODE END 1 */

@@ -21,7 +21,7 @@
 #include "tim.h"
 
 /* USER CODE BEGIN 0 */
-
+#include "Motors.h"   /* PATCH: PWM_ARR, so PWM_FREQ_HZ in Motors.h is the single source of truth */
 /* USER CODE END 0 */
 
 TIM_HandleTypeDef htim1;
@@ -108,6 +108,13 @@ void MX_TIM1_Init(void)
   TIM1->CCMR1 &= ~(TIM_CCMR1_OC1PE | TIM_CCMR1_OC2PE);
   TIM1->CCMR2 &= ~TIM_CCMR2_OC3PE;
   TIM1->BDTR = (TIM1->BDTR & ~TIM_BDTR_DTG) | 32u;   /* 32 x 15.6 ns = 500 ns at 64 MHz */
+
+  /* PATCH: PWM period from PWM_FREQ_HZ (Motors.h). At 20 kHz this equals the
+   * CubeMX Period (3199), so it changes nothing until you change the define.
+   * ARR is preloaded (ARPE=1), so force an update event to load it now. */
+  htim1.Init.Period = PWM_ARR;
+  TIM1->ARR = PWM_ARR;
+  TIM1->EGR = TIM_EGR_UG;
   /* USER CODE END TIM1_Init 2 */
   HAL_TIM_MspPostInit(&htim1);
 
@@ -415,6 +422,21 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* USER CODE BEGIN TIM1_MspPostInit 1 */
+
+    /* PATCH: pull the six gate-driver inputs low. With OSSR = 0, a TIM1
+     * output whose enable bit is clear is Hi-Z (RM0444 output-control
+     * table), which is INHx of the LOW phase and both inputs of the FLOAT
+     * phase. Without this only the driver's own input pulldown holds them,
+     * right next to the switching nodes. Same pins/AF as above, plus pull. */
+    GPIO_InitStruct.Pin = GPIO_PIN_7|GPIO_PIN_8|GPIO_PIN_9|GPIO_PIN_10;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF2_TIM1;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+    GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* USER CODE END TIM1_MspPostInit 1 */
   }

@@ -43,13 +43,29 @@
 /* USER CODE BEGIN PD */
 #define DSHOT_RX_LEN 32 //captures both edges 2 x 16 bits = 32
 
-//Duty cycle of bit 1 = 74.85%; seconds per bit is 1.67us
-#define DSHOT_600_BIT_TIME 1.67 * .7485 //in microseconds; from DSHOT github page
 #define THROTTLE_POS_LEN 11 //bits 0-11 are throttle
 #define TELEMETRY_POS_LEN 11 //bit 12 is TELEMETRY
 #define CRC_START_POS 12 //13th bit is the start of CRC
 #define CRC_POS_LEN 16 //bits 13-16 are the checksum
-#define DSHOT_THRESHOLD_TICKS 20
+
+/* PATCH: DSHOT bit decoding.
+ *
+ * The old threshold was 20 TIM3 ticks = 0.31 us at 64 MHz. Every real DSHOT
+ * high time is longer (DSHOT300: 1.25 / 2.5 us = 80 / 160 ticks, DSHOT600:
+ * 40 / 80), so every bit decoded as 1. 0xFFFF is throttle 2047, telemetry 1,
+ * CRC 0xF, and 0xF is the CORRECT CRC for that frame, so it passed: plugging
+ * in a flight controller would have commanded MAX_DUTY.
+ *
+ * Now the threshold comes from the bit rate, and any high time outside a
+ * plausible window rejects the whole frame (wrong rate, misaligned buffer,
+ * noise). DSHOT_KBAUD must match the FC. If it is wrong in the 300 direction
+ * (set 300, FC sends 600) every pulse is too short and frames are dropped,
+ * which fails safe. */
+#define DSHOT_KBAUD            300UL
+#define DSHOT_BIT_TICKS        (SYSCLK_HZ / (DSHOT_KBAUD * 1000UL))     /* 213 @300, 106 @600 */
+#define DSHOT_THRESHOLD_TICKS  ((DSHOT_BIT_TICKS * 9UL) / 16UL)         /* between 0.375 and 0.75 bit */
+#define DSHOT_MIN_HIGH_TICKS   (DSHOT_BIT_TICKS / 4UL)
+#define DSHOT_MAX_HIGH_TICKS   ((DSHOT_BIT_TICKS * 7UL) / 8UL)
 
 
 /* USER CODE END PD */
@@ -69,10 +85,25 @@ uint16_t comp_en = 0u;
 
 unsigned short flags = 0;
 
-static uint16_t ol_fail_steps = 0u;   /* commutations at min period, no handoff */
-static uint32_t ol_start_ms   = 0u;   /* when this open-loop attempt began */
-static uint32_t ol_retry_ms   = 0u;   /* when the last attempt gave up */
+/* PATCH: these three were shadowed by same-named statics inside
+ * Main_ESCUpdate(), so a debugger watch on them showed these unused copies
+ * (always 0). The locals are gone; Main_ESCUpdate() uses these now. */
+volatile uint16_t ol_fail_steps = 0u;   /* commutations at min period, no handoff */
+volatile uint32_t ol_start_ms   = 0u;   /* when this open-loop attempt began */
+volatile uint32_t ol_retry_ms   = 0u;   /* when the last attempt gave up */
 //static uint8_t  ol_attempts   = 0u;   /* consecutive failed attempts */
+
+/* PATCH: global so it is visible in the debugger after the fact */
+volatile uint32_t g_reset_cause = 0u;
+
+/* PATCH 3: main-loop pass counter. Compare its rate at 1000 vs 1100: if it
+ * collapses, the interrupts are eating the CPU. */
+volatile uint32_t g_dbg_main_loops = 0u;
+
+/* PATCH 5: interrupt CPU load, computed in the main loop every ~100 ms */
+volatile uint32_t g_dbg_isr_load_pct = 0u;
+volatile uint32_t g_dbg_isr_load_max = 0u;
+volatile uint32_t g_dbg_gu_load      = 0u;   /* load at the last closed-loop give-up */
 
 volatile uint32_t ol_step_period = OPEN_LOOP_START_US;
 volatile uint8_t  settle_count   = 0u;
@@ -107,7 +138,10 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	uint32_t g_reset_cause = RCC->CSR;
+	g_reset_cause = RCC->CSR;
+	/* PATCH: clear the flags. Without RMVF, PWRRSTF from the first power-up
+	 * stays set forever and every later reset looks like a power reset. */
+	RCC->CSR |= RCC_CSR_RMVF;
 
 
   /* USER CODE END 1 */
@@ -196,7 +230,7 @@ int main(void)
   //NVIC_SetPriority(TIM16_IRQn, 1);   // below TIM14, above main loop
 
   //test throttle
-  g_throttle = 300u;
+  g_throttle = 900u;
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
   HAL_Delay(100);
@@ -685,14 +719,34 @@ void Main_ESCUpdate(void)
 	static uint8_t  ol_zc_seen    = 0u;   /* a crossing was confirmed this step */
 	//static uint8_t  ol_good_zc    = 0u;   /* consecutive steps with a confirmed crossing */
 
-	/* give-up state */
-	static uint16_t ol_fail_steps = 0u;   /* commutations at min period, no handoff */
-	static uint32_t ol_start_ms   = 0u;   /* when this open-loop attempt began */
-	static uint32_t ol_retry_ms   = 0u;   /* when the last attempt gave up */
-	//static uint8_t  ol_attempts   = 0u;   /* consecutive failed attempts */
+	/* give-up state: PATCH, now the file-scope ol_fail_steps / ol_start_ms /
+	 * ol_retry_ms (these locals used to shadow them) */
 
 	uint32_t now_us = micros();
 	uint32_t now_ms = millis();
+
+	g_dbg_main_loops++;   /* PATCH 3 */
+
+	/* PATCH 5: % of CPU spent in the comparator + TIM14 ISRs. Window is
+	 * measured with micros(), so it stays right even if this loop is
+	 * starved and runs late. Near 100% means the interrupts no longer fit
+	 * in a commutation step. */
+	{
+		static uint32_t load_t0 = 0u, load_busy0 = 0u;
+		const uint32_t dt = now_us - load_t0;
+		if (dt >= 100000u)
+		{
+			const uint32_t busy_now = g_dbg_isr_us_comp + g_dbg_isr_us_tim14;
+			const uint32_t busy     = busy_now - load_busy0;
+			g_dbg_isr_load_pct = busy / (dt / 100u);
+			if ((g_esc_state == e_MotorCLOSEDLOOP) && (g_dbg_isr_load_pct > g_dbg_isr_load_max))
+			{
+				g_dbg_isr_load_max = g_dbg_isr_load_pct;
+			}
+			load_t0    = now_us;
+			load_busy0 = busy_now;
+		}
+	}
 
 	//g_pwm_duty = Motors_throttle_to_duty(g_throttle);
 
@@ -907,6 +961,7 @@ void Main_ESCUpdate(void)
 				g_dbg_gu_period = g_period_filt;
 				g_dbg_gu_duty   = g_pwm_duty;
 				g_dbg_gu_step   = g_step;
+				g_dbg_gu_load   = g_dbg_isr_load_pct;   /* PATCH 5 */
 			    g_dbg_giveups++;
 			    if (ol_attempts < 255u) { ol_attempts++; }
 			    ol_retry_ms    = now_ms;
@@ -987,7 +1042,6 @@ void Main_ProcessDshotFrame()
 	//variables used in calculations on received info
 	uint32_t ValueToCalcCRC = 0u;
 	uint16_t CalculatedChecksum = 0u;
-	float TimeDifference = 0.0f;
 
 	 if(DSohotFrameReady)
 		  {
@@ -999,23 +1053,20 @@ void Main_ProcessDshotFrame()
 			  //run through the RX buffer from DMA
 			  for(i = 1; i < DSHOT_RX_LEN; i+= 2)
 			  {
+				  /* PATCH: integer, and uint16_t so a TIM3 wrap between the two
+				   * edges still gives the right width (the old int/float math
+				   * went negative and decoded as 0). No soft-float in an ISR. */
+				  uint16_t high = (uint16_t)(DShotRxBuf[i] - DShotRxBuf[i-1]);
 
-				  //grab the time difference between rising and falling edges
-				  TimeDifference = DShotRxBuf[i] - DShotRxBuf[i-1];
+				  /* PATCH: not a DSHOT pulse at this rate (or the buffer is
+				   * misaligned): drop the whole frame, keep the last throttle */
+				  if ((high < DSHOT_MIN_HIGH_TICKS) || (high > DSHOT_MAX_HIGH_TICKS))
+				  {
+					  return;
+				  }
 
-				  //check how long the rising edge was
-				  if(TimeDifference < DSHOT_THRESHOLD_TICKS)
-				  {
-					  //set bit to 0
-					  DecodedDShotBuf[j] = 0u;
-					  j++;
-				  }
-				  else
-				  {
-					  //set bit to 1
-					  DecodedDShotBuf[j] = 1u;
-					  j++;
-				  }
+				  DecodedDShotBuf[j] = (high >= DSHOT_THRESHOLD_TICKS) ? 1u : 0u;
+				  j++;
 			  }
 
 			  //iterate through the throttle bits

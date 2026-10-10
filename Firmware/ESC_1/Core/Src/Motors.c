@@ -52,6 +52,25 @@ volatile uint32_t g_dbg_zc_offset = 0u;
 volatile uint32_t g_dbg_off_min = 0xFFFFFFFFu;
 volatile uint32_t g_dbg_off_max = 0u;
 volatile uint32_t g_dbg_zc_at_arm = 0u;   /* CHANGE */
+volatile uint32_t g_dbg_pre_crossed = 0u; /* PATCH: moved here from stm32g0xx_it.c */
+volatile uint32_t g_dbg_demag_ext   = 0u; /* PATCH */
+volatile uint32_t g_dbg_arm_max_us  = 0u; /* PATCH */
+volatile uint32_t g_arm_offset_us   = 0u; /* PATCH */
+volatile uint32_t g_dbg_confirm_us_max = 0u; /* PATCH 2 */
+volatile uint32_t g_dbg_demag_max_us   = 0u; /* PATCH 3 */
+volatile uint8_t  g_demag_waiting      = 0u; /* PATCH 3 */
+
+/* PATCH 3: comparator configuration follows the bisection switches in Motors.h */
+#if BEMF_COMP_HIGHSPEED
+  #define COMP2_PWRMODE_BITS  0u                    /* 00 = high speed */
+#else
+  #define COMP2_PWRMODE_BITS  COMP_CSR_PWRMODE_0    /* 01 = medium speed (original) */
+#endif
+#if BEMF_COMP_HYST_MEDIUM
+  #define COMP2_HYST_BITS     COMP_CSR_HYST_1       /* medium */
+#else
+  #define COMP2_HYST_BITS     COMP_CSR_HYST_0       /* low (original) */
+#endif
 
 //This commutation table defines the 6 steps that are gone through for motor control
 //One phase is high, another low, and the third is floating
@@ -276,7 +295,7 @@ void Motors_commutation_step(uint8_t step, uint16_t duty)
 void Motors_commutate(void)
 {
 	//increment the step counter and keep it in bounds
-	g_step = (g_step + 1u) % 6u;
+	g_step = STEP_NEXT(g_step);   /* PATCH 5: was (g_step + 1u) % 6u */
 
 	//move to the next step
 	Motors_commutation_step(g_step, g_pwm_duty);
@@ -325,42 +344,56 @@ uint16_t Motors_throttle_to_duty(uint16_t throttle)
 //#define COMP2_SEL_BEMFREF 0b10 //pin PA3
 void Motors_comparator2_init(void)
 {
+	/* PATCH 3: power mode and hysteresis come from the bisection switches.
+	 * Note COMP_CSR_PWRMODE_0 is MEDIUM speed (HAL: COMP_POWERMODE_MEDIUMSPEED
+	 * == COMP_CSR_PWRMODE_0); high speed is 00. */
+	/* PATCH 4: mask the comparator interrupt BEFORE enabling the comparator.
+	 * MX_COMP2_Init() (TriggerMode IT_RISING) leaves EXTI line 18 unmasked
+	 * and the NVIC line enabled at priority 0. The old order enabled the
+	 * comparator first, so a rising edge at power-up fired the ISR right
+	 * here, during boot, before TIM1 or TIM16 were running. */
+	NVIC_DisableIRQ(ADC1_COMP_IRQn);
+	EXTI->IMR1  &= ~(1UL << 18);
+
 	COMP2->CSR = (COMP2_SEL_BEMFREF << COMP_CSR_INPSEL_Pos)
 	           | (COMP2_SEL_CCOMP   << COMP_CSR_INMSEL_Pos)
-	//           | COMP_BLANKINGSRC_TIM1_OC5
-			   | COMP_CSR_HYST_0
-	           | COMP_CSR_PWRMODE_0
+	           | COMP2_HYST_BITS
+	           | COMP2_PWRMODE_BITS
 	           | COMP_CSR_EN;
 
-	    EXTI->RTSR1 |= (1UL << 18);
-	    EXTI->FTSR1 |= (1UL << 18);
-	    EXTI->IMR1  &= ~(1UL << 18);
+	/* polarity is normalised per step in set_phase(), so the output is 1
+	   after the crossing and only the rising edge is ever wanted */
+	EXTI->RTSR1 |=  (1UL << 18);
+	EXTI->FTSR1 &= ~(1UL << 18);
+
+	/* drop anything the enable latched; Motors_comparator2_arm() re-enables */
+	EXTI->RPR1 = (1UL << 18);
+	EXTI->FPR1 = (1UL << 18);
+	NVIC_ClearPendingIRQ(ADC1_COMP_IRQn);
 }
 
 void Motors_comparator2_set_phase(uint8_t step)
 {
 	const s_CommutationStep *s = &COMMUTATION_TABLE[step];
 
+#if BEMF_COMP_NO_RESTART
+	/* one register write with EN left set: no comparator restart */
+	uint32_t csr = COMP2->CSR & ~(COMP_CSR_INMSEL_Msk | COMP_CSR_POLARITY);
+	csr |= (s->CompSel << COMP_CSR_INMSEL_Pos)
+	     | (s->ZeroCrossingRising ? 0U : COMP_CSR_POLARITY)
+	     | COMP_CSR_EN;
+	COMP2->CSR = csr;
+#else
+	/* original: EN cleared and set again every commutation */
+	COMP2->CSR &= ~COMP_CSR_EN;
+	COMP2->CSR &= ~(COMP_CSR_INMSEL_Msk | COMP_CSR_POLARITY);
+	COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos)
+	           | (s->ZeroCrossingRising ? 0U : COMP_CSR_POLARITY)
+	           | COMP_CSR_EN;
+#endif
 
-//	COMP2->CSR &= ~COMP_CSR_EN;
-//	COMP2->CSR &= ~COMP_CSR_INMSEL_Msk;          // polarity left alone (stays non-inverted)
-//	COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos) | COMP_CSR_EN;
-
-
-//	void Motors_comparator2_set_phase(uint8_t step)
-//	{
-//		const s_CommutationStep *s = &COMMUTATION_TABLE[step];
-
-		COMP2->CSR &= ~COMP_CSR_EN;
-		COMP2->CSR &= ~(COMP_CSR_INMSEL_Msk | COMP_CSR_POLARITY);
-		COMP2->CSR |= (s->CompSel << COMP_CSR_INMSEL_Pos)
-		           | (s->ZeroCrossingRising ? 0U : COMP_CSR_POLARITY)
-		           | COMP_CSR_EN;
-
-		/* polarity now normalises every step, so the output is 1 after the
-		   crossing and the edge is always rising */
-		EXTI->RTSR1 |=  (1UL << 18);
-		EXTI->FTSR1 &= ~(1UL << 18);
+	/* EXTI edge selection is done once in Motors_comparator2_init()
+	 * (rising only; polarity is normalised per step above) */
 
 //	COMP2->CSR &= ~COMP_CSR_EN;
 //	COMP2->CSR &= ~COMP_CSR_INMSEL_Msk;
@@ -514,30 +547,28 @@ void Motors_coast(void)
 	TIM1->EGR = TIM_EGR_COMG;
 
 	g_tim14_purpose = e_TIM14_COMMUTATE;
+	g_demag_waiting = 0u;                     /* PATCH 3 */
 }
 
 //////////////////////////////////////////////////////////////
 /// Function: Motors_zc_timeout_us
 ///
-/// Description: How long to wait for a crossing after arming. The next
-///              commutation is due 2*comm_delay after the last one, and
-///              arming happens blank_us into that, so the remainder is
-///              exactly when we should give up and commutate anyway.
+/// Description: How long to wait for a crossing after arming. We give up
+///              1.25 steps after commutation (the crossing is expected
+///              ~0.75 step after it). PATCH: arming no longer always
+///              happens exactly blank_us after commutation (demag-aware
+///              arming can push it later), so the caller passes the actual
+///              commutation->arm time and gets the remainder.
 ///////////////////////////////////////////////////////////////
-uint32_t Motors_zc_timeout_us(void)
+uint32_t Motors_zc_timeout_us(uint32_t since_comm_us)
 {
-	/* CHANGE: give up one full step period after commutation. The old
-	 * 2 * g_comm_delay_us would now fire before the crossing even arrives,
-	 * because the crossing is expected (30 + advance) deg after commutation. */
-	uint32_t blank = Motors_blank_us();
-	//uint32_t total = g_period_filt;
 	uint32_t total = g_period_filt + (g_period_filt >> 2);
 
-	if (total <= (blank + 20u))
+	if (total <= (since_comm_us + ZC_TIMEOUT_MIN_US))
 	{
-		return 20u;
+		return ZC_TIMEOUT_MIN_US;
 	}
-	return total - blank;
+	return total - since_comm_us;
 }
 
 //////////////////////////////////////////////////////////////
@@ -548,7 +579,8 @@ uint32_t Motors_zc_timeout_us(void)
 ///////////////////////////////////////////////////////////////
 void Motors_do_commutate(void)
 {
-	g_step = (g_step + 1u) % 6u;
+	g_demag_waiting = 0u;                     /* PATCH 3 */
+	g_step = STEP_NEXT(g_step);   /* PATCH 5: was (g_step + 1u) % 6u */
 	Motors_commutation_step(g_step, g_pwm_duty);
 	Motors_comparator2_set_phase(g_step);
 
