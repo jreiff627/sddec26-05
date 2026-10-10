@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+  <title>Configuration Page</title>
+  <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/errorHandler.js"></script>
+  <script src="../Components/configuration.js"></script>
+</head>
+
+<body>
+
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Header section and Navigation bar -->
+  <div id="header">
+    <div id="nav-bar">
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="setupAndPort.html">Setup & Ports</a>
+        <a href="configuration.html" class="active">Configuration</a>
+        <a href="powerBattery.html">Power & Battery</a>
+        <a href="motors.html">Motors</a>
+        <!-- <a href="pidTuning.html">PID Tuning</a> -->
+        <a href="receiver.html">Receiver</a>
+        <!-- <a href="gps.html">GPS</a> -->
+      </nav>
+    </div>
+    <h1>Configuration</h1>
+  </div>
+
+  <div class="pb-container">
+    <div class="config-box">
+      <div class="config-header">System Configuration</div>
+      <div class="config-content">
+        <div class="form-row">
+          <label for="GyroUpdateFreq">Gyro Update Frequency (degrees per second)</label>
+          <select id="GyroUpdateFreq" data-setting="SetGyroUpdateFreq" value="2000">
+            <option value="2000">2000 deg/s</option>
+            <option value="1000">1000 deg/s</option>
+            <option value="500">500 deg/s</option>
+            <option value="250">250 deg/s</option>
+            <option value="125">125 deg/s</option>
+            <option value="62.5">62.5 deg/s</option>
+            <option value="31.25">31.25 deg/s</option>
+            <option value="15.625">15.625 deg/s</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="PIDLoopFreq">PID Loop Frequency</label>
+          <span class="status-indicator">8 KHz</span>
+        </div>
+        <div class="toggle-wrapper">
+          <label class="toggle">
+            <input type="checkbox" id="AccelerometerEnable" data-setting="SetAccelEnable" value="1" checked>
+            <span class="slider"></span>
+          </label>
+          <span>Accelerometer</span>
+        </div>
+        <div class="toggle-wrapper">
+          <label class="toggle">
+            <input type="checkbox" id="BarometerEnable" data-setting="SetBarometerEnable" value="1" checked>
+            <span class="slider"></span>
+          </label>
+          <span>Barometer</span>
+        </div>
+        <div class="toggle-wrapper">
+          <label class="toggle">
+            <input type="checkbox" id="MagnetometerEnable" data-setting="SetMagEnable" value="1" checked>
+            <span class="slider"></span>
+          </label>
+          <span>Magnetometer</span>
+        </div>
+      </div>
+    </div>
+    <div class="config-box">
+      <div class="config-header">Board and Sensor Alignment</div>
+      <div class="config-content">
+        <div class="form-row">
+          <label for="Roll">Roll (degrees)</label>
+          <input type="number" id="Roll" data-setting="SetRollDeg" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="form-row">
+          <label for="Pitch">Pitch (degrees)</label>
+          <input type="number" id="Pitch" data-setting="SetPitchDeg" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="form-row">
+          <label for="Yaw">Yaw (degrees)</label>
+          <input type="number" id="Yaw" data-setting="SetYawDeg" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="form-row">
+          <label for="magAlignment">MAG Alignment</label>
+          <select id="magAlignmentSelect" data-setting="SetMagAlign">
+            <option value="0">Default</option>
+            <option value="1">None</option>
+            <option value="2">Calibrate</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="config-box">
+      <div class="config-header">Personalization</div>
+      <div class="config-content">
+        <div class="form-row">
+          <label for="pilotName">Pilot Name</label>
+          <input type="text" id="pilotName" data-setting="SetPilotName" placeholder="Enter your name">
+        </div>
+        <div class="form-row">
+          <label for="droneNickname">Drone Nickname</label>
+          <input type="text" id="droneNickname" data-setting="SetDroneName" placeholder="Enter your drone's nickname">
+        </div>
+      </div>
+    </div>
+    <div class="config-box">
+      <div class="config-header">Other Features</div>
+      <div class="config-content">
+        <div class="toggle-wrapper">
+          <label class="toggle">
+            <input type="checkbox" id="GPSEnable" data-setting="SetGPSEnable" value="1" checked>
+            <span class="slider"></span>
+          </label>
+          <span>GPS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

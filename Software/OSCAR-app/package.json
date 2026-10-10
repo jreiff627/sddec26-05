@@ -1,19 +1,70 @@
 {
-  "name": "oscar-app",
-  "version": "1.0.0",
+  "name": "oscarapp",
+  "productName": "OSCAR Ground Station",
+  "version": "2.2.0",
   "description": "Desktop Application for Oscar",
   "license": "ISC",
-  "author": "",
+  "author": "sddec26-05",
   "type": "commonjs",
   "main": "Components/main.js",
   "scripts": {
-    "start": "electron .",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "electron-forge start",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish"
   },
   "devDependencies": {
-    "electron": "^40.1.0"
+    "@electron-forge/cli": "^7.11.1",
+    "@electron-forge/maker-deb": "^7.11.1",
+    "@electron-forge/maker-rpm": "^7.11.1",
+    "@electron-forge/maker-squirrel": "^7.11.1",
+    "@electron-forge/maker-zip": "^7.11.1",
+    "electron": "^40.1.0",
+    "electron-rebuild": "^3.2.9"
   },
   "dependencies": {
-    "node-addon-api": "^8.5.0"
+    "electron-squirrel-startup": "^1.0.1",
+    "fflate": "^0.8.2",
+    "node-addon-api": "^8.5.0",
+    "three": "^0.183.2"
+  },
+  "config": {
+    "forge": {
+      "packagerConfig": {
+        "asar": {
+          "unpack": "**/*.{node,dll}"
+        },
+        "icon": "./images/oscarLogoRounded",
+        "extraResources": [
+          "./images",
+          "../../DISCLAIMER.md"
+        ]
+      },
+      "makers": [
+        {
+          "name": "@electron-forge/maker-squirrel",
+          "config": {
+            "name": "oscarapp",
+            "setupIcon": "./images/oscarLogoRounded.ico",
+            "iconURL": "./images/oscarLogoRounded.ico"
+          }
+        },
+        {
+          "name": "@electron-forge/maker-zip",
+          "platforms": [
+            "darwin"
+          ]
+        },
+        {
+          "name": "@electron-forge/maker-deb",
+          "config": {}
+        },
+        {
+          "name": "@electron-forge/maker-rpm",
+          "config": {}
+        }
+      ]
+    }
   }
 }

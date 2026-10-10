@@ -1,0 +1,40 @@
+{
+  "head": {
+    "docType": "2",
+    "editorVersion": "6.5.51",
+    "c_para": {
+      "pre": "U?",
+      "name": "SPX3819M5-L-3-3/TR",
+      "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+      "Supplier": "LCSC",
+      "Manufacturer": "MaxLinear(迈凌)",
+      "Manufacturer Part": "SPX3819M5-L-3-3/TR",
+      "Supplier Part": "C9055",
+      "JLCPCB Part Class": "Extended Part"
+    },
+    "x": 75,
+    "y": 50,
+    "puuid": "a801549ddf8f431796761cd071417387",
+    "uuid": "1f3ff27646ac43ae906b1c02a138dc6b",
+    "utime": 1744220013,
+    "importFlag": 0,
+    "c_spiceCmd": null,
+    "hasIdFlag": true
+  },
+  "canvas": "CA~1000~1000~#FFFFFF~yes~#CCCCCC~5~1000~1000~line~5~pixel~5~75~50",
+  "shape": [
+    "R~50~10~~~50~80~#000000~1~0~none~gge2~0~",
+    "P~show~0~1~30~30~180~gge3~0^^30~30^^M 30 30 h 20~#880000^^1~52~33~0~IN~start~~~#0000FF^^1~45~29~0~1~end~~~#0000FF^^0~47~30^^0~M 50 33 L 53 30 L 50 27",
+    "P~show~0~2~30~50~180~gge10~0^^30~50^^M 30 50 h 20~#880000^^1~52~53~0~GND~start~~~#0000FF^^1~45~49~0~2~end~~~#0000FF^^0~47~50^^0~M 50 53 L 53 50 L 50 47",
+    "P~show~0~3~30~70~180~gge17~0^^30~70^^M 30 70 h 20~#880000^^1~52~73~0~EN~start~~~#0000FF^^1~45~69~0~3~end~~~#0000FF^^0~47~70^^0~M 50 73 L 53 70 L 50 67",
+    "P~show~0~4~120~60~0~gge24~0^^120~60^^M 120 60 h -20~#880000^^1~98~63~0~BYP~end~~~#0000FF^^1~105~59~0~4~start~~~#0000FF^^0~103~60^^0~M 100 57 L 97 60 L 100 63",
+    "P~show~0~5~120~40~0~gge31~0^^120~40^^M 120 40 h -20~#880000^^1~98~43~0~OUT~end~~~#0000FF^^1~105~39~0~5~start~~~#0000FF^^0~103~40^^0~M 100 37 L 97 40 L 100 43"
+  ],
+  "BBox": {
+    "x": 29,
+    "y": 10,
+    "width": 92,
+    "height": 80
+  },
+  "colors": {}
+}

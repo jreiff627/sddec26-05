@@ -1,0 +1,235 @@
+/* =========================================================
+   Load & Save Page
+   ========================================================= */
+
+/* Container just stacks rows top to bottom. Each row is either a
+   full-width .config-box, or a .config-row that explicitly declares
+   its own column count (2 or 3) — explicit columns instead of
+   auto-fit, so rows don't silently collapse to fewer columns
+   whenever the viewport isn't quite wide enough. */
+.configuration-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding: 30px;
+}
+
+.config-row {
+    display: grid;
+    gap: 25px;
+}
+
+.config-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.config-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+
+/* =========================================================
+   Configuration File Actions
+   ========================================================= */
+
+.configuration-description {
+    margin-top: 0;
+    margin-bottom: 25px;
+    color: var(--fontGrey);
+}
+
+.configuration-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+.configuration-action:first-child {
+    padding-top: 0;
+}
+
+.configuration-action:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.configuration-action-text {
+    flex: 1;
+}
+
+.configuration-action h3 {
+    margin: 0 0 6px 0;
+    color: var(--fontWhite);
+}
+
+.configuration-action p {
+    margin: 0;
+    color: var(--fontGrey);
+    font-size: 0.9rem;
+}
+
+.configuration-action button {
+    min-width: 190px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    background-color: var(--accentCoral);
+    color: var(--fontBlack);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.configuration-action button:hover {
+    background-color: #e08a52;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   Read-Only Configuration Settings
+   ========================================================= */
+
+.configuration-setting {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+.configuration-setting:last-child {
+    border-bottom: none;
+}
+
+.configuration-setting-name {
+    flex: 1;
+    font-weight: 500;
+    color: var(--fontGrey);
+}
+
+.configuration-setting-value {
+    min-width: 180px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--fontWhite);
+}
+
+.configuration-setting-value.is-unset {
+    color: #ff6b6b;
+}
+
+.configuration-setting-unit {
+    min-width: 50px;
+    margin-left: 8px;
+    color: var(--fontGrey);
+}
+
+
+/* =========================================================
+   Full-height / full-width cards
+   ========================================================= */
+
+.configuration-container .config-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.configuration-container .config-box .config-content {
+    flex: 1;
+}
+
+
+/* =========================================================
+   Battery Configuration: Motor 1 / Motor 2 cards
+   Matches the Motor 1 / Motor 2 card styling on the
+   Power & Battery page (see powerBattery.css).
+   ========================================================= */
+
+.motor-group {
+    background-color: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+
+.motor-group-header {
+    background-color: var(--accentGreenSoft);
+    padding: 14px 18px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--fontBlack);
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+/* Inner Battery header gets the darker style instead.
+   Scoped to motor-group-content only — does not touch .config-header
+   anywhere else on this page. */
+.motor-group-content .config-header {
+    background-color: #4A4A4A;
+    color: #EDEDED;
+    border-bottom: 2px solid var(--accentGreen);
+}
+
+.motor-group-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 18px;
+}
+
+.motor-group-content .config-box {
+    flex: 1 1 320px;
+}
+
+
+/* =========================================================
+   Responsive Layout
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .configuration-container {
+        padding: 20px 16px 40px;
+    }
+
+    .config-row-2,
+    .config-row-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .motor-group-content {
+        padding: 14px;
+    }
+
+    .configuration-action {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .configuration-action button {
+        width: 100%;
+    }
+
+    .configuration-setting {
+        flex-wrap: wrap;
+    }
+
+    .configuration-setting-name {
+        flex-basis: 60%;
+    }
+
+    .configuration-setting-value {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .configuration-setting-unit {
+        min-width: 35px;
+    }
+}

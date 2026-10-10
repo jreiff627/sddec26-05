@@ -1,25 +1,44 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
-  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Setup Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
 </head>
 
 <body>
+
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
+  </div>
 
   <!-- Header section and Navigation bar -->
   <div id="header">
     <div id="nav-bar">
       <nav>
         <a href="index.html">Home</a>
-        <a href="setupAndPort.html" class="active">Setup & Ports</a>
-        <a href="configuration.html">Configuration</a>
-        <a href="powerBattery.html">Power & Battery</a>
+        <a href="setupAndPort.html" class="active">Setup &amp; Ports</a>
+        <!-- <a href="configuration.html">Configuration</a> -->
+        <a href="powerBattery.html">Power &amp; Battery</a>
         <a href="motors.html">Motors</a>
+        <!-- <a href="pidTuning.html">PID Tuning</a> -->
+        <a href="receiver.html">Receiver</a>
+        <!-- <a href="gps.html">GPS</a> -->
+        <a href="loadAndSave.html">Load &amp; Save</a>
+        <a href="log.html">Error Logging</a>
       </nav>
     </div>
     <h1>Setup & Ports</h1>
@@ -30,23 +49,23 @@
     <div class="config-box">
       <div class="config-header">Callibration</div>
       <div class="callibration-buttons">
-        <button id="calibrateGyro">Calibrate Gyroscope</button>
+        <button data-action="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Gyroscope, and ensure platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="calibrateAccel">Calibrate Accelerometer</button>
+        <button data-action="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
         <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Accelerometer, and ensure
           platform
           does not move until callibration is complete.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="calibrateMag">Calibrate Magnetometer</button>
+        <button data-action="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
         <p class="paragraph-setup">Move multirotor at least 360 degrees on all axes of rotation. Complete this within 30
           seconds.</p>
       </div>
       <div class="callibration-buttons">
-        <button id="resetToDefault">Reset to Default</button>
+        <button data-action="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
         <p class="paragraph-setup">Reset all settings to their default values.</p>
       </div>
     </div>
@@ -54,12 +73,25 @@
 
   <!-- Gyro Preview and FC Info -->
   <div class="pb-container gyro-layout">
+
     <!-- Gyro Preview -->
     <div class="config-box">
       <div class="config-header">Gyro Preview</div>
-      <div class="config-content gyro-image-container">
-        <img width="600" height="400" src="../images/filler_gyro_preview.png" alt="Gyro Preview Filler Image"
-          class="gyro-image">
+
+      <div class="config-content">
+
+        <div class="form-row">
+          <label for="SelectViewAngle">Select Viewing Angle</label>
+          <select id="SetCurrentView">
+            <option id="viewYAxis">Front (Y Axis) View</option>
+            <option id="viewAngled">Angled View</option>
+          </select>
+        </div>
+
+        <div class="gyro-image-container">
+          <div id="gyro-3d-view"></div>
+        </div>
+
       </div>
     </div>
 
@@ -71,33 +103,56 @@
         <div class="config-content">
 
           <div class="status-row">
+            <span>Heading:</span>
+            <span class="status-indicator" data-telemetry="Heading">--</span>
+          </div>
+
+          <div class="form-row">
+            <label for="SelectAngleMode">Angle Mode:</label>
+            <select id="SelectAngleMode">
+              <option id="degrees">Degrees</option>
+              <option id="radians">Radians</option>
+            </select>
+          </div>
+
+          <div class="status-row">
             <span>Roll:</span>
-            <span class="status-indicator" data-telemetry="roll">--</span>
+            <span class="status-indicator" data-telemetry="Roll">--</span>
           </div>
 
           <div class="status-row">
             <span>Pitch:</span>
-            <span class="status-indicator" data-telemetry="pitch">--</span>
+            <span class="status-indicator" data-telemetry="Pitch">--</span>
           </div>
 
           <div class="status-row">
             <span>Yaw:</span>
-            <span class="status-indicator" data-telemetry="yaw">--</span>
+            <span class="status-indicator" data-telemetry="Yaw">--</span>
           </div>
 
           <div class="status-row">
             <span>Battery Voltage:</span>
-            <span class="status-indicator" data-telemetry="batteryVoltage">--</span>
+            <span class="status-indicator" data-telemetry="BatteryVoltage">--</span>
           </div>
 
           <div class="status-row">
             <span>Current Drawn:</span>
-            <span class="status-indicator" data-telemetry="currentDrawn">--</span>
+            <span class="status-indicator" data-telemetry="CurrentDrawn">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Barometor Temperature:</span>
+            <span class="status-indicator" data-telemetry="Temp">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Barometor Pressure:</span>
+            <span class="status-indicator" data-telemetry="Pressure">--</span>
           </div>
 
           <div class="status-row">
             <span>Firmware Version:</span>
-            <span class="status-indicator" data-telemetry="firmwareVersion">--</span>
+            <span class="status-indicator" data-telemetry="FirmwareVersion">--</span>
           </div>
 
         </div>
@@ -105,21 +160,76 @@
 
       <!-- Ports -->
       <div class="config-box ports-box">
-        <div class="config-header">Ports</div>
+        <div class="config-header">Ports and Peripherals</div>
         <div class="config-content">
           <div class="status-row">
-            <span>I2C:</span>
-            <span class="status-indicator">--</span>
+            <span>I2C Ports:</span>
+            <span data-telemetry="I2CPorts" class="status-indicator">--</span>
           </div>
           <div class="status-row">
-            <span>UART:</span>
-            <span class="status-indicator">--</span>
+            <span>SPI Ports:</span>
+            <span data-telemetry="SPIPorts" class="status-indicator">--</span>
+          </div>
+          <div class="status-row">
+            <span>UART Ports:</span>
+            <span data-telemetry="UARTPorts" class="status-indicator">--</span>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
+      <!-- GPS: Second Semester -->
+      <!-- <div class="config-box">
+        <div class="config-header">GPS</div>
+        <div class="config-content">
+          <div class="status-row">
+            <span>3D Fix:</span>
+            <span class="status-indicator" data-telemetry="3Dfix">--</span>
+          </div>
+          <div class="status-row">
+            <span>Sats:</span>
+            <span class="status-indicator" data-telemetry="GPSstats">--</span>
+          </div>
+          <div class="status-row">
+            <span>Latitude:</span>
+            <span class="status-indicator" data-telemetry="latitude">--</span>
+          </div>
+          <div class="status-row">
+            <span>Longitude:</span>
+            <span class="status-indicator" data-telemetry="longitude">--</span>
+          </div>
+        </div>
+      </div> -->
+
+      <!-- Telemetry: Second Semester -->
+      <!-- <div class="config-box">
+        <div class="config-header">Telemetry</div>
+        <div class="config-content">
+          <div class="status-row">
+            <span>ELRS Connection Strength:</span>
+            <span class="status-indicator" data-telemetry="ELRSConnectionStrength">--</span>
+          </div>
+          <div class="status-row">
+            <span>Baud Rate:</span>
+            <span class="status-indicator">115200 </span>
+          </div>
+        </div>
+      </div> -->
+    </div>
+
+
+  </div>
 </body>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "../node_modules/three/build/three.module.js",
+      "three/addons/": "../node_modules/three/examples/jsm/"
+    }
+  }
+</script>
+
+<script type="module" src="../Components/setupAndPort.js"></script>
+<script type="module" src="../Components/errorHandler.js"></script>
 
 </html>

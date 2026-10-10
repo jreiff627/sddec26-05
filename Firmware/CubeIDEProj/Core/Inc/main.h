@@ -31,7 +31,9 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "cmsis_os.h"
+#include "USBComms.h"
+#include "cJSON.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
@@ -49,18 +51,27 @@ extern "C" {
 
 /* USER CODE END EM */
 
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
+extern osSemaphoreId_t IdleMotorsSemHandle;
+extern osSemaphoreId_t ArmSemHandle;
+extern osSemaphoreId_t ZeroThrottleSemHandle;
+extern osSemaphoreId_t QuaternioSemHandle;
+extern osSemaphoreId_t ReceiverSemHandle;
 
+extern osMessageQueueId_t DShotWrite_QueueHandle;
+
+extern osMutexId_t DShotWrite_MutexHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define GPS_NRST_Pin GPIO_PIN_2
-#define GPS_NRST_GPIO_Port GPIOA
-#define GPS_LNEn_Pin GPIO_PIN_3
-#define GPS_LNEn_GPIO_Port GPIOA
+#define SPI4_CS_Pin_Pin GPIO_PIN_15
+#define SPI4_CS_Pin_GPIO_Port GPIOE
+#define HAL_30S_DELAY 3000
 
 /* USER CODE BEGIN Private defines */
 

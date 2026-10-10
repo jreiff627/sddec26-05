@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
-  <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
   <title>Home Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
 </head>
 
 <body>
@@ -16,56 +16,195 @@
     <div id="nav-bar">
       <nav>
         <a href="index.html" class="active">Home</a>
-        <a href="setupAndPort.html">Setup & Ports</a>
-        <a href="configuration.html">Configuration</a>
+        <a href="setupAndPort.html">Setup &amp; Ports</a>
+        <!-- <a href="configuration.html">Configuration</a> -->
         <a href="powerBattery.html">Power & Battery</a>
         <a href="motors.html">Motors</a>
+        <!-- <a href="pidTuning.html">PID Tuning</a> -->
+        <a href="receiver.html">Receiver</a>
+        <!-- <a href="gps.html">GPS</a> -->
+        <a href="loadAndSave.html">Load &amp; Save</a>
+        <a href="log.html">Error Logging</a>
+
       </nav>
     </div>
-    <h1>OSCAR - Open Source Copter for Academic Research</h1>
-    <h2>Welcome to OSCAR Ground Station!</h2>
+
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
   </div>
 
+
+    <h1>OSCAR Ground Station</h1>
+    <h2>OSCAR - Open Source Copter for Academic Research</h2>
+    <div class="cta-buttons">
+      <a href="https://gracefinger.github.io/OSCAR_Documentation.github.io/" class="btn btn-primary"
+        target="_blank">OSCAR Documentation</a>
+      <a href="https://sddec26-05.sd.ece.iastate.edu/" class="btn btn-secondary" target="_blank">Official Senior Design
+        Website</a>
+      <a href="https://github.com/gracefinger/OSCAR/blob/main/DISCLAIMER.md" class="btn btn-primary"
+        target="_blank">Disclaimer Statement</a>
+    </div>
+  </div>
   <div class="pb-container">
     <div class="config-box">
       <div class="config-header">About OSCAR</div>
-      <p class="paragraph-home">OSCAR is an open-source customizable multirotor platform designed for
-        academic research. It provides a flexible and accessible solution for researchers to conduct experiments in
-        various fields such as robotics, control systems, and autonomous flight.</p>
-      <p class="paragraph-home">This is the main page for the OSCAR Ground Station application. Use the
-        navigation bar above to access different sections of the application.</p>
+      <div class="config-content">
+        <p class="paragraph-home">OSCAR is an open-source quadcopter drone project designed for academic research. It
+          provides a highly customizable and modular platform for researchers, students, and hobbyists to develop and
+          learn about various aspects of drone technology; from hardware design, to embedded systems, to software
+          development.</p>
+        <p class="paragraph-home">This is the home page for the OSCAR Ground Station application. Use the
+          navigation bar above to access different sections of the application, configure your settings, and view
+          information.</p>
+      </div>
     </div>
   </div>
 
-  <div class="pb-container gyro-layout">
-    <div class="gyro-left">
-      <div class="config-box">
-        <div class="config-header">The Team</div>
-        <div class="config-content gyro-image-container">
-          <img width="600" height="400" src="../images/people.jpg" alt="Team Photo" class="gyro-image">
+  <div class="pb-container">
+
+    <!-- FW Version here temporarily until we set up data streaming to work for the page this actual goes on -->
+    <div class="config-box fc-info-box">
+      <div class="config-header">Version Numbers</div>
+      <div class="config-content">
+        <div class="status-row">
+          <span>Firmware Version:</span>
+          <span class="status-indicator" data-setting="FirmwareVersion">--</span>
+        </div>
+        <br>
+        <div class="status-row">
+          <span>Software Version:</span>
+          <span class="status-indicator" data-setting="softwareVersion">2.20</span>
         </div>
       </div>
     </div>
 
-    <div class="gyro-right">
-      <div class="config-box fc-info-box">
-        <div class="config-header">About Us</div>
-        <div class="config-content">
-          <p class="paragraph-home">The OSCAR project is developed by a team of dedicated students at Iowa State
-            University
-            as part of their senior design project. The team members are:</p>
-          <ul class="paragraph-home">
-            <li>Matthew Smith (EE) - Team Lead</li>
-            <li>Collin Van Weelden (EE) - Hardware Lead</li>
-            <li>Jessica Reiff (EE) - Controls Lead</li>
-            <li>Paul Zell (CPR E) - Embedded Systems Lead</li>
-            <li>Grace White (CPR E) - Embedded Communications Lead</li>
-            <li>Chloe Atwood (SE) - Software and Version Control Lead</li>
-            <li>Grace Finger (CPR E) - Software and Embedded Integration Lead</li>
+
+    <div class="config-box">
+      <div class="config-header">Personalization</div>
+      <div class="config-content">
+        <div class="form-row">
+          <label for="pilotName">Pilot Name</label>
+          <input type="text" id="pilotName" data-setting="PilotName" data-group="config" data-cmd="SetPilotName"
+            placeholder="Enter your name">
+        </div>
+        <div class="form-row">
+          <label for="droneNickname">Drone Nickname</label>
+          <input type="text" id="pilotName" data-setting="DroneName" data-group="config" data-cmd="SetDroneName"
+            placeholder="Enter your name">
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Team Carousel Section -->
+  <div class="pb-container team-carousel-section">
+    <div class="config-box team-carousel-box">
+      <div class="config-header">Meet the Team</div>
+      <div class="carousel-container">
+        <div class="carousel-inner">
+          <!-- Slide 1: Full Team Photo -->
+          <div class="carousel-slide active">
+            <img src="../images/newTeamPhoto.jpg" alt="Full Team" class="carousel-team-image">
+            <h3>The OSCAR Team</h3>
+            <p>(Left to Right): Collin Van Weelden, Grace White, Paul Zell, Chloe Atwood, Matthew Smith, Jessica Reiff,
+              Gracie Finger.</p>
+          </div>
+
+          <!-- Slide 2: Matthew Smith -->
+          <div class="carousel-slide">
+            <img src="../images/matthew.jpg" alt="Matthew Smith" class="carousel-image">
+            <h3>Matthew Smith</h3>
+            <span class="role">Team Lead (EE)</span>
+            <p>Electrical engineering major with an emphasis on PCB design and high frequency microwave circuits from
+              Burlington, IA.</p>
+          </div>
+
+          <!-- Slide 3: Grace White -->
+          <div class="carousel-slide">
+            <img src="../images/grace.jpg" alt="Grace White" class="carousel-image">
+            <h3>Grace White</h3>
+            <span class="role">Embedded Communications Lead (CPR E)</span>
+            <p>Computer Engineering major with an emphasis on networking and communication from Cedar Rapids, IA.</p>
+          </div>
+
+          <!-- Slide 4: Paul Zell -->
+          <div class="carousel-slide">
+            <img src="../images/paul.jpg" alt="Paul Zell" class="carousel-image">
+            <h3>Paul Zell</h3>
+            <span class="role">Embedded Systems Lead (CPR E)</span>
+            <p>Computer Engineering major with emphasis on embedded systems and computer architecture.</p>
+          </div>
+
+          <!-- Slide 5: Chloe Atwood -->
+          <div class="carousel-slide">
+            <img src="../images/chloe.jpg" alt="Chloe Atwood" class="carousel-image">
+            <h3>Chloe Atwood</h3>
+            <span class="role">Software and Version Control Lead (SE)</span>
+            <p>Software Engineering major with interests in software systems, full-stack development, networking and
+              systems-level programming.</p>
+          </div>
+
+          <!-- Slide 6: Grace Finger -->
+          <div class="carousel-slide">
+            <img src="../images/gracie.jpg" alt="Grace Finger" class="carousel-image">
+            <h3>Grace Finger</h3>
+            <span class="role">Software and Embedded Integration Lead (CPR E)</span>
+            <p>Computer Engineering major with particular interest in autonomous systems and software development from
+              Eldora, IA. Can make a mean banana bread. Alternate title of Team Mom.</p>
+          </div>
+
+          <!-- Slide 7: Jessica Reiff -->
+          <div class="carousel-slide">
+            <img src="../images/jessica.jpg" alt="Jessica Reiff" class="carousel-image">
+            <h3>Jessica Reiff</h3>
+            <span class="role">Controls Lead (EE)</span>
+            <p>Electrical Engineering major with an emphasis in Embedded Systems from Columbus, Nebraska. Also is the
+              funniest person in the group.</p>
+          </div>
+
+          <!-- Slide 8: Collin Van Weelden -->
+          <div class="carousel-slide">
+            <img src="../images/collin.jpg" alt="Collin Van Weelden" class="carousel-image">
+            <h3>Collin Van Weelden</h3>
+            <span class="role">Hardware Lead (EE)</span>
+            <p>Electrical engineering major with an emphasis on EM waves and RF design. From Cedar Rapids, Iowa. KiCad
+              shortcut expert.</p>
+          </div>
+        </div>
+
+        <!-- Carousel Controls -->
+        <button class="carousel-btn prev">❮</button>
+        <button class="carousel-btn next">❯</button>
+
+        <!-- Carousel Indicators -->
+        <div class="carousel-indicators">
+          <span class="indicator active" data-slide="0"></span>
+          <span class="indicator" data-slide="1"></span>
+          <span class="indicator" data-slide="2"></span>
+          <span class="indicator" data-slide="3"></span>
+          <span class="indicator" data-slide="4"></span>
+          <span class="indicator" data-slide="5"></span>
+          <span class="indicator" data-slide="6"></span>
+          <span class="indicator" data-slide="7"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../Components/configurationState.js"></script>
+  <script src="../Components/home.js"></script>
+  <script src="../Components/errorHandler.js"></script>
 
 </body>
 
