@@ -209,7 +209,7 @@ int main(void)
   //NVIC_SetPriority(TIM16_IRQn, 1);   // below TIM14, above main loop
 
   //test throttle
-  g_throttle = 2000u;
+  g_throttle = 300u;
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
   HAL_Delay(100);
