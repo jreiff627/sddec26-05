@@ -404,12 +404,36 @@ ipcMain.handle("saveConfiguration", async (event, configuration) => {
   return { canceled: false, filePath };
 });
 
+/**
+ * Saves logs to output file
+ */
+ipcMain.handle("save-log-file", async (event, { content, defaultFileName }) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: "Save Log",
+    defaultPath: defaultFileName,
+    filters: [
+      { name: "Text Files", extensions: ["txt"] },
+      { name: "Log Files",  extensions: ["log"] },
+    ],
+  });
+
+  if (canceled || !filePath) return { canceled: true };
+
+  await fs.writeFile(filePath, content, "utf8");
+  return { canceled: false, filePath };
+});
+
 //#endregion
 
 
 //#region Window Creation
 
-
+/**
+ * This is used by the executable sometimes. So do not remove even though
+ * it looks like this is not used. It is
+ */
 const iconPath = app.isPackaged
   ? path.join(process.resourcesPath, 'images/oscarLogoRounded.ico')
   : path.join(__dirname, '../images/oscarLogoRounded.ico');

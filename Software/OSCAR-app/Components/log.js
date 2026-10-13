@@ -171,8 +171,57 @@ function initLogFilter() {
 
 //#endregion
 
+//#region Ground Station log save
+
+/* Turns one rendered row back into a single line of text, matching the
+ * on-screen field order: timestamp, source, level, message. */
+function formatLogRow(row) {
+  const field = (cls) => row.querySelector(`.${cls}`)?.textContent ?? "";
+  const time  = field("log-time");
+
+  return [
+    time ? `[${time}]` : null,
+    `[${field("log-source")}]`,
+    `[${field("log-level").padEnd(7)}]`,   /* pad so messages line up (longest level is WARNING) */
+    field("log-message"),
+  ].filter(Boolean).join(" ");
+}
+
+/* Collects the rows currently shown (respects the active filter) as plain text */
+function collectGroundStationLog() {
+  const list = document.getElementById("logList");
+  const rows = list ? list.querySelectorAll(".log-entry:not(.log-filtered-out)") : [];
+
+  if (rows.length === 0) {
+    throw new Error("There are no log entries to save.");
+  }
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+
+  return {
+    defaultFileName: `oscar-debug-log-${stamp}.txt`,
+    content: Array.from(rows, formatLogRow).join("\n") + "\n",
+  };
+}
+
+function initLogSave() {
+  document.getElementById("saveGroundStationLogs")?.addEventListener("click", async () => {
+    try {
+      const logFile = collectGroundStationLog();
+      const result = await window.backendAPI.saveLogFile(logFile);
+      if (result.canceled) return;
+    } catch (error) {
+      showError(error.message);
+    }
+  });
+}
+
+//#endregion
+
+
 document.addEventListener("DOMContentLoaded", () => {
   initLogFilter();
+  initLogSave();
   loadLogHistory();
   window.backendAPI?.onLogData?.(appendLogEntry);
 });
