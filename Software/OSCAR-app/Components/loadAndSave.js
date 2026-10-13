@@ -362,6 +362,32 @@ function setConfigurationStatus(message) {
     if (status) status.textContent = message;
 }
 
+function showSaveReviewConfirmation() {
+    const dialog = document.getElementById("saveReviewDialog");
+    const confirmButton = document.getElementById("confirmSaveConfiguration");
+    const cancelButtons = [
+        document.getElementById("cancelSaveConfiguration"),
+        document.getElementById("cancelSaveConfigurationFooter")
+    ];
+
+    return new Promise(resolve => {
+        const finish = confirmed => {
+            confirmButton.removeEventListener("click", handleConfirm);
+            cancelButtons.forEach(button => button.removeEventListener("click", handleCancel));
+            dialog.removeEventListener("close", handleClose);
+            resolve(confirmed);
+        };
+        const handleConfirm = () => dialog.close("confirm");
+        const handleCancel = () => dialog.close("cancel");
+        const handleClose = () => finish(dialog.returnValue === "confirm");
+
+        confirmButton.addEventListener("click", handleConfirm);
+        cancelButtons.forEach(button => button.addEventListener("click", handleCancel));
+        dialog.addEventListener("close", handleClose, { once: true });
+        dialog.showModal();
+    });
+}
+
 async function importConfigurationFile(file) {
     if (!file || !file.name.toLowerCase().endsWith(".json")) {
         throw new Error("Choose an OSCAR .json configuration file.");
@@ -467,6 +493,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 document.getElementById("saveConfiguration").addEventListener("click", async () => {
     try {
         const configuration = await collectCurrentConfiguration();
+        if (!await showSaveReviewConfirmation()) return;
+
         const result = await window.backendAPI.saveConfiguration(configuration);
         if (result.canceled) return;
         // Update the page's status/name here if desired.
