@@ -59,7 +59,7 @@
 #define STREAM_LOG_INTERVAL_MS 60000
 
 typedef enum { LOG_SOURCE_SW = 0, LOG_SOURCE_FW = 1 } LogSource;
-typedef enum { LOG_LEVEL_INFO = 0, LOG_LEVEL_WARNING = 1, LOG_LEVEL_ERROR = 2 } LogLevel;
+typedef enum { LOG_LEVEL_INFO = 0, LOG_LEVEL_WARNING = 1, LOG_LEVEL_ERROR = 2, LOG_LEVEL_TIMING = 3 } LogLevel;
 
 #pragma endregion
 
@@ -336,10 +336,10 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "CurrentMeterSource") == 0)         return 0x8002;
     if (strcmp(command, "MinCellVoltage") == 0)             return 0x8003;
     if (strcmp(command, "WarningCellVoltage") == 0)         return 0x8004;
-    if (strcmp(command, "BatteryCapacity") == 0)            return 0x8005;
-    if (strcmp(command, "VoltageCalibrationOffset") == 0)   return 0x8006;
-    if (strcmp(command, "CurrentScale") == 0)               return 0x8007;
-    if (strcmp(command, "CurrentOffset") == 0)              return 0x8008;
+    // if (strcmp(command, "BatteryCapacity") == 0)            return 0x8005;
+    // if (strcmp(command, "VoltageCalibrationOffset") == 0)   return 0x8006;
+    // if (strcmp(command, "CurrentScale") == 0)               return 0x8007;
+    // if (strcmp(command, "CurrentOffset") == 0)              return 0x8008;
 
     /* Power & Battery — full page population */
     if (strcmp(command, "GetInitialValuesVolt") == 0)       return 0x8009;
@@ -407,9 +407,14 @@ unsigned short map_command(const char* command) {
     /* Streaming */
     if (strcmp(command, "StartStreamingQuaternionData") == 0) return 0x8500;
     if (strcmp(command, "StopStreamingQuaternionData") == 0)  return 0x8501;
+    if (strcmp(command, "StartReceiverStreamData") == 0)      return 0x8502;
+    if (strcmp(command, "StopReceiverStreamData") == 0)       return 0x8503;
 
     /* Receiver Page */
     if (strcmp(command, "GetReceiverPage") == 0)                return 0x8600;
+    if (strcmp(command, "SetStickMin") == 0)                    return 0x8601;
+    if (strcmp(command, "SetStickCenter") == 0)                 return 0x8602;
+    if (strcmp(command, "SetStickMax") == 0)                    return 0x8603;
 
     return 0xFFFF;  /* Unknown command */
 }
@@ -476,6 +481,16 @@ static int is_error_result(const char* result) {
     if (result == NULL) return 1;
     if (strstr(result, "\"ERROR\"") != NULL) return 1;
     return 0;
+}
+
+/**
+  * Helps to print out timestamps
+  */
+static double now_ms(void) {
+    LARGE_INTEGER f, c;
+    QueryPerformanceFrequency(&f);
+    QueryPerformanceCounter(&c);
+    return (double)c.QuadPart * 1000.0 / (double)f.QuadPart;
 }
 
 /**
@@ -669,33 +684,115 @@ int find_com_port(unsigned short handshake_header,
  * Packet format:
  *   [2B header][4B length = payload_len + 2][payload bytes][2B CRC-16/CCITT]
  */
-char* write_to_port(const char* port_name, unsigned short header,
-                    const unsigned char* payload, int payload_length) {
+/** ======================================================================
+ * Persistent command port
+ *
+ * Opening + configuring the COM port costs ~195 ms on Windows, and the old
+ * write_to_port() paid that on EVERY command. The command port is now opened
+ * once, kept in cmd_port, and reused until a failure (or a re-scan) closes it.
+ *
+ * Paste this whole block in place of the old write_to_port(), and make two
+ * small edits elsewhere:
+ *
+ *   1. Forward Declaration region, add:
+ *          void cmd_port_close(void);
+ *
+ *   2. Top of find_com_port(), add:
+ *          if (skip_port == NULL) cmd_port_close();
+ *      (a command-port re-scan must not collide with our own open handle;
+ *       the stream-port scan passes skip_port, so it leaves the handle alone)
+ *
+ * Requires now_ms() (QueryPerformanceCounter helper) defined above this block.
+ * ====================================================================== */
+
+/** Serializes command-port use so two callers can never interleave a request
+ * and response. CRITICAL_SECTION is re-entrant for the same thread. */
+static CRITICAL_SECTION cmd_lock;
+static INIT_ONCE        cmd_lock_init_once = INIT_ONCE_STATIC_INIT;
+
+static BOOL CALLBACK cmd_lock_init_callback(PINIT_ONCE init_once, PVOID param, PVOID* context) {
+    InitializeCriticalSection(&cmd_lock);
+    return TRUE;
+}
+
+static void ensure_cmd_lock_ready(void) {
+    InitOnceExecuteOnce(&cmd_lock_init_once, cmd_lock_init_callback, NULL, NULL);
+}
+
+static struct sp_port* cmd_port         = NULL;  /* open handle, NULL when closed */
+static char            cmd_port_name[64] = {0};  /* name cmd_port was opened with */
+
+/* Closes and forgets the persistent handle. Caller must hold cmd_lock. */
+static void cmd_port_close_locked(void) {
+    if (cmd_port) {
+        sp_close(cmd_port);
+        sp_free_port(cmd_port);
+        cmd_port = NULL;
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Command port closed (%s)", cmd_port_name);
+    }
+    cmd_port_name[0] = '\0';
+}
+
+/* Thread-safe close. Call before re-scanning for the command port, or on shutdown. */
+void cmd_port_close(void) {
+    ensure_cmd_lock_ready();
+    EnterCriticalSection(&cmd_lock);
+    cmd_port_close_locked();
+    LeaveCriticalSection(&cmd_lock);
+}
+
+static char* write_to_port_impl(const char* port_name, unsigned short header,
+                                const unsigned char* payload, int payload_length) {
 
     struct sp_port* port;
     char* json_string_heap = NULL;
     unsigned char response[4096];
     int bytes_read = 0;
     int success    = 0;
+    int reused     = 0;
 
-    if (sp_get_port_by_name(port_name, &port) != SP_OK) {
-        printf("Failed to get port name\n");
-        log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to find to COM port ");
-        return strdup(NO_COM_PORT);
-    }
-    if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK) {
-        printf("Failed to open port\n");
-        log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to open to COM port ");
-        sp_free_port(port);
-        return strdup(NO_COM_PORT);
+    /** Phase timestamps (ms). Per-attempt ones are overwritten on each retry,
+     * so they describe the last (successful) attempt; total includes retries. */
+    double t0 = 0, t_open = 0, t_w0 = 0, t_w1 = 0;
+    double t_r1 = 0, t_r2 = 0, t_r3 = 0;
+
+    t0 = now_ms();
+
+    /** Reuse the already-open command port when possible. Opening + configuring
+     * only happens on first use, for a different port name, or after a failure
+     * closed the handle. */
+    if (cmd_port && strcmp(cmd_port_name, port_name) == 0) {
+        port = cmd_port;
+        reused = 1;
+    } else {
+        cmd_port_close_locked();
+
+        if (sp_get_port_by_name(port_name, &port) != SP_OK) {
+            printf("Failed to get port name\n");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to find to COM port ");
+            return strdup(NO_COM_PORT);
+        }
+        if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK) {
+            printf("Failed to open port\n");
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to open to COM port ");
+            sp_free_port(port);
+            return strdup(NO_COM_PORT);
+        }
+
+        sp_flush(port, SP_BUF_INPUT);
+        sp_flush(port, SP_BUF_OUTPUT);
+        check(sp_set_baudrate(port, BAUD_RATE));
+        check(sp_set_bits(port, DATA_BITS));
+        check(sp_set_parity(port, SP_PARITY_NONE));
+        check(sp_set_stopbits(port, STOP_BITS));
+
+        /* Keep it open for the next call */
+        cmd_port = port;
+        strncpy(cmd_port_name, port_name, sizeof(cmd_port_name) - 1);
+        cmd_port_name[sizeof(cmd_port_name) - 1] = '\0';
     }
 
-    sp_flush(port, SP_BUF_INPUT);
-    sp_flush(port, SP_BUF_OUTPUT);
-    check(sp_set_baudrate(port, BAUD_RATE));
-    check(sp_set_bits(port, DATA_BITS));
-    check(sp_set_parity(port, SP_PARITY_NONE));
-    check(sp_set_stopbits(port, STOP_BITS));
+    t_open = now_ms();
 
     for (int attempt = 0; attempt < MAX_RETRIES; attempt++) {
         printf("Attempt %d...\n", attempt + 1);
@@ -710,6 +807,8 @@ char* write_to_port(const char* port_name, unsigned short header,
             log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Flush failed on attempt %d — reopening port\n", attempt + 1);
             sp_close(port);
             sp_free_port(port);
+            cmd_port = NULL;              /* the cached handle is gone */
+            cmd_port_name[0] = '\0';
             if (sp_get_port_by_name(port_name, &port) != SP_OK){
                 log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Reconnection to port failed");
                 return strdup("{ \"ERROR\": \"Communication failed\" }");
@@ -723,6 +822,10 @@ char* write_to_port(const char* port_name, unsigned short header,
             check(sp_set_bits(port, DATA_BITS));
             check(sp_set_parity(port, SP_PARITY_NONE));
             check(sp_set_stopbits(port, STOP_BITS));
+
+            cmd_port = port;              /* cache the reopened handle */
+            strncpy(cmd_port_name, port_name, sizeof(cmd_port_name) - 1);
+            cmd_port_name[sizeof(cmd_port_name) - 1] = '\0';
         }
 
         /* Build outbound packet */
@@ -747,7 +850,12 @@ char* write_to_port(const char* port_name, unsigned short header,
         packet[index++] = (crc >> 8) & 0xFF;
         packet[index++] =  crc        & 0xFF;
 
+        t_w0 = now_ms();
+
         int bytes_written = sp_blocking_write(port, packet, index, 1000);
+
+        t_w1 = now_ms();
+
         printf("bytes_written=%d index=%d\n", bytes_written, index);
         log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "bytes_written=%d index=%d", bytes_written, index);
 
@@ -760,6 +868,8 @@ char* write_to_port(const char* port_name, unsigned short header,
         }
         if (bytes_written != index) { printf("Short write — retrying\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Fewer bytes than requested — retrying"); continue; }
 
+        t_r1 = now_ms();
+
         /* Read fixed 6-byte prefix (header + length) */
         bytes_read = sp_blocking_read(port, response, 6, 1000);
         if (bytes_read != 6) {
@@ -770,6 +880,8 @@ char* write_to_port(const char* port_name, unsigned short header,
                    bytes_read, sp_input_waiting(port));
             continue;
         }
+
+        t_r2 = now_ms();
 
         /* Read remaining payload + CRC bytes */
         uint32_t payload_crc_length =
@@ -785,6 +897,8 @@ char* write_to_port(const char* port_name, unsigned short header,
             remaining -= n;
         }
         bytes_read = offset;
+
+        t_r3 = now_ms();
 
         printf("Raw bytes received (%d):\n", bytes_read);
         // log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Raw bytes received (%d):\n", bytes_read);
@@ -839,8 +953,8 @@ char* write_to_port(const char* port_name, unsigned short header,
     if (!success) {
         printf("All retries failed\n");
         log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "All retries failed. Closing connection to port");
-        sp_close(port);
-        sp_free_port(port);
+        /* Drop the persistent handle so the next call (or re-scan) starts clean */
+        cmd_port_close_locked();
         return strdup("{ \"ERROR\": \"Communication failed\" }");
     }
 
@@ -849,8 +963,7 @@ char* write_to_port(const char* port_name, unsigned short header,
         int json_length = bytes_read - 8;
         json_string_heap = (char*)malloc(json_length + 1);
         if (!json_string_heap) {
-            sp_close(port);
-            sp_free_port(port);
+            cmd_port_close_locked();
             return NULL;
         }
         memcpy(json_string_heap, &response[6], json_length);
@@ -859,11 +972,37 @@ char* write_to_port(const char* port_name, unsigned short header,
         log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "JSON Response:\n%s\n", json_string_heap);
     }
 
-    sp_close(port);
-    sp_free_port(port);
+    /** The port stays open on success - nothing to close or free here.
+     *
+     * Per-phase timing for the successful attempt:
+     *   port            = "opened" (paid the open+config cost) or "reused"
+     *   open+config     = get port, open, flush, baud/bits/parity/stop (0 when reused)
+     *   write           = sp_blocking_write
+     *   wait_first_byte = write finished -> first 6 bytes of reply arrived (firmware + USB latency)
+     *   read_rest       = remaining payload + CRC bytes
+     *   total           = whole function, including any retries */
+    double t_end = now_ms();
+    log_event(LOG_SOURCE_SW, LOG_LEVEL_TIMING,
+        "Timing: port=%s open+config=%.1f write=%.1f wait_first_byte=%.1f read_rest=%.1f total=%.1f ms",
+        reused ? "reused" : "opened",
+        t_open - t0, t_w1 - t_w0, t_r2 - t_r1, t_r3 - t_r2, t_end - t0);
+
     return json_string_heap;
 }
 
+/**
+ * Now serialized and using the
+ * persistent command port. Never returns NULL except on allocation failure
+ * or an empty firmware reply body (unchanged from the old version).
+ */
+char* write_to_port(const char* port_name, unsigned short header,
+                    const unsigned char* payload, int payload_length) {
+    ensure_cmd_lock_ready();
+    EnterCriticalSection(&cmd_lock);
+    char* result = write_to_port_impl(port_name, header, payload, payload_length);
+    LeaveCriticalSection(&cmd_lock);
+    return result;
+}
 /**
  * Windows thread entry point for the stream reader.
  *
@@ -960,6 +1099,7 @@ DWORD WINAPI stream_thread(LPVOID arg) {
         if (header_read < 0)  { 
             log_event(LOG_SOURCE_FW, LOG_LEVEL_ERROR, "[Stream] Read error");
             printf("[STREAM] Read error\n"); 
+            sp_flush(port, SP_BUF_INPUT);
             break; 
         }
         if (header_read == 0) continue;
@@ -1302,7 +1442,7 @@ static const char* log_level_name(LogLevel level) {
     switch (level) {
         case LOG_LEVEL_WARNING: return "WARNING";
         case LOG_LEVEL_ERROR:   return "ERROR";
-        case LOG_LEVEL_INFO:    return "INFO";
+        case LOG_LEVEL_TIMING:    return "TIMING";
         default:                return "INFO";
     }
 }

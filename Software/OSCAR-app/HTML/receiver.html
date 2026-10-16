@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
   <title>Receiver Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
   <link rel="stylesheet" href="../Styles/receiver.css">
 </head>
 
@@ -75,37 +76,21 @@
 
           <hr class="section-divider">
 
-          <!-- RSSI -->
-          <div class="sub-header">RSSI</div>
-          <div class="toggle-wrapper" style="padding:0; margin-bottom:6px;">
-            <span>Analog RSSI Input</span>
-            <label class="toggle">
-              <input type="checkbox" id="rssiToggle" data-setting="rssiEnabled"
-                data-cmd-on="SetRSSIEnable" data-cmd-off="SetRSSIDisable">
-              <span class="slider"></span>
-            </label>
-            <span class="desc-text">Legacy – disable for modern receivers</span>
-          </div>
-          <div class="form-row rssi-channel-row" id="rssiChannelRow">
-              <label>RSSI Channel</label>
-              <span id="rssiChannel" data-setting="rssiChannel">—</span>
-          </div>
-
           <hr class="section-divider">
 
           <!-- Stick settings -->
           <div class="sub-header">Stick Settings</div>
           <div class="form-row">
             <label>Min</label>
-            <input type="number" min="800" max="1200" id="SetStickMin" data-setting="stickMin">
+            <input type="number" min="-100" max="0" id="SetStickMin" data-setting="stickMin">
           </div>
           <div class="form-row">
             <label>Center</label>
-            <input type="number" min="1400" max="1600" id="SetStickCenter" data-setting="stickCenter">
+            <input type="number" min="-50" max="50" id="SetStickCenter" data-setting="stickCenter">
           </div>
           <div class="form-row">
             <label>Max</label>
-            <input type="number" min="1800" max="2200" id="SetStickMax" data-setting="stickMax">
+            <input type="number" min="0" max="100" id="SetStickMax" data-setting="stickMax">
           </div>
 
         </div>
@@ -116,6 +101,13 @@
 
     <!-- RIGHT COLUMN -->
     <div class="receiver-right">
+
+      <!-- Link warnings (shown by receiver.js when values approach the limits) -->
+      <div class="link-warnings">
+        <div class="link-warning" id="warnRSSI"></div>
+        <div class="link-warning" id="warnSNR"></div>
+        <div class="link-warning" id="warnLQ"></div>
+      </div>
 
       <!-- Live connection status -->
       <div class="config-box">
@@ -130,7 +122,7 @@
             <span id="statusProtocol" data-telemetry="linkProtocol" style="color: var(--fontGrey);">—</span>
           </div>
           <div class="status-row">
-            <span>Link Quality</span>
+            <span>Link Quality (%)</span>
             <span id="statusLQ" data-telemetry="linkQuality" style="color: var(--fontGrey);">—</span>
           </div>
           <div class="status-row">
@@ -138,7 +130,7 @@
             <span id="statusRSSI" data-telemetry="linkRSSI" style="color: var(--fontGrey);">—</span>
           </div>
           <div class="status-row">
-            <span>SNR</span>
+            <span>SNR (dB)</span>
             <span id="statusSNR" data-telemetry="linkSNR" style="color: var(--fontGrey);">—</span>
           </div>
           <div class="status-row" style="margin-bottom:0;">
@@ -146,6 +138,16 @@
             <span id="statusTXPower" data-telemetry="linkTXPower" style="color: var(--fontGrey);">—</span>
           </div>
         </div>
+      </div>
+
+
+      <!-- Recommended ranges notice (same look as the motors arming notice) -->
+      <div class="range-notice">
+        <strong>Recommended Link Ranges:</strong>
+        <div class="range-line"><span>RSSI</span><span>-100 dBm or higher</span></div>
+        <div class="range-line"><span>SNR</span><span>15 dB or higher</span></div>
+        <div class="range-line"><span>Link Quality</span><span>80% or higher</span></div>
+        <div class="range-note">You will see a caution as a value approaches its limit, and a warning once it crosses it.</div>
       </div>
 
       <!-- Channel Output Preview -->

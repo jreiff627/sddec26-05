@@ -180,6 +180,7 @@ uint32_t dshot_get_type();
 uint32_t dshot_get_max_pid_loop_frequency();
 uint32_t dshot_get_motor_direction();
 uint32_t dshot_get_motor_stop();
+uint32_t dshot_get_telemetry_enabled();
 uint16_t dshot_get_master_throttle_value();
 uint16_t dshot_get_motor_one_throttle_value();
 uint16_t dshot_get_motor_two_throttle_value();

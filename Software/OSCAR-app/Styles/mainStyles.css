@@ -24,6 +24,232 @@
     --fontBlack: #111111;
 }
 
+html.disclaimer-pending,
+html.disclaimer-pending body {
+    overflow: hidden;
+}
+
+html.disclaimer-pending body {
+    visibility: hidden;
+}
+
+.disclaimer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(7, 12, 17, 0.86);
+    color: var(--fontWhite);
+    font-family: inherit;
+    visibility: visible;
+}
+
+.disclaimer-dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    max-height: min(840px, calc(100vh - 48px));
+    overflow: hidden;
+    border: 1px solid rgba(61, 220, 151, 0.42);
+    border-radius: 16px;
+    background: #202629;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.62);
+}
+
+.disclaimer-header {
+    padding: 26px 32px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.disclaimer-eyebrow {
+    color: var(--accentGreen);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.disclaimer-header h1 {
+    margin: 9px 0 7px;
+    color: var(--fontWhite);
+    font-size: clamp(1.45rem, 4vw, 1.85rem);
+}
+
+.disclaimer-header p,
+.disclaimer-status {
+    margin: 0;
+    color: #c2c9c7;
+    font-size: 0.93rem;
+    line-height: 1.5;
+}
+
+.disclaimer-scroll {
+    flex: 1 1 auto;
+    min-height: 160px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px 32px;
+    color: #e5e9e8;
+    line-height: 1.65;
+    scrollbar-color: var(--accentGreen) #30383b;
+}
+
+.disclaimer-scroll:focus-visible {
+    outline: 2px solid var(--accentGreen);
+    outline-offset: -4px;
+}
+
+.disclaimer-content h1,
+.disclaimer-content h2,
+.disclaimer-content h3,
+.disclaimer-content h4,
+.disclaimer-content h5,
+.disclaimer-content h6 {
+    margin: 0 0 12px;
+    color: var(--fontWhite);
+    line-height: 1.3;
+}
+
+.disclaimer-content h2,
+.disclaimer-content h3 {
+    margin-top: 24px;
+    color: var(--accentGreen);
+    font-size: 1.08rem;
+}
+
+.disclaimer-content p {
+    margin: 0 0 14px;
+}
+
+.disclaimer-content ul {
+    margin: 0 0 16px;
+    padding-left: 24px;
+}
+
+.disclaimer-content li {
+    padding-left: 4px;
+}
+
+.disclaimer-content li + li {
+    margin-top: 5px;
+}
+
+.disclaimer-content blockquote {
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--accentGreen);
+    background: rgba(61, 220, 151, 0.08);
+    color: var(--fontWhite);
+}
+
+.disclaimer-content hr {
+    margin: 20px 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.disclaimer-footer {
+    padding: 18px 32px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: #1a2022;
+}
+
+.disclaimer-status {
+    min-height: 1.5em;
+    margin-bottom: 14px;
+}
+
+.disclaimer-agreement {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    color: var(--fontWhite);
+    font-size: 0.93rem;
+    line-height: 1.4;
+}
+
+.disclaimer-checkbox {
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--accentGreen);
+}
+
+.disclaimer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.disclaimer-actions button {
+    min-height: 42px;
+    padding: 9px 17px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.disclaimer-actions button:focus-visible {
+    outline: 2px solid var(--fontWhite);
+    outline-offset: 3px;
+}
+
+.disclaimer-decline,
+.disclaimer-retry {
+    border-color: #687477 !important;
+    background: transparent;
+    color: var(--fontWhite);
+}
+
+.disclaimer-decline:hover,
+.disclaimer-retry:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.disclaimer-accept {
+    background: var(--accentGreen);
+    color: #102019;
+}
+
+.disclaimer-accept:hover:not(:disabled) {
+    background: #61e6ab;
+}
+
+.disclaimer-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+@media (max-width: 600px) {
+    .disclaimer-backdrop {
+        padding: 12px;
+    }
+
+    .disclaimer-dialog {
+        max-height: calc(100vh - 24px);
+    }
+
+    .disclaimer-header,
+    .disclaimer-scroll,
+    .disclaimer-footer {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .disclaimer-actions {
+        flex-direction: column-reverse;
+    }
+
+    .disclaimer-actions button {
+        width: 100%;
+    }
+}
+
 /* HOME PAGE */
 .cta-buttons {
     display: flex;

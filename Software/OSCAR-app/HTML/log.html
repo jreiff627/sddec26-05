@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" class="disclaimer-pending">
 
 <head>
     <meta charset="UTF-8">
@@ -11,6 +11,7 @@
 
     <link rel="stylesheet" href="../Styles/log.css">
     <link rel="stylesheet" href="../Styles/mainStyles.css">
+    <script src="../Components/disclaimerGate.js"></script>
 </head>
 
 <body>
@@ -57,19 +58,101 @@
             <div class="config-box">
                 <div class="config-header">Flight Logs</div>
                 <div class="config-content">
+                    <p class="paragraph-home">Events, errors, and diagnostic output that the drone recorded and
+                        stored on its own. These are read from the drone once, when this page loads.</p>
+
                     <div id="flightLogList" class="log-list log-list-flight">
                         <p class="log-empty">No flight logs have been loaded from the drone yet.</p>
+                    </div>
+
+                    <div class="log-toolbar">
+                        <button type="button" class="log-action-button" id="saveFlightLogs">
+                            Save Flight Logs
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Ground Station Debug Log (live entries from the desktop app) -->
-        <div class="pb-container"> 
+        <div class="pb-container">
             <div class="config-box">
                 <div class="config-header">Ground Station Debug Log</div>
                 <div class="config-content">
+                    <p class="paragraph-home">Live messages from OSCAR Ground Station, including debug output,
+                        warnings, and errors from the communication layer between the desktop app and the drone.
+                        Use the filtering options to narrow down what is shown.</p>
+
+                    <!-- Filtering options (always visible) -->
+                    <div class="log-filter-panel" id="logFilterPanel">
+                        <span class="log-filter-heading">Filtering Options</span>
+                        <div class="log-filter-group">
+                            <span class="log-filter-title">Source</span>
+                            <label><input type="checkbox" data-filter="source" value="SW" checked> SW</label>
+                            <label><input type="checkbox" data-filter="source" value="FW" checked> FW</label>
+                        </div>
+                        <div class="log-filter-group">
+                            <span class="log-filter-title">Level</span>
+                            <label><input type="checkbox" data-filter="level" value="INFO" checked> INFO</label>
+                            <label><input type="checkbox" data-filter="level" value="TIMING" checked> TIMING</label>
+                            <label><input type="checkbox" data-filter="level" value="WARNING" checked> WARNING</label>
+                            <label><input type="checkbox" data-filter="level" value="ERROR" checked> ERROR</label>
+                        </div>
+                        <button type="button" class="log-filter-reset" id="logFilterReset">Reset</button>
+                    </div>
+
                     <div id="logList" class="log-list"></div>
+
+                    <div class="log-toolbar">
+                        <button type="button" class="log-action-button" id="saveGroundStationLogs">
+                            Save Debug Log
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration Tests (UI only for now) -->
+        <div class="pb-container">
+            <div class="config-box">
+                <div class="config-header">Integration & Regression Testing</div>
+                <div class="config-content">
+                    <p class="paragraph-home">Runs through the available commands and requests to check that
+                        communication between the firmware and OSCAR Ground Station is working end to end. These tests can
+                        be used for Integration and Regression Testing in relation to the Software and Firmware parts of the 
+                        OSCAR Platform. If changes in relation to adding new commands or changing JSON values it is recommended
+                        that these tests be updated as they will no longer be completely accurate and may produce incorrect results.</p>
+
+
+                    <div class="log-filter-panel" id="integrationOptions">
+                        <span class="log-filter-heading">Test Groups</span>
+                        <div class="log-filter-group">
+                            <label><input type="checkbox" checked disabled> Read commands</label>
+                            <label><input type="checkbox" data-test-group="settings" checked> Settings (write back current value)</label>
+                            <label><input type="checkbox" data-test-group="streaming" checked> Streaming</label>
+                        </div>
+                        <div class="log-filter-group">
+                            <label><input type="checkbox" data-test-group="calibration"> Calibration &amp; reset ⚠</label>
+                            <label><input type="checkbox" data-test-group="motors"> Motors ⚠ (props OFF)</label>
+                        </div>
+                    </div> 
+                    <div class="status-row">
+                        <span>Status:</span>
+                        <span id="integrationTestStatus">Not run</span>
+                    </div>
+
+                    <div id="integrationTestResults" class="log-list log-list-flight">
+                        <p class="log-empty">No integration tests have been run yet.</p>
+                    </div>
+
+                    <div class="log-toolbar">
+                        <button type="button" class="log-action-button" id="runIntegrationTests">
+                            Run Integration Tests
+                        </button>
+                        <button type="button" class="log-action-button" id="saveIntegrationResults">
+                            Save Test Results
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -97,6 +180,7 @@
 
 
     <script src="../Components/log.js"></script>
+    <script src="../Components/integrationTests.js"></script>
     <script src="../Components/errorHandler.js"></script>
 
 </body>

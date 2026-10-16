@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
   <title>Power & Battery Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
   <link rel="stylesheet" href="../Styles/powerBattery.css">
 </head>
 
@@ -93,7 +94,7 @@
  
             <div class="form-row">
               <label for="SetVoltMeter_M1">Voltage Meter Source</label>
-              <select id="SetVoltMeter_M1" data-setting="VoltMeterSource">
+              <select id="SetVoltMeter_M1" data-setting="VoltMeterSource" data-group="battery">
                 <option value="adc">Onboard ADC</option>
                 <option value="esc">ESC Telemetry</option>
                 <option value="external">External Sensor</option>
@@ -102,7 +103,7 @@
  
             <div class="form-row">
               <label for="SetCurrentMeter_M1">Current Meter Source</label>
-              <select id="SetCurrentMeter_M1" data-setting="CurrentMeterSource">
+              <select id="SetCurrentMeter_M1" data-setting="CurrentMeterSource" data-group="battery">
                 <option value="adc">Onboard ADC</option>
                 <option value="esc">ESC Telemetry</option>
                 <option value="external">External Sensor</option>
@@ -111,18 +112,19 @@
  
             <div class="form-row">
               <label for="SetMinCellVoltage_M1">Min Cell Voltage (V)</label>
-              <input type="number" id="SetMinCellVoltage_M1" data-setting="MinCellVoltage" min="2.5" max="4.2" step="0.1">
+              <input type="number" id="SetMinCellVoltage_M1" data-setting="MinCellVoltage" data-group="battery" min="2.5" max="4.2" step="0.1">
             </div>
  
             <div class="form-row">
               <label for="SetWarningCellVoltage_M1">Warning Cell Voltage (V)</label>
-              <input type="number" id="SetWarningCellVoltage_M1" data-setting="WarningCellVoltage" min="2.5" max="4.2"
+              <input type="number" id="SetWarningCellVoltage_M1" data-setting="WarningCellVoltage" data-group="battery" min="2.5" max="4.2"
                 step="0.1">
             </div>
  
             <div class="form-row">
               <label for="SetBatteryCapacity_M1">Battery Capacity (mAh)</label>
-              <input type="number" id="SetBatteryCapacity_M1" data-setting="BatteryCapacity" min="100" max="10000" step="100">
+              <input type="number" id="SetBatteryCapacity_M1" data-setting="BatteryCapacity" data-group="battery" min="100" max="10000" step="100"
+                data-config-loadable="false">
             </div>
  
           </div>
@@ -179,7 +181,8 @@
  
             <div class="form-row">
               <label for="SetVoltMeter_M2">Voltage Meter Source</label>
-              <select id="SetVoltMeter_M2" data-setting="VoltMeterSource_M2">
+              <select id="SetVoltMeter_M2" data-setting="VoltMeterSource_M2" data-group="battery"
+                data-config-loadable="false">
                 <option value="adc">Onboard ADC</option>
                 <option value="esc">ESC Telemetry</option>
                 <option value="external">External Sensor</option>
@@ -188,7 +191,8 @@
  
             <div class="form-row">
               <label for="SetCurrentMeter_M2">Current Meter Source</label>
-              <select id="SetCurrentMeter_M2" data-setting="CurrentMeterSource_M2">
+              <select id="SetCurrentMeter_M2" data-setting="CurrentMeterSource_M2" data-group="battery"
+                data-config-loadable="false">
                 <option value="adc">Onboard ADC</option>
                 <option value="esc">ESC Telemetry</option>
                 <option value="external">External Sensor</option>
@@ -197,18 +201,20 @@
  
             <div class="form-row">
               <label for="SetMinCellVoltage_M2">Min Cell Voltage (V)</label>
-              <input type="number" id="SetMinCellVoltage_M2" data-setting="MinCellVoltage_M2" min="2.5" max="4.2" step="0.1">
+              <input type="number" id="SetMinCellVoltage_M2" data-setting="MinCellVoltage_M2" data-group="battery"
+                min="2.5" max="4.2" step="0.1" data-config-loadable="false">
             </div>
  
             <div class="form-row">
               <label for="SetWarningCellVoltage_M2">Warning Cell Voltage (V)</label>
-              <input type="number" id="SetWarningCellVoltage_M2" data-setting="WarningCellVoltage_M2" min="2.5" max="4.2"
-                step="0.1">
+              <input type="number" id="SetWarningCellVoltage_M2" data-setting="WarningCellVoltage_M2"
+                data-group="battery" min="2.5" max="4.2" step="0.1" data-config-loadable="false">
             </div>
  
             <div class="form-row">
               <label for="SetBatteryCapacity_M2">Battery Capacity (mAh)</label>
-              <input type="number" id="SetBatteryCapacity_M2" data-setting="BatteryCapacity_M2" min="100" max="10000" step="100">
+              <input type="number" id="SetBatteryCapacity_M2" data-setting="BatteryCapacity_M2"
+                data-group="battery" min="100" max="10000" step="100" data-config-loadable="false">
             </div>
  
           </div>

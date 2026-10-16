@@ -7,7 +7,17 @@ volatile uint32_t crsf_rx_EE_byte = 0; //FIXME for debugging
 volatile uint32_t first_byte_seen = 0;
 volatile uint8_t raw_byte_log[64];
 volatile uint8_t raw_log_idx = 0;
+volatile uint32_t crsf_last_valid_tick = 0;
+volatile uint8_t  crsf_valid_seen = 0;
 
+volatile uint16_t throttle = 0;
+volatile uint16_t roll = 0;
+volatile uint16_t pitch = 0;
+volatile uint16_t yaw = 0;
+
+int stick_min = STICK_MIN_VAL;
+int stick_max = STICK_MAX_VAL;
+int stick_center = STICK_CENTER_VAL; 
 
 //-------------------------- Processing Data/Packets Functions --------------------------
  crsf_channels_t   crsf_channels;
@@ -34,7 +44,7 @@ volatile uint8_t raw_log_idx = 0;
  ///////////////////////////////////////////////////////////////
  void crsf_uart_init(void)
  {
-     HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+    HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
  }
 
 //////////////////////////////////////////////////////////////
@@ -139,6 +149,8 @@ void crsf_parse_byte(uint8_t byte)
 
                 if (rx_crc == calc_crc)
                 {
+                	crsf_last_valid_tick = HAL_GetTick();
+                	crsf_valid_seen = 1;
                     crsf_handle_frame(&frame, expected_len - 2);
                 }
 
@@ -304,19 +316,7 @@ void crsf_process_battery(const uint8_t *payload, uint8_t payload_len)
 
 int crsf_check_chip(void)
 {
-    uint8_t byte;
-    HAL_StatusTypeDef status;
-
-    status = HAL_UART_Receive(&huart2, &byte, 1, HAL_30S_DELAY);
-
-    if (status == HAL_OK)
-    {
-        return 1;
-    }
-    else
-    {
-        return 0;
-    }
+	return crsf_valid_seen && ((HAL_GetTick() - crsf_last_valid_tick) < 500);
 }
 
 //////////////////////////////////////////////////////////////
@@ -350,6 +350,84 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     }
 }
 
+void update_attitude( uint16_t new_throttle, uint16_t new_roll, uint16_t new_pitch, uint16_t new_yaw )
+{
+    throttle = new_throttle;
+    roll = new_roll;
+    pitch = new_pitch;
+    yaw = new_yaw;
+}
 
 //-------------------------- USB Functions --------------------------
 
+int get_link_quality(void)
+{
+    return crsf_link_stats.uplink_lq;
+}
+
+int get_RSSI(void)
+{
+    return crsf_link_stats.active_antenna 
+                ? crsf_link_stats.uplink_rssi_ant1
+                : crsf_link_stats.uplink_rssi_ant2;
+}
+
+int get_SNR(void)
+{
+    return crsf_link_stats.uplink_snr;
+}
+
+int get_TX_Power(void)
+{
+    return crsf_link_stats.uplink_tx_power;
+}
+
+int get_stick_min(void)
+{
+    return stick_min;
+}
+
+int get_stick_max(void)
+{
+    return stick_max;
+}
+
+int get_stick_center(void)
+{
+    return stick_center;
+}
+
+void set_stick_min(int data)
+{
+    stick_min = data;
+}
+
+void set_stick_max(int data)
+{
+    stick_max = data;
+}
+
+void set_stick_center(int data)
+{
+    stick_center = data;
+}
+
+uint16_t get_throttle(void)
+{
+    return throttle;
+}
+
+uint16_t get_roll(void)
+{
+    return roll;
+}
+
+uint16_t get_pitch(void)
+{
+    return pitch;
+}
+
+uint16_t get_yaw(void)
+{
+    return yaw;
+}

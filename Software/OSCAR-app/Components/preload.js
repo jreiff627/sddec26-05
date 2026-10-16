@@ -24,11 +24,18 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("backendAPI", {
-  cacheConfiguration: (settings) => {
-    return ipcRenderer.invoke("cacheConfiguration", settings);
+  getDisclaimerAccepted: () => ipcRenderer.invoke("getDisclaimerAccepted"),
+  acceptDisclaimer: () => ipcRenderer.invoke("acceptDisclaimer"),
+  declineDisclaimer: () => ipcRenderer.invoke("declineDisclaimer"),
+  getDisclaimerText: () => ipcRenderer.invoke("getDisclaimerText"),
+  cacheConfiguration: (settings, displayLabels) => {
+    return ipcRenderer.invoke("cacheConfiguration", settings, displayLabels);
   },
   getCachedConfiguration: () => {
     return ipcRenderer.invoke("getCachedConfiguration");
+  },
+  getConfigurationSourceHtml: () => {
+    return ipcRenderer.invoke("getConfigurationSourceHtml");
   },
   populateAll: (command) => {
     return ipcRenderer.invoke("populateAll", command);
@@ -59,5 +66,6 @@ contextBridge.exposeInMainWorld("backendAPI", {
   },
   saveConfiguration: (configuration) => {
     return ipcRenderer.invoke("saveConfiguration", configuration);
-  }
+  },
+  saveLogFile: (logFile) => ipcRenderer.invoke("save-log-file", logFile),
 });

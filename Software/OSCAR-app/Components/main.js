@@ -47,6 +47,9 @@ const addonPath = isDev
 console.log("Addon path:", addonPath);
 
 const workerPath = path.join(__dirname, 'addonWorker.js');
+const disclaimerPath = app.isPackaged
+  ? path.join(process.resourcesPath, 'DISCLAIMER.md')
+  : path.resolve(__dirname, '../../..', 'DISCLAIMER.md');
 
 //To handle app install and uninstalled
 const { spawn } = require('child_process');
@@ -223,32 +226,67 @@ function runInStreamWorker(method, args) {
 //#region IPC Handlers
 
 const frontendConfiguration = {
-  config: {},
-  motors: {},
-  battery: {}
+  config: Object.create(null),
+  motors: Object.create(null),
+  battery: Object.create(null)
+};
+const frontendConfigurationDisplayLabels = {
+  config: Object.create(null),
+  motors: Object.create(null),
+  battery: Object.create(null)
 };
 
-const configurationSettingKeys = {
-  config: new Set(['PilotName', 'DroneName']),
-  motors: new Set(['mixerType', 'motorDirection', 'escProtocol', 'motorStop', 'escSensor', 'motorIdle']),
-  battery: new Set([
-    'VoltMeterSource', 'CurrentMeterSource', 'MinCellVoltage',
-    'WarningCellVoltage', 'BatteryCapacity',
-    'VoltMeterSource_M2', 'CurrentMeterSource_M2', 'MinCellVoltage_M2',
-    'WarningCellVoltage_M2', 'BatteryCapacity_M2'
-  ])
-};
+async function getDisclaimerAccepted() {
+  const acceptancePath = path.join(app.getPath('userData'), 'disclaimer-acceptance.json');
+  try {
+    const savedAcceptance = JSON.parse(await fs.readFile(acceptancePath, 'utf8'));
+    return savedAcceptance.accepted === true;
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+}
 
-ipcMain.handle('cacheConfiguration', (_event, update) => {
-  if (!update || typeof update !== 'object') return false;
+ipcMain.handle('getDisclaimerAccepted', getDisclaimerAccepted);
+ipcMain.handle('acceptDisclaimer', async () => {
+  const acceptancePath = path.join(app.getPath('userData'), 'disclaimer-acceptance.json');
+  await fs.mkdir(path.dirname(acceptancePath), { recursive: true });
+  const temporaryPath = `${acceptancePath}.${process.pid}.tmp`;
+  await fs.writeFile(temporaryPath, JSON.stringify({ accepted: true }), 'utf8');
+  await fs.rename(temporaryPath, acceptancePath);
+  return true;
+});
+ipcMain.handle('declineDisclaimer', () => {
+  app.quit();
+});
+ipcMain.handle('getDisclaimerText', async () => fs.readFile(disclaimerPath, 'utf8'));
 
-  for (const [group, allowedKeys] of Object.entries(configurationSettingKeys)) {
-    const values = update[group];
-    if (!values || typeof values !== 'object') continue;
+ipcMain.handle('cacheConfiguration', (_event, update, displayLabels) => {
+  if (!update || typeof update !== 'object' || Array.isArray(update)) return false;
+
+  const validKeyPattern = /^[A-Za-z0-9_]+$/;
+  const validValueTypes = ['string', 'number', 'boolean'];
+
+  for (const [group, values] of Object.entries(update)) {
+    if (!Object.prototype.hasOwnProperty.call(frontendConfiguration, group) ||
+        !values || typeof values !== 'object' || Array.isArray(values)) continue;
 
     for (const [key, value] of Object.entries(values)) {
-      if (allowedKeys.has(key) && ['string', 'number', 'boolean'].includes(typeof value)) {
+      if (validKeyPattern.test(key) && validValueTypes.includes(typeof value)) {
         frontendConfiguration[group][key] = value;
+      }
+    }
+  }
+
+  if (displayLabels && typeof displayLabels === 'object' && !Array.isArray(displayLabels)) {
+    for (const [group, labels] of Object.entries(displayLabels)) {
+      if (!Object.prototype.hasOwnProperty.call(frontendConfigurationDisplayLabels, group) ||
+          !labels || typeof labels !== 'object' || Array.isArray(labels)) continue;
+
+      for (const [key, label] of Object.entries(labels)) {
+        if (validKeyPattern.test(key) && typeof label === 'string') {
+          frontendConfigurationDisplayLabels[group][key] = label;
+        }
       }
     }
   }
@@ -259,8 +297,22 @@ ipcMain.handle('cacheConfiguration', (_event, update) => {
 ipcMain.handle('getCachedConfiguration', () => ({
   config: { ...frontendConfiguration.config },
   motors: { ...frontendConfiguration.motors },
-  battery: { ...frontendConfiguration.battery }
+  battery: { ...frontendConfiguration.battery },
+  displayLabels: {
+    config: { ...frontendConfigurationDisplayLabels.config },
+    motors: { ...frontendConfigurationDisplayLabels.motors },
+    battery: { ...frontendConfigurationDisplayLabels.battery }
+  }
 }));
+
+ipcMain.handle('getConfigurationSourceHtml', async () => {
+  const sourcePages = ['index.html', 'motors.html', 'powerBattery.html'];
+  const entries = await Promise.all(sourcePages.map(async (page) => [
+    page,
+    await fs.readFile(path.join(__dirname, '../HTML', page), 'utf8')
+  ]));
+  return Object.fromEntries(entries);
+});
 
 /**
  * Fetches current page drone values and poopulates UI
@@ -352,12 +404,36 @@ ipcMain.handle("saveConfiguration", async (event, configuration) => {
   return { canceled: false, filePath };
 });
 
+/**
+ * Saves logs to output file
+ */
+ipcMain.handle("save-log-file", async (event, { content, defaultFileName }) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: "Save Log",
+    defaultPath: defaultFileName,
+    filters: [
+      { name: "Text Files", extensions: ["txt"] },
+      { name: "Log Files",  extensions: ["log"] },
+    ],
+  });
+
+  if (canceled || !filePath) return { canceled: true };
+
+  await fs.writeFile(filePath, content, "utf8");
+  return { canceled: false, filePath };
+});
+
 //#endregion
 
 
 //#region Window Creation
 
-
+/**
+ * This is used by the executable sometimes. So do not remove even though
+ * it looks like this is not used. It is
+ */
 const iconPath = app.isPackaged
   ? path.join(process.resourcesPath, 'images/oscarLogoRounded.ico')
   : path.join(__dirname, '../images/oscarLogoRounded.ico');
@@ -375,7 +451,8 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, //Isolates renderer from main-process APIs
       nodeIntegration: false, //Rendered cannot require() node modules
-      sandbox: false          //Needed to allow preload scritp access
+      sandbox: false,          //Needed to allow preload scritp access
+      backgroundThrottling: false,
     }
   });
 
@@ -453,18 +530,22 @@ function runInLogWorker(method, args) {
  * of whether the user is on the Error Logging page. Polled less aggressively
  * than the stream (logs are low-frequency).
  */
-let logPollFailures = 0;
+// let logPollFailures = 0;
 
 async function pollLogs() {
-  const packet = await runInLogWorker("getNextLogPacket", []);
-  if (packet) {
-    logPollFailures = 0;
-    logHistory.push(packet);
-    if (logHistory.length > MAX_LOG_HISTORY) logHistory.shift();
-    if (mainWindow) mainWindow.webContents.send("logData", packet);
+  try {
+    for (let i = 0; i < 200; i++) {
+      const packet = await runInLogWorker("getNextLogPacket", []);
+      if (!packet) break;
+      logHistory.push(packet);
+      if (logHistory.length > MAX_LOG_HISTORY) logHistory.shift();
+      if (mainWindow) mainWindow.webContents.send("logData", packet);
+    }
+  } catch (err) {
+    console.error("pollLogs error:", err);
+  } finally {
+    setTimeout(pollLogs, 100);
   }
-  const delay = 250;
-  setTimeout(pollLogs, delay);
 }
 
 ipcMain.handle("getLogHistory", () => {
