@@ -21,6 +21,7 @@
 #include "comp.h"
 #include "dma.h"
 #include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -31,6 +32,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "Motors.h"
+#include "BLDC_Comm.h"
 
 /* USER CODE END Includes */
 
@@ -150,6 +152,7 @@ int main(void)
   MX_COMP2_Init();
   MX_TIM14_Init();
   MX_TIM16_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   Motors_comparator2_init();
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
@@ -546,6 +549,9 @@ void Main_ESCUpdate(void)
 
 		case (e_MotorCLOSEDLOOP):
 		{
+			//FIXME DEBUGGING TESTING UART SEND
+			BLDC_writeByte();
+
 			//reset failures once inside closed loop
 			if (zc_count > 100u)
 			{
@@ -624,6 +630,8 @@ void Main_ESCUpdate(void)
 				Motors_commutation_step(0u, ALIGN_DUTY);
 				g_last_comm_us = now_us;
 			}
+
+
 			break;
 		}
 	}
