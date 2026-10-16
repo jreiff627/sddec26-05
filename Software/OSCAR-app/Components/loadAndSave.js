@@ -441,13 +441,10 @@ async function importConfigurationFile(file) {
             if (!updates[operation.group]) updates[operation.group] = {};
             updates[operation.group][operation.key] = operation.value;
 
-            if (operation.key === "motorDirection" || operation.key === "motorStop" ||
-                operation.key === "escSensor") {
+            const labels = configurationImportRules[operation.group][operation.key].labels;
+            if (labels && Object.prototype.hasOwnProperty.call(labels, operation.value)) {
                 if (!displayLabels[operation.group]) displayLabels[operation.group] = {};
-                const labels = operation.key === "motorDirection"
-                    ? ["Default", "Reversed"]
-                    : ["Disabled", "Enabled"];
-                displayLabels[operation.group][operation.key] = labels[operation.value === "1" ? 1 : 0];
+                displayLabels[operation.group][operation.key] = labels[operation.value];
             }
         }
 
