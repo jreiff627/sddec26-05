@@ -95,7 +95,7 @@ volatile uint8_t  ol_attempts    = 0u;
 
 volatile uint32_t g_dbg_gu_period, g_dbg_gu_duty, g_dbg_gu_step;
 
-
+extern volatile uint8_t g_telem_request;
 
 /* USER CODE END PV */
 
@@ -550,7 +550,7 @@ void Main_ESCUpdate(void)
 		case (e_MotorCLOSEDLOOP):
 		{
 			//FIXME DEBUGGING TESTING UART SEND
-			BLDC_writeByte();
+			BLDC_writeByte_Dummy();
 
 			//reset failures once inside closed loop
 			if (zc_count > 100u)
@@ -715,6 +715,10 @@ void Main_ProcessDshotFrame()
 				  else
 				  {
 					  g_throttle = Throttle;
+				  }
+				  if (Telemetry)
+				  {
+					  g_telem_request = 1u;
 				  }
 			  }
 
