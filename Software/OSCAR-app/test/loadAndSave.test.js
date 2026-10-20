@@ -170,14 +170,12 @@ function createHarness({ cachedSettings = {}, sourceMarkup = "", onSaveReview } 
         console,
         showError: message => calls.push(["showError", message])
     };
-    const source = fs.readFileSync(
-        require.resolve("../Components/loadAndSave"),
-        "utf8"
-    );
+    const sourcePath = require.resolve("../Components/loadAndSave");
+    const source = fs.readFileSync(sourcePath, "utf8");
     vm.runInNewContext(
         `${source}\nglobalThis.loadSaveTestHooks = { collectCurrentConfiguration, refreshConfigurationPreview, importConfigurationFile };`,
         context,
-        { filename: "loadAndSave.js" }
+        { filename: sourcePath }
     );
 
     return { calls, context, elements, previewElements };
