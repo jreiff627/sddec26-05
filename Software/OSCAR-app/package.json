@@ -11,6 +11,7 @@
     "start": "electron-forge start",
     "test": "node --test",
     "test:ui-coverage": "c8 --all --include=Components/**/*.js --exclude=Components/**/*.test.js --exclude=Components/main.js --exclude=Components/preload.js --exclude=Components/addonWorker.js --reporter=text --reporter=cobertura --check-coverage --lines=1.8 node --test",
+    "test:application-coverage": "c8 --all --include=Components/**/*.js --exclude=Components/**/*.test.js --reporter=text --reporter=cobertura --reports-dir=coverage/application node --test",
     "test:process-coverage": "c8 --all --include=Components/main.js --include=Components/preload.js --include=Components/addonWorker.js --reporter=text --reporter=cobertura --reports-dir=coverage/process-boundaries node --test test/processBoundaries.test.js",
     "package": "electron-forge package",
     "make": "electron-forge make",
