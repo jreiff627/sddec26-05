@@ -1,14 +1,22 @@
 stages:
   - test
 
-ui-unit-tests:
+oscar-ui-unit-tests:
   stage: test
   image: node:22
   script:
     - cd Software/OSCAR-app
     - npm ci --ignore-scripts
-    - npm run test:coverage
-  coverage: '/All files\s+\|\s+([0-9.]+)/'
+    - |
+      set -o pipefail
+      npm run test:coverage 2>&1 | tee coverage.log
+      coverage=$(awk -F '|' '/^All files/ { gsub(/[[:space:]]/, "", $2); print $2 }' coverage.log)
+      if [ -z "$coverage" ]; then
+        echo "Could not find the OSCAR UI coverage percentage in the test output." >&2
+        exit 1
+      fi
+      echo "OSCAR UI JavaScript line coverage: ${coverage}%"
+  coverage: '/OSCAR UI JavaScript line coverage: +([0-9.]+)%/'
   artifacts:
     when: always
     reports:
