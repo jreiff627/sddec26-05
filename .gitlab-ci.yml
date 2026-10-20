@@ -6,7 +6,7 @@ ui-unit-tests:
   image: node:22
   script:
     - cd Software/OSCAR-app
-    - npm ci
+    - npm ci --ignore-scripts
     - npm run test:coverage
   coverage: '/All files\s+\|\s+([0-9.]+)/'
   artifacts:
