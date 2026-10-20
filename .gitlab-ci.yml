@@ -6,7 +6,15 @@ ui-unit-tests:
   image: node:22
   script:
     - cd Software/OSCAR-app
-    - npm test
+    - npm ci
+    - npm run test:coverage
+  coverage: '/All files\s+\|\s+([0-9.]+)/'
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: Software/OSCAR-app/coverage/cobertura-coverage.xml
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH'
