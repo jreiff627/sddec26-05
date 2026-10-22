@@ -40,9 +40,9 @@
           "unpack": "**/*.{node,dll}"
         },
         "icon": "./images/oscarLogoRounded",
-        "extraResources": [
+        "extraResource": [
           "./images",
-          "../../DISCLAIMER.md"
+          "./resources/DISCLAIMER.md"
         ]
       },
       "makers": [
