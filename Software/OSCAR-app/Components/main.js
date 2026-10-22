@@ -248,6 +248,7 @@ async function getDisclaimerAccepted() {
 }
 
 ipcMain.handle('getDisclaimerAccepted', getDisclaimerAccepted);
+// ipcMain.handle('getDisclaimerAccepted', async () => false);
 ipcMain.handle('acceptDisclaimer', async () => {
   const acceptancePath = path.join(app.getPath('userData'), 'disclaimer-acceptance.json');
   await fs.mkdir(path.dirname(acceptancePath), { recursive: true });
