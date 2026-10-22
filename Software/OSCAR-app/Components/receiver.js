@@ -176,9 +176,9 @@ function flattenReceiverData(data) {
     if (rv["Reciever Protocol"] !== undefined) flat.linkProtocol = rv["Reciever Protocol"];
 
     // Stick settings
-    if (rv["Stick Min"] !== undefined)    flat.stickMin    = rv["Stick Min"];
-    if (rv["Stick Center"] !== undefined) flat.stickCenter = rv["Stick Center"];
-    if (rv["Stick Max"] !== undefined)    flat.stickMax    = rv["Stick Max"];
+    if (rv["Stick Min"] !== undefined)    flat.StickMin    = rv["Stick Min"];
+    if (rv["Stick Center"] !== undefined) flat.StickCenter = rv["Stick Center"];
+    if (rv["Stick Max"] !== undefined)    flat.StickMax    = rv["Stick Max"];
 
     return flat;
 }
@@ -270,6 +270,7 @@ async function refreshBackendStatus() {
 
     const flat = flattenReceiverData(data);
     populateSettings(flat);
+    await cacheFrontendConfiguration();
     updateTelemetry(flat);
 }
 
@@ -446,7 +447,7 @@ async function stopReceiverStream() {
 
 document.addEventListener("DOMContentLoaded", async () => {
     try {
-        refreshBackendStatus();
+        await refreshBackendStatus();
         attachUpdateListeners();
         await startReceiverStream();
     } catch (err) {

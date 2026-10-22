@@ -40,7 +40,7 @@
         <!-- <a href="pidTuning.html">PID Tuning</a> -->
         <a href="receiver.html" class="active">Receiver</a>
         <!-- <a href="gps.html">GPS</a> -->
-         <a href="loadAndSave.html">Load &amp; Save</a>
+        <a href="loadAndSave.html">Load &amp; Save</a>
         <a href="log.html">Error Logging</a>
       </nav>
     </div>
@@ -62,7 +62,8 @@
           <div class="sub-header">Communication Protocol</div>
           <div class="form-row">
             <label>Receiver Protocol</label>
-            <span id="communicationProtocol" data-setting="communicationProtocol" style="color: var(--fontGrey);">—</span>
+            <span id="communicationProtocol" data-setting="communicationProtocol"
+              style="color: var(--fontGrey);">—</span>
           </div>
 
           <hr class="section-divider">
@@ -82,15 +83,18 @@
           <div class="sub-header">Stick Settings</div>
           <div class="form-row">
             <label>Min</label>
-            <input type="number" min="-100" max="0" id="SetStickMin" data-setting="stickMin">
+            <input type="number" min="-100" max="0" id="SetStickMin" data-setting="StickMin" data-group="receiver"
+              data-cmd="SetStickMin">
           </div>
           <div class="form-row">
             <label>Center</label>
-            <input type="number" min="-50" max="50" id="SetStickCenter" data-setting="stickCenter">
+            <input type="number" min="-50" max="50" id="SetStickCenter" data-setting="StickCenter"
+              data-group="receiver" data-cmd="SetStickCenter">
           </div>
           <div class="form-row">
             <label>Max</label>
-            <input type="number" min="0" max="100" id="SetStickMax" data-setting="stickMax">
+            <input type="number" min="0" max="100" id="SetStickMax" data-setting="StickMax" data-group="receiver"
+              data-cmd="SetStickMax">
           </div>
 
         </div>
@@ -147,7 +151,8 @@
         <div class="range-line"><span>RSSI</span><span>-100 dBm or higher</span></div>
         <div class="range-line"><span>SNR</span><span>15 dB or higher</span></div>
         <div class="range-line"><span>Link Quality</span><span>80% or higher</span></div>
-        <div class="range-note">You will see a caution as a value approaches its limit, and a warning once it crosses it.</div>
+        <div class="range-note">You will see a caution as a value approaches its limit, and a warning once it crosses
+          it.</div>
       </div>
 
       <!-- Channel Output Preview -->
@@ -215,6 +220,7 @@
 
   <!-- Scripts at end of body so DOM is ready -->
   <script src="../Components/errorHandler.js"></script>
+  <script src="../Components/configurationState.js"></script>
   <script src="../Components/receiver.js"></script>
 </body>
 
