@@ -7,6 +7,7 @@
   <title>Motors Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
   <script src="../Components/disclaimerGate.js"></script>
+  <script src="../Components/inputLimits.js"></script>
   <link rel="stylesheet" href="../Styles/motor.css">
 </head>
 
@@ -231,7 +232,7 @@
             <div class="motor-col-label">1</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorOneThrottle"
-                data-setting="motor1">
+                data-setting="motor1" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val1">48</span>
@@ -243,7 +244,7 @@
             <div class="motor-col-label">2</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorTwoThrottle"
-                data-setting="motor2">
+                data-setting="motor2" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val2">48</span>
@@ -255,7 +256,7 @@
             <div class="motor-col-label">3</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorThreeThrottle"
-                data-setting="motor3">
+                data-setting="motor3" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val3">48</span>
@@ -267,7 +268,7 @@
             <div class="motor-col-label">4</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorFourThrottle"
-                data-setting="motor4">
+                data-setting="motor4" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val4">48</span>
@@ -279,7 +280,7 @@
             <div class="motor-col-label">Master</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="masterMotor"
-                data-setting="masterMotor" data-cmd="SetMotorThrottleMaster">
+                data-setting="masterMotor" data-cmd="SetMotorThrottleMaster" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="valMaster">48</span>

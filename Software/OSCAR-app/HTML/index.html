@@ -7,6 +7,7 @@
   <title>Home Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
   <script src="../Components/disclaimerGate.js"></script>
+  <script src="../Components/inputLimits.js"></script>
 </head>
 
 <body>
@@ -96,12 +97,12 @@
         <div class="form-row">
           <label for="pilotName">Pilot Name</label>
           <input type="text" id="pilotName" data-setting="PilotName" data-group="config" data-cmd="SetPilotName"
-            placeholder="Enter your name">
+            placeholder="Enter your name" data-max-bytes="16">
         </div>
         <div class="form-row">
           <label for="droneNickname">Drone Nickname</label>
           <input type="text" id="pilotName" data-setting="DroneName" data-group="config" data-cmd="SetDroneName"
-            placeholder="Enter your name">
+            placeholder="Enter your name" data-max-bytes="16">
         </div>
       </div>
     </div>
