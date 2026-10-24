@@ -177,6 +177,7 @@ const osSemaphoreAttr_t ReceiverSem_attributes = {
 };
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
+volatile uint8_t  g_rx_last[8]; //FIXME REMOVE
 
 /* USER CODE END PV */
 
@@ -332,6 +333,52 @@ int main(void)
   }
 
   HAL_Delay(100);
+
+  //FIXME TESTING TELEM
+  uint8_t crc8_kiss(const uint8_t *p, uint8_t n)
+ {
+     uint8_t crc = 0u;
+     while (n--)
+     {
+         crc ^= *p++;
+         for (uint8_t i = 0u; i < 8u; i++)
+         {
+             crc = (crc & 0x80u) ? (uint8_t)((crc << 1) ^ 0xD5u) : (uint8_t)(crc << 1);
+         }
+     }
+     return crc;
+ }
+
+ uint8_t buf[10], b, idx = 0;
+   char line[96];
+   volatile uint32_t g_rx_bytes = 0, g_rx_err = 0;
+
+   for (;;) {
+	    uint8_t b;
+	    if (HAL_UART_Receive(&huart2, &b, 1, 5) == HAL_OK) {
+	        g_rx_last[g_rx_bytes % 8] = b;
+	        g_rx_bytes++;
+	    } else {
+	        if (huart2.ErrorCode != HAL_UART_ERROR_NONE) g_rx_err++;
+	        __HAL_UART_CLEAR_OREFLAG(&huart2);
+	        __HAL_UART_CLEAR_FEFLAG(&huart2);
+	        __HAL_UART_CLEAR_NEFLAG(&huart2);
+	        huart2.ErrorCode = HAL_UART_ERROR_NONE;
+	    }
+//       if (HAL_UART_Receive(&huart2, &b, 1, 5) == HAL_OK) {
+//           buf[idx++] = b;
+//           if (idx == 10) {
+//               idx = 0;
+//               uint8_t crc_ok = (crc8_kiss(buf, 9) == buf[9]);
+//               uint16_t erpm100 = ((uint16_t)buf[7] << 8) | buf[8];
+//
+//
+//           }
+//       } else {
+//           idx = 0;   // inter-byte gap -> resync to the next frame start
+//       }
+   }
+
 
 
   /* USER CODE END 2 */

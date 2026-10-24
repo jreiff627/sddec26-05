@@ -10,10 +10,9 @@ static uint8_t s_tx[10];
 int BLDC_writeByte_Dummy()
 {
 	//For sending data
-	uint8_t txBuf[2] = {0x80, 0x00};
+	uint8_t txBuf[2] = {0xA5, 0x5A};
 
-    HAL_StatusTypeDef status = HAL_UART_Transmit(&huart1, txBuf, 2, HAL_MAX_DELAY);
-    return 0;
+    return (int)HAL_UART_Transmit(&huart1, txBuf, sizeof(txBuf), 5);
 }
 
 static uint8_t crc8_kiss(const uint8_t *p, uint8_t n)
