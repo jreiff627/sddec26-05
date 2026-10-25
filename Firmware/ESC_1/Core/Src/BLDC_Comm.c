@@ -23,7 +23,7 @@ static uint8_t crc8_kiss(const uint8_t *p, uint8_t n)
         crc ^= *p++;
         for (uint8_t i = 0u; i < 8u; i++)
         {
-            crc = (crc & 0x80u) ? (uint8_t)((crc << 1) ^ 0xD5u) : (uint8_t)(crc << 1);
+            crc = (crc & 0x80u) ? (uint8_t)((crc << 1) ^ 0x07u) : (uint8_t)(crc << 1);
         }
     }
     return crc;
@@ -31,10 +31,10 @@ static uint8_t crc8_kiss(const uint8_t *p, uint8_t n)
 
 void Telem_Service(void)
 {
-    if (!g_telem_request)
-    {
-    	return;
-    }
+//    if (!g_telem_request)
+//    {
+//    	return;
+//    }
     if (huart1.gState != HAL_UART_STATE_READY)
     { // previous packet still going out
     	return;
@@ -52,7 +52,7 @@ void Telem_Service(void)
         }
     }
 
-    s_tx[0] = 0u;                              // temp
+    s_tx[0] = 0x25u;                           // temp - DUMMY DATA FOR TESTING
     s_tx[1] = 0u; s_tx[2] = 0u;                // voltage
     s_tx[3] = 0u; s_tx[4] = 0u;                // current
     s_tx[5] = 0u; s_tx[6] = 0u;                // mAh
@@ -60,7 +60,8 @@ void Telem_Service(void)
     s_tx[8] = (uint8_t)(erpm100 & 0xFFu);
     s_tx[9] = crc8_kiss(s_tx, 9u);
 
-    HAL_UART_Transmit_IT(&huart1, s_tx, 10u);
+    HAL_UART_Transmit(&huart1, s_tx, 10u, 5u); // blocking, ~0.87 ms
+   // HAL_UART_Transmit_IT(&huart1, s_tx, 10u); //nonblocking
 }
 
 
