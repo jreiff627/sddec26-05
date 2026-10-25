@@ -250,17 +250,18 @@ int main(void)
 		//HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
 		last_led = millis();
 	  }
-	  //FIXME DEBUGGING TELEM
-	  static uint32_t last_tx = 0;
-	  if ((millis() - last_tx) >= 100u)
-	  {
-		  g_tx_calls++;
-
-	      last_tx = millis();
-	      g_tx_last = BLDC_writeByte_Dummy();
-	      //BLDC_writeByte_Dummy();
-	      if (g_tx_last == 0) g_tx_ok++;
-	  }
+//	  //FIXME DEBUGGING TELEM vv
+//	  static uint32_t last_tx = 0;
+//	  if ((millis() - last_tx) >= 100u)
+//	  {
+//		  g_tx_calls++;
+//
+//	      last_tx = millis();
+//	      //g_tx_last = BLDC_writeByte_Dummy();
+//	      BLDC_writeByte_Dummy();
+//	      //if (g_tx_last == 0) g_tx_ok++;
+//	  }
+//	  //FIXME DEBUGGING TELEM ^^
 
   }
   /* USER CODE END 3 */
@@ -567,6 +568,7 @@ void Main_ESCUpdate(void)
 		{
 			//FIXME DEBUGGING TESTING UART SEND
 			//BLDC_writeByte_Dummy();
+			Telem_Service();
 
 			//reset failures once inside closed loop
 			if (zc_count > 100u)

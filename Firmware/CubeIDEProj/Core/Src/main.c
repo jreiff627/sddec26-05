@@ -177,7 +177,11 @@ const osSemaphoreAttr_t ReceiverSem_attributes = {
 };
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
-volatile uint8_t  g_rx_last[8]; //FIXME REMOVE
+
+//---------FIXME REMOVE TELEM TESTING ---------
+volatile uint32_t g_rx_frames = 0, g_rx_crc_ok = 0, g_rx_crc_bad = 0, g_rx_err = 0;
+volatile uint16_t g_rx_erpm100 = 0;
+volatile uint8_t  g_rx_frame[10];
 
 /* USER CODE END PV */
 
@@ -349,34 +353,38 @@ int main(void)
      return crc;
  }
 
- uint8_t buf[10], b, idx = 0;
-   char line[96];
-   volatile uint32_t g_rx_bytes = 0, g_rx_err = 0;
+  uint8_t buf[10], b, idx = 0;
 
    for (;;) {
-	    uint8_t b;
-	    if (HAL_UART_Receive(&huart2, &b, 1, 5) == HAL_OK) {
-	        g_rx_last[g_rx_bytes % 8] = b;
-	        g_rx_bytes++;
-	    } else {
-	        if (huart2.ErrorCode != HAL_UART_ERROR_NONE) g_rx_err++;
-	        __HAL_UART_CLEAR_OREFLAG(&huart2);
-	        __HAL_UART_CLEAR_FEFLAG(&huart2);
-	        __HAL_UART_CLEAR_NEFLAG(&huart2);
-	        huart2.ErrorCode = HAL_UART_ERROR_NONE;
-	    }
-//       if (HAL_UART_Receive(&huart2, &b, 1, 5) == HAL_OK) {
-//           buf[idx++] = b;
-//           if (idx == 10) {
-//               idx = 0;
-//               uint8_t crc_ok = (crc8_kiss(buf, 9) == buf[9]);
-//               uint16_t erpm100 = ((uint16_t)buf[7] << 8) | buf[8];
-//
-//
-//           }
-//       } else {
-//           idx = 0;   // inter-byte gap -> resync to the next frame start
-//       }
+	   if (HAL_UART_Receive(&huart2, &b, 1, 2) == HAL_OK)
+	       {
+	           buf[idx++] = b;
+	           if (idx == 10u)
+	           {
+	               idx = 0;
+	               g_rx_frames++;
+	               for (int i = 0; i < 10; i++) g_rx_frame[i] = buf[i];
+
+	               if (crc8_kiss(buf, 9u) == buf[9])
+	               {
+	                   g_rx_crc_ok++;
+	                   g_rx_erpm100 = ((uint16_t)buf[7] << 8) | buf[8];
+	               }
+	               else
+	               {
+	                   g_rx_crc_bad++;
+	               }
+	           }
+	       }
+	       else
+	       {
+	           if (huart2.ErrorCode != HAL_UART_ERROR_NONE) g_rx_err++;
+	           __HAL_UART_CLEAR_OREFLAG(&huart2);
+	           __HAL_UART_CLEAR_FEFLAG(&huart2);
+	           __HAL_UART_CLEAR_NEFLAG(&huart2);
+	           huart2.ErrorCode = HAL_UART_ERROR_NONE;
+	           idx = 0;    // gap between frames: resync to the next frame start
+	       }
    }
 
 
@@ -1115,7 +1123,7 @@ static void MX_USART2_UART_Init(void)
 
   /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
-  huart2.Init.BaudRate = 420000;
+  huart2.Init.BaudRate = 115200;
   huart2.Init.WordLength = UART_WORDLENGTH_8B;
   huart2.Init.StopBits = UART_STOPBITS_1;
   huart2.Init.Parity = UART_PARITY_NONE;
@@ -1124,22 +1132,23 @@ static void MX_USART2_UART_Init(void)
   huart2.Init.OverSampling = UART_OVERSAMPLING_16;
   huart2.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
   huart2.Init.ClockPrescaler = UART_PRESCALER_DIV1;
-  huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_RXOVERRUNDISABLE_INIT;
+  huart2.AdvancedInit.OverrunDisable = UART_ADVFEATURE_OVERRUN_DISABLE;
   if (HAL_UART_Init(&huart2) != HAL_OK)
   {
-    Error_Handler();
+	Error_Handler();
   }
   if (HAL_UARTEx_SetTxFifoThreshold(&huart2, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
   {
-    Error_Handler();
+	Error_Handler();
   }
   if (HAL_UARTEx_SetRxFifoThreshold(&huart2, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
   {
-    Error_Handler();
+	Error_Handler();
   }
   if (HAL_UARTEx_DisableFifoMode(&huart2) != HAL_OK)
   {
-    Error_Handler();
+	Error_Handler();
   }
   /* USER CODE BEGIN USART2_Init 2 */
 
