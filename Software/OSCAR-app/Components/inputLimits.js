@@ -110,6 +110,54 @@
     });
   }
 
+  /* Live hint shown when a keystroke or paste is blocked by the limit */
+  const hintTimers = new WeakMap();
+
+  function showHint(el, message) {
+    let hint = el.nextElementSibling;
+    if (!hint || !hint.classList.contains("input-limit-hint")) {
+      hint = document.createElement("div");
+      hint.className = "input-limit-hint";
+      hint.setAttribute("role", "status");
+      el.insertAdjacentElement("afterend", hint);
+    }
+    hint.textContent = message;
+    hint.classList.add("visible");
+    el.classList.add("input-limit-reached");
+
+    clearTimeout(hintTimers.get(el));
+    hintTimers.set(el, setTimeout(() => hideHint(el), 3000));
+  }
+
+  function hideHint(el) {
+    const hint = el.nextElementSibling;
+    if (hint && hint.classList.contains("input-limit-hint")) hint.classList.remove("visible");
+    el.classList.remove("input-limit-reached");
+  }
+
+  document.addEventListener("beforeinput", (e) => {
+    const el = e.target;
+    if (!isLimited(el) || el.dataset.type !== "string") return;
+    if (!e.inputType.startsWith("insert")) return;       /* deletes are always fine */
+
+    const maxBytes = parseInt(el.dataset.maxBytes, 10);
+    if (Number.isNaN(maxBytes)) return;
+
+    const inserted = e.data ?? "";
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    const projected = el.value.slice(0, start) + inserted + el.value.slice(end);
+
+    if (byteLength(projected) > maxBytes) {
+      e.preventDefault();
+      showHint(el, `${labelFor(el)} is limited to ${maxBytes} bytes. Extra characters can't be added.`);
+    }
+  });
+
+  document.addEventListener("focusout", (e) => {
+    if (isLimited(e.target)) hideHint(e.target);
+  });
+
   /* Remember the value from before the edit so a rejected edit can be undone.
    * (Pages fill inputs from the drone with el.value = ..., which fires no event.) */
   document.addEventListener("focusin", (e) => {
