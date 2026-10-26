@@ -1290,9 +1290,10 @@ void Start_StreamQuaternion(void *argument)
 
     float q[4] = {1.0f, 0.0f, 0.0f, 0.0f};
     float qSmoothed[4] = {1.0f, 0.0f, 0.0f, 0.0f};
-    float roll, pitch, yaw;
+    float roll, pitch, yaw, temp, pressure;
     uint32_t lastTick = HAL_GetTick();
     char buf[16];
+    int count = 0;
 
   //create the object for the response
   cJSON *ResponseJSON;
@@ -1302,6 +1303,8 @@ void Start_StreamQuaternion(void *argument)
     osSemaphoreAcquire(QuaternioSemHandle, osWaitForever);
     alignQuaternionToGravity(q);
     lastTick = HAL_GetTick();
+    temp = ENS220_readTemp_poll();
+    pressure = ENS220_readPressure_poll();
 
     while(1)
     {
@@ -1310,8 +1313,6 @@ void Start_StreamQuaternion(void *argument)
     	{
     		break;
     	}
-
-        //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
 
     	//Create the overall JSON object
     	ResponseJSON = cJSON_CreateObject();
@@ -1338,6 +1339,13 @@ void Start_StreamQuaternion(void *argument)
       getSmoothedQuaternion(qSmoothed, q, dt);
       getRollPitchYaw(qSmoothed, &roll, &pitch, &yaw);
 
+      //bar values
+      if(count > 9){
+          temp = ENS220_readTemp_poll();
+          pressure = ENS220_readPressure_poll();
+          count = 0;
+      }
+
       //limit output to only have 4 decimal places and be a float
       snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[0]);
       cJSON* QuaternionWValue = cJSON_CreateRaw(buf);
@@ -1360,6 +1368,12 @@ void Start_StreamQuaternion(void *argument)
       snprintf(buf, sizeof(buf), "%.2f", yaw);
       cJSON* YawValue = cJSON_CreateRaw(buf);
 
+      snprintf(buf, sizeof(buf), "%.2f", temp);
+      cJSON* TempValue = cJSON_CreateRaw(buf);
+
+      snprintf(buf, sizeof(buf), "%.2f", pressure);
+      cJSON* PressureValue = cJSON_CreateRaw(buf);
+
       cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
 
       //Add each number with a name to the JSON that holds all the data
@@ -1371,6 +1385,10 @@ void Start_StreamQuaternion(void *argument)
       cJSON_AddItemToObject(QuaternionJSON, "Pitch", PitchValue);
       cJSON_AddItemToObject(QuaternionJSON, "Yaw", YawValue);
       cJSON_AddItemToObject(QuaternionJSON, "Heading", HeadingValue);
+      //NEW for barometer
+      cJSON_AddItemToObject(QuaternionJSON, "Temp", TempValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Pressure", PressureValue);
+
       cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
 
       //Send the Quaternion values over COM port 2
