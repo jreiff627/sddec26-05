@@ -95,6 +95,10 @@ volatile uint8_t  ol_attempts    = 0u;
 
 volatile uint32_t g_dbg_gu_period, g_dbg_gu_duty, g_dbg_gu_step;
 
+//FIXME TELEM DEBUG VARs
+extern volatile uint8_t g_telem_request;
+volatile uint32_t g_tx_calls = 0, g_tx_ok = 0;
+volatile int      g_tx_last  = -1;
 
 
 /* USER CODE END PV */
@@ -154,6 +158,7 @@ int main(void)
   MX_TIM16_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+  HAL_HalfDuplex_EnableTransmitter(&huart1);
   Motors_comparator2_init();
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
   HAL_TIM_Base_Start_IT(&htim2);
@@ -245,6 +250,17 @@ int main(void)
 		//HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
 		last_led = millis();
 	  }
+	  //FIXME DEBUGGING TELEM vv
+	  static uint32_t last_tx = 0;
+	  if ((millis() - last_tx) >= 100u)
+	  {
+		  g_tx_calls++;
+
+	      last_tx = millis();
+	      //BLDC_writeByte_Dummy();
+	      Telem_Service();
+	  }
+	  //FIXME DEBUGGING TELEM ^^
 
   }
   /* USER CODE END 3 */
@@ -550,7 +566,8 @@ void Main_ESCUpdate(void)
 		case (e_MotorCLOSEDLOOP):
 		{
 			//FIXME DEBUGGING TESTING UART SEND
-			BLDC_writeByte();
+			//BLDC_writeByte_Dummy();
+			//Telem_Service();
 
 			//reset failures once inside closed loop
 			if (zc_count > 100u)
@@ -716,6 +733,10 @@ void Main_ProcessDshotFrame()
 				  {
 					  g_throttle = Throttle;
 				  }
+//				  if (Telemetry)
+//				  {
+//					  g_telem_request = 1u;
+//				  }
 			  }
 
 		  }
