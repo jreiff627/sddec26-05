@@ -36,7 +36,8 @@ void Telem_Service(void)
 //    	return;
 //    }
     if (huart1.gState != HAL_UART_STATE_READY)
-    { // previous packet still going out
+    {
+    	// previous packet still going out
     	return;
     }
     g_telem_request = 0u;
@@ -61,7 +62,6 @@ void Telem_Service(void)
     s_tx[9] = crc8_kiss(s_tx, 9u);
 
     HAL_UART_Transmit(&huart1, s_tx, 10u, 5u); // blocking, ~0.87 ms
-   // HAL_UART_Transmit_IT(&huart1, s_tx, 10u); //nonblocking
 }
 
 

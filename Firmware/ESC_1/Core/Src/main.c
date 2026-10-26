@@ -250,7 +250,7 @@ int main(void)
 		//HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
 		last_led = millis();
 	  }
-//	  //FIXME DEBUGGING TELEM vv
+	  //FIXME DEBUGGING TELEM vv
 	  static uint32_t last_tx = 0;
 	  if ((millis() - last_tx) >= 100u)
 	  {
@@ -260,7 +260,7 @@ int main(void)
 	      //BLDC_writeByte_Dummy();
 	      Telem_Service();
 	  }
-//	  //FIXME DEBUGGING TELEM ^^
+	  //FIXME DEBUGGING TELEM ^^
 
   }
   /* USER CODE END 3 */
