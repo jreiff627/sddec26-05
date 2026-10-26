@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" class="disclaimer-pending">
 
 <head>
     <meta charset="UTF-8">
@@ -10,6 +10,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
 
     <link rel="stylesheet" href="../Styles/mainStyles.css">
+    <script src="../Components/disclaimerGate.js"></script>
     <link rel="stylesheet" href="../Styles/loadAndSave.css">
 </head>
 
@@ -64,22 +65,17 @@
                     <div class="configuration-action-text">
                         <h3>Load Configuration</h3>
                         <p>
-                            Load configuration settings from a previously
-                            saved file.
+                            Choose an OSCAR JSON file, review its supported
+                            settings, and apply them to the connected controller.
                         </p>
                     </div>
 
                     <div>
                         <button id="loadConfiguration">
-                            Load Configuration
+                            Choose Configuration File
                         </button>
 
-                        <input
-                            type="file"
-                            id="configurationFile"
-                            accept=".json,.cfg"
-                            hidden
-                        >
+                        <input type="file" id="configurationFile" accept=".json,application/json" hidden>
                     </div>
                 </div>
 
@@ -114,7 +110,7 @@
             <!-- Important -->
             <div class="config-box">
                 <div class="config-header">
-                    Important
+                    Important ⚠️
                 </div>
 
                 <div class="config-content">
@@ -123,6 +119,10 @@
                         Loading a file may change settings on the flight
                         controller. Verify the configuration before operating the
                         drone.
+                    </p>
+                    <p>
+                        Settings without a supported controller write command are
+                        shown during review and left unchanged.
                     </p>
 
                 </div>
@@ -153,10 +153,7 @@
 
                     <div class="status-row">
                         <span>Status:</span>
-                        <span
-                            id="configurationStatus"
-                            class="status-indicator connected"
-                        >
+                        <span id="configurationStatus" class="status-indicator connected">
                             Current settings
                         </span>
                     </div>
@@ -178,11 +175,9 @@
                             Pilot Name
                         </span>
 
-                        <span
-                            class="configuration-setting-value"
-                            data-setting="SetPilotName"
-                        >
-                            --
+                        <span class="configuration-setting-value" data-setting="PilotName" data-group="config"
+                            data-source-page="Home">
+                            Unset
                         </span>
                     </div>
 
@@ -191,11 +186,9 @@
                             Drone Nickname
                         </span>
 
-                        <span
-                            class="configuration-setting-value"
-                            data-setting="SetDroneName"
-                        >
-                            --
+                        <span class="configuration-setting-value" data-setting="DroneName" data-group="config"
+                            data-source-page="Home">
+                            Unset
                         </span>
                     </div>
 
@@ -216,11 +209,9 @@
                             Mixer Type
                         </span>
 
-                        <span
-                            class="configuration-setting-value"
-                            data-setting="mixerType"
-                        >
-                            --
+                        <span class="configuration-setting-value" data-setting="mixerType" data-group="motors"
+                            data-source-page="Motors">
+                            Unset
                         </span>
                     </div>
 
@@ -229,11 +220,9 @@
                             Reverse Motor Direction
                         </span>
 
-                        <span
-                            class="configuration-setting-value"
-                            data-setting="motorDirection"
-                        >
-                            --
+                        <span class="configuration-setting-value" data-setting="motorDirection" data-group="motors"
+                            data-source-page="Motors">
+                            Unset
                         </span>
                     </div>
 
@@ -242,11 +231,9 @@
                             ESC Protocol
                         </span>
 
-                        <span
-                            class="configuration-setting-value"
-                            data-setting="escProtocol"
-                        >
-                            --
+                        <span class="configuration-setting-value" data-setting="escProtocol" data-group="motors"
+                            data-source-page="Motors">
+                            Unset
                         </span>
                     </div>
 
@@ -255,11 +242,9 @@
                             MOTOR_STOP
                         </span>
 
-                        <span
-                            class="configuration-setting-value"
-                            data-setting="motorStop"
-                        >
-                            --
+                        <span class="configuration-setting-value" data-setting="motorStop" data-group="motors"
+                            data-source-page="Motors">
+                            Unset
                         </span>
                     </div>
 
@@ -268,26 +253,21 @@
                             ESC_SENSOR
                         </span>
 
-                        <span
-                            class="configuration-setting-value"
-                            data-setting="escSensor"
-                        >
-                            --
+                        <span class="configuration-setting-value" data-setting="escSensor" data-group="motors"
+                            data-source-page="Motors">
+                            Unset
                         </span>
                     </div>
 
-                    <div class="configuration-setting">
+                    <!-- <div class="configuration-setting">
                         <span class="configuration-setting-name">
                             Motor Idle
                         </span>
 
-                        <span
-                            class="configuration-setting-value"
-                            data-setting="motorIdle"
-                        >
+                        <span class="configuration-setting-value" data-setting="motorIdle">
                             --
                         </span>
-                    </div>
+                    </div> -->
 
                 </div>
             </div>
@@ -319,11 +299,9 @@
                                     Voltage Meter Source
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="VoltMeterSource_M1"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="VoltMeterSource"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
                             </div>
 
@@ -332,11 +310,9 @@
                                     Current Meter Source
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="CurrentMeterSource_M1"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="CurrentMeterSource"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
                             </div>
 
@@ -345,11 +321,9 @@
                                     Min Cell Voltage
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="MinCellVoltage_M1"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="MinCellVoltage"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
 
                                 <span class="configuration-setting-unit">
@@ -362,11 +336,9 @@
                                     Warning Cell Voltage
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="WarningCellVoltage_M1"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="WarningCellVoltage"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
 
                                 <span class="configuration-setting-unit">
@@ -379,11 +351,9 @@
                                     Battery Capacity
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="BatteryCapacity_M1"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="BatteryCapacity"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
 
                                 <span class="configuration-setting-unit">
@@ -413,11 +383,9 @@
                                     Voltage Meter Source
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="VoltMeterSource_M2"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="VoltMeterSource_M2"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
                             </div>
 
@@ -426,11 +394,9 @@
                                     Current Meter Source
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="CurrentMeterSource_M2"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="CurrentMeterSource_M2"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
                             </div>
 
@@ -439,11 +405,9 @@
                                     Min Cell Voltage
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="MinCellVoltage_M2"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="MinCellVoltage_M2"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
 
                                 <span class="configuration-setting-unit">
@@ -456,11 +420,9 @@
                                     Warning Cell Voltage
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="WarningCellVoltage_M2"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="WarningCellVoltage_M2"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
 
                                 <span class="configuration-setting-unit">
@@ -473,11 +435,9 @@
                                     Battery Capacity
                                 </span>
 
-                                <span
-                                    class="configuration-setting-value"
-                                    data-setting="BatteryCapacity_M2"
-                                >
-                                    --
+                                <span class="configuration-setting-value" data-setting="BatteryCapacity_M2"
+                                    data-group="battery" data-source-page="Power &amp; Battery">
+                                    Unset
                                 </span>
 
                                 <span class="configuration-setting-unit">
@@ -514,8 +474,69 @@
 
     </div>
 
+    <dialog id="configurationReviewDialog" class="configuration-review-dialog"
+        aria-labelledby="configurationReviewTitle">
+        <div class="configuration-review-header">
+            <div>
+                <p class="configuration-review-eyebrow">CONFIGURATION REVIEW</p>
+                <h2 id="configurationReviewTitle">Review configuration</h2>
+            </div>
+            <button id="cancelConfiguration" class="configuration-review-close" type="button"
+                aria-label="Cancel configuration upload">&times;</button>
+        </div>
+
+        <div class="configuration-review-body">
+            <aside class="configuration-review-warning">
+                <strong>Before applying</strong>
+                <span>Remove propellers, confirm the values are appropriate for this aircraft, and verify the setup
+                    before flight.</span>
+            </aside>
+
+            <p id="configurationReviewSummary" class="configuration-review-summary"></p>
+            <div id="configurationReviewSettings" class="configuration-review-settings"></div>
+
+            <section id="configurationReviewSkippedSection" class="configuration-review-skipped" hidden>
+                <h3>Not applied</h3>
+                <p>These settings are included in the file but are not currently writable by the controller.</p>
+                <ul id="configurationReviewSkipped"></ul>
+            </section>
+        </div>
+
+        <div class="configuration-review-footer">
+            <button id="cancelConfigurationFooter" class="configuration-review-cancel" type="button">Cancel</button>
+            <button id="applyConfiguration" class="configuration-review-apply" type="button">Apply settings</button>
+        </div>
+    </dialog>
+
+    <dialog id="saveReviewDialog" class="configuration-review-dialog"
+        aria-labelledby="saveReviewTitle">
+        <div class="configuration-review-header">
+            <div>
+                <p class="configuration-review-eyebrow">SAVE CONFIGURATION</p>
+                <h2 id="saveReviewTitle">Have you reviewed your selected settings?</h2>
+            </div>
+            <button id="cancelSaveConfiguration" class="configuration-review-close"
+                type="button" aria-label="Cancel saving configuration">&times;</button>
+        </div>
+
+        <div class="configuration-review-body">
+            <p class="configuration-review-summary">
+                Make sure the settings are correct before saving this configuration file.
+            </p>
+        </div>
+
+        <div class="configuration-review-footer">
+            <button id="cancelSaveConfigurationFooter" class="configuration-review-cancel"
+                type="button">Cancel</button>
+            <button id="confirmSaveConfiguration" class="configuration-review-apply"
+                type="button">Continue</button>
+        </div>
+    </dialog>
+
 
     <script src="../Components/errorHandler.js"></script>
+    <script src="../Components/configurationImport.js"></script>
+    <script src="../Components/loadAndSave.js"></script>
 
 </body>
 

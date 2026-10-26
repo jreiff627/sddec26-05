@@ -28,6 +28,7 @@
 #include "Revision.h"
 #include "CRSF_Comm.h"
 #include "quaternionHelpers.h"
+#include "CRSF_Comm.h"
 
 
 //Variables/////////////
@@ -61,7 +62,7 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
-	//Setup and  Port Page
+	//Setup and Ports Page
 	e_GetSetupPortPageData = 			0x8100u,
 	e_SetAccelCal = 					0x8101u,
 	e_SetGyroCal = 						0x8102u,
@@ -104,6 +105,14 @@ typedef enum
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
 	e_StopQuaternionStream	=			0x8501u,
+	e_StartReceiverStream 	=			0x8502u,
+	e_StopReceiverStream  	=			0x8503u,
+
+	//Receiver Section - Receiver Page
+	e_GetReceiverPage =					0x8600u,
+	e_SetStickMin =						0x8601u,
+	e_SetStickCenter =					0x8602u,
+	e_SetStickMax =						0x8603u,
 
 } RecieveMessageType;
 
@@ -175,6 +184,14 @@ typedef enum
 	//Second COM port streaming
 	e_ResStartQuaternionStream	=		0x5500u,
 	e_ResStopQuaternionStream	=		0x5501u,
+	e_ResStartReceiverStream  	=		0x5502u,
+	e_ResStopReceiverStream   	=		0x5503u,
+
+	//Receiver Section - Receiver Page
+	e_ResGetReceiverPage 		=		0x5600u,
+	e_ResSetStickMin =					0x5601u,
+	e_ResSetStickCenter =				0x5602u,
+	e_ResSetStickMax =					0x5603u,
 
 } ResponseMessageType;
 
@@ -182,15 +199,17 @@ typedef enum
 {
 	//handshake command
 	e_GetStreamingConnection	=		0x4000u,
-	e_QuaternionData =					0x4001u,
+	e_QuaternionData 			=		0x4001u,
+	e_ReceiverData				=		0x4002u,
 
 } StreamingMessageType;
 
 typedef enum
 {
 	//handshake command
-	e_ResGetStreamingConnection	=		    0x2000u,
-	e_ResQuaternionData =					0x2001u,
+	e_ResGetStreamingConnection	=	    0x2000u,
+	e_ResQuaternionData 		=		0x2001u,
+	e_ResReceiverData			=		0x2002u,
 
 } StreamingResponseMessageType;
 
@@ -214,14 +233,16 @@ typedef enum
 {
 	e_Streaming,
 	e_NotStreaming,
-} QuaternionStreamState;
+} StreamState;
 
 //prototypes///////////////
 
 BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf);
 BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf);
-QuaternionStreamState USBComms_GetStreamingState();
+StreamState USBComms_GetQuatStreamingState();
+StreamState USBComms_GetCtrlrStreamingState();
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON);
+BOOL USBComms_SendReceiverData(cJSON *ResponseJSON);
 
 
 #endif /* USBCOMMS_H_ */

@@ -1,4 +1,4 @@
-/*
+/**
  * preload.js - Electron Preload Script
  *
  * This script runs in a privileged context between the main process and the
@@ -24,6 +24,19 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("backendAPI", {
+  getDisclaimerAccepted: () => ipcRenderer.invoke("getDisclaimerAccepted"),
+  acceptDisclaimer: () => ipcRenderer.invoke("acceptDisclaimer"),
+  declineDisclaimer: () => ipcRenderer.invoke("declineDisclaimer"),
+  getDisclaimerText: () => ipcRenderer.invoke("getDisclaimerText"),
+  cacheConfiguration: (settings, displayLabels) => {
+    return ipcRenderer.invoke("cacheConfiguration", settings, displayLabels);
+  },
+  getCachedConfiguration: () => {
+    return ipcRenderer.invoke("getCachedConfiguration");
+  },
+  getConfigurationSourceHtml: () => {
+    return ipcRenderer.invoke("getConfigurationSourceHtml");
+  },
   populateAll: (command) => {
     return ipcRenderer.invoke("populateAll", command);
   },
@@ -33,7 +46,7 @@ contextBridge.exposeInMainWorld("backendAPI", {
   startStreaming: (command) => {
     return ipcRenderer.invoke("startStreaming", command);
   },
-  stopStreaming: () =>{
+  stopStreaming: () => {
     return ipcRenderer.invoke("stopStreaming");
   },
   onStreamData: (callback) => {
@@ -50,5 +63,9 @@ contextBridge.exposeInMainWorld("backendAPI", {
   },
   offLogData: () => {
     ipcRenderer.removeAllListeners("logData");
-  }
+  },
+  saveConfiguration: (configuration) => {
+    return ipcRenderer.invoke("saveConfiguration", configuration);
+  },
+  saveLogFile: (logFile) => ipcRenderer.invoke("save-log-file", logFile),
 });

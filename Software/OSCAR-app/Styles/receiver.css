@@ -174,3 +174,72 @@
     color: var(--accentGreen);
     font-weight: 700;
 }
+
+.rssi-channel-row {
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.rssi-channel-row.disabled {
+    opacity: 0.4;
+}
+
+/* ---------- Link warnings (styled like .arming-notice on the motors page) ---------- */
+.link-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.link-warning {
+  display: none;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+}
+
+.link-warning.active { display: block; }
+
+.link-warning strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Caution: identical colors to .arming-notice */
+.link-warning.caution {
+  background-color: #2a2a1a;
+  border: 1px solid #665500;
+  color: #e8d060;
+}
+
+/* Warning: same shape, red tint */
+.link-warning.critical {
+  background-color: #2a1a1a;
+  border: 1px solid #772222;
+  color: #f07a7a;
+}
+
+/* ---------- Recommended ranges (styled like .arming-notice on the motors page) ---------- */
+.range-notice {
+  background-color: #2a2a1a;
+  border: 1px solid #665500;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: #e8d060;
+}
+
+.range-notice strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.range-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.range-note {
+  margin-top: 6px;
+}

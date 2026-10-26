@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <title>Setup Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
 </head>
 
 <body>
@@ -137,6 +138,16 @@
           <div class="status-row">
             <span>Current Drawn:</span>
             <span class="status-indicator" data-telemetry="CurrentDrawn">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Barometor Temperature:</span>
+            <span class="status-indicator" data-telemetry="Temp">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Barometor Pressure:</span>
+            <span class="status-indicator" data-telemetry="Pressure">--</span>
           </div>
 
           <div class="status-row">

@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
   <title>Motors Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
+  <script src="../Components/inputLimits.js"></script>
   <link rel="stylesheet" href="../Styles/motor.css">
 </head>
 
@@ -120,7 +122,7 @@
           <div class="mixer-controls">
             <div class="form-row">
               <label>Mixer Type</label>
-              <select id="mixerType">
+              <select id="mixerType" data-setting="mixerType" data-group="motors" data-cache-only>
                 <option>QUAD X</option>
                 <option>QUAD +</option>
               </select>
@@ -129,7 +131,8 @@
             <div class="toggle-wrapper toggle-no-padding">
               <span>Reverse Motor Direction</span>
               <label class="toggle">
-                <input type="checkbox" id="SetMotorsRevered" data-setting="motorDirection"
+                <input type="checkbox" id="SetMotorsRevered" data-setting="motorDirection" data-group="motors"
+                  data-display-on="Reversed" data-display-off="Default"
                   data-cmd-on="SetMotorsRevered" data-cmd-off="SetMotorsDefault">
                 <span class="slider"></span>
               </label>
@@ -146,7 +149,8 @@
 
           <div class="form-row">
             <label>ESC Protocol</label>
-            <select data-setting="escProtocol" id="GetDShotSpeed">
+            <select data-setting="escProtocol" data-group="motors" id="escProtocol"
+              data-cmd="GetDShotSpeed">
               <option value="0">DShot150</option>
               <option value="1">DShot300</option>
               <option value="2">DShot600</option>
@@ -155,34 +159,36 @@
 
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>MOTOR_STOP</span>
-            <label class="toggle"><input type="checkbox" data-setting="motorStop" data-cmd-on="SetMotorStop"
+            <label class="toggle"><input type="checkbox" data-setting="motorStop" data-group="motors"
+                data-display-on="Enabled" data-display-off="Disabled" data-cmd-on="SetMotorStop"
                 data-cmd-off="ReleaseMotorStop"><span class="slider"></span></label>
             <span class="desc-text">Don't spin motors when armed</span>
           </div>
 
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>ESC_SENSOR</span>
-            <label class="toggle"><input type="checkbox" data-setting="escSensor"
+            <label class="toggle"><input type="checkbox" data-setting="escSensor" data-group="motors"
+                data-display-on="Enabled" data-display-off="Disabled"
                 data-cmd-on="SetUARTTelemetryLineEnabled" data-cmd-off="SetUARTTelemetryLineDisabled"><span
                 class="slider"></span></label>
             <span class="desc-text">Use ESC telemetry over a separate wire</span>
           </div>
 
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
-            <span>Bidirectional DShot Only</span>
+            <span>Unidirectional DShot Only</span>
             <!-- <label class="toggle"><input type="checkbox" data-setting="biDirectionalDshot"><span class="slider"></span></label>
             <span class="desc-text">Requires supported ESC firmware</span> -->
           </div>
 
-          <div class="form-row">
+          <!-- <div class="form-row">
             <label>Motor Poles</label>
             <span data-setting="motorPoles">--</span>
-          </div>
+          </div> -->
 
-          <div class="form-row">
+          <!-- <div class="form-row">
             <label>Motor Idle (%, static)</label>
             <input type="number" value="0" min="0" max="30" data-setting="motorIdle" id="SetMotorIdle">
-          </div>
+          </div> -->
 
         </div>
       </div>
@@ -226,7 +232,7 @@
             <div class="motor-col-label">1</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorOneThrottle"
-                data-setting="motor1">
+                data-setting="motor1" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val1">48</span>
@@ -238,7 +244,7 @@
             <div class="motor-col-label">2</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorTwoThrottle"
-                data-setting="motor2">
+                data-setting="motor2" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val2">48</span>
@@ -250,7 +256,7 @@
             <div class="motor-col-label">3</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorThreeThrottle"
-                data-setting="motor3">
+                data-setting="motor3" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val3">48</span>
@@ -262,7 +268,7 @@
             <div class="motor-col-label">4</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorFourThrottle"
-                data-setting="motor4">
+                data-setting="motor4" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val4">48</span>
@@ -274,7 +280,7 @@
             <div class="motor-col-label">Master</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="masterMotor"
-                data-setting="masterMotor" data-cmd="SetMotorThrottleMaster">
+                data-setting="masterMotor" data-cmd="SetMotorThrottleMaster" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="valMaster">48</span>
@@ -326,6 +332,7 @@
   </div> -->
 
   <script src="../Components/errorHandler.js"></script>
+  <script src="../Components/configurationState.js"></script>
   <script src="../Components/motors.js"></script>
 </body>
 

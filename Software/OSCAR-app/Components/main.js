@@ -1,4 +1,4 @@
-/*
+/**
  * main.js - Electron Main Process
  *
  * This is the entry point for the Electron application. It is responsible for:
@@ -31,14 +31,15 @@
 
 
 //#region Imports & Path Setup
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const path = require('path');
 const { Worker } = require('worker_threads');
+const fs = require("fs/promises");
 
 const isDev = !app.isPackaged;
 
 //Get the loaction of the native addon depending on if the app is
-  //in dev mode or packaged.
+//in dev mode or packaged.
 const addonPath = isDev
   ? path.join(__dirname, '../build/Release/serial_addon.node')
   : path.join(process.resourcesPath, 'app.asar.unpacked/build/Release/serial_addon.node');
@@ -46,6 +47,9 @@ const addonPath = isDev
 console.log("Addon path:", addonPath);
 
 const workerPath = path.join(__dirname, 'addonWorker.js');
+const disclaimerPath = app.isPackaged
+  ? path.join(process.resourcesPath, 'DISCLAIMER.md')
+  : path.resolve(__dirname, '../../..', 'DISCLAIMER.md');
 
 //To handle app install and uninstalled
 const { spawn } = require('child_process');
@@ -221,6 +225,96 @@ function runInStreamWorker(method, args) {
 
 //#region IPC Handlers
 
+const frontendConfiguration = {
+  config: Object.create(null),
+  motors: Object.create(null),
+  battery: Object.create(null)
+};
+const frontendConfigurationDisplayLabels = {
+  config: Object.create(null),
+  motors: Object.create(null),
+  battery: Object.create(null)
+};
+
+async function getDisclaimerAccepted() {
+  const acceptancePath = path.join(app.getPath('userData'), 'disclaimer-acceptance.json');
+  try {
+    const savedAcceptance = JSON.parse(await fs.readFile(acceptancePath, 'utf8'));
+    return savedAcceptance.accepted === true;
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+}
+
+ipcMain.handle('getDisclaimerAccepted', getDisclaimerAccepted);
+// ipcMain.handle('getDisclaimerAccepted', async () => false);
+ipcMain.handle('acceptDisclaimer', async () => {
+  const acceptancePath = path.join(app.getPath('userData'), 'disclaimer-acceptance.json');
+  await fs.mkdir(path.dirname(acceptancePath), { recursive: true });
+  const temporaryPath = `${acceptancePath}.${process.pid}.tmp`;
+  await fs.writeFile(temporaryPath, JSON.stringify({ accepted: true }), 'utf8');
+  await fs.rename(temporaryPath, acceptancePath);
+  return true;
+});
+ipcMain.handle('declineDisclaimer', () => {
+  app.quit();
+});
+ipcMain.handle('getDisclaimerText', async () => fs.readFile(disclaimerPath, 'utf8'));
+
+ipcMain.handle('cacheConfiguration', (_event, update, displayLabels) => {
+  if (!update || typeof update !== 'object' || Array.isArray(update)) return false;
+
+  const validKeyPattern = /^[A-Za-z0-9_]+$/;
+  const validValueTypes = ['string', 'number', 'boolean'];
+
+  for (const [group, values] of Object.entries(update)) {
+    if (!Object.prototype.hasOwnProperty.call(frontendConfiguration, group) ||
+        !values || typeof values !== 'object' || Array.isArray(values)) continue;
+
+    for (const [key, value] of Object.entries(values)) {
+      if (validKeyPattern.test(key) && validValueTypes.includes(typeof value)) {
+        frontendConfiguration[group][key] = value;
+      }
+    }
+  }
+
+  if (displayLabels && typeof displayLabels === 'object' && !Array.isArray(displayLabels)) {
+    for (const [group, labels] of Object.entries(displayLabels)) {
+      if (!Object.prototype.hasOwnProperty.call(frontendConfigurationDisplayLabels, group) ||
+          !labels || typeof labels !== 'object' || Array.isArray(labels)) continue;
+
+      for (const [key, label] of Object.entries(labels)) {
+        if (validKeyPattern.test(key) && typeof label === 'string') {
+          frontendConfigurationDisplayLabels[group][key] = label;
+        }
+      }
+    }
+  }
+
+  return true;
+});
+
+ipcMain.handle('getCachedConfiguration', () => ({
+  config: { ...frontendConfiguration.config },
+  motors: { ...frontendConfiguration.motors },
+  battery: { ...frontendConfiguration.battery },
+  displayLabels: {
+    config: { ...frontendConfigurationDisplayLabels.config },
+    motors: { ...frontendConfigurationDisplayLabels.motors },
+    battery: { ...frontendConfigurationDisplayLabels.battery }
+  }
+}));
+
+ipcMain.handle('getConfigurationSourceHtml', async () => {
+  const sourcePages = ['index.html', 'motors.html', 'powerBattery.html'];
+  const entries = await Promise.all(sourcePages.map(async (page) => [
+    page,
+    await fs.readFile(path.join(__dirname, '../HTML', page), 'utf8')
+  ]));
+  return Object.fromEntries(entries);
+});
+
 /**
  * Fetches current page drone values and poopulates UI
  */
@@ -292,12 +386,55 @@ ipcMain.handle("stopStreaming", async () => {
   return await runAddonInWorker("stopStreaming", []);
 });
 
+/**
+ * Saves current configuration to a file
+ */
+ipcMain.handle("saveConfiguration", async (event, configuration) => {
+  const { canceled, filePath } = await dialog.showSaveDialog(
+    BrowserWindow.fromWebContents(event.sender),
+    {
+      title: "Save OSCAR Configuration",
+      defaultPath: "oscar-configuration.json",
+      filters: [{ name: "OSCAR Configuration", extensions: ["json"] }]
+    }
+  );
+
+  if (canceled || !filePath) return { canceled: true };
+
+  await fs.writeFile(filePath, JSON.stringify(configuration, null, 2), "utf8");
+  return { canceled: false, filePath };
+});
+
+/**
+ * Saves logs to output file
+ */
+ipcMain.handle("save-log-file", async (event, { content, defaultFileName }) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: "Save Log",
+    defaultPath: defaultFileName,
+    filters: [
+      { name: "Text Files", extensions: ["txt"] },
+      { name: "Log Files",  extensions: ["log"] },
+    ],
+  });
+
+  if (canceled || !filePath) return { canceled: true };
+
+  await fs.writeFile(filePath, content, "utf8");
+  return { canceled: false, filePath };
+});
+
 //#endregion
 
 
 //#region Window Creation
 
-
+/**
+ * This is used by the executable sometimes. So do not remove even though
+ * it looks like this is not used. It is
+ */
 const iconPath = app.isPackaged
   ? path.join(process.resourcesPath, 'images/oscarLogoRounded.ico')
   : path.join(__dirname, '../images/oscarLogoRounded.ico');
@@ -315,7 +452,8 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, //Isolates renderer from main-process APIs
       nodeIntegration: false, //Rendered cannot require() node modules
-      sandbox: false          //Needed to allow preload scritp access
+      sandbox: false,          //Needed to allow preload scritp access
+      backgroundThrottling: false,
     }
   });
 
@@ -332,7 +470,7 @@ function createWindow() {
     });
   });
   // This opens the webpages in the systems default browser so that the user has
-    //full access to the pdfs on our websites
+  //full access to the pdfs on our websites
   const { shell } = require('electron');
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -393,18 +531,22 @@ function runInLogWorker(method, args) {
  * of whether the user is on the Error Logging page. Polled less aggressively
  * than the stream (logs are low-frequency).
  */
-let logPollFailures = 0;
+// let logPollFailures = 0;
 
 async function pollLogs() {
-  const packet = await runInLogWorker("getNextLogPacket", []);
-  if (packet) {
-    logPollFailures = 0;
-    logHistory.push(packet);
-    if (logHistory.length > MAX_LOG_HISTORY) logHistory.shift();
-    if (mainWindow) mainWindow.webContents.send("logData", packet);
+  try {
+    for (let i = 0; i < 200; i++) {
+      const packet = await runInLogWorker("getNextLogPacket", []);
+      if (!packet) break;
+      logHistory.push(packet);
+      if (logHistory.length > MAX_LOG_HISTORY) logHistory.shift();
+      if (mainWindow) mainWindow.webContents.send("logData", packet);
+    }
+  } catch (err) {
+    console.error("pollLogs error:", err);
+  } finally {
+    setTimeout(pollLogs, 100);
   }
-  const delay = 250;
-  setTimeout(pollLogs, delay);
 }
 
 ipcMain.handle("getLogHistory", () => {
@@ -433,8 +575,8 @@ app.whenReady().then(() => {
   pollLogs();  //Begin continuous log pulling
 
   //Only applies to macOS - backend will not work on MacOS but leaving 
-    //this here as a precaution. Re-creates the window when the dock icon
-    //is clickec and no windows are open
+  //this here as a precaution. Re-creates the window when the dock icon
+  //is clickec and no windows are open
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -442,8 +584,8 @@ app.whenReady().then(() => {
 
 
 //Quit the app when all windows are closed, except macOS because they
-  //conventionally leave apps active until explicitly quit for some reason
-  //Should not run app on macOS as backend is only functional on windows
+//conventionally leave apps active until explicitly quit for some reason
+//Should not run app on macOS as backend is only functional on windows
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });

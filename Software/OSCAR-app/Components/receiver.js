@@ -1,16 +1,19 @@
+/* --------------UI Functionalities -------------- */
+
 //#region Channel Definitions
 
-//Static config for each RC channel
+// Static config for each RC channel. min/max are the range the firmware
+// streams for that channel (the stick settings are -100..100, so I assumed the
+// same here). Adjust if the stream uses a different range, e.g. throttle 0..100.
 const CHANNELS = [
-    { label: 'Roll   (AIL)', color: '#FF9F68', value: 1500 },
-    { label: 'Pitch  (ELE)', color: '#3B82F6', value: 1500 },
-    { label: 'Throttle',     color: '#3DDC97', value: 1000 },
-    { label: 'Yaw    (RUD)', color: '#c084fc', value: 1500 },
-    { label: 'AUX 1',        color: '#3DDC97', value: 1000 },
-    { label: 'AUX 2',        color: '#3DDC97', value: 1000 },
-    { label: 'AUX 3',        color: '#3DDC97', value: 1000 },
-    { label: 'AUX 4',        color: '#3DDC97', value: 1000 },
+    { label: 'Roll   (AIL)', color: '#FF9F68', min: -100, max: 100, value: 0 },
+    { label: 'Pitch  (ELE)', color: '#3B82F6', min: -100, max: 100, value: 0 },
+    { label: 'Throttle',     color: '#3DDC97', min: -100, max: 100, value: -100 },
+    { label: 'Yaw    (RUD)', color: '#c084fc', min: -100, max: 100, value: 0 },
 ];
+
+// How far (in degrees) the attitude indicators rotate at full stick deflection
+const MAX_INDICATOR_DEG = 45;
 
 //#endregion
 
@@ -20,7 +23,7 @@ const CHANNELS = [
 // Build channel bars on page load
 const grid = document.getElementById('channelGrid');
 CHANNELS.forEach((ch, i) => {
-    const pct = ((ch.value - 1000) / 1000) * 100;
+    const pct = channelPercent(i, ch.value);
     grid.innerHTML += `
         <div class="channel-row">
             <div class="channel-label-row">
@@ -34,19 +37,54 @@ CHANNELS.forEach((ch, i) => {
 });
 
 /**
- * Updates a single channels fill bar and numeric label
- * @param {number} i - Channel index 
- * @param {number} val - New value in microseconds
+ * Converts a raw channel value into a 0-100 fill percentage
+ * @param {number} i - Channel index
+ * @param {number} val - Raw channel value
+ * @returns {number}
+ */
+function channelPercent(i, val) {
+    const { min, max } = CHANNELS[i];
+    return Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+}
+
+/**
+ * Converts a raw channel value into -1..1 (stick deflection from center)
+ */
+function channelNormalized(i, val) {
+    const { min, max } = CHANNELS[i];
+    return Math.max(-1, Math.min(1, ((val - min) / (max - min)) * 2 - 1));
+}
+
+/**
+ * Updates a single channel's fill bar and numeric label
+ * @param {number} i - Channel index
+ * @param {number} val - New raw value
  */
 function updateChannel(i, val) {
-    const pct = Math.max(0, Math.min(100, ((val - 1000) / 1000) * 100));
-    document.getElementById('chFill' + i).style.width  = pct + '%';
-    document.getElementById('chVal'  + i).textContent  = val;
+    if (typeof val !== 'number') return;
+    document.getElementById('chFill' + i).style.width = channelPercent(i, val) + '%';
+    document.getElementById('chVal' + i).textContent = val.toFixed(1);
+}
+
+/**
+ * Rotates the roll / pitch / yaw indicators based on the channel values
+ * Channel order: 0 = Roll, 1 = Pitch, 2 = Throttle, 3 = Yaw
+ */
+function updateAttitudeIndicators(roll, pitch, yaw) {
+    const set = (lineId, labelId, chIdx, val) => {
+        if (typeof val !== 'number') return;
+        const deg = channelNormalized(chIdx, val) * MAX_INDICATOR_DEG;
+        document.getElementById(lineId).setAttribute('transform', `rotate(${deg})`);
+        document.getElementById(labelId).textContent = deg.toFixed(0) + '°';
+    };
+    set('rollLine',  'attRoll',  0, roll);
+    set('pitchLine', 'attPitch', 1, pitch);
+    set('yawArrow',  'attYaw',   3, yaw);
 }
 
 /**
  * Resets all channel bars and indicators back to default values
- *  when simulation is stopped
+ * (used when streaming stops)
  */
 function resetChannels() {
     CHANNELS.forEach((ch, i) => updateChannel(i, ch.value));
@@ -59,125 +97,361 @@ function resetChannels() {
 //#endregion
 
 
-//#region Simulation
+/* --------------Backend Connection Functionalities--------------*/
 
-//  Simulation Variables
-let simRunning = false;
-let simTimer   = null;
-let simTime    = 0; //Accumulate time in seconds
+//#region Backend Connection
 
 /**
- * Starts or stops the simulation. Resets channel values when stopped
+ * Writes telemetry values into every DOM element that declares a
+ * [data-telemetry] attribute whose key matches a property in 'flat'
+ * @param {Object|null} flat
  */
-function toggleSimulation() {
-    simRunning = !simRunning;
-    document.getElementById('simBtn').textContent = simRunning ? '■ Stop' : '▶ Simulate';
-    if (simRunning) {
-        simTimer = setInterval(tick, 50);
-    } else {
-        clearInterval(simTimer);
-        resetChannels();
+function updateTelemetry(flat) {
+    if (!flat) return;
+    document.querySelectorAll("[data-telemetry]").forEach(el => {
+        const key = el.dataset.telemetry;
+        if (flat[key] === undefined) return;
+        if (key === 'linkConnected') return; // handled below
+        el.textContent = flat[key];
+    });
+
+    // Reflect connection state on the status pill
+    if (flat.linkConnected !== undefined) {
+        const v = String(flat.linkConnected).toLowerCase();
+        const connected = v === 'connected' || v === '1' || v === 'true';
+        const el = document.getElementById('statusConnected');
+        el.textContent = connected ? 'Connected' : 'Disconnected';
+        el.classList.toggle('connected', connected);
     }
 }
 
 /**
- * Advances the simulation by one tick (50ms)
- * Computers new channel value using independent sine requencies 
- *  per axis to produce varied, realistic-looking motion.
- * Also derives roll/pitch/yaw display angles from te channel values
+ * Attaches debounced input/change listeners to all data-setting elements
  */
-function tick() {
-    simTime += 0.05;
-    const vals = [
-        1500 + Math.round(Math.sin(simTime * 0.9) * 450),          // Roll
-        1500 + Math.round(Math.sin(simTime * 0.6) * 350),          // Pitch
-        1000 + Math.round((Math.sin(simTime * 0.4) + 1) / 2 * 800), // Throttle
-        1500 + Math.round(Math.sin(simTime * 1.1) * 400),          // Yaw
-        1000, 2000, 1000, 1500                                       // AUX 1-4
-    ];
-    vals.forEach((v, i) => updateChannel(i, v));
+function attachUpdateListeners() {
+    document.querySelectorAll("[data-setting]").forEach(el => {
+        const eventType = (el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
+        const debouncedSend = debounce(() => sendUpdate(el), 300);
+        el.addEventListener(eventType, debouncedSend);
+    });
+}
 
-    // Update attitude indicators
-    const roll  = Math.round((vals[0] - 1500) / 500 * 45);
-    const pitch = Math.round((vals[1] - 1500) / 500 * 45);
-    const yaw   = Math.round((vals[3] - 1500) / 500 * 90);
+/**
+ * Returns a debounced version of fn that delays invocation until the
+ * delay in ms has passed
+ * @param {Function} fn - The function to debounce
+ * @param {number} delay - The delay in ms
+ * @returns {Function}
+ */
+function debounce(fn, delay) {
+    let timer = null;
+    return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+}
 
-    document.getElementById('attRoll').textContent  = roll  + '°';
-    document.getElementById('attPitch').textContent = pitch + '°';
-    document.getElementById('attYaw').textContent   = yaw   + '°';
+/**
+ * Converts the receiver-page response object from the backend into a
+ * flat key/value map that can be fed directly to populateSettings/updateTelemetry
+ * @param {Object} data - Raw response from the GetReceiverPage backend call
+ * @returns {Object} flat - Flattened settings/telemetry map
+ */
+function flattenReceiverData(data) {
+    const flat = {};
 
-    document.getElementById('rollLine').setAttribute('transform',  `rotate(${roll})`);
-    document.getElementById('pitchLine').setAttribute('transform', `rotate(${pitch})`);
-    document.getElementById('yawArrow').setAttribute('transform',  `rotate(${yaw})`);
+    const rv = data.ReceiverValues;
+    if (!rv) return flat;
+
+    // Receiver connection status (Link Status pill)
+    if (rv["Receiver Status"] !== undefined) flat.linkConnected = rv["Receiver Status"];
+
+    // Communication protocol (Receiver Configuration box)
+    if (rv["Receiver Protocol"] !== undefined) flat.communicationProtocol = rv["Receiver Protocol"];
+
+    // Serial protocol (Receiver Configuration box). The firmware key is misspelled "Reciever"
+    if (rv["Serial Reciever Protocol"] !== undefined) flat.serialProtocol = rv["Serial Reciever Protocol"];
+
+    // Link protocol (Link Status -> Protocol row). Also misspelled "Reciever" in the firmware
+    if (rv["Reciever Protocol"] !== undefined) flat.linkProtocol = rv["Reciever Protocol"];
+
+    // Stick settings
+    if (rv["Stick Min"] !== undefined)    flat.stickMin    = rv["Stick Min"];
+    if (rv["Stick Center"] !== undefined) flat.stickCenter = rv["Stick Center"];
+    if (rv["Stick Max"] !== undefined)    flat.stickMax    = rv["Stick Max"];
+
+    return flat;
+}
+
+// Helper to update an element with a value, using a custom formatter
+function updateElement(el, value, formatter) {
+    if (!el) return;
+    if (typeof value === 'number') {
+        el.textContent = formatter(value);
+    } else {
+        el.textContent = "--";
+    }
+}
+
+/**
+ * Writes the live link stats from the stream into the Link Status rows
+ * (same approach as updateFCInfo in setupAndPort.js)
+ */
+function updateLinkInfo(linkQuality, rssi, snr, txPower) {
+    const lqEl    = document.querySelector("[data-telemetry='linkQuality']");
+    const rssiEl  = document.querySelector("[data-telemetry='linkRSSI']");
+    const snrEl   = document.querySelector("[data-telemetry='linkSNR']");
+    const txPwrEl = document.querySelector("[data-telemetry='linkTXPower']");
+
+    const intFormatter = (val) => val.toFixed(0);
+
+    updateElement(lqEl,    linkQuality, intFormatter);
+    updateElement(rssiEl,  rssi,        intFormatter);
+    updateElement(snrEl,   snr,         intFormatter);
+    updateElement(txPwrEl, txPower,     intFormatter);
+}
+
+/**
+ * Populates every data-setting UI element with the matching value from flat.
+ * Numeric inputs are clamped to their declared min/max attributes.
+ * Stores each written value in data-last-value to enable change checking.
+ * @param {Object|null} flat - Flattened settings map
+ */
+function populateSettings(flat) {
+    if (!flat) return;
+    console.log("populateSettings flat:", flat);
+    document.querySelectorAll("[data-setting]").forEach(el => {
+        const key = el.dataset.setting;
+        if (flat[key] === undefined) return;
+
+        const value = flat[key];
+
+        if (el.type === "checkbox") {
+            el.checked = value === 1 || value === "1" || value === true;
+        } else if (el.tagName === "SELECT") {
+            el.value = String(value);
+        } else if (el.tagName === "SPAN") {
+            el.textContent = String(value);
+        } else {
+            // Clamp numeric inputs to their min/max bounds
+            const min = el.min != "" ? Number(el.min) : -Infinity;
+            const max = el.max != "" ? Number(el.max) : Infinity;
+            let safeValue = Number(value);
+
+            if (safeValue < min) safeValue = min;
+            if (safeValue > max) safeValue = max;
+            el.value = String(safeValue);
+        }
+
+        // Cache the written value for sendUpdate
+        el.dataset.lastValue = String(value);
+    });
+}
+
+/**
+ * Fetches the full receiver-page state from backend and refreshes the UI
+ */
+async function refreshBackendStatus() {
+    if (!window.backendAPI) {
+        console.error("Backend API not available!");
+        return;
+    }
+
+    const data = await window.backendAPI.populateAll("GetReceiverPage");
+    if (!data) {
+        showError();
+        return;
+    }
+
+    if (data.ERROR) {
+        showError(data.ERROR);
+        return;
+    }
+
+    const flat = flattenReceiverData(data);
+    populateSettings(flat);
+    updateTelemetry(flat);
+}
+
+/**
+ * Sends a single setting change to the backend if the value has actually changed.
+ * Uses data-cmd / data-cmd-on / data-cmd-off attributes on the element to determine
+ * which backend command to invoke (falls back to the element id).
+ * @param {HTMLElement} element - The data-setting element that was modified
+ */
+async function sendUpdate(element) {
+    const settingKey = element.dataset.setting;
+    let newValue = element.type === "checkbox" ? (element.checked ? "1" : "0") : element.value;
+
+    // Skip if the value hasn't actually changed
+    if (element.dataset.lastValue === newValue) return;
+    element.dataset.lastValue = newValue;
+
+    const cmdOn  = element.dataset.cmdOn;
+    const cmdOff = element.dataset.cmdOff;
+    const cmd    = element.dataset.cmd;
+
+    let command;
+    if (cmdOn && cmdOff) {
+        command = element.checked ? cmdOn : cmdOff;
+    } else if (cmd) {
+        command = cmd;
+    } else if (element.id) {
+        command = element.id;
+    } else {
+        console.warn("No command mapped for setting:", settingKey);
+        return;
+    }
+
+    console.log("Sending command:", command, "value:", newValue);
+
+    const raw = await window.backendAPI.updateValue(command, newValue);
+    console.log("Raw response:", raw);
+
+    let response;
+    try {
+        response = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
+    } catch (e) {
+        console.error("Failed to parse update response:", e);
+        return;
+    }
+
+    if (response && response.ERROR) {
+        showError(response.ERROR);
+        return;
+    }
+
+    console.log("Update response:", response);
 }
 
 //#endregion
 
 
-//#region Protocol Selector 
+//#region Streaming
 
-// Maps each receiver protocl option to is signal strength and status
-const protocolMeta = {
-    serial: { badge: 'SERIAL', strength: 82, note: 'Strong signal — link quality nominal',      cls: 'strong' },
-    spi:    { badge: 'SPI',    strength: 91, note: 'Excellent — integrated receiver on-board',  cls: 'strong' },
-    ppm:    { badge: 'PPM',    strength: 55, note: 'Moderate — legacy single-wire protocol',    cls: 'medium' },
-    pwm:    { badge: 'PWM',    strength: 38, note: 'Weak — legacy multi-wire protocol',         cls: 'weak'   },
-    msp:    { badge: 'MSP',    strength: 70, note: 'Good — advanced protocol, verify config',   cls: 'medium' },
+// Limits for the link warnings. "warnBelow" is the hard limit,
+// "cautionBelow" is when the early heads-up appears.
+const LINK_LIMITS = {
+    rssi: {
+        id: 'warnRSSI', warnBelow: -100, cautionBelow: -90,
+        title: 'Signal Strength (RSSI)',
+        caution:  'RSSI is getting low. The controller may be moving out of range.',
+        critical: 'RSSI is below -100 dBm. The controller is too far away.'
+    },
+    snr: {
+        id: 'warnSNR', warnBelow: 15, cautionBelow: 20,
+        title: 'Signal-to-Noise Ratio (SNR)',
+        caution:  'SNR is getting low. The signal environment is becoming noisy.',
+        critical: 'SNR is below 15 dB. The signal is too noisy.'
+    },
+    lq: {
+        id: 'warnLQ', warnBelow: 80, cautionBelow: 90,
+        title: 'Link Quality (LQ)',
+        caution:  'Link quality is dropping. Packet loss may start to appear.',
+        critical: 'Link quality is below 80%. The link is poor and there is noticeable packet loss.'
+    }
 };
 
+// Shows, updates, or hides a single warning banner
+function setLinkWarning(limit, value, noData) {
+    const el = document.getElementById(limit.id);
+    if (!el) return;
+
+    el.classList.remove('active', 'caution', 'critical');
+    el.textContent = '';
+    if (noData || typeof value !== 'number') return;
+
+    let level = null;
+    if (value < limit.warnBelow) level = 'critical';
+    else if (value < limit.cautionBelow) level = 'caution';
+    if (!level) return;
+
+    // Bold title line, then the message (same layout as the motors arming notice)
+    const title = document.createElement('strong');
+    title.textContent = (level === 'critical' ? 'Warning: ' : 'Caution: ') + limit.title;
+    el.appendChild(title);
+    el.appendChild(document.createTextNode(limit[level]));
+
+    el.classList.add('active', level);
+}
+
 /**
- * updates the protocol badge, signal bar, and condition rows to felect currently
- *  selected receiver protocol on dropdown change
+ * Checks the live link stats against LINK_LIMITS and updates the banners.
+ * All three values at exactly 0 is treated as "no link data yet", so the
+ * page doesn't show warnings while the receiver is disconnected.
  */
-function updateProtocol() {
-    const val  = document.getElementById('receiverProtocol').value;
-    const meta = protocolMeta[val];
+function updateLinkWarnings(linkQuality, rssi, snr) {
+    const noData = linkQuality === 0 && rssi === 0 && snr === 0;
+    setLinkWarning(LINK_LIMITS.rssi, rssi,        noData);
+    setLinkWarning(LINK_LIMITS.snr,  snr,         noData);
+    setLinkWarning(LINK_LIMITS.lq,   linkQuality, noData);
+}
 
-    document.getElementById('protocolBadge').textContent = meta.badge;
-    document.getElementById('signalLabel').textContent   = meta.strength + '%';
-    document.getElementById('signalNote').textContent    = meta.note;
+// Hides all link warnings (used when streaming stops)
+function clearLinkWarnings() {
+    Object.values(LINK_LIMITS).forEach(l => setLinkWarning(l, undefined, true));
+}
 
-    const fill = document.getElementById('signalFill');
-    fill.style.width = meta.strength + '%';
-    fill.className   = 'signal-bar-fill ' + meta.cls;
 
-    document.getElementById('serialSubRow').style.display    = (val === 'serial') ? '' : 'none';
-    document.getElementById('protocolWarning').style.display = (val === 'ppm' || val === 'pwm') ? '' : 'none';
+/**
+ * Handles one stream packet:
+ * { name: "ReceiverValues", ReceiverData: { "Link Quality", RSSI, SNR,
+ *   "TX Power", Throttle, Roll, Pitch, Yaw } }
+ */
+function handleReceiverPacket(packet) {
+    if (!packet || !packet.ReceiverData) return;
+    const d = packet.ReceiverData;
+
+    // Channel bars (CHANNELS order: Roll, Pitch, Throttle, Yaw)
+    updateChannel(0, d["Roll"]);
+    updateChannel(1, d["Pitch"]);
+    updateChannel(2, d["Throttle"]);
+    updateChannel(3, d["Yaw"]);
+
+    // Attitude indicators
+    updateAttitudeIndicators(d["Roll"], d["Pitch"], d["Yaw"]);
+
+    // Link stats
+    updateLinkInfo(d["Link Quality"], d["RSSI"], d["SNR"], d["TX Power"]);
+
+    // Link stats
+    updateLinkInfo(d["Link Quality"], d["RSSI"], d["SNR"], d["TX Power"]);
+    updateLinkWarnings(d["Link Quality"], d["RSSI"], d["SNR"]);
+}
+
+async function startReceiverStream() {
+    window.backendAPI.onStreamData((packet) => {
+        try {
+            handleReceiverPacket(packet);
+        } catch (err) {
+            console.error("Error processing receiver stream packet:", err);
+        }
+    });
+
+    console.log("Starting receiver stream...");
+    const started = await window.backendAPI.startStreaming("StartReceiverStreamData");
+    console.log("startStreaming result:", started);
+}
+
+async function stopReceiverStream() {
+    window.backendAPI.offStreamData();
+    console.log("Stopping receiver stream...");
+    const stopped = await window.backendAPI.stopStreaming();
+    console.log("stopStreaming result:", stopped);
+    resetChannels();
+    clearLinkWarnings();
 }
 
 //#endregion
 
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        refreshBackendStatus();
+        attachUpdateListeners();
+        await startReceiverStream();
+    } catch (err) {
+        console.error("Error during DOMContentLoaded setup:", err);
+    }
+});
 
-//#region RSSI Channel Toggle & Presets
-
-/**
- * Enables or disables the RSSI channel selector row based on toggle state
- */
-function toggleRSSI() {
-    const on  = document.getElementById('rssiToggle').checked;
-    const row = document.getElementById('rssiChannelRow');
-    row.style.opacity       = on ? '1'    : '0.4';
-    row.style.pointerEvents = on ? 'auto' : 'none';
-}
-
-//  Channel map presets 
-const presets = {
-    AETR: ['AIL', 'ELE', 'THR', 'RUD'],
-    TAER: ['THR', 'AIL', 'ELE', 'RUD'],
-};
-
-/**
- * Renders the selected channel map reset as a row of CH function 
- * Called on preset dropdown change
- */
-function applyPreset() {
-    const val = document.getElementById('channelMapPreset').value;
-    const map = presets[val];
-    if (!map) return;
-    const display = document.getElementById('channelMapDisplay');
-    display.innerHTML = map.map((ch, i) =>
-        `<div class="ch-pill">CH${i + 1} → <span>${ch}</span></div>`
-    ).join('');
-}
-
-//#endregion
+window.addEventListener("pagehide", stopReceiverStream);

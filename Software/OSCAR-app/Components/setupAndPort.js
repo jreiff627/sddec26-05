@@ -165,36 +165,35 @@ function updateQuaternion(w, x, y, z) {
 
 // Helper function to update an element with a value, using a custom formatter
 function updateElement(el, value, formatter) {
-  if (el && typeof value === 'number') {
-    el.textContent = formatter(value);
-  } else {
-    el.textContent = "--";
-  }
+  if (!el) return;
+  el.textContent = (typeof value === 'number') ? formatter(value) : "--";
 }
 
-function updateFCInfo(roll, pitch, yaw, heading) {
-  const rollEl = document.querySelector("[data-telemetry='Roll']");
-  const pitchEl = document.querySelector("[data-telemetry='Pitch']");
-  const yawEl = document.querySelector("[data-telemetry='Yaw']");
-  const headingEl = document.querySelector("[data-telemetry='Heading']");
+function updateFCInfo(roll, pitch, yaw, heading, temp, pressure) {
+  const rollEl     = document.querySelector("[data-telemetry='Roll']");
+  const pitchEl    = document.querySelector("[data-telemetry='Pitch']");
+  const yawEl      = document.querySelector("[data-telemetry='Yaw']");
+  const headingEl  = document.querySelector("[data-telemetry='Heading']");
+  const tempEl     = document.querySelector("[data-telemetry='Temp']");
+  const pressureEl = document.querySelector("[data-telemetry='Pressure']");
 
-  // Formatter for angles
   const angleFormatter = (val) => {
     if (angleMode === "Radians") {
       return (MathUtils.degToRad(val) / Math.PI).toFixed(2) + " π rad";
-    } else {
-      return val.toFixed(2) + "°";
     }
+    return val.toFixed(2) + "°";
   };
 
-  // Formatter for heading
-  const headingFormatter = (val) => val.toFixed(2);
+  const headingFormatter  = (val) => val.toFixed(2);
+  const tempFormatter     = (val) => val.toFixed(1) + " °C";
+  const pressureFormatter = (val) => val.toFixed(1) + " Pa";
 
-  // Update each element
   updateElement(rollEl, roll, angleFormatter);
   updateElement(pitchEl, pitch, angleFormatter);
   updateElement(yawEl, yaw, angleFormatter);
   updateElement(headingEl, heading, headingFormatter);
+  updateElement(tempEl, temp, tempFormatter);
+  updateElement(pressureEl, pressure, pressureFormatter);
 }
 
 /** Lighting Section */
@@ -368,7 +367,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Update the quaternion with incoming data
         if (packet && packet.Quaternions) {
           updateQuaternion(packet.Quaternions?.W, packet.Quaternions?.X, packet.Quaternions?.Y, packet.Quaternions?.Z);
-          updateFCInfo(packet.Quaternions?.Roll, packet.Quaternions?.Pitch, packet.Quaternions?.Yaw, packet.Quaternions?.Heading);
+          updateFCInfo(packet.Quaternions?.Roll, packet.Quaternions?.Pitch, packet.Quaternions?.Yaw, packet.Quaternions?.Heading, packet.Quaternions?.Temp, packet.Quaternions?.Pressure);
         }
       } catch (err) {
         console.error("Error processing stream packet:", err);
