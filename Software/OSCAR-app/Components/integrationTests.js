@@ -781,6 +781,18 @@ function itBuildSummary(results, totalMs, abortNote) {
 
 //#region Orchestration
 
+/* Same popup style as the Load & Save warnings */
+async function itConfirmRiskyGroups(groups) {
+  const summary = document.getElementById("integrationConfirmSummary");
+  if (summary) {
+    const names = [];
+    if (groups.has("calibration")) names.push("Calibration & reset");
+    if (groups.has("motors")) names.push("Motors");
+    summary.textContent = `Enabled groups that can change the drone: ${names.join(" and ")}.`;
+  }
+  return openLogDialog(document.getElementById("integrationConfirmDialog"));
+}
+
 function itGetEnabledGroups() {
   const groups = new Set(["read"]);
   document.querySelectorAll("#integrationOptions input[data-test-group]").forEach((cb) => {
@@ -812,12 +824,7 @@ async function runIntegrationTests() {
   }
 
   const groups = itGetEnabledGroups();
-  if ((groups.has("motors") || groups.has("calibration")) &&
-      !window.confirm(
-        "Motor and/or calibration tests are enabled.\n\n" +
-        "- Remove all propellers first.\n" +
-        "- These commands can change motor settings or overwrite calibration data.\n\n" +
-        "Continue?")) {
+  if ((groups.has("motors") || groups.has("calibration")) && !(await itConfirmRiskyGroups(groups))) {
     return;
   }
 
