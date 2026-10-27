@@ -43,7 +43,7 @@ extern "C" {
 
 /* Exported constants --------------------------------------------------------*/
 /* USER CODE BEGIN EC */
-
+#define HAL_30S_DELAY   30000U
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/
@@ -71,7 +71,6 @@ extern osMutexId_t DShotWrite_MutexHandle;
 /* Private defines -----------------------------------------------------------*/
 #define SPI4_CS_Pin_Pin GPIO_PIN_15
 #define SPI4_CS_Pin_GPIO_Port GPIOE
-#define HAL_30S_DELAY 3000
 
 /* USER CODE BEGIN Private defines */
 
