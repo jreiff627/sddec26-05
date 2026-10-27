@@ -35,6 +35,7 @@
 #include "quaternionHelpers.h"
 #include "ICM40609.h"
 #include "droneInfo.h"
+#include "escTelem.h"
 
 /* USER CODE END Includes */
 
@@ -72,7 +73,9 @@ DMA_HandleTypeDef hdma_tim3_ch3;
 DMA_HandleTypeDef hdma_tim3_ch4;
 
 UART_HandleTypeDef huart8;
+UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
+DMA_HandleTypeDef hdma_usart1_rx;
 DMA_HandleTypeDef hdma_usart2_rx;
 
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
@@ -191,6 +194,7 @@ const osSemaphoreAttr_t ReceiverSem_attributes = {
 };
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
+//FIXME TESTING TELEM
 
 /* USER CODE END PV */
 
@@ -212,6 +216,7 @@ static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_I2C4_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_SPI4_Init(void);
+static void MX_USART1_UART_Init(void);
 void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
@@ -284,12 +289,13 @@ int main(void)
   MX_I2C4_Init();
   MX_USART2_UART_Init();
   MX_SPI4_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  esc_telem_init();
   // Initialize the drone's about me info
   init_drone_info();
   // Initialize the Magnotometer
-  MMC5983MA_init();   // FIXME I don't know if this needs a task or not
+  //MMC5983MA_init();   // FIXME
 
   //MX_USB_OTG_FS_PCD_Init();
 //  //-------Fixme checking connections---------
@@ -1074,6 +1080,55 @@ static void MX_UART8_Init(void)
 }
 
 /**
+  * @brief USART1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART1_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART1_Init 0 */
+
+  /* USER CODE END USART1_Init 0 */
+
+  /* USER CODE BEGIN USART1_Init 1 */
+
+  /* USER CODE END USART1_Init 1 */
+  huart1.Instance = USART1;
+  huart1.Init.BaudRate = 115200;
+  huart1.Init.WordLength = UART_WORDLENGTH_8B;
+  huart1.Init.StopBits = UART_STOPBITS_1;
+  huart1.Init.Parity = UART_PARITY_NONE;
+  huart1.Init.Mode = UART_MODE_TX_RX;
+  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart1.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart1.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  huart1.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_RXOVERRUNDISABLE_INIT;
+  huart1.AdvancedInit.OverrunDisable = UART_ADVFEATURE_OVERRUN_DISABLE;
+  if (HAL_UART_Init(&huart1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&huart1, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&huart1, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&huart1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART1_Init 2 */
+
+  /* USER CODE END USART1_Init 2 */
+
+}
+
+/**
   * @brief USART2 Initialization Function
   * @param None
   * @retval None
@@ -1181,6 +1236,9 @@ static void MX_DMA_Init(void)
   /* DMA1_Stream3_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
+  /* DMA1_Stream4_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Stream4_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(DMA1_Stream4_IRQn);
   /* DMA2_Stream0_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn);
