@@ -1008,3 +1008,27 @@ input:checked+.slider::before {
     height: 400px;
     padding: 8px;
 }
+
+.form-row.has-limit-hint {
+  position: relative;
+  margin-bottom: 30px;   /* room for the hint; adjust to taste */
+}
+
+.input-limit-hint {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;              /* input sits at the right edge of the row */
+  margin-top: 4px;     /* tucks into the row's bottom margin */
+  font-size: 0.85rem;
+  color: var(--accentCoral);
+  white-space: nowrap;
+}
+
+.input-limit-hint.visible {
+  display: block;
+}
+
+.form-row input.input-limit-reached {
+  outline: 2px solid var(--accentCoral);
+}

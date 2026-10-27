@@ -106,7 +106,13 @@ void HAL_UART_MspInit(UART_HandleTypeDef* uartHandle)
     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* USER CODE BEGIN USART1_MspInit 1 */
+	#define TELEM_PORT  GPIOB
+	#define TELEM_PIN   6u        // <-- change to your actual USART1_TX pin
 
+	TELEM_PORT->OTYPER  &= ~(1u << TELEM_PIN);                       // push-pull
+	TELEM_PORT->PUPDR    = (TELEM_PORT->PUPDR & ~(3u << (TELEM_PIN * 2u)))
+						 | (1u << (TELEM_PIN * 2u));                 // pull-up
+	TELEM_PORT->OSPEEDR |= (3u << (TELEM_PIN * 2u));                 // high speed
   /* USER CODE END USART1_MspInit 1 */
   }
 }
