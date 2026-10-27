@@ -26,7 +26,7 @@ bool esc_telem_get_latest(esc_telem_t *out);
 uint32_t esc_telem_get_good_count(void);
 uint32_t esc_telem_get_bad_count(void);
 
-void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart);
+// void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart);
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size);
 
 #endif /*ESCTELEM_H_*/

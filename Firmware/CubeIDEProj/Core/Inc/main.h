@@ -31,6 +31,7 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdbool.h>
 #include "cmsis_os.h"
 #include "USBComms.h"
 #include "cJSON.h"
@@ -38,12 +39,15 @@ extern "C" {
 
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
+typedef struct {
+    uint8_t  idx;     // 0..3 = single motor, MOTOR_IDX_ALL = all motors
+    uint16_t value;
+} MotorCmd_t;
 
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/
 /* USER CODE BEGIN EC */
-#define HAL_30S_DELAY   30000U
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/
@@ -73,7 +77,8 @@ extern osMutexId_t DShotWrite_MutexHandle;
 #define SPI4_CS_Pin_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
-
+#define HAL_30S_DELAY 30000U
+#define MOTOR_IDX_ALL  4
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus
