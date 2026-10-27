@@ -224,19 +224,38 @@ describe("main-process IPC handlers", () => {
                 "invalid-key": "ignored",
                 ObjectValue: {}
             },
+            receiver: {
+                StickMin: "-100",
+                StickCenter: "0",
+                StickMax: "100"
+            },
             unknown: { Setting: "ignored" }
         }, {
-            config: { PilotName: "Pilot", Bad_Label: 42 }
+            config: { PilotName: "Pilot", Bad_Label: 42 },
+            receiver: { StickMin: "Minimum" }
         }), true);
 
         const snapshot = getCache();
         assert.equal(snapshot.config.PilotName, "Ada");
+        assert.deepEqual({ ...snapshot.receiver }, {
+            StickMin: "-100",
+            StickCenter: "0",
+            StickMax: "100"
+        });
         assert.equal(snapshot.config["invalid-key"], undefined);
         assert.equal(snapshot.config.ObjectValue, undefined);
         assert.equal(snapshot.displayLabels.config.PilotName, "Pilot");
+        assert.equal(snapshot.displayLabels.receiver.StickMin, "Minimum");
 
         snapshot.config.PilotName = "Changed snapshot";
         assert.equal(getCache().config.PilotName, "Ada");
+    });
+
+    it("provides Receiver settings markup for configuration imports", async () => {
+        const sourcePages = await handlers.get("getConfigurationSourceHtml")();
+
+        assert.equal(typeof sourcePages["receiver.html"], "string");
+        assert.match(sourcePages["receiver.html"], /data-setting="StickMin"[^>]*data-group="receiver"/);
     });
 
     it("forwards renderer requests to the worker and resolves the matching response", async () => {

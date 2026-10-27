@@ -163,7 +163,12 @@ function showConfigurationReview(fileName, operations, unsupported, rules) {
         document.getElementById("cancelConfiguration"),
         document.getElementById("cancelConfigurationFooter")
     ];
-    const groupNames = { config: "Personalization", motors: "Motor settings", battery: "Battery settings" };
+    const groupNames = {
+        config: "Personalization",
+        motors: "Motor settings",
+        battery: "Battery settings",
+        receiver: "Receiver settings"
+    };
 
     title.textContent = `Review ${fileName}`;
     summary.textContent = `${operations.length} supported setting${operations.length === 1 ? "" : "s"} will be sent to the flight controller.`;

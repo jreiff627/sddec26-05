@@ -83,8 +83,8 @@
         </div>
 
 
-        <!-- Row 2: About Load & Save + Important, 2 columns -->
-        <div class="config-row config-row-2">
+        <!-- Row 2: About Load & Save + Important + Current Configuration, 3 columns -->
+        <div class="config-row config-row-3">
 
             <!-- About Load & Save -->
             <div class="config-box">
@@ -128,16 +128,6 @@
                 </div>
             </div>
 
-        </div>
-
-        <div class="configuration-subheader">
-            Misc Configuration
-        </div>
-
-
-        <!-- Row 3: Current Configuration + Personalization + Motor Configuration, 3 columns -->
-        <div class="config-row config-row-3">
-
             <!-- Current Configuration -->
             <div class="config-box">
                 <div class="config-header">
@@ -161,6 +151,15 @@
                 </div>
             </div>
 
+        </div>
+
+        <div class="configuration-subheader">
+            Misc Configuration
+        </div>
+
+
+        <!-- Row 3: Personalization + Motor Configuration + Stick Settings, 3 columns -->
+        <div class="config-row config-row-3">
 
             <!-- Personalization Settings -->
             <div class="config-box">
@@ -188,6 +187,50 @@
 
                         <span class="configuration-setting-value" data-setting="DroneName" data-group="config"
                             data-source-page="Home">
+                            Unset
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Stick Settings -->
+            <div class="config-box">
+                <div class="config-header">
+                    Stick Settings
+                </div>
+
+                <div class="config-content">
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Min
+                        </span>
+
+                        <span class="configuration-setting-value" data-setting="StickMin" data-group="receiver"
+                            data-source-page="Receiver">
+                            Unset
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Center
+                        </span>
+
+                        <span class="configuration-setting-value" data-setting="StickCenter" data-group="receiver"
+                            data-source-page="Receiver">
+                            Unset
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Max
+                        </span>
+
+                        <span class="configuration-setting-value" data-setting="StickMax" data-group="receiver"
+                            data-source-page="Receiver">
                             Unset
                         </span>
                     </div>
@@ -508,15 +551,14 @@
         </div>
     </dialog>
 
-    <dialog id="saveReviewDialog" class="configuration-review-dialog"
-        aria-labelledby="saveReviewTitle">
+    <dialog id="saveReviewDialog" class="configuration-review-dialog" aria-labelledby="saveReviewTitle">
         <div class="configuration-review-header">
             <div>
                 <p class="configuration-review-eyebrow">SAVE CONFIGURATION</p>
                 <h2 id="saveReviewTitle">Have you reviewed your selected settings?</h2>
             </div>
-            <button id="cancelSaveConfiguration" class="configuration-review-close"
-                type="button" aria-label="Cancel saving configuration">&times;</button>
+            <button id="cancelSaveConfiguration" class="configuration-review-close" type="button"
+                aria-label="Cancel saving configuration">&times;</button>
         </div>
 
         <div class="configuration-review-body">
@@ -526,10 +568,8 @@
         </div>
 
         <div class="configuration-review-footer">
-            <button id="cancelSaveConfigurationFooter" class="configuration-review-cancel"
-                type="button">Cancel</button>
-            <button id="confirmSaveConfiguration" class="configuration-review-apply"
-                type="button">Continue</button>
+            <button id="cancelSaveConfigurationFooter" class="configuration-review-cancel" type="button">Cancel</button>
+            <button id="confirmSaveConfiguration" class="configuration-review-apply" type="button">Continue</button>
         </div>
     </dialog>
 
