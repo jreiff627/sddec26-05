@@ -105,6 +105,27 @@ const osThreadAttr_t IdleMotors_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for IdleMotor2 */
+osThreadId_t IdleMotor2Handle;
+const osThreadAttr_t IdleMotor2_attributes = {
+  .name = "IdleMotor2",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for IdleMotor3 */
+osThreadId_t IdleMotor3Handle;
+const osThreadAttr_t IdleMotor3_attributes = {
+  .name = "IdleMotor3",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal,
+};
+/* Definitions for IdleMotor4 */
+osThreadId_t IdleMotor4Handle;
+const osThreadAttr_t IdleMotor4_attributes = {
+  .name = "IdleMotor4",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* Definitions for Arm_Task */
 osThreadId_t Arm_TaskHandle;
 const osThreadAttr_t Arm_Task_attributes = {
@@ -131,13 +152,6 @@ osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .name = "ELRS_Comms_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal1,
-};
-/* Definitions for StreamReceiver */
-osThreadId_t StreamReceiverHandle;
-const osThreadAttr_t StreamReceiver_attributes = {
-  .name = "StreamReceiver",
-  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
 /* Definitions for DShotWrite_Queue */
@@ -202,11 +216,13 @@ void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
 void EnterIdleMotors(void *argument);
+void EnterIdleMotor2(void *argument);
+void EnterIdleMotor3(void *argument);
+void EnterIdleMotor4(void *argument);
 void EnterArmTask(void *argument);
 void EnterZeroThrottle(void *argument);
 void EnterDShotWrite_Task(void *argument);
 void Start_ELRS_Task(void *argument);
-void Start_StreamReceiver(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -421,6 +437,15 @@ int main(void)
   /* creation of IdleMotors */
   IdleMotorsHandle = osThreadNew(EnterIdleMotors, NULL, &IdleMotors_attributes);
 
+  /* creation of IdleMotor2 */
+  IdleMotor2Handle = osThreadNew(EnterIdleMotor2, NULL, &IdleMotor2_attributes);
+
+  /* creation of IdleMotor3 */
+  IdleMotor3Handle = osThreadNew(EnterIdleMotor3, NULL, &IdleMotor3_attributes);
+
+  /* creation of IdleMotor4 */
+  IdleMotor4Handle = osThreadNew(EnterIdleMotor4, NULL, &IdleMotor4_attributes);
+
   /* creation of Arm_Task */
   Arm_TaskHandle = osThreadNew(EnterArmTask, NULL, &Arm_Task_attributes);
 
@@ -432,9 +457,6 @@ int main(void)
 
   /* creation of ELRS_Comms_Task */
   ELRS_Comms_TaskHandle = osThreadNew(Start_ELRS_Task, NULL, &ELRS_Comms_Task_attributes);
-
-  /* creation of StreamReceiver */
-  StreamReceiverHandle = osThreadNew(Start_StreamReceiver, NULL, &StreamReceiver_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -1029,7 +1051,7 @@ static void MX_UART8_Init(void)
   huart8.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
   huart8.Init.ClockPrescaler = UART_PRESCALER_DIV1;
   huart8.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
-  if (HAL_UART_Init(&huart8) != HAL_OK)
+  if (HAL_RS485Ex_Init(&huart8, UART_DE_POLARITY_HIGH, 0, 0) != HAL_OK)
   {
     Error_Handler();
   }
@@ -1476,6 +1498,60 @@ void EnterIdleMotors(void *argument)
   /* USER CODE END EnterIdleMotors */
 }
 
+/* USER CODE BEGIN Header_EnterIdleMotor2 */
+/**
+* @brief Function implementing the IdleMotor2 thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_EnterIdleMotor2 */
+void EnterIdleMotor2(void *argument)
+{
+  /* USER CODE BEGIN EnterIdleMotor2 */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END EnterIdleMotor2 */
+}
+
+/* USER CODE BEGIN Header_EnterIdleMotor3 */
+/**
+* @brief Function implementing the IdleMotor3 thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_EnterIdleMotor3 */
+void EnterIdleMotor3(void *argument)
+{
+  /* USER CODE BEGIN EnterIdleMotor3 */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END EnterIdleMotor3 */
+}
+
+/* USER CODE BEGIN Header_EnterIdleMotor4 */
+/**
+* @brief Function implementing the IdleMotor4 thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_EnterIdleMotor4 */
+void EnterIdleMotor4(void *argument)
+{
+  /* USER CODE BEGIN EnterIdleMotor4 */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END EnterIdleMotor4 */
+}
+
 /* USER CODE BEGIN Header_EnterArmTask */
 /**
 * @brief Function implementing the Arm_Task thread.
@@ -1663,88 +1739,6 @@ void Start_ELRS_Task(void *argument)
 			osDelay(10);
 	}
   /* USER CODE END Start_ELRS_Task */
-}
-
-/* USER CODE BEGIN Header_Start_StreamReceiver */
-/**
-* @brief Function implementing the StreamReceiver thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_Start_StreamReceiver */
-void Start_StreamReceiver(void *argument)
-{
-  /* USER CODE BEGIN Start_StreamReceiver */
-	float throttle, roll, pitch, yaw;
-	int linkQuality, rssi, snr, txPower;
-	char buf[16];
-
-  //create the object for the response
-  cJSON *ResponseJSON;
-
-  /* Infinite loop */
-  for(;;)
-  {
-	//wait on semaphore
-	osSemaphoreAcquire(ReceiverSemHandle, osWaitForever);
-
-	while(1)
-	{
-		//If the streaming state is set to not stream stop the stream
-		if(USBComms_GetCtrlrStreamingState() == e_NotStreaming)
-		{
-			break;
-		}
-
-		//Create the overall JSON object
-		ResponseJSON = cJSON_CreateObject();
-
-	  cJSON_AddStringToObject(ResponseJSON, "name", "ReceiverValues");
-
-	  //create the JSON object that will hold all the data
-	  cJSON* ReceiverJSON = cJSON_CreateObject();
-
-	  linkQuality = get_link_quality();
-	  rssi = get_RSSI();
-	  snr = get_SNR();
-	  txPower = get_TX_Power();
-
-	  throttle = get_throttle();
-	  roll = get_roll();
-	  pitch = get_pitch();
-	  yaw = get_yaw();
-
-	  //limit output to only have 2 decimal places
-	  snprintf(buf, sizeof(buf), "%.2f", throttle);
-	  cJSON* ThrottleValue = cJSON_CreateRaw(buf);
-
-	  snprintf(buf, sizeof(buf), "%.2f", roll);
-	  cJSON* RollValue = cJSON_CreateRaw(buf);
-
-	  snprintf(buf, sizeof(buf), "%.2f", pitch);
-	  cJSON* PitchValue = cJSON_CreateRaw(buf);
-
-	  snprintf(buf, sizeof(buf), "%.2f", yaw);
-	  cJSON* YawValue = cJSON_CreateRaw(buf);
-
-	  //Add each number with a name to the JSON that holds all the data
-	  cJSON_AddNumberToObject(ReceiverJSON, "Link Quality", linkQuality);
-	  cJSON_AddNumberToObject(ReceiverJSON, "RSSI",         rssi);
-	  cJSON_AddNumberToObject(ReceiverJSON, "SNR",          snr);
-	  cJSON_AddNumberToObject(ReceiverJSON, "TX Power",     txPower);
-	  cJSON_AddItemToObject(ReceiverJSON,   "Throttle",     ThrottleValue);
-	  cJSON_AddItemToObject(ReceiverJSON,   "Roll",         RollValue);
-	  cJSON_AddItemToObject(ReceiverJSON,   "Pitch",        PitchValue);
-	  cJSON_AddItemToObject(ReceiverJSON,   "Yaw",          YawValue);
-	  cJSON_AddItemToObject(ResponseJSON,   "ReceiverData", ReceiverJSON);
-
-	  //Send the Receiver values over COM port 2
-	  USBComms_SendReceiverData(ResponseJSON);
-
-	  osDelay(60); //can not be less than 20 (found in testing)
-	}
-  }
-  /* USER CODE END Start_StreamReceiver */
 }
 
  /* MPU Configuration */
