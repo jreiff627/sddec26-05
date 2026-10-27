@@ -121,7 +121,14 @@ void HAL_COMP_MspDeInit(COMP_HandleTypeDef* compHandle)
     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_7);
 
     /* COMP2 interrupt Deinit */
-    HAL_NVIC_DisableIRQ(ADC1_COMP_IRQn);
+  /* USER CODE BEGIN COMP2:ADC1_COMP_IRQn disable */
+    /**
+    * Uncomment the line below to disable the "ADC1_COMP_IRQn" interrupt
+    * Be aware, disabling shared interrupt may affect other IPs
+    */
+    /* HAL_NVIC_DisableIRQ(ADC1_COMP_IRQn); */
+  /* USER CODE END COMP2:ADC1_COMP_IRQn disable */
+
   /* USER CODE BEGIN COMP2_MspDeInit 1 */
 
   /* USER CODE END COMP2_MspDeInit 1 */

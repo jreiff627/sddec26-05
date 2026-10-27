@@ -3,9 +3,15 @@
 
 
 extern UART_HandleTypeDef huart1;
+extern ADC_HandleTypeDef hadc1;
 
 volatile uint8_t g_telem_request = 0u;
 static uint8_t s_tx[10];
+
+volatile uint16_t g_batt_cV  = 0;   // 0.01 V
+volatile uint16_t g_curr_cA  = 0;   // 0.01 A
+volatile uint16_t g_used_mAh = 0;   // consumption
+static uint32_t s_curr_offset = 0;  // raw counts at 0 A
 
 int BLDC_writeByte_Dummy()
 {
@@ -40,7 +46,17 @@ void Telem_Service(void)
     	// previous packet still going out
     	return;
     }
-    g_telem_request = 0u;
+
+    //send once per second
+    static uint32_t last_ms = 0;
+    uint32_t now = millis();
+    if ((now - last_ms) < 1000u)
+    {
+        return;
+    }
+    last_ms = now;
+
+//    g_telem_request = 0u;
 
     uint32_t erpm100 = 0u;
     uint32_t p = g_period_filt;                // microseconds per 60 electrical degrees
@@ -53,16 +69,101 @@ void Telem_Service(void)
         }
     }
 
-    s_tx[0] = 0x25u;                           // temp - DUMMY DATA FOR TESTING
-    s_tx[1] = 0u; s_tx[2] = 0u;                // voltage
-    s_tx[3] = 0u; s_tx[4] = 0u;                // current
-    s_tx[5] = 0u; s_tx[6] = 0u;                // mAh
+    s_tx[0] = 0x1u;                           // motor number
+    s_tx[1] = (uint8_t)(g_batt_cV  >> 8); 	  //voltage
+    s_tx[2] = (uint8_t)g_batt_cV; 			  //voltage
+    s_tx[3] = (uint8_t)(g_curr_cA  >> 8);     //current
+    s_tx[4] = (uint8_t)g_curr_cA; 			  //current
+    s_tx[5] = (uint8_t)(g_used_mAh >> 8);     //mAh
+    s_tx[6] = (uint8_t)g_used_mAh; 			  //mAh
     s_tx[7] = (uint8_t)(erpm100 >> 8);
     s_tx[8] = (uint8_t)(erpm100 & 0xFFu);
     s_tx[9] = crc8_kiss(s_tx, 9u);
 
-    HAL_UART_Transmit(&huart1, s_tx, 10u, 5u); // blocking, ~0.87 ms
+    HAL_UART_Transmit(&huart1, s_tx, 10u, 5u);
 }
 
+
+
+void Sense_Init(void)
+{
+    HAL_ADCEx_Calibration_Start(&hadc1);
+
+    uint32_t sum = 0;
+    for (int i = 0; i < 64; i++)
+    {
+        HAL_ADC_Start(&hadc1);
+        HAL_ADC_PollForConversion(&hadc1, 1);
+        (void)HAL_ADC_GetValue(&hadc1); // voltage
+        HAL_ADC_PollForConversion(&hadc1, 1);
+        sum += HAL_ADC_GetValue(&hadc1); // current
+        HAL_ADC_Stop(&hadc1);
+    }
+    s_curr_offset = sum / 64u;
+}
+
+void Sense_Update(void)
+{
+    static uint32_t last_ms = 0;
+    static uint32_t v_filt = 0, i_filt = 0;
+    static uint64_t charge_cA_ms = 0;
+
+    uint32_t now = millis();
+    uint32_t dt  = now - last_ms;
+    if (dt < 5u)
+    {
+    	return;
+    }
+    last_ms = now;
+
+    HAL_ADC_Start(&hadc1);
+    if (HAL_ADC_PollForConversion(&hadc1, 1) != HAL_OK)
+    {
+    	HAL_ADC_Stop(&hadc1);
+    	return;
+    }
+
+    uint32_t v_raw = HAL_ADC_GetValue(&hadc1);
+
+    if (HAL_ADC_PollForConversion(&hadc1, 1) != HAL_OK)
+    {
+    	HAL_ADC_Stop(&hadc1);
+    	return;
+    }
+
+    uint32_t i_raw = HAL_ADC_GetValue(&hadc1);
+    HAL_ADC_Stop(&hadc1);
+
+    // voltage
+    if (v_filt == 0u)
+	{
+    	v_filt = v_raw << 6;
+	}
+
+    v_filt = v_filt - (v_filt >> 6) + v_raw;
+    g_batt_cV = (uint16_t)(((v_filt >> 6) * 3630u) / 4095u);
+
+    // current
+    i_raw = (i_raw > s_curr_offset) ? (i_raw - s_curr_offset) : 0u;
+
+    if (i_filt == 0u)
+    {
+    	i_filt = i_raw << 4;
+    }
+
+    i_filt = i_filt - (i_filt >> 4) + i_raw;
+    uint32_t cA = ((i_filt >> 4) * 6600u) / 4095u;
+
+    if (cA < 5u)
+	{
+    	//below 50 mA = 0
+    	cA = 0u;
+	}
+    g_curr_cA = (uint16_t)cA;
+
+    // consumption: 1 mAh = 0.1 cA * 3,600,000 ms
+    charge_cA_ms += (uint64_t)cA * dt;
+    g_used_mAh = (uint16_t)(charge_cA_ms / 360000ULL);
+}
 
 
