@@ -110,13 +110,13 @@ uint32_t esc_telem_get_bad_count(void)
 	return bad_count;
 }
 
-void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
-{
-    if (huart->Instance == USART1)
-    {
-        esc_telem_error();
-    }
-}
+// void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+// {
+//     if (huart->Instance == USART1)
+//     {
+//         esc_telem_error();
+//     }
+// }
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
