@@ -60,21 +60,21 @@
           <div class="form-row">
             <label for="SetMinCellVoltage">Min Cell Voltage (V)</label>
             <input type="number" id="SetMinCellVoltage" data-setting="MinCellVoltage"
-              data-mirror="MinCellVoltage_M2" data-group="battery" data-scale="1000"
+              data-group="battery" data-scale="1000"
               min="3" max="6" step="0.1" data-type="uint16">
           </div>
 
           <div class="form-row">
             <label for="SetWarningCellVoltage">Warning Cell Voltage (V)</label>
             <input type="number" id="SetWarningCellVoltage" data-setting="WarningCellVoltage"
-              data-mirror="WarningCellVoltage_M2" data-group="battery" data-scale="1000"
+              data-group="battery" data-scale="1000"
               min="3.5" max="6" step="0.1" data-type="uint16">
           </div>
 
           <div class="form-row">
             <label for="SetBatteryCapacity">Battery Capacity (mAh)</label>
             <input type="number" id="SetBatteryCapacity" data-setting="BatteryCapacity"
-              data-mirror="BatteryCapacity_M2" data-group="battery"
+              data-group="battery"
               min="0" max="50000" step="1" data-config-loadable="false">
           </div>
         </div>
@@ -83,7 +83,7 @@
         <div class="pb-col">
           <div class="status-row">
             <span>Connected:</span>
-            <span class="status-indicator" data-telemetry="PowerStateConnectedCount">--</span>
+            <span class="status-indicator" data-telemetry="PowerStateConnected">--</span>
           </div>
           <div class="status-row">
             <span>Voltage (V):</span>

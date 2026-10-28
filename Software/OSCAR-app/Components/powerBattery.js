@@ -69,7 +69,7 @@ function updateTelemetry(data) {
         const key = el.dataset.telemetry;
 
         // "Connected" shows how many of the 2 are connected
-        if (key === "PowerStateConnectedCount") {
+        if (key === "PowerStateConnected") {
             const count = [data.PowerStateConnected, data.PowerStateConnected_M2]
                 .filter(isTrue).length;
             el.textContent = `${count} / 2`;
@@ -111,15 +111,13 @@ async function sendUpdate(element) {
     const keys = [settingKey];
     if (element.dataset.mirror) keys.push(element.dataset.mirror);
 
-    for (const key of keys) {
-        console.log("Updating:", key, "=", outValue);
-        const response = await window.backendAPI.updateValue(key, outValue);
-        if (response && response.ERROR) {
-            showError(response.ERROR);
-            return;
-        }
-        console.log("Update response:", response);
+    console.log("Updating:", settingKey, "=", outValue);
+    const response = await window.backendAPI.updateValue(settingKey, outValue);
+    if (response && response.ERROR) {
+        showError(response.ERROR);
+        return;
     }
+    console.log("Update response:", response);
 }
 
 
