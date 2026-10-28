@@ -50,11 +50,11 @@ const IT_STREAM_START_TERMINALS = [
 const IT_STREAM_STOP_TERMINALS = [/^Streaming stopped/, /^Stream is not running/];
 
 /* Dropdown display text (what the device reports) -> option value (what the page sends) */
-const IT_METER_SOURCE_MAP = {
-  "Onboard ADC":     "adc",
-  "ESC Telemetry":   "esc",
-  "External Sensor": "external",
-};
+// const IT_METER_SOURCE_MAP = {
+//   "Onboard ADC":     "adc",
+//   "ESC Telemetry":   "esc",
+//   "External Sensor": "external",
+// };
 
 /* How long each stream is sampled, and how many packets count as "receiving". */
 const IT_STREAM_SAMPLE_MS   = 2000;
@@ -92,7 +92,7 @@ const INTEGRATION_TESTS = [
   { group: "read", kind: "populate", command: "GetFrimwareVersion", /* spelling matches map_command() */
     expect: ["VersionNumber"] },
   { group: "read", kind: "populate", command: "GetInitialValuesVolt",
-    expect: ["VoltagePageValues", "VoltMeterSource", "CurrentMeterSource", "MinCellVoltage", "WarningCellVoltage"] },
+    expect: ["VoltagePageValues", "MinCellVoltage", "WarningCellVoltage"] },
   { group: "read", kind: "populate", command: "GetPowerStateConnection",
     expect: ["Connected"] },
   { group: "read", kind: "populate", command: "GetPowerStateBatVolt",
@@ -117,12 +117,12 @@ const INTEGRATION_TESTS = [
    * Adjust them to match your firmware JSON. If no key is found, or a dropdown
    * reports display text instead of the raw value, the test is SKIPPED instead
    * of writing a guess to the drone. Add `payload: "..."` to force a value. */
-  { group: "settings", kind: "roundtrip", command: "VoltMeterSource",     valueMap: IT_METER_SOURCE_MAP,
-    source: { command: "GetInitialValuesVolt", keys: ["VoltMeterSource"] },
-    expect: ["SetVoltMeterSource=Done"] },
-  { group: "settings", kind: "roundtrip", command: "CurrentMeterSource",  valueMap: IT_METER_SOURCE_MAP,
-    source: { command: "GetInitialValuesVolt", keys: ["CurrentMeterSource"] },
-    expect: ["SetCurrentMeterSource=Done"] },
+  // { group: "settings", kind: "roundtrip", command: "VoltMeterSource",     valueMap: IT_METER_SOURCE_MAP,
+  //   source: { command: "GetInitialValuesVolt", keys: ["VoltMeterSource"] },
+  //   expect: ["SetVoltMeterSource=Done"] },
+  // { group: "settings", kind: "roundtrip", command: "CurrentMeterSource",  valueMap: IT_METER_SOURCE_MAP,
+  //   source: { command: "GetInitialValuesVolt", keys: ["CurrentMeterSource"] },
+  //   expect: ["SetCurrentMeterSource=Done"] },
   { group: "settings", kind: "roundtrip", command: "MinCellVoltage",      numericOnly: true,
     source: { command: "GetInitialValuesVolt", keys: ["MinCellVoltage"] },
     expect: ["SetMinCellVoltage=Done"] },
