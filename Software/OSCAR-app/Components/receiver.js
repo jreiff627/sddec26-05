@@ -223,6 +223,8 @@ function populateSettings(flat) {
     document.querySelectorAll("[data-setting]").forEach(el => {
         const key = el.dataset.setting;
         if (flat[key] === undefined) return;
+        if (el.dataset.group && (el.type === "text" || el.type === "number") &&
+            !isConfigurationSettingCached(el)) return;
 
         const value = flat[key];
 
@@ -257,6 +259,7 @@ async function refreshBackendStatus() {
         return;
     }
 
+    await restoreCachedConfiguration();
     const data = await window.backendAPI.populateAll("GetReceiverPage");
     if (!data) {
         showError();
@@ -270,7 +273,7 @@ async function refreshBackendStatus() {
 
     const flat = flattenReceiverData(data);
     populateSettings(flat);
-    await cacheFrontendConfiguration();
+    await restoreCachedConfiguration();
     updateTelemetry(flat);
 }
 

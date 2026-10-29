@@ -48,6 +48,8 @@ function populateSettings(data) {
     document.querySelectorAll("[data-setting]").forEach(el => {
         const key = el.dataset.setting;
         if (data[key] === undefined) return;
+        if (el.dataset.group && (el.type === "text" || el.type === "number") &&
+            !isConfigurationSettingCached(el)) return;
 
         if (el.tagName === "SELECT") {
             setDropdownByText(el, String(data[key]));
@@ -174,6 +176,7 @@ async function refreshBackendStatus() {
     return;
   }
 
+  await restoreCachedConfiguration();
   const data = await window.backendAPI.populateAll("GetInitialValuesVolt");
   if (!data){
     showError();
@@ -186,7 +189,7 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.VoltagePageValues);
-  await cacheFrontendConfiguration();
+  await restoreCachedConfiguration();
   updateTelemetry(data.VoltagePageValues);
 }
 
@@ -196,4 +199,3 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 //#endregion
-
