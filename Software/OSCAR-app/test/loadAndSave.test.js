@@ -213,7 +213,7 @@ describe("Load & Save page", () => {
     it("collects a versioned configuration without display-only labels", async () => {
         const harness = createHarness({
             cachedSettings: {
-                motors: { Throttle: 50 },
+                motors: { Throttle: 50, mixerType: "QUAD X", motorStop: "1", escSensor: "1" },
                 displayLabels: { motors: { Throttle: "Half" } }
             }
         });

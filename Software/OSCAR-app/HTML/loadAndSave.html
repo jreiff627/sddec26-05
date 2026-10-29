@@ -154,12 +154,12 @@
         </div>
 
         <div class="configuration-subheader">
-            Misc Configuration
+            Configurable Settings
         </div>
 
 
-        <!-- Row 3: Personalization + Motor Configuration + Stick Settings, 3 columns -->
-        <div class="config-row config-row-3">
+        <!-- Row 3: Personalization + Motor Configuration, 3 columns -->
+        <div class="config-row config-row-2">
 
             <!-- Personalization Settings -->
             <div class="config-box">
@@ -237,7 +237,62 @@
 
                 </div>
             </div>
+        </div>
 
+        <div class="config-row config-row-2">
+
+            <!-- Battery -->
+            <div class="config-box">
+                <div class="config-header">Battery</div>
+                <div class="config-content">
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Min Cell Voltage
+                        </span>
+
+                        <span class="configuration-setting-value" data-setting="MinCellVoltage" data-group="battery"
+                            data-source-page="Power &amp; Battery">
+                            Unset
+                        </span>
+
+                        <span class="configuration-setting-unit">
+                            V
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Warning Cell Voltage
+                        </span>
+
+                        <span class="configuration-setting-value" data-setting="WarningCellVoltage" data-group="battery"
+                            data-source-page="Power &amp; Battery">
+                            Unset
+                        </span>
+
+                        <span class="configuration-setting-unit">
+                            V
+                        </span>
+                    </div>
+
+                    <div class="configuration-setting">
+                        <span class="configuration-setting-name">
+                            Battery Capacity
+                        </span>
+
+                        <span class="configuration-setting-value" data-setting="BatteryCapacity" data-group="battery"
+                            data-source-page="Power &amp; Battery">
+                            Unset
+                        </span>
+
+                        <span class="configuration-setting-unit">
+                            mAh
+                        </span>
+                    </div>
+
+                </div>
+            </div><!-- end config-box Battery -->
 
             <!-- Motor Configuration -->
             <div class="config-box">
@@ -269,208 +324,10 @@
                         </span>
                     </div>
 
-                    <div class="configuration-setting">
-                        <span class="configuration-setting-name">
-                            ESC_SENSOR
-                        </span>
 
-                        <span class="configuration-setting-value" data-setting="escSensor" data-group="motors"
-                            data-source-page="Motors">
-                            Unset
-                        </span>
-                    </div>
-
-                    <!-- <div class="configuration-setting">
-                        <span class="configuration-setting-name">
-                            Motor Idle
-                        </span>
-
-                        <span class="configuration-setting-value" data-setting="motorIdle">
-                            --
-                        </span>
-                    </div> -->
 
                 </div>
             </div>
-
-        </div>
-
-
-        <!-- Row 4: Battery Configuration, Motor 1 / Motor 2 as motor-group cards
-             (matches the Motor 1 / Motor 2 card styling used on the
-             Power & Battery page) -->
-        <div class="configuration-subheader">
-            Battery Configuration
-        </div>
-
-        <div class="config-row config-row-2">
-
-            <!-- ===================== MOTOR 1 ===================== -->
-            <div class="motor-group">
-                <div class="motor-group-header">Motor 1</div>
-                <div class="motor-group-content">
-
-                    <!-- Battery -->
-                    <div class="config-box">
-                        <div class="config-header">Battery</div>
-                        <div class="config-content">
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Voltage Meter Source
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="VoltMeterSource"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-                            </div>
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Current Meter Source
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="CurrentMeterSource"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-                            </div>
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Min Cell Voltage
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="MinCellVoltage"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-
-                                <span class="configuration-setting-unit">
-                                    V
-                                </span>
-                            </div>
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Warning Cell Voltage
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="WarningCellVoltage"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-
-                                <span class="configuration-setting-unit">
-                                    V
-                                </span>
-                            </div>
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Battery Capacity
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="BatteryCapacity"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-
-                                <span class="configuration-setting-unit">
-                                    mAh
-                                </span>
-                            </div>
-
-                        </div>
-                    </div><!-- end config-box Battery -->
-
-                </div><!-- end motor-group-content -->
-            </div><!-- end motor-group Motor 1 -->
-
-
-            <!-- ===================== MOTOR 2 ===================== -->
-            <div class="motor-group">
-                <div class="motor-group-header">Motor 2</div>
-                <div class="motor-group-content">
-
-                    <!-- Battery -->
-                    <div class="config-box">
-                        <div class="config-header">Battery</div>
-                        <div class="config-content">
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Voltage Meter Source
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="VoltMeterSource_M2"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-                            </div>
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Current Meter Source
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="CurrentMeterSource_M2"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-                            </div>
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Min Cell Voltage
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="MinCellVoltage_M2"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-
-                                <span class="configuration-setting-unit">
-                                    V
-                                </span>
-                            </div>
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Warning Cell Voltage
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="WarningCellVoltage_M2"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-
-                                <span class="configuration-setting-unit">
-                                    V
-                                </span>
-                            </div>
-
-                            <div class="configuration-setting">
-                                <span class="configuration-setting-name">
-                                    Battery Capacity
-                                </span>
-
-                                <span class="configuration-setting-value" data-setting="BatteryCapacity_M2"
-                                    data-group="battery" data-source-page="Power &amp; Battery">
-                                    Unset
-                                </span>
-
-                                <span class="configuration-setting-unit">
-                                    mAh
-                                </span>
-                            </div>
-
-                        </div>
-                    </div><!-- end config-box Battery -->
-
-                </div><!-- end motor-group-content -->
-            </div><!-- end motor-group Motor 2 -->
 
         </div><!-- end config-row config-row-2 -->
 
