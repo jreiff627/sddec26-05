@@ -78,7 +78,7 @@
                             <span class="log-storage-heading">Log Storage (EEPROM)</span>
                             <div class="log-storage-view">
                                 <label for="flightLogStorageView">Display</label>
-                                <select id="flightLogStorageView">
+                                <select id="flightLogStorageView" data-session-key="flightLogStorageView">
                                     <option value="bytes">Bytes (used / total)</option>
                                     <option value="percent">Percentage used</option>
                                     <option value="both">Both</option>
@@ -315,6 +315,7 @@
     </dialog>
 
 
+    <script src="../Components/configurationState.js"></script>
     <script src="../Components/log.js"></script>
     <script src="../Components/logShared.js"></script>
     <script src="../Components/integrationTests.js"></script>

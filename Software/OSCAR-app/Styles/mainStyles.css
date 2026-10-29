@@ -574,6 +574,7 @@ html.disclaimer-pending body {
     box-shadow: 0 0 4px var(--accentBlue);
 }
 
+
 /* Warning Text */
 .warning-text {
     font-size: 0.85rem;

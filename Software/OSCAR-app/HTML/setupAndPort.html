@@ -82,9 +82,9 @@
 
         <div class="form-row">
           <label for="SelectViewAngle">Select Viewing Angle</label>
-          <select id="SetCurrentView">
-            <option id="viewYAxis">Front (Y Axis) View</option>
-            <option id="viewAngled">Angled View</option>
+          <select id="SetCurrentView" data-session-key="currentView">
+            <option id="viewYAxis" value="Front (Y Axis) View">Front (Y Axis) View</option>
+            <option id="viewAngled" value="Angled View">Angled View</option>
           </select>
         </div>
 
@@ -109,7 +109,7 @@
 
           <div class="form-row">
             <label for="SelectAngleMode">Angle Mode:</label>
-            <select id="SelectAngleMode">
+            <select id="SelectAngleMode" data-session-key="angleMode">
               <option id="degrees">Degrees</option>
               <option id="radians">Radians</option>
             </select>
@@ -229,6 +229,7 @@
   }
 </script>
 
+<script src="../Components/configurationState.js"></script>
 <script type="module" src="../Components/setupAndPort.js"></script>
 <script type="module" src="../Components/errorHandler.js"></script>
 
