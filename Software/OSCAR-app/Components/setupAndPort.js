@@ -28,6 +28,15 @@ function setYAxisView() {
   camera.lookAt(0, 0, -0.5);
 }
 
+function applyCurrentView() {
+  const selected = document.getElementById("SetCurrentView")?.value?.trim();
+  if (selected && selected.toLowerCase().includes("angled")) {
+    setAngledView();
+  } else if (selected && selected.toLowerCase().includes("front")) {
+    setYAxisView();
+  }
+}
+
 //Default angle view:
 setYAxisView();
 
@@ -337,6 +346,8 @@ async function refreshBackendStatus() {
     return;
   }
 
+  await restoreCachedConfiguration();
+  applyCurrentView();
   const data = await window.backendAPI.populateAll("GetSetupPortPageData");
   if (!data){
     showError();
@@ -349,6 +360,8 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.SetupPortPageValues);
+  await restoreCachedConfiguration();
+  applyCurrentView();
   updateTelemetry(data.SetupPortPageValues);
 }
 

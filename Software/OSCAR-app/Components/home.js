@@ -28,6 +28,8 @@ function populateSettings(data) {
         const key = el.dataset.setting;
 
         if (data[key] === undefined) return;
+        if (el.dataset.group && (el.type === "text" || el.type === "number") &&
+            !isConfigurationSettingCached(el)) return;
 
         if (el.tagName === "SELECT") {
             setDropdownByText(el, String(data[key]));
@@ -118,6 +120,7 @@ async function refreshBackendStatus() {
     return;
   }
 
+  await restoreCachedConfiguration();
   const data = await window.backendAPI.populateAll("GetHomePageData");
   if (!data){
     showError();
@@ -130,7 +133,7 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.HomePageValues);
-  await cacheFrontendConfiguration();
+  await restoreCachedConfiguration();
 }
 
 //#endregion

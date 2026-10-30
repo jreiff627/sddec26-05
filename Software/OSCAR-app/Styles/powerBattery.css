@@ -1,10 +1,8 @@
 /* ============================================================
    Power & Battery page-specific styles
    Scoped to this page only — does not touch mainStyles.css
-   or any classes shared with other pages.
    ============================================================ */
 
-/* Stack Motor 1 / Motor 2 sections vertically down the page */
 .pb-page {
     display: flex;
     flex-direction: column;
@@ -12,42 +10,18 @@
     padding: 30px;
 }
 
-/* Motor group wrapper: styled like a config-box, with a glowing
-   green outline to set it apart as a top-level section */
-.motor-group {
-    background-color: var(--unselectedTab);
-    border: 1px solid var(--pageOutline);
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-    overflow: hidden;
-}
-
-.motor-group-header {
-    background-color: var(--accentGreenSoft);
-    padding: 14px 18px;
-    font-weight: 700;
-    font-size: 1.1rem;
-    color: var(--fontBlack);
-    border-bottom: 1px solid var(--pageOutline);
-}
-
-/* Inner Battery / Power State headers get the darker style instead.
-   Scoped to motor-group-content only — does not touch .config-header
-   anywhere else in the site. */
-.motor-group-content .config-header {
-    background-color: #4A4A4A;
-    color: #EDEDED;
-    border-bottom: 2px solid var(--accentGreen);
-}
-
-/* Battery + Power State boxes stay side-by-side within a motor group */
-.motor-group-content {
+/* Single card: settings left, telemetry right */
+.pb-card-content {
     display: flex;
     flex-wrap: wrap;
-    gap: 18px;
+    gap: 18px 40px;
     padding: 18px;
 }
 
-.motor-group-content .config-box {
+.pb-card-content .pb-col {
     flex: 1 1 320px;
+}
+
+.pb-card .status-row {
+    margin-bottom: 18px;
 }

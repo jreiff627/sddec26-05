@@ -6,14 +6,16 @@
 #include <string.h>
 #include "stm32h7xx_hal.h"
 
-#define CRSF_SYNC_BYTE 0xC8
+#define CRSF_SYNC_BYTE      0xC8
 #define CRSF_MIN_PACKET_LEN 4
 #define CRSF_MAX_PACKET_LEN 64
 #define PACKED __attribute__((packed))
 
-#define STICK_MIN_VAL -100
-#define STICK_MAX_VAL 100
-#define STICK_CENTER_VAL 0 
+#define STICK_MIN_VAL       -100
+#define STICK_MAX_VAL       100
+#define STICK_CENTER_VAL    0 
+#define STICK_US_CENTER     1500
+#define STICK_US_PER_PCT    5
 
 typedef enum
 {
@@ -128,6 +130,7 @@ int get_TX_Power(void);
 int get_stick_min(void);
 int get_stick_max(void);
 int get_stick_center(void);
+int stick_pct_to_us(int pct); 
 void set_stick_min(int data);
 void set_stick_max(int data);
 void set_stick_center(int data);

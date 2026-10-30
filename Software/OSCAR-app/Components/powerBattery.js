@@ -43,48 +43,84 @@ function setDropdownByText(selectEl, text) {
     console.warn("No matching option for:", text, "in", selectEl.id);
 }
 
-/**
- * Populates all [data-setting] form fields with values from backend. Selects
- *  are matched by display text.
- * @param {Object} data - Key/value map of setting names to current values
- */
 function populateSettings(data) {
     if (!data) return;
     document.querySelectorAll("[data-setting]").forEach(el => {
         const key = el.dataset.setting;
-        if (data[key] !== undefined) {
-            if (el.tagName === "SELECT") {
-                setDropdownByText(el, String(data[key]));
-            } else {
-                el.value = String(data[key]);
-            }
+        if (data[key] === undefined) return;
+        if (el.dataset.group && (el.type === "text" || el.type === "number") &&
+            !isConfigurationSettingCached(el)) return;
+
+        if (el.tagName === "SELECT") {
+            setDropdownByText(el, String(data[key]));
+        } else {
+            // Backend sends millivolts; the UI shows volts
+            const scale = Number(el.dataset.scale) || 1;
+            el.value = String(Number(data[key]) / scale);
         }
     });
 }
 
-/**
- * updates all data-telemetry display elements with live values from backend
- * Boolean (T/F) are rendered as Yes/No
- * @param {Object} data - Key/value map of telemetry names to their current values
- */
+function isTrue(v) {
+    return v === true || v === "True" || v === "true";
+}
+
 function updateTelemetry(data) {
     if (!data) return;
     document.querySelectorAll("[data-telemetry]").forEach(el => {
         const key = el.dataset.telemetry;
-        if (data[key] !== undefined) {
-            const value = data[key];
-            if (value === true || value === "True" || value === "true") {
-                el.textContent = "Yes";
-            } else if (value === false || value === "False" || value === "false") {
-                el.textContent = "No";
-            } else {
-                el.textContent = value;
-            }
+
+        // "Connected" shows how many of the 2 are connected
+        if (key === "PowerStateConnected") {
+            const count = [data.PowerStateConnected, data.PowerStateConnected_M2]
+                .filter(isTrue).length;
+            el.textContent = `${count} / 2`;
+            return;
+        }
+
+        if (data[key] === undefined) return;
+        const value = data[key];
+        if (isTrue(value)) {
+            el.textContent = "Yes";
+        } else if (value === false || value === "False" || value === "false") {
+            el.textContent = "No";
+        } else {
+            el.textContent = value;
         }
     });
 }
 
-//#endregion
+async function sendUpdate(element) {
+    const settingKey = element.dataset.setting;
+    let newValue = element.value;
+
+    if (newValue === "" || Number.isNaN(Number(newValue))) return;
+
+    // Clamp to the input's min/max (change events don't enforce them)
+    let num = Number(newValue);
+    if (element.min !== "") num = Math.max(num, Number(element.min));
+    if (element.max !== "") num = Math.min(num, Number(element.max));
+    element.value = String(num);
+
+    if (element.dataset.lastValue === element.value) return;
+    element.dataset.lastValue = element.value;
+
+    // Volts shown in the UI -> millivolts sent to the hardware
+    const scale = Number(element.dataset.scale) || 1;
+    const outValue = String(Math.round(num * scale));
+
+    // Write to the main key and any mirrored keys
+    const keys = [settingKey];
+    if (element.dataset.mirror) keys.push(element.dataset.mirror);
+
+    console.log("Updating:", settingKey, "=", outValue);
+    const response = await window.backendAPI.updateValue(settingKey, outValue);
+    if (response && response.ERROR) {
+        showError(response.ERROR);
+        return;
+    }
+    console.log("Update response:", response);
+}
 
 
 //#region Debounce Functionality
@@ -124,31 +160,6 @@ function attachUpdateListeners() {
   });
 }
 
-/**
- * Sends an updated field value to tbackend. Skips call if the value has
- *  not changed since last send
- * @param {HTMLElement} element - The changed data-setting element
- */
-async function sendUpdate(element) {
-  const settingKey = element.dataset.setting;
-  const newValue = element.value;
-
-  //Skip if the value is unchanged
-  if (element.dataset.lastValue === newValue) return;
-  element.dataset.lastValue = newValue;
-
-  // debounce handles the throttling
-  console.log("Updating:", settingKey, "=", newValue);
-  const response = await window.backendAPI.updateValue(settingKey, newValue);
-
-  if (response && response.ERROR) {
-    showError(response.ERROR);
-    return;
-  }
-  
-  console.log("Update response:", response);
-}
-
 //#endregion
 
 
@@ -165,6 +176,7 @@ async function refreshBackendStatus() {
     return;
   }
 
+  await restoreCachedConfiguration();
   const data = await window.backendAPI.populateAll("GetInitialValuesVolt");
   if (!data){
     showError();
@@ -177,7 +189,7 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.VoltagePageValues);
-  await cacheFrontendConfiguration();
+  await restoreCachedConfiguration();
   updateTelemetry(data.VoltagePageValues);
 }
 
@@ -187,4 +199,3 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 //#endregion
-
