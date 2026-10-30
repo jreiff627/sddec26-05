@@ -1,4 +1,5 @@
 #include "CRSF_Comm.h"
+#include "escTelem.h"
 
 extern UART_HandleTypeDef huart2;
 volatile uint32_t crsf_packet_count = 0; //FIXME for debugging
@@ -9,6 +10,8 @@ volatile uint8_t raw_byte_log[64];
 volatile uint8_t raw_log_idx = 0;
 volatile uint32_t crsf_last_valid_tick = 0;
 volatile uint8_t  crsf_valid_seen = 0;
+volatile uint32_t crsf_uart_err_count = 0;
+volatile uint32_t crsf_uart_err_code  = 0;
 
 volatile uint16_t throttle = 0;
 volatile uint16_t roll = 0;
@@ -18,6 +21,8 @@ volatile uint16_t yaw = 0;
 int stick_min = STICK_MIN_VAL;
 int stick_max = STICK_MAX_VAL;
 int stick_center = STICK_CENTER_VAL; 
+
+
 
 //-------------------------- Processing Data/Packets Functions --------------------------
  crsf_channels_t   crsf_channels;
@@ -350,6 +355,22 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     }
 }
 
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART2)
+    {
+        crsf_uart_err_count++;
+        crsf_uart_err_code = huart->ErrorCode;
+
+        __HAL_UART_CLEAR_OREFLAG(huart);
+        __HAL_UART_CLEAR_FEFLAG(huart);
+        __HAL_UART_CLEAR_NEFLAG(huart);
+        __HAL_UART_CLEAR_PEFLAG(huart);
+
+        HAL_UART_Receive_IT(huart, &rx_byte, 1);
+    }
+}
+
 void update_attitude( uint16_t new_throttle, uint16_t new_roll, uint16_t new_pitch, uint16_t new_yaw )
 {
     throttle = new_throttle;
@@ -395,6 +416,13 @@ int get_stick_max(void)
 int get_stick_center(void)
 {
     return stick_center;
+}
+
+int stick_pct_to_us(int pct)
+{
+    if (pct < -100) pct = -100;
+    if (pct >  100) pct =  100;
+    return STICK_US_CENTER + pct * STICK_US_PER_PCT;
 }
 
 void set_stick_min(int data)

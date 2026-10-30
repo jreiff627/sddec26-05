@@ -50,11 +50,11 @@ const IT_STREAM_START_TERMINALS = [
 const IT_STREAM_STOP_TERMINALS = [/^Streaming stopped/, /^Stream is not running/];
 
 /* Dropdown display text (what the device reports) -> option value (what the page sends) */
-const IT_METER_SOURCE_MAP = {
-  "Onboard ADC":     "adc",
-  "ESC Telemetry":   "esc",
-  "External Sensor": "external",
-};
+// const IT_METER_SOURCE_MAP = {
+//   "Onboard ADC":     "adc",
+//   "ESC Telemetry":   "esc",
+//   "External Sensor": "external",
+// };
 
 /* How long each stream is sampled, and how many packets count as "receiving". */
 const IT_STREAM_SAMPLE_MS   = 2000;
@@ -92,7 +92,7 @@ const INTEGRATION_TESTS = [
   { group: "read", kind: "populate", command: "GetFrimwareVersion", /* spelling matches map_command() */
     expect: ["VersionNumber"] },
   { group: "read", kind: "populate", command: "GetInitialValuesVolt",
-    expect: ["VoltagePageValues", "VoltMeterSource", "CurrentMeterSource", "MinCellVoltage", "WarningCellVoltage"] },
+    expect: ["VoltagePageValues", "MinCellVoltage", "WarningCellVoltage"] },
   { group: "read", kind: "populate", command: "GetPowerStateConnection",
     expect: ["Connected"] },
   { group: "read", kind: "populate", command: "GetPowerStateBatVolt",
@@ -117,12 +117,12 @@ const INTEGRATION_TESTS = [
    * Adjust them to match your firmware JSON. If no key is found, or a dropdown
    * reports display text instead of the raw value, the test is SKIPPED instead
    * of writing a guess to the drone. Add `payload: "..."` to force a value. */
-  { group: "settings", kind: "roundtrip", command: "VoltMeterSource",     valueMap: IT_METER_SOURCE_MAP,
-    source: { command: "GetInitialValuesVolt", keys: ["VoltMeterSource"] },
-    expect: ["SetVoltMeterSource=Done"] },
-  { group: "settings", kind: "roundtrip", command: "CurrentMeterSource",  valueMap: IT_METER_SOURCE_MAP,
-    source: { command: "GetInitialValuesVolt", keys: ["CurrentMeterSource"] },
-    expect: ["SetCurrentMeterSource=Done"] },
+  // { group: "settings", kind: "roundtrip", command: "VoltMeterSource",     valueMap: IT_METER_SOURCE_MAP,
+  //   source: { command: "GetInitialValuesVolt", keys: ["VoltMeterSource"] },
+  //   expect: ["SetVoltMeterSource=Done"] },
+  // { group: "settings", kind: "roundtrip", command: "CurrentMeterSource",  valueMap: IT_METER_SOURCE_MAP,
+  //   source: { command: "GetInitialValuesVolt", keys: ["CurrentMeterSource"] },
+  //   expect: ["SetCurrentMeterSource=Done"] },
   { group: "settings", kind: "roundtrip", command: "MinCellVoltage",      numericOnly: true,
     source: { command: "GetInitialValuesVolt", keys: ["MinCellVoltage"] },
     expect: ["SetMinCellVoltage=Done"] },
@@ -781,6 +781,18 @@ function itBuildSummary(results, totalMs, abortNote) {
 
 //#region Orchestration
 
+/* Same popup style as the Load & Save warnings */
+async function itConfirmRiskyGroups(groups) {
+  const summary = document.getElementById("integrationConfirmSummary");
+  if (summary) {
+    const names = [];
+    if (groups.has("calibration")) names.push("Calibration & reset");
+    if (groups.has("motors")) names.push("Motors");
+    summary.textContent = `Enabled groups that can change the drone: ${names.join(" and ")}.`;
+  }
+  return openLogDialog(document.getElementById("integrationConfirmDialog"));
+}
+
 function itGetEnabledGroups() {
   const groups = new Set(["read"]);
   document.querySelectorAll("#integrationOptions input[data-test-group]").forEach((cb) => {
@@ -812,12 +824,7 @@ async function runIntegrationTests() {
   }
 
   const groups = itGetEnabledGroups();
-  if ((groups.has("motors") || groups.has("calibration")) &&
-      !window.confirm(
-        "Motor and/or calibration tests are enabled.\n\n" +
-        "- Remove all propellers first.\n" +
-        "- These commands can change motor settings or overwrite calibration data.\n\n" +
-        "Continue?")) {
+  if ((groups.has("motors") || groups.has("calibration")) && !(await itConfirmRiskyGroups(groups))) {
     return;
   }
 

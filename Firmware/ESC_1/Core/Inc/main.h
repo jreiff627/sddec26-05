@@ -69,6 +69,10 @@ uint32_t millis(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define Voltage_Pin GPIO_PIN_5
+#define Voltage_GPIO_Port GPIOA
+#define Current_Pin GPIO_PIN_6
+#define Current_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 

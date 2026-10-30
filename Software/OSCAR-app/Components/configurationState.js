@@ -23,6 +23,90 @@ function getConfigurationSettingDisplayLabel(element) {
     return undefined;
 }
 
+function getSessionStorage() {
+    try {
+        return window.sessionStorage;
+    } catch (error) {
+        console.warn("Session-only setting state is unavailable:", error);
+        return null;
+    }
+}
+
+function hasCachedConfigurationValue(cached, element) {
+    const group = element.dataset.group;
+    const key = element.dataset.setting;
+    return Boolean(
+        group &&
+        key &&
+        cached?.[group] &&
+        Object.prototype.hasOwnProperty.call(cached[group], key) &&
+        cached[group][key] !== null &&
+        cached[group][key] !== undefined &&
+        cached[group][key] !== ""
+    );
+}
+
+function isConfigurationSettingCached(element) {
+    return hasCachedConfigurationValue(
+        window.__oscarCachedConfiguration || {},
+        element
+    );
+}
+
+function getSessionOnlyKey(element) {
+    return element.dataset.sessionKey || element.id;
+}
+
+async function restoreCachedConfiguration() {
+    const cached = await window.backendAPI.getCachedConfiguration();
+    window.__oscarCachedConfiguration = cached && typeof cached === "object" ? cached : {};
+
+    document.querySelectorAll("[data-setting][data-group]").forEach(element => {
+        const groupSettings = cached[element.dataset.group];
+        const key = element.dataset.setting;
+        const hasValue = groupSettings &&
+            Object.prototype.hasOwnProperty.call(groupSettings, key) &&
+            hasCachedConfigurationValue(cached, element);
+        if (!hasValue) {
+            if (element.tagName === "SELECT" || element.type === "text" || element.type === "number") {
+                element.value = "";
+            }
+            return;
+        }
+
+        const value = groupSettings[key];
+        if (element.type === "checkbox") {
+            element.checked = value === true || value === 1 || value === "1" ||
+                value === "true" || value === "True";
+        } else if (element.tagName === "SELECT") {
+            const option = [...element.options].find(candidate =>
+                candidate.value === String(value) || candidate.textContent.trim() === String(value)
+            );
+            if (option) element.value = option.value;
+        } else if (element.tagName === "SPAN") {
+            element.textContent = String(value);
+        } else {
+            element.value = String(value);
+        }
+        element.dataset.lastValue = String(value);
+    });
+
+    document.querySelectorAll("select:not([data-setting][data-group])").forEach(element => {
+        const storage = getSessionStorage();
+        const value = storage?.getItem(`oscar.session.${getSessionOnlyKey(element)}`);
+        if (value !== null) element.value = value;
+    });
+
+    return cached;
+}
+
+function cacheSessionOnlySetting(element) {
+    if (element.tagName !== "SELECT" || element.dataset.group) return;
+    const key = getSessionOnlyKey(element);
+    const storage = getSessionStorage();
+    if (storage) storage.setItem(`oscar.session.${key}`, element.value);
+}
+
 /**
  *  Takes a full snapshot of the current page’s settings. 
  *  It scans all annotated controls and groups their values as declared
@@ -52,6 +136,10 @@ function cacheFrontendConfiguration() {
  * Caches the new value for an annotated setting when it changes.
  */
 function cacheChangedConfigurationSetting(element) {
+    if (element.tagName === "SELECT" && !element.dataset.group) {
+        cacheSessionOnlySetting(element);
+        return;
+    }
     if (!element.matches("[data-setting][data-group]")) return;
 
     const { setting: key, group } = element.dataset;

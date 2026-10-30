@@ -7,6 +7,7 @@
   <title>Motors Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
   <script src="../Components/disclaimerGate.js"></script>
+  <script src="../Components/inputLimits.js"></script>
   <link rel="stylesheet" href="../Styles/motor.css">
 </head>
 
@@ -160,7 +161,7 @@
             <span>MOTOR_STOP</span>
             <label class="toggle"><input type="checkbox" data-setting="motorStop" data-group="motors"
                 data-display-on="Enabled" data-display-off="Disabled" data-cmd-on="SetMotorStop"
-                data-cmd-off="ReleaseMotorStop"><span class="slider"></span></label>
+                data-cmd-off="ReleaseMotorStop" data-config-loadable="false"><span class="slider"></span></label>
             <span class="desc-text">Don't spin motors when armed</span>
           </div>
 
@@ -168,7 +169,8 @@
             <span>ESC_SENSOR</span>
             <label class="toggle"><input type="checkbox" data-setting="escSensor" data-group="motors"
                 data-display-on="Enabled" data-display-off="Disabled"
-                data-cmd-on="SetUARTTelemetryLineEnabled" data-cmd-off="SetUARTTelemetryLineDisabled"><span
+                data-cmd-on="SetUARTTelemetryLineEnabled" data-cmd-off="SetUARTTelemetryLineDisabled"
+                data-config-loadable="false"><span
                 class="slider"></span></label>
             <span class="desc-text">Use ESC telemetry over a separate wire</span>
           </div>
@@ -231,7 +233,7 @@
             <div class="motor-col-label">1</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorOneThrottle"
-                data-setting="motor1">
+                data-setting="motor1" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val1">48</span>
@@ -243,7 +245,7 @@
             <div class="motor-col-label">2</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorTwoThrottle"
-                data-setting="motor2">
+                data-setting="motor2" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val2">48</span>
@@ -255,7 +257,7 @@
             <div class="motor-col-label">3</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorThreeThrottle"
-                data-setting="motor3">
+                data-setting="motor3" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val3">48</span>
@@ -267,7 +269,7 @@
             <div class="motor-col-label">4</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorFourThrottle"
-                data-setting="motor4">
+                data-setting="motor4" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val4">48</span>
@@ -279,7 +281,7 @@
             <div class="motor-col-label">Master</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="masterMotor"
-                data-setting="masterMotor" data-cmd="SetMotorThrottleMaster">
+                data-setting="masterMotor" data-cmd="SetMotorThrottleMaster" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="valMaster">48</span>
@@ -299,7 +301,7 @@
       <div class="config-header telemetry-header">
         <span>Motor Telemetry</span>
         <div class="telemetry-controls">
-          <select id="telemetryMetric">
+          <select id="telemetryMetric" data-session-key="telemetryMetric">
             <option value="rpm">RPM</option>
             <option value="current">Current (A)</option>
             <option value="temp">Temperature (°C)</option>

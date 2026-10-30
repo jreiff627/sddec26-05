@@ -228,12 +228,14 @@ function runInStreamWorker(method, args) {
 const frontendConfiguration = {
   config: Object.create(null),
   motors: Object.create(null),
-  battery: Object.create(null)
+  battery: Object.create(null),
+  receiver: Object.create(null)
 };
 const frontendConfigurationDisplayLabels = {
   config: Object.create(null),
   motors: Object.create(null),
-  battery: Object.create(null)
+  battery: Object.create(null),
+  receiver: Object.create(null)
 };
 
 async function getDisclaimerAccepted() {
@@ -248,6 +250,7 @@ async function getDisclaimerAccepted() {
 }
 
 ipcMain.handle('getDisclaimerAccepted', getDisclaimerAccepted);
+// ipcMain.handle('getDisclaimerAccepted', async () => false);
 ipcMain.handle('acceptDisclaimer', async () => {
   const acceptancePath = path.join(app.getPath('userData'), 'disclaimer-acceptance.json');
   await fs.mkdir(path.dirname(acceptancePath), { recursive: true });
@@ -298,15 +301,17 @@ ipcMain.handle('getCachedConfiguration', () => ({
   config: { ...frontendConfiguration.config },
   motors: { ...frontendConfiguration.motors },
   battery: { ...frontendConfiguration.battery },
+  receiver: { ...frontendConfiguration.receiver },
   displayLabels: {
     config: { ...frontendConfigurationDisplayLabels.config },
     motors: { ...frontendConfigurationDisplayLabels.motors },
-    battery: { ...frontendConfigurationDisplayLabels.battery }
+    battery: { ...frontendConfigurationDisplayLabels.battery },
+    receiver: { ...frontendConfigurationDisplayLabels.receiver }
   }
 }));
 
 ipcMain.handle('getConfigurationSourceHtml', async () => {
-  const sourcePages = ['index.html', 'motors.html', 'powerBattery.html'];
+  const sourcePages = ['index.html', 'motors.html', 'powerBattery.html', 'receiver.html'];
   const entries = await Promise.all(sourcePages.map(async (page) => [
     page,
     await fs.readFile(path.join(__dirname, '../HTML', page), 'utf8')
