@@ -507,7 +507,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				uint16_t motor_value = (uint16_t)data;
 				MotorCmd_t queue_motor_value = { .idx = 0, .value = motor_value };
 
-				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				// if the throttle value is less than or equal to the idle throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
 				{
 					dshot_switch_idle_motor_one(IDLE_ENABLED);
