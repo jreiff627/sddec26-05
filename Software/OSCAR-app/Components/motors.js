@@ -3,12 +3,83 @@ const motorEnableToggle = document.getElementById('SetMotorControlEnable');
 const motorStatus = document.getElementById('motorStatus');
 const sliderArea = document.getElementById('sliderArea');
 
-motorEnableToggle.addEventListener('change', () => {
+// Value sent to the firmware for "zero output". The sliders can't go below 48,
+// so the UI shows 48 but 0 is what gets sent.
+const MOTOR_OFF_VALUE = 0;
+
+const MOTOR_SLIDERS = [
+    { id: 'SetMotorOneThrottle',   valId: 'val1' },
+    { id: 'SetMotorTwoThrottle',   valId: 'val2' },
+    { id: 'SetMotorThreeThrottle', valId: 'val3' },
+    { id: 'SetMotorFourThrottle',  valId: 'val4' },
+    { id: 'masterMotor',           valId: 'valMaster' },
+];
+
+motorEnableToggle.addEventListener('change', async () => {
     const on = motorEnableToggle.checked;
     motorStatus.textContent = on ? 'ON' : 'OFF';
     motorStatus.classList.toggle('on', on);
     sliderArea.classList.toggle('sliders-disabled', !on);
+
+    // Zero the outputs and send motor stop BEFORE control is disabled
+    if (!on) await stopAndResetMotors();
+
+    await sendUpdate(motorEnableToggle);
 });
+
+/**
+ * Resets all sliders to minimum, sends zero throttle to every motor,
+ * then turns MOTOR_STOP on.
+ */
+async function stopAndResetMotors() {
+    // UI back to minimum
+    MOTOR_SLIDERS.forEach(({ id, valId }) => {
+        const s = document.getElementById(id);
+        s.value = s.min;
+        document.getElementById(valId).textContent = s.min;
+    });
+
+    // Zero the outputs on the flight controller
+    for (const { id } of MOTOR_SLIDERS) {
+        const s = document.getElementById(id);
+        await sendMotorCommand(s.dataset.cmd || s.id, MOTOR_OFF_VALUE);
+        s.dataset.lastValue = String(MOTOR_OFF_VALUE);
+    }
+
+    // Motor stop
+    const motorStopEl = document.querySelector('[data-setting="motorStop"]');
+    if (motorStopEl) {
+        motorStopEl.checked = true;
+        await sendUpdate(motorStopEl);
+    }
+}
+
+/** Sends one command and shows any backend error. Returns true on success. */
+async function sendMotorCommand(command, value) {
+    const raw = await window.backendAPI.updateValue(command, String(value));
+    let response;
+    try {
+        response = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
+    } catch (e) {
+        console.error("Failed to parse update response:", e);
+        return false;
+    }
+    if (response && response.ERROR) {
+        showError(response.ERROR);
+        return false;
+    }
+    return true;
+}
+
+// Swap the diagram arrows to match the reverse toggle
+const quadDiagram = document.getElementById('quadDiagram');
+const reverseToggle = document.getElementById('SetMotorsRevered');
+
+function updateDirectionDiagram() {
+    quadDiagram.classList.toggle('reversed', reverseToggle.checked);
+}
+reverseToggle.addEventListener('change', updateDirectionDiagram);
+updateDirectionDiagram();
 
 
 /* --------------UI Functionalities -------------- */
@@ -241,7 +312,7 @@ function updateTelemetry(flat) {
  * (except the mastor motor control)
  */
 function attachUpdateListeners() {
-    document.querySelectorAll("[data-setting]:not([data-cache-only])").forEach(el => {
+    document.querySelectorAll("[data-setting]:not([data-cache-only]):not([data-custom-send])").forEach(el => {
         const eventType = (el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
         const debouncedSend = debounce(() => sendUpdate(el), 300);
         el.addEventListener(eventType, debouncedSend);
@@ -369,6 +440,7 @@ async function refreshBackendStatus() {
     populateSettings(flat);
     await restoreCachedConfiguration();
     updateTelemetry(flat);
+    updateDirectionDiagram();
 }
 
 /**

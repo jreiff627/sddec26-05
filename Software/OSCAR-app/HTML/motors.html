@@ -61,7 +61,7 @@
         <div class="config-content mixer-layout">
 
           <!-- Quad diagram -->
-          <div class="quad-diagram">
+          <div class="quad-diagram" id="quadDiagram">
             <svg viewBox="0 0 160 160" width="160" height="160" xmlns="http://www.w3.org/2000/svg">
 
               <!-- Arms -->
@@ -73,45 +73,44 @@
               <!-- Centre hub -->
               <circle cx="80" cy="80" r="10" fill="#2e2e2e" stroke="#A1A1AA" stroke-width="2" />
 
-              <!-- Forward arrow (coral) pointing up-left = nose direction -->
-              <line x1="80" y1="80" x2="63" y2="63" stroke="#FF9F68" stroke-width="3" stroke-linecap="round" />
-              <polygon points="54,54 68,58 58,68" fill="#FF9F68" />
+              <!-- Nose arrow: default (up-left) -->
+              <g class="dir-default">
+                <line x1="80" y1="80" x2="63" y2="63" stroke="#FF9F68" stroke-width="3" stroke-linecap="round" />
+                <polygon points="54,54 68,58 58,68" fill="#FF9F68" />
+              </g>
+              <!-- Nose arrow: reversed (up-right) -->
+              <g class="dir-reversed">
+                <line x1="80" y1="80" x2="97" y2="63" stroke="#FF9F68" stroke-width="3" stroke-linecap="round" />
+                <polygon points="106,54 92,58 102,68" fill="#FF9F68" />
+              </g>
 
-              <!-- M4: top-left (CCW) -->
+              <!-- Motors -->
               <circle cx="28" cy="28" r="16" fill="#2e2e2e" stroke="#3DDC97" stroke-width="2" />
               <text x="28" y="33" text-anchor="middle" fill="#F5F5F5" font-size="13" font-weight="bold">4</text>
-              <path d="M 28 44 A 16 16 0 1 1 44 28" fill="none" stroke="#3DDC97" stroke-width="2"
-                marker-end="url(#arr-a)" />
-
-              <!-- M2: top-right (CW) -->
               <circle cx="132" cy="28" r="16" fill="#2e2e2e" stroke="#3DDC97" stroke-width="2" />
               <text x="132" y="33" text-anchor="middle" fill="#F5F5F5" font-size="13" font-weight="bold">2</text>
-              <path d="M 132 44 A 16 16 0 1 0 116 28" fill="none" stroke="#3DDC97" stroke-width="2"
-                marker-end="url(#arr-b)" />
-
-              <!-- M3: bottom-left (CW) -->
               <circle cx="28" cy="132" r="16" fill="#2e2e2e" stroke="#3DDC97" stroke-width="2" />
               <text x="28" y="137" text-anchor="middle" fill="#F5F5F5" font-size="13" font-weight="bold">3</text>
-              <path d="M 28 116 A 16 16 0 1 1 12 132" fill="none" stroke="#3DDC97" stroke-width="2"
-                marker-end="url(#arr-c)" />
-
-              <!-- M1: bottom-right (CCW) -->
               <circle cx="132" cy="132" r="16" fill="#2e2e2e" stroke="#3DDC97" stroke-width="2" />
               <text x="132" y="137" text-anchor="middle" fill="#F5F5F5" font-size="13" font-weight="bold">1</text>
-              <path d="M 132 116 A 16 16 0 1 0 148 132" fill="none" stroke="#3DDC97" stroke-width="2"
-                marker-end="url(#arr-d)" />
+
+              <!-- Spin arrows: default (4 CW, 2 CCW, 3 CCW, 1 CW) -->
+              <g class="dir-default" fill="none" stroke="#3DDC97" stroke-width="2">
+                <path d="M 28 44 A 16 16 0 1 1 44 28"    marker-end="url(#arr)" />
+                <path d="M 132 44 A 16 16 0 1 0 116 28"  marker-end="url(#arr)" />
+                <path d="M 28 116 A 16 16 0 1 0 44 132"  marker-end="url(#arr)" />
+                <path d="M 132 116 A 16 16 0 1 1 116 132" marker-end="url(#arr)" />
+              </g>
+              <!-- Spin arrows: reversed (all flipped) -->
+              <g class="dir-reversed" fill="none" stroke="#3DDC97" stroke-width="2">
+                <path d="M 28 44 A 16 16 0 1 0 12 28"    marker-end="url(#arr)" />
+                <path d="M 132 44 A 16 16 0 1 1 148 28"  marker-end="url(#arr)" />
+                <path d="M 28 116 A 16 16 0 1 1 12 132"  marker-end="url(#arr)" />
+                <path d="M 132 116 A 16 16 0 1 0 148 132" marker-end="url(#arr)" />
+              </g>
 
               <defs>
-                <marker id="arr-a" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
-                  <path d="M0,0 L5,2.5 L0,5 Z" fill="#3DDC97" />
-                </marker>
-                <marker id="arr-b" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
-                  <path d="M0,0 L5,2.5 L0,5 Z" fill="#3DDC97" />
-                </marker>
-                <marker id="arr-c" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
-                  <path d="M0,0 L5,2.5 L0,5 Z" fill="#3DDC97" />
-                </marker>
-                <marker id="arr-d" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
+                <marker id="arr" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
                   <path d="M0,0 L5,2.5 L0,5 Z" fill="#3DDC97" />
                 </marker>
               </defs>
@@ -120,13 +119,13 @@
 
           <!-- Mixer type -->
           <div class="mixer-controls">
-            <div class="form-row">
+            <!-- <div class="form-row">
               <label>Mixer Type</label>
               <select id="mixerType" data-setting="mixerType" data-group="motors" data-cache-only>
                 <option>QUAD X</option>
                 <option>QUAD +</option>
               </select>
-            </div>
+            </div> -->
 
             <div class="toggle-wrapper toggle-no-padding">
               <span>Reverse Motor Direction</span>
@@ -215,7 +214,7 @@
           <div class="toggle-wrapper toggle-no-padding ">
             <span>Enable Motor Control</span>
             <label class="toggle">
-              <input type="checkbox" id="SetMotorControlEnable" data-setting="SetMotorControlEnable"
+              <input type="checkbox" id="SetMotorControlEnable" data-setting="SetMotorControlEnable" data-custom-send
                 data-cmd-on="SetMotorControlEnable" data-cmd-off="SetMotorControlDisable">
               <span class="slider"></span>
             </label>
