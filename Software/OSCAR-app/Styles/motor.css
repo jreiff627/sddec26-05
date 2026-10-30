@@ -280,3 +280,8 @@ canvas#telemetryCanvas {
 .telemetry-overlay.hidden {
     display: none;
 }
+
+
+.quad-diagram .dir-reversed { display: none; }
+.quad-diagram.reversed .dir-default { display: none; }
+.quad-diagram.reversed .dir-reversed { display: inline; }
