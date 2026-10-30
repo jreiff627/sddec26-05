@@ -21,6 +21,7 @@ void esc_telem_error(void);
 
 // returns true if the data is fresh
 bool esc_telem_get_motor(uint8_t motor, esc_telem_t *out);
+void esc_telem_process(void);
 
 // debug counters
 uint32_t esc_telem_get_good_count(void);
