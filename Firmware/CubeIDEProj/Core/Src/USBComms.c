@@ -208,6 +208,12 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_GetInitalValuesVolt):
 			{
+				esc_telem_t t1, t2, t3, t4;
+				bool connected1 = esc_telem_get_motor(1, &t1);
+				bool connected2 = esc_telem_get_motor(2, &t2);
+				bool connected3 = esc_telem_get_motor(3, &t3);
+				bool connected4 = esc_telem_get_motor(4, &t4);
+
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "name", "Initial Values");
@@ -218,28 +224,63 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Onboard ADC");
 
 				//Create a JSON object for all the numbers to be used
-				cJSON* JSONValue = cJSON_CreateNumber(5.65);
-				cJSON* JSONValue2 = cJSON_CreateNumber(15.5);
-				cJSON* JSONValue3 = cJSON_CreateNumber(16);
-				cJSON* JSONValue4 = cJSON_CreateNumber(3.457);
-				cJSON* JSONValue5 = cJSON_CreateNumber(1.23);
-				cJSON* JSONValue6 = cJSON_CreateNumber(0.67);
+				//Motor 1
+				cJSON* JSONValue = cJSON_CreateNumber(67);
+				cJSON* JSONValue2 = cJSON_CreateNumber(67);
+				cJSON* JSONValue3 = cJSON_CreateNumber(67);
 
-				cJSON* JSONValue7 = cJSON_CreateNumber(8.8);
-				cJSON* JSONValue8 = cJSON_CreateNumber(54.3);
-				cJSON* JSONValue9 = cJSON_CreateNumber(12.1);
+				//Motor 1
+				cJSON* M1VolatageJSONValue = cJSON_CreateNumber(t1.voltage);
+				cJSON* M1CurrConsJSONValue = cJSON_CreateNumber(t1.consumption);
+				cJSON* M1CurrDrawJSONValue = cJSON_CreateNumber(t1.current);
+
+				//Motor 2
+				cJSON* M2VolatageJSONValue = cJSON_CreateNumber(t2.voltage);
+				cJSON* M2CurrConsJSONValue = cJSON_CreateNumber(t2.consumption);
+				cJSON* M2CurrDrawJSONValue = cJSON_CreateNumber(t2.current);
+
+				//Motor 3
+				cJSON* M3VolatageJSONValue = cJSON_CreateNumber(t3.voltage);
+				cJSON* M3CurrConsJSONValue = cJSON_CreateNumber(t3.consumption);
+				cJSON* M3CurrDrawJSONValue = cJSON_CreateNumber(t3.current);
+
+				//Motor 4
+				cJSON* M4VolatageJSONValue = cJSON_CreateNumber(t4.voltage);
+				cJSON* M4CurrConsJSONValue = cJSON_CreateNumber(t4.consumption);
+				cJSON* M4CurrDrawJSONValue = cJSON_CreateNumber(t4.current);
 
 				//Add each number with a name to the JSON that holds all the data
-				cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage", JSONValue);
-				cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage", JSONValue2);
-				cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity", JSONValue3);
-				cJSON_AddItemToObject(VoltageJSON, "VoltageCalibrationOffset", JSONValue4);
-				cJSON_AddItemToObject(VoltageJSON, "CurrentScale", JSONValue5);
-				cJSON_AddItemToObject(VoltageJSON, "CurrentOffset", JSONValue6);
-				cJSON_AddStringToObject(VoltageJSON, "PowerStateConnected", "True");
-				cJSON_AddItemToObject(VoltageJSON, "PowerStateBatteryVoltage", JSONValue7);
-				cJSON_AddItemToObject(VoltageJSON, "PowerStatemAHUsed", JSONValue8);
-				cJSON_AddItemToObject(VoltageJSON, "PowerStateCurrentDraw", JSONValue9);
+				//Motor 1
+				//Battery Side
+				cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage1", JSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage1", JSONValue2);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity1", JSONValue3);
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected1",   connected1);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt1", M1VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed1",    M1CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw1", M1CurrDrawJSONValue);
+
+				//Motor 2
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected2",   connected2);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt2", M2VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed2",    M2CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw2", M2CurrDrawJSONValue);
+
+				//Motor 3
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected3",   connected3);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt3", M3VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed3",    M3CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw3", M3CurrDrawJSONValue);
+
+				//Motor 4
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected4",   connected4);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt4", M4VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed4",    M4CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw4", M4CurrDrawJSONValue);
 
 
 				//Add the data JSON to the over-arching JSON
