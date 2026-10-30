@@ -29,7 +29,7 @@
 #include "CRSF_Comm.h"
 #include "quaternionHelpers.h"
 #include "CRSF_Comm.h"
-
+#include "escTelem.h"
 
 //Variables/////////////
 extern volatile uint8_t resetQuatFlag;

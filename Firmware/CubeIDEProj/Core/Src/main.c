@@ -164,6 +164,13 @@ const osThreadAttr_t Start_StreamRec_attributes = {
   .stack_size = 1024 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for ESCTelemTask */
+osThreadId_t ESCTelemTaskHandle;
+const osThreadAttr_t ESCTelemTask_attributes = {
+  .name = "ESCTelemTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
 const osMessageQueueAttr_t DShotWrite_Queue_attributes = {
@@ -198,6 +205,11 @@ const osSemaphoreAttr_t QuaternioSem_attributes = {
 osSemaphoreId_t ReceiverSemHandle;
 const osSemaphoreAttr_t ReceiverSem_attributes = {
   .name = "ReceiverSem"
+};
+/* Definitions for EscTelemSem */
+osSemaphoreId_t EscTelemSemHandle;
+const osSemaphoreAttr_t EscTelemSem_attributes = {
+  .name = "EscTelemSem"
 };
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
@@ -236,6 +248,7 @@ void EnterZeroThrottle(void *argument);
 void EnterDShotWrite_Task(void *argument);
 void Start_ELRS_Task(void *argument);
 void Start_StreamReceiver(void *argument);
+void Start_EscTelemTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 static bool idle_any_enabled(void)
@@ -405,6 +418,9 @@ int main(void)
   /* creation of ReceiverSem */
   ReceiverSemHandle = osSemaphoreNew(1, 0, &ReceiverSem_attributes);
 
+  /* creation of EscTelemSem */
+  EscTelemSemHandle = osSemaphoreNew(1, 0, &EscTelemSem_attributes);
+
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* creation of Idle Motor 1 Sem */
  // IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
@@ -486,6 +502,9 @@ int main(void)
 
   /* creation of Start_StreamRec */
   Start_StreamRecHandle = osThreadNew(Start_StreamReceiver, NULL, &Start_StreamRec_attributes);
+
+  /* creation of ESCTelemTask */
+  ESCTelemTaskHandle = osThreadNew(Start_EscTelemTask, NULL, &ESCTelemTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -1875,6 +1894,31 @@ void Start_StreamReceiver(void *argument)
 		}
 	}
   /* USER CODE END Start_StreamReceiver */
+}
+
+/* USER CODE BEGIN Header_Start_EscTelemTask */
+/**
+* @brief Function implementing the ESCTelemTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_EscTelemTask */
+void Start_EscTelemTask(void *argument)
+{
+  /* USER CODE BEGIN Start_EscTelemTask */
+  /* Infinite loop */
+
+	esc_telem_init();
+
+  for(;;)
+  {
+	if (osSemaphoreAcquire(EscTelemSemHandle, 2500) == osOK)
+	{
+		esc_telem_process();
+	}
+    osDelay(1);
+  }
+  /* USER CODE END Start_EscTelemTask */
 }
 
  /* MPU Configuration */
