@@ -438,6 +438,7 @@ async function refreshBackendStatus() {
 
     const flat = flattenMotorData(data);
     populateSettings(flat);
+    await seedUncachedSettings(flat);
     await restoreCachedConfiguration();
     updateTelemetry(flat);
     updateDirectionDiagram();

@@ -279,6 +279,7 @@ async function refreshBackendStatus() {
 
     const flat = flattenReceiverData(data);
     populateSettings(flat);
+    await seedUncachedSettings(flat);
     await restoreCachedConfiguration();
     updateTelemetry(flat);
 }
