@@ -150,7 +150,16 @@ async function sendUpdate(element) {
 
     for (const key of keys) {
         console.log("Updating:", key, "=", outValue);
-        const response = await window.backendAPI.updateValue(key, outValue);
+        const raw = await window.backendAPI.updateValue(key, outValue);
+        console.log("Raw response:", raw);
+
+        let response;
+        try {
+            response = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
+        } catch (e) {
+            console.error("Failed to parse update response:", e);
+            return;
+        }
         if (response && response.ERROR) {
             showError(response.ERROR);
             return;
