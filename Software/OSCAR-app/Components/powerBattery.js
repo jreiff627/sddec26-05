@@ -62,45 +62,6 @@ function populateSettings(data) {
     });
 }
 
-/**
- * Seeds the configuration cache from hardware values for any grouped
- * setting that has no cached value yet. Cached values are never overwritten.
- */
-async function seedUncachedSettings(data) {
-  const update = {};
-  const labels = {};
-
-  document.querySelectorAll("[data-setting][data-group]").forEach(el => {
-    if (isConfigurationSettingCached(el)) return;   // user/loaded value wins
-
-    const readKey = el.dataset.read || el.dataset.setting;
-    if (data[readKey] === undefined) return;
-
-    // Put the hardware value in the field (millivolts -> volts etc.)
-    if (el.tagName === "SELECT") {
-      setDropdownByText(el, String(data[readKey]));
-    } else {
-      const scale = Number(el.dataset.scale) || 1;
-      el.value = String(Number(data[readKey]) / scale);
-    }
-
-    // Cache what the field now shows, the same way configurationState.js does
-    const { setting, group } = el.dataset;
-    if (!update[group]) update[group] = {};
-    update[group][setting] = getConfigurationSettingValue(el);
-
-    const label = getConfigurationSettingDisplayLabel(el);
-    if (label !== undefined) {
-      if (!labels[group]) labels[group] = {};
-      labels[group][setting] = label;
-    }
-  });
-
-  if (Object.keys(update).length > 0) {
-    await window.backendAPI.cacheConfiguration(update, labels);
-  }
-}
-
 function isTrue(v) {
     return v === true || v === "True" || v === "true";
 }
