@@ -149,5 +149,55 @@ function cacheChangedConfigurationSetting(element) {
     window.backendAPI.cacheConfiguration(update, displayLabels);
 }
 
+/**
+ * Seeds the configuration cache from hardware values for any grouped setting
+ * that has no cached value yet. Cached (user-typed or loaded) values are never
+ * overwritten. Call it after populateSettings and before the final
+ * restoreCachedConfiguration().
+ * @param {Object} data - Key/value map from the backend response
+ */
+async function seedUncachedSettings(data) {
+  if (!data) return;
+  const update = {};
+  const labels = {};
+
+  document.querySelectorAll("[data-setting][data-group]").forEach(el => {
+    if (isConfigurationSettingCached(el)) return;
+
+    const readKey = el.dataset.read || el.dataset.setting;
+    if (data[readKey] === undefined || data[readKey] === null || data[readKey] === "") return;
+
+    if (el.tagName === "SELECT") {
+      const option = [...el.options].find(o => o.text === String(data[readKey]));
+      if (!option) return;
+      el.value = option.value;
+    } else if (el.type === "checkbox") {
+      const v = data[readKey];
+      el.checked = v === true || v === "True" || v === "true" || v === 1 || v === "1";
+    } else if (el.tagName === "SPAN") {
+      el.textContent = String(data[readKey]);
+    } else {
+      const scale = Number(el.dataset.scale) || 1;
+      el.value = el.type === "number"
+        ? String(Number(data[readKey]) / scale)
+        : String(data[readKey]);
+    }
+
+    const { setting, group } = el.dataset;
+    if (!update[group]) update[group] = {};
+    update[group][setting] = getConfigurationSettingValue(el);
+
+    const label = getConfigurationSettingDisplayLabel(el);
+    if (label !== undefined) {
+      if (!labels[group]) labels[group] = {};
+      labels[group][setting] = label;
+    }
+  });
+
+  if (Object.keys(update).length > 0) {
+    await window.backendAPI.cacheConfiguration(update, labels);
+  }
+}
+
 document.addEventListener("input", event => cacheChangedConfigurationSetting(event.target));
 document.addEventListener("change", event => cacheChangedConfigurationSetting(event.target));

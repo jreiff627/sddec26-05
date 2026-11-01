@@ -176,10 +176,11 @@ function flattenReceiverData(data) {
     if (rv["Receiver Protocol"] !== undefined) flat.communicationProtocol = rv["Receiver Protocol"];
 
     // Serial protocol (Receiver Configuration box). The firmware key is misspelled "Reciever"
-    if (rv["Serial Reciever Protocol"] !== undefined) flat.serialProtocol = rv["Serial Reciever Protocol"];
+    if (rv["Serial Receiver Protocol"] !== undefined) flat.serialProtocol = rv["Serial Receiver Protocol"];
 
-    // Link protocol (Link Status -> Protocol row). Also misspelled "Reciever" in the firmware
-    if (rv["Reciever Protocol"] !== undefined) flat.linkProtocol = rv["Reciever Protocol"];
+    // Link protocol (Link Status -> Protocol row)
+    const link = rv["Receiver Protocol"] ?? rv["Reciever Protocol"];
+    if (link !== undefined) flat.linkProtocol = link;
 
     // Stick settings
     if (rv["Stick Min"] !== undefined)    flat.StickMin    = rv["Stick Min"];
@@ -279,6 +280,7 @@ async function refreshBackendStatus() {
 
     const flat = flattenReceiverData(data);
     populateSettings(flat);
+    await seedUncachedSettings(flat);
     await restoreCachedConfiguration();
     updateTelemetry(flat);
 }

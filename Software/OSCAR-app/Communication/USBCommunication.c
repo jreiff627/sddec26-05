@@ -332,11 +332,11 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "GetConnection") == 0)              return 0x8000;
 
     /* Power & Battery — individual settings */
-    if (strcmp(command, "VoltMeterSource") == 0)            return 0x8001;
-    if (strcmp(command, "CurrentMeterSource") == 0)         return 0x8002;
+    // if (strcmp(command, "VoltMeterSource") == 0)            return 0x8001;
+    // if (strcmp(command, "CurrentMeterSource") == 0)         return 0x8002;
     if (strcmp(command, "MinCellVoltage") == 0)             return 0x8003;
     if (strcmp(command, "WarningCellVoltage") == 0)         return 0x8004;
-    // if (strcmp(command, "BatteryCapacity") == 0)            return 0x8005;
+    if (strcmp(command, "BatteryCapacity") == 0)            return 0x8005;
     // if (strcmp(command, "VoltageCalibrationOffset") == 0)   return 0x8006;
     // if (strcmp(command, "CurrentScale") == 0)               return 0x8007;
     // if (strcmp(command, "CurrentOffset") == 0)              return 0x8008;
