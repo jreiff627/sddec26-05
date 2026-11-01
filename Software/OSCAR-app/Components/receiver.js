@@ -178,8 +178,9 @@ function flattenReceiverData(data) {
     // Serial protocol (Receiver Configuration box). The firmware key is misspelled "Reciever"
     if (rv["Serial Receiver Protocol"] !== undefined) flat.serialProtocol = rv["Serial Receiver Protocol"];
 
-    // Link protocol (Link Status -> Protocol row). Also misspelled "Reciever" in the firmware
-    if (rv["Reciever Protocol"] !== undefined) flat.linkProtocol = rv["Reciever Protocol"];
+    // Link protocol (Link Status -> Protocol row)
+    const link = rv["Receiver Protocol"] ?? rv["Reciever Protocol"];
+    if (link !== undefined) flat.linkProtocol = link;
 
     // Stick settings
     if (rv["Stick Min"] !== undefined)    flat.StickMin    = rv["Stick Min"];
