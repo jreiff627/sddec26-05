@@ -90,15 +90,21 @@ function createErrorHarness() {
         showError: undefined
     };
     const context = { document, window, console };
-    const source = fs.readFileSync(path.join(appRoot, "Components", "errorHandler.js"), "utf8");
-    vm.runInNewContext(source, context);
+    const sourcePath = path.join(appRoot, "Components", "errorHandler.js");
+    const source = fs.readFileSync(sourcePath, "utf8");
+    vm.runInNewContext(source, context, { filename: sourcePath });
     return { modal, message, close, window };
 }
 
 function loadHome(harness) {
-    const source = fs.readFileSync(path.join(appRoot, "Components", "home.js"), "utf8");
+    const sourcePath = path.join(appRoot, "Components", "home.js");
+    const source = fs.readFileSync(sourcePath, "utf8");
     const context = { ...harness, console };
-    vm.runInNewContext(`${source}\nglobalThis.testHooks = { refreshBackendStatus, sendUpdate };`, context);
+    vm.runInNewContext(
+        `${source}\nglobalThis.testHooks = { refreshBackendStatus, sendUpdate };`,
+        context,
+        { filename: sourcePath }
+    );
     return context.testHooks;
 }
 
@@ -160,8 +166,9 @@ function createDisclaimerHarness(api) {
     };
 
     const context = { window: { backendAPI: api }, document, console };
-    const source = fs.readFileSync(path.join(appRoot, "Components", "disclaimerGate.js"), "utf8");
-    vm.runInNewContext(source, context);
+    const sourcePath = path.join(appRoot, "Components", "disclaimerGate.js");
+    const source = fs.readFileSync(sourcePath, "utf8");
+    vm.runInNewContext(source, context, { filename: sourcePath });
     return { context, document, root, body };
 }
 
