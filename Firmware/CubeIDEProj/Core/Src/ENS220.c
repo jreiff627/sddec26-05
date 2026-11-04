@@ -195,3 +195,192 @@ void ENS220_readAll(void){
     // Read temperature
     temp = ENS220_readTemp_poll();
 }
+
+// --------------- TESTING ---------------
+
+static struct {
+    uint8_t  sv_mode, sv_meas, sv_stby, sv_ovs, sv_fifo;
+    uint32_t start_tick;
+    uint8_t  buf[ENS_FIFO_DEPTH * 3];
+    ens220_loss_stats_t st;
+} ens;
+
+
+static int ens_rd(uint8_t reg, uint8_t *p, uint16_t n)
+{
+    return (HAL_I2C_Mem_Read(&ENS220_TEST_I2C, ENS_I2C_ADDR, reg,
+                             I2C_MEMADD_SIZE_8BIT, p, n, ENS_I2C_TIMEOUT_MS) == HAL_OK) ? 0 : -1;
+}
+
+static int ens_wr(uint8_t reg, uint8_t v)
+{
+    return (HAL_I2C_Mem_Write(&ENS220_TEST_I2C, ENS_I2C_ADDR, reg,
+                              I2C_MEMADD_SIZE_8BIT, &v, 1, ENS_I2C_TIMEOUT_MS) == HAL_OK) ? 0 : -1;
+}
+
+static void ens_dwt_init(void)
+{
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->LAR = 0xC5ACCE55;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+}
+
+static int ens_begin(void)
+{
+    memset(&ens, 0, sizeof(ens));
+
+    // MODE_CFG is readable in any power mode; the rest need HP=1 (sec 6.4)
+    if (ens_rd(ENS220_modeConfigReg, &ens.sv_mode, 1)) return -1;
+
+    // Stop, high power so every register is reachable; 0.5 ms before next access
+    if (ens_wr(ENS220_modeConfigReg, ENS_MODE_HP)) return -1;
+    HAL_Delay(1);
+
+    if (ens_rd(ENS220_measConfigReg, &ens.sv_meas, 1) ||
+        ens_rd(ENS_R_STBY_CFG, &ens.sv_stby, 1) ||
+        ens_rd(ENS_R_OVS_CFG,  &ens.sv_ovs,  1) ||
+        ens_rd(ENS_R_FIFO_CFG, &ens.sv_fifo, 1))
+        return -1;
+
+    // Fastest rate: P_CONV = 1 ms, PT_RATE = 256:1, continuous, no oversampling (Table 35 "highest data rate" row, ~970 Hz) */
+    if (ens_wr(ENS220_measConfigReg, 0x07)) return -1;
+    if (ens_wr(ENS_R_STBY_CFG, 0x00)) return -1;
+    if (ens_wr(ENS_R_OVS_CFG,  0x00)) return -1;
+    if (ens_wr(ENS_R_FIFO_CFG, ENS_FIFO_CLEAR)) return -1;
+
+    // HP + FIFO + START + P + T = 0xB3 (same as datasheet example 9.5.2)
+    if (ens_wr(ENS220_modeConfigReg, ENS_MODE_HP | ENS_MODE_FIFO | ENS_MODE_START |
+                               ENS_MODE_MEAS_T | ENS_MODE_MEAS_P)) return -1;
+
+    HAL_Delay(10);
+    ens.start_tick = HAL_GetTick();
+    return 0;
+}
+
+static void ens_service(void)
+{
+    uint32_t t0 = DWT->CYCCNT;
+    uint8_t s[2];                        /* [0] DATA_STAT, [1] FIFO_STAT */
+
+    // Flags in their own transaction, before the data (sec 8.2.16 advice).
+    //   PO must be read before the FIFO read, which clears it.
+    if (ens_rd(ENS220_deviceStatReg, s, 2))
+    {
+    	ens.st.bus_errors++;
+    	return;
+    }
+
+    if (s[0] & ENS_DS_PO)
+    {
+    	ens.st.overflow_events++;
+    }
+    if (s[0] & ENS_DS_TO)
+    {
+    	ens.st.temp_overwrites++;
+    }
+    if (s[1] & ENS_FS_FF)
+    {
+    	ens.st.fifo_full_seen++;
+    }
+
+    // FP_FILL reads 31 for both 31 and 32 entries; FF tells them apart
+    uint32_t n = (s[1] & ENS_FS_FF) ? ENS_FIFO_DEPTH : (uint32_t)(s[1] >> 3);
+    if (n > ens.st.peak_fill)
+    {
+    	ens.st.peak_fill = n;
+    }
+
+    if (n > 0)
+    {
+        if (ens_rd(ENS_R_PRESS_OUT_F, ens.buf, (uint16_t)(n * 3u)))
+        {
+            ens.st.bus_errors++;
+        }
+        else
+        {
+            for (uint32_t i = 0; i < n; i++)
+            {
+                uint32_t raw = (uint32_t)ens.buf[3*i]
+                             | ((uint32_t)ens.buf[3*i + 1] << 8)
+                             | ((uint32_t)ens.buf[3*i + 2] << 16);
+                if (raw == 0)
+                {
+                	ens.st.empty_reads++;
+                	continue;
+                }
+                ens.st.received++;
+                if (raw < ENS_P_MIN_RAW || raw > ENS_P_MAX_RAW)
+                {
+                	ens.st.out_of_range++;
+                }
+                else
+                {
+                	ens.st.last_pressure_pa = raw / 64u;
+                }
+            }
+        }
+    }
+
+    if (s[0] & ENS_DS_TR) {
+        uint8_t t[2];
+        if (ens_rd(ENS220_tempOutLReg, t, 2)) {
+            ens.st.bus_errors++;
+        } else {
+            uint32_t raw = (uint32_t)t[0] | ((uint32_t)t[1] << 8);
+            ens.st.temp_reads++;
+            if (raw < ENS_T_MIN_RAW || raw > ENS_T_MAX_RAW) ens.st.temp_out_of_range++;
+            else ens.st.last_temp_centi_c = (int32_t)(raw * 100u / 128u) - 27315;
+        }
+    }
+
+    uint32_t us = (DWT->CYCCNT - t0) / (SystemCoreClock / 1000000u);
+    if (us > ens.st.max_service_us) ens.st.max_service_us = us;
+}
+
+static int ens_end(ens220_loss_stats_t *out)
+{
+    ens.st.duration_ms = HAL_GetTick() - ens.start_tick;
+    if (ens.st.duration_ms)
+        ens.st.rate_hz = (uint32_t)((uint64_t)ens.st.received * 1000u / ens.st.duration_ms);
+    if (out) *out = ens.st;
+
+    int err = 0;
+    err |= ens_wr(ENS_R_FIFO_CFG, ENS_MODE_HP);          // stop, keep HP
+    HAL_Delay(1);
+    err |= ens_wr(ENS220_measConfigReg, ens.sv_meas);
+    err |= ens_wr(ENS_R_STBY_CFG, ens.sv_stby);
+    err |= ens_wr(ENS_R_OVS_CFG,  ens.sv_ovs);
+    err |= ens_wr(ENS_R_FIFO_CFG, (uint8_t)((ens.sv_fifo & ~ENS_FIFO_CLEAR) | ENS_FIFO_CLEAR));
+    err |= ens_wr(ENS220_modeConfigReg, (uint8_t)(ens.sv_mode & ~ENS_MODE_RESET));
+    HAL_Delay(1);
+
+    return err ? -1 : 0;
+}
+
+int ENS220_LossTest_Run(uint32_t duration_ms, uint32_t service_period_us,
+                        ens220_loss_stats_t *out)
+{
+    ens_dwt_init();
+    if (ens_begin() != 0) {
+        (void)ens_end(NULL);
+        return -1;
+    }
+
+    const uint32_t step = service_period_us * (SystemCoreClock / 1000000u);
+    uint32_t next = DWT->CYCCNT;
+    uint32_t next_id = ens.start_tick + 250u;
+
+    while ((HAL_GetTick() - ens.start_tick) < duration_ms) {
+        if ((int32_t)(DWT->CYCCNT - next) >= 0) {
+            next += step;
+            ens_service();
+        }
+        if ((int32_t)(HAL_GetTick() - next_id) >= 0) {
+            next_id += 250u;
+            if (ENS220_checkChipID() != 1) ens.st.partid_fail++;
+        }
+    }
+    ens_service();
+
+    return ens_end(out);
+}

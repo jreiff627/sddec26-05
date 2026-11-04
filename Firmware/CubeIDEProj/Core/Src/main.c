@@ -36,6 +36,7 @@
 #include "ICM40609.h"
 #include "droneInfo.h"
 #include "escTelem.h"
+#include "ENS220.h"
 
 /* USER CODE END Includes */
 
@@ -388,6 +389,9 @@ int main(void)
 
   HAL_Delay(100);
 
+//  imu_loss_stats_t st;
+//  IMU_LossTest_Run(1000, 10000, 1000, &st);  // 1 kHz data rate, 10 s, drain FIFO every 1 ms
+//  IMU_LossTest_Print(&st);
 
   /* USER CODE END 2 */
 
@@ -1460,6 +1464,7 @@ void Start_StreamQuaternion(void *argument)
       getSmoothedQuaternion(qSmoothed, q, dt);
       getRollPitchYaw(qSmoothed, &roll, &pitch, &yaw);
 
+      count++;
       //bar values
       if(count > 9){
           temp = ENS220_readTemp_poll();
