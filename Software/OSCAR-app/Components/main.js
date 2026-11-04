@@ -31,7 +31,7 @@
 
 
 //#region Imports & Path Setup
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, session } = require('electron');
 const path = require('path');
 const { Worker } = require('worker_threads');
 const fs = require("fs/promises");
@@ -92,8 +92,12 @@ function handleSquirrelEvent() {
       return true;
 
     case '--squirrel-uninstall':
-      //Remove shortcuts when the user uninstalls the app
       spawnUpdate(['--removeShortcut', exeName]);
+      try {
+        require('fs').rmSync(app.getPath('userData'), { recursive: true, force: true });
+      } catch (e) {
+        console.error('Failed to clean userData', e);
+      }
       setTimeout(app.quit, 1000);
       return true;
 
@@ -432,6 +436,39 @@ ipcMain.handle("save-log-file", async (event, { content, defaultFileName }) => {
 
 //#endregion
 
+//#region Version Change Cleanup
+
+/**
+ * Clears cached/stored web data the first time a new version runs,
+ * so stale files from an older release can't affect the new one.
+ * Plain files in userData (e.g. disclaimer-acceptance.json) are kept.
+ */
+async function resetStaleDataOnVersionChange() {
+  const stampPath = path.join(app.getPath('userData'), 'last-run-version.json');
+
+  let lastVersion = null;
+  try {
+    lastVersion = JSON.parse(await fs.readFile(stampPath, 'utf8')).version;
+  } catch (_) { /* first run or unreadable: treat as changed */ }
+
+  if (lastVersion === app.getVersion()) return;
+
+  try {
+    const ses = session.defaultSession;
+    await ses.clearCache();
+    await ses.clearCodeCaches({});
+    await ses.clearStorageData({
+      storages: ['localstorage', 'indexdb', 'serviceworkers', 'cachestorage', 'filesystem']
+    });
+  } catch (err) {
+    console.error('Failed to clear stale data:', err);
+  }
+
+  await fs.mkdir(path.dirname(stampPath), { recursive: true });
+  await fs.writeFile(stampPath, JSON.stringify({ version: app.getVersion() }), 'utf8');
+}
+
+//#endregion
 
 //#region Window Creation
 
@@ -563,10 +600,12 @@ ipcMain.handle("getLogHistory", () => {
 //#region App Lifecycle
 
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   // Inject DLL directory into PATH so libserialport can be found
   process.env.PATH = path.dirname(addonPath) + ';' + process.env.PATH;
 
+
+  await resetStaleDataOnVersionChange();
 
   //Pre-warn the worker so the COM port handshake happens at startup
   try {
