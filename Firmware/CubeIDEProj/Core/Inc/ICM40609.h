@@ -69,6 +69,30 @@ extern int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 #define FIFO_DATA 0x30
 #define INT_STATUS 0x2D
 
+//testing Regs
+#define R_FIFO_CONFIG          0x16
+#define R_INT_STATUS           0x2D
+#define R_SIGNAL_PATH_RESET    0x4B
+#define R_TMST_CONFIG          0x54
+#define R_FIFO_LOST_PKT0       0x6C
+
+/* ---- Bits ---- */
+#define FIFO_MODE_BYPASS       0x00
+#define FIFO_MODE_STREAM       0x40
+#define INT_STATUS_FIFO_FULL   (1u << 1)
+#define SPR_FIFO_FLUSH         (1u << 1)
+#define INTF0_FIFO_COUNT_REC   (1u << 6)
+#define INTF0_COUNT_BIG_END    (1u << 5)
+#define INTF0_DATA_BIG_END     (1u << 4)
+#define PWR_SENSORS_MASK       0x0F
+#define PWR_SENSORS_LN         0x0F
+#define TMST_EN                (1u << 0)
+#define TMST_FSYNC_EN          (1u << 1)
+#define TMST_DELTA_EN          (1u << 2)
+#define TMST_RES_16US          (1u << 3)
+#define FIFO1_RESUME_PARTIAL   (1u << 6)
+#define FIFO1_TEMP_GYRO_ACCEL  0x07
+
 typedef struct {
     float biasX;
     float biasY;
@@ -89,6 +113,23 @@ typedef enum
 	UPDATE31	= 0x61,
 	UPDATE15	= 0x71,
 } gyro_freq_type;
+
+typedef struct {
+    uint32_t odr_hz;
+    uint32_t duration_ms;
+    uint32_t packets_ok;        // good FIFO packets received
+    uint32_t samples_lost;      // missing samples, from gaps in the sensor's own timestamps
+    uint32_t hw_lost_pkts;      // chip's own FIFO_LOST_PKT counter, delta over the run
+    uint32_t gap_events;        // number of separate gaps (one gap can lose many samples)
+    uint32_t overflow_events;   // FIFO_FULL flag seen: we didn't drain fast enough
+    uint32_t bad_headers;       // corrupt / misaligned packet -> FIFO flushed to resync
+    uint32_t invalid_samples;   // packets carrying the -32768 "no valid data" marker
+    uint32_t reads_failed;      // SPI/HAL errors
+    uint32_t ts_anomalies;      // timestamp step < 0.5T (duplicate / out of order)
+    uint32_t peak_fifo_bytes;   // highest FIFO fill seen (headroom indicator)
+    uint32_t service_calls;
+    uint32_t max_service_us;    // longest single drain (SPI cost)
+} imu_loss_stats_t;
 
 //Init Functions
 int ICM40609_checkConnectivity(void);
@@ -121,6 +162,12 @@ uint8_t IMU_getGyroUpdateFrequency( void );
 
 //Setter Functions
 void IMU_setGyroUpdateFrequency( uint8_t new_gyro_freq );
+
+//testing Functions
+int  IMU_LossTest_Begin(uint32_t odr_hz);
+void IMU_LossTest_Service(void);
+int  IMU_LossTest_End(imu_loss_stats_t *out);
+int IMU_LossTest_Run(uint32_t odr_hz, uint32_t duration_ms,uint32_t service_period_us, imu_loss_stats_t *out);
 
 #endif // ICM40609_H
 

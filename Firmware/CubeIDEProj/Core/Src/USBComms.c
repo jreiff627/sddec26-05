@@ -81,9 +81,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
-	uint32_t Len = ((uint32_t)Buf[2] << 24) | 
+	uint32_t Len = ((uint32_t)Buf[2] << 24) |
 				   ((uint32_t)Buf[3] << 16) |
-               	   ((uint32_t)Buf[4] << 8)  |  
+               	   ((uint32_t)Buf[4] << 8)  |
 				   (uint32_t)Buf[5];
 	Len += 6;
 	if (Len < 8 || Len > sizeof(RxBuf))
@@ -1023,7 +1023,15 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			}
 
 			// ----------------------------------- RECEIVER PAGE END -----------------------------------
+			//--------------------------------- Firmware Unit test Cases -------------------------------------
+			case(e_GetUnitTests):
+			{
+				ResponseJSON = SensorUnitTests_RunAll(payloadLen ? payload : "Sensor unit test");
+				ResponseCmd = e_ResGetUnitTests;
+				break;
 
+				break;
+			}
 
 			default:
 			{
