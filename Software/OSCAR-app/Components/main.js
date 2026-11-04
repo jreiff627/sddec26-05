@@ -437,7 +437,6 @@ ipcMain.handle("save-log-file", async (event, { content, defaultFileName }) => {
 //#endregion
 
 //#region Version Change Cleanup
-const { session } = require('electron');
 
 /**
  * Clears cached/stored web data the first time a new version runs,
