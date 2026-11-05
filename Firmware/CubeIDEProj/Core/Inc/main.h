@@ -33,8 +33,9 @@ extern "C" {
 /* USER CODE BEGIN Includes */
 #include <stdbool.h>
 #include "cmsis_os.h"
-#include "USBComms.h"
 #include "cJSON.h"
+#include "USBComms.h"
+#include "M24512.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/

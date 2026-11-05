@@ -69,9 +69,29 @@ static void beep_three();
 // Setter Functions
 void dshot_init(dshot_type_e dshot_type)
 {
+	uint16_t val;
+
+	//initialize EEPROM values
+	if ( get_config_num(ESC_PROTOCOL, &val) == 0 )
+	{
+		dshot_set_timer( (dshot_type_e) val );
+	}
+	else
+	{
+		dshot_set_timer(dshot_type);
+	}
+
+	if ( get_config_num(MOTOR_DIR, &val) == 0 )
+	{
+		motor_direction = (motor_direction_e) val;
+	}
+	else
+	{
+		motor_direction = DEFAULT_DIRECTION;
+	}
+
 	//initialize all state variables
 	telemetry_enabled = TELEM_DISABLE;
-	motor_direction = DEFAULT_DIRECTION;
 	motor_stop_enabled = MTRSTP_DISABLED;
 	idle_throttle_value = DSHOT_STATIC_IDLE_THROTTLE_VALUE;
 	master_throttle_value = DSHOT_MIN_THROTTLE;
@@ -89,13 +109,17 @@ void dshot_init(dshot_type_e dshot_type)
 	usb_motor_four_enabled = USB_MTR_DISABLED;
 	is_armed = false;
 
-	dshot_set_timer(dshot_type);
 	dshot_put_tc_callback_function();
 	dshot_start_pwm();
 }
 
 void dshot_set_type(dshot_type_e dshot_type)
 {
+	if ( set_config_num(ESC_PROTOCOL, (int) dshot_type) != 0 )
+	{
+		return;
+	}
+
 	dshot_set_timer(dshot_type);
 }
 
@@ -243,6 +267,11 @@ void switch_motor_direction()
 	{
 		case(REVERSED_DIRECTION):
 		{
+			if ( set_config_num(MOTOR_DIR, (int) DEFAULT_DIRECTION) != 0 )
+			{
+				return;
+			}
+
 			motor_direction = DEFAULT_DIRECTION;
 			uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1};
 			dshot_write(motor_values);
@@ -252,6 +281,11 @@ void switch_motor_direction()
 		default:
 		case(DEFAULT_DIRECTION):
 		{
+			if ( set_config_num(MOTOR_DIR, (int) REVERSED_DIRECTION) != 0 )
+			{
+				return;
+			}
+
 			motor_direction = REVERSED_DIRECTION;
 			uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2};
 			dshot_write(motor_values);

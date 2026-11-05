@@ -129,6 +129,11 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "SetMotorControlEnable") == 0)      return 0x840C;
     if (strcmp(command, "SetMotorControlDisable") == 0)     return 0x840D;
 
+    if (strcmp(command, "GetHomePageData") == 0)            return 0x8200;
+    if (strcmp(command, "GetFirmwareVersion") == 0)         return 0x8201;
+    if (strcmp(command, "SetPilotName") == 0)               return 0x8202;
+    if (strcmp(command, "SetDroneName") == 0)               return 0x8203;
+
     if (strcmp(command, "StartStreamingQuaternionData") == 0) return 0x8500;
     if (strcmp(command, "StopStreamingQuaternionData") == 0)  return 0x8501;
     if (strcmp(command, "StartReceiverStream") == 0)        return 0x8502;
@@ -544,7 +549,7 @@ static const TestCase g_tests[] = {
     { "Minimum Stick Value",          "SetStickMin",                  NULL, 0,             CAT_SAFE  },
     { "Center Stick Value",           "SetStickCenter",               NULL, 0,             CAT_SAFE  },
     { "Maximum Stick Value",          "SetStickMax",                  NULL, 0,             CAT_SAFE  },
-
+    
 };
 
 /* Quaternion streaming is NOT in the table above — it's handled by the

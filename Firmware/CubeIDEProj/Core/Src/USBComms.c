@@ -142,7 +142,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case (e_SetMinCellVoltage):
 			{
 				//Process Data
-
+				uint16_t data = (uint16_t) atoi(payload);
+				set_min_cell_volt(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMinCellVoltage", "Done");
@@ -153,7 +154,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case (e_SetWarningCellVoltage):
 			{
 				//Process Data
-
+				uint16_t data = (uint16_t) atoi(payload);
+				set_warning_cell_volt(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetWarningCellVoltage", "Done");
@@ -164,8 +166,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_SetBatteryCapacity):
 			{
-
 				//Process Data
+				uint16_t data = (uint16_t) atoi(payload);
+				set_batt_capacity(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetBatteryCapacity", "Done");
@@ -225,9 +228,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 				//Create a JSON object for all the numbers to be used
 				//Motor 1
-				cJSON* JSONValue = cJSON_CreateNumber(67);
-				cJSON* JSONValue2 = cJSON_CreateNumber(67);
-				cJSON* JSONValue3 = cJSON_CreateNumber(67);
+				cJSON* JSONValue  = cJSON_CreateNumber(get_min_cell_volt());
+				cJSON* JSONValue2 = cJSON_CreateNumber(get_warning_cell_volt());
+				cJSON* JSONValue3 = cJSON_CreateNumber(get_batt_capacity());
 
 				//Motor 1
 				cJSON* M1VolatageJSONValue = cJSON_CreateNumber(t1.voltage);

@@ -1,12 +1,4 @@
 #include "escTelem.h"
-#include "main.h"
-#include "cmsis_os.h"
-#include <string.h>
-
-#define ESC_PKT_LEN     10
-#define ESC_RX_BUF_LEN  32
-#define ESC_STALE_MS    2500
-#define ESC_NUM_MOTORS  4
 
 //extern UART_HandleTypeDef huart1;
 extern osSemaphoreId_t EscTelemSemHandle;
@@ -23,6 +15,10 @@ static volatile uint16_t proc_len;
 volatile uint32_t dbg_rx_events  = 0;
 volatile uint32_t dbg_errors     = 0;
 volatile int32_t  dbg_rel_status = 99;
+
+uint16_t min_cell_voltage;
+uint16_t warning_cell_voltage;
+uint16_t battery_capacity;
 
 static uint8_t crc8(const uint8_t *buf, uint8_t len)
 {
@@ -73,6 +69,36 @@ static void decode_packet(const uint8_t *p)
 
 void esc_telem_init(void)
 {
+    uint16_t val;
+
+    //Grab voltages and battery capacity from EEPROM
+    if ( get_config_num(MIN_CELL_VOLTS, &val) == 0 )
+	{
+		min_cell_voltage = (uint16_t) val;
+	}
+	else
+	{
+		min_cell_voltage = MIN_CELL_VOLTAGE;
+	}
+
+    if ( get_config_num(WARNING_CELL_VOLTS, &val) == 0 )
+	{
+		warning_cell_voltage = (uint16_t) val;
+	}
+	else
+	{
+		warning_cell_voltage = WARNING_CELL_VOLTAGE;
+	}
+
+    if ( get_config_num(BATTERY_CAPACITY, &val) == 0 )
+	{
+		battery_capacity = (uint16_t) val;
+	}
+	else
+	{
+		battery_capacity = BATT_CAPACITY;
+	}
+
     start_rx();
 }
 
@@ -176,3 +202,50 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 //        esc_telem_error();
 //    }
 //}
+
+// Battery getters
+uint16_t get_min_cell_volt( void )
+{
+    return min_cell_voltage;
+}
+
+uint16_t get_warning_cell_volt( void )
+{
+    return warning_cell_voltage;
+}
+
+uint16_t get_batt_capacity( void )
+{
+    return battery_capacity;
+}
+
+// Battery setters
+void set_min_cell_volt( uint16_t mvolts )
+{
+    if ( set_config_num(MIN_CELL_VOLTS, mvolts) != 0 )
+	{
+		return;
+	}
+
+    min_cell_voltage = mvolts;
+}
+
+void set_warning_cell_volt( uint16_t mvolts )
+{
+    if ( set_config_num(WARNING_CELL_VOLTS, mvolts) != 0 )
+	{
+		return;
+	}
+
+    warning_cell_voltage = mvolts;
+}
+
+void set_batt_capacity( uint16_t mvolts )
+{
+    if ( set_config_num(BATTERY_CAPACITY, mvolts) != 0 )
+	{
+		return;
+	}
+
+    battery_capacity = mvolts;
+}

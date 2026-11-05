@@ -331,6 +331,9 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   // esc_telem_init();
+  // Initialize the EEPROM
+  // THIS HAS TO BE FIRST, MANY THINGS WILL FAIL IF IT IS NOT
+  M24512_Init();
   // Initialize the drone's about me info
   init_drone_info();
   MMC5983MA_init();
@@ -341,7 +344,55 @@ int main(void)
   if (ICM40609_Init() != 0){
 	// HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
   }
+  
   ENS220_init();
+
+  //MX_USB_OTG_FS_PCD_Init();
+//  //-------Fixme checking connections---------
+//  uint8_t tx_data = 0xAB;
+//  uint8_t rx_data = 0x00;
+//
+//  HAL_UART_Transmit(&huart2, &tx_data, 1, 100);
+//  HAL_UART_Receive(&huart2, &rx_data, 1, 100);
+//
+//  if (rx_data == 0xAB)
+//  {
+//      // UART is working
+//	  rx_data = 0xAB;
+//  }
+  //------------------------------------------
+
+
+ // MX_I2C4_Init();
+ // MX_SPI4_Init();
+  /* USER CODE BEGIN 2 */
+
+
+  /* USER CODE BEGIN 2 */
+
+//    printf("Scanning I2C bus...");
+//    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+
+//    HAL_StatusTypeDef result1, result2,result3 ;
+//    uint8_t i;
+//    for (i=1; i<128; i++)
+//    {
+//  	 HAL_Delay(5);
+//      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+//      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
+//      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
+//
+//
+//      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
+//      {
+//          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+//          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+//      }
+//    }
+//    printf("Scan complete.\r\n");
+
+ // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+ // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
 
   HAL_Delay(100);
 

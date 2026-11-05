@@ -6,6 +6,7 @@
 #include <math.h>
 #include "main.h"
 #include "cmsis_os.h"
+#include "logging.h"
 
 extern TIM_HandleTypeDef htim3;
 

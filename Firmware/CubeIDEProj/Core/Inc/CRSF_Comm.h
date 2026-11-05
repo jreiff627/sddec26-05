@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include <string.h>
 #include "stm32h7xx_hal.h"
+#include "escTelem.h"
+#include "logging.h"
 
 #define CRSF_SYNC_BYTE      0xC8
 #define CRSF_MIN_PACKET_LEN 4
