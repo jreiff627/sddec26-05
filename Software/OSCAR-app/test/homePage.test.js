@@ -175,9 +175,9 @@ describe("home page", () => {
         assert.equal(missing.fields[0].textContent, "--");
     });
 
-    it("displays software version 2.23", () => {
+    it("displays software version 2.24", () => {
         const html = fs.readFileSync(path.join(appRoot, "HTML", "index.html"), "utf8");
-        assert.match(html, /data-setting="softwareVersion">2\.23<\/span>/);
+        assert.match(html, /data-setting="softwareVersion">2\.24<\/span>/);
     });
 
     it("sends changed pilot and drone names with their commands, but skips unchanged values", async () => {
