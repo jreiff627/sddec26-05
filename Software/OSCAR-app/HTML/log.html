@@ -217,6 +217,24 @@
                         communication between the firmware and OSCAR Ground Station. These tests check the firmware's own
                         internal logic.</p>
 
+                    <!-- Filtering options (same look as the Ground Station Debug Log) -->
+                    <div class="log-filter-panel" id="firmwareFilterPanel">
+                        <span class="log-filter-heading">Filtering Options</span>
+                        <div class="log-filter-group">
+                            <span class="log-filter-title">Sensor</span>
+                            <label><input type="checkbox" data-fwt-filter="sensor" value="IMU" checked> IMU</label>
+                            <label><input type="checkbox" data-fwt-filter="sensor" value="BAR" checked> BAR</label>
+                            <label><input type="checkbox" data-fwt-filter="sensor" value="MAG" checked> MAG</label>
+                        </div>
+                        <div class="log-filter-group">
+                            <span class="log-filter-title">Result</span>
+                            <label><input type="checkbox" data-fwt-filter="result" value="PASS" checked> PASS</label>
+                            <label><input type="checkbox" data-fwt-filter="result" value="FAIL" checked> FAIL</label>
+                            <label><input type="checkbox" data-fwt-filter="result" value="SKIP" checked> SKIP</label>
+                        </div>
+                        <button type="button" class="log-filter-reset" id="firmwareFilterReset">Reset</button>
+                    </div>
+
                     <div class="status-row">
                         <span>Status:</span>
                         <span id="firmwareTestStatus">Not run</span>
