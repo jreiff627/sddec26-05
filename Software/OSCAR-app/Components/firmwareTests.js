@@ -25,18 +25,10 @@
 //#region Firmware hook-up
 
 const FW_TEST_CONFIG = {
-  /* Flip to true once the firmware command exists. While false, the Run button
-   * shows a "not hooked up yet" message instead of sending an unknown command. */
-  ready: false,
-
-  /* PLACEHOLDERS. Replace with the real command name and trigger value. */
-  triggerCommand: "RunFirmwareTests",   /* sent with updateValue */
-  triggerPayload: "1",                  /* the value that tells the firmware to start */
-
-  /* One-step firmware: leave null. The reply to the trigger command already holds
-   * the results. Two-step firmware: put the "get results" command name here. After the
-   * trigger, it is polled with populateAll until fwtParseResults() reports done. */
-  resultsCommand: null,
+  ready: true,
+  triggerCommand: "RunFirmwareTests",
+  triggerPayload: "1",      // see question below
+  resultsCommand: null,     // one-step: results come back in the reply
   pollMs: 500,
   timeoutMs: 60000,
 };
