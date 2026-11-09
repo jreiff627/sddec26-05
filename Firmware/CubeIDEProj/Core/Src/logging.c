@@ -170,7 +170,7 @@ int set_config_string( sw_config_e config_type, const char * str )
     len = (uint8_t) str_len;
 
     // Write string characters (no terminator is stored)
-    if ( M24512_WriteBytes(str_addr, (const uint8_t *) str, len) != 0 )
+    if ( M24512_WriteBytes(str_addr, (uint8_t *) str, len) != 0 )
     {
         return -3;
     }
@@ -199,4 +199,44 @@ int set_config_num(sw_config_e config_type, int num)
     }
 
     return M24512_WriteBytes(num_addr, buf, len);
+}
+
+// System Functions
+///////////////////////////////////////////////////////////////
+/// Function: clear
+///
+/// Description: Fills the EEPROM with 0xFF from 
+/// FLIGHT_LOG_START_ADDR to the end of the chip. Bytes before
+/// startAddr are untouched. An erased EEPROM reads as 0xFF,
+/// so this puts the stored config back to its blank state.
+///
+/// Inputs:
+/// None
+///
+/// Outputs:
+/// 0 on success, -1 on a bad address or an I2C/write error
+///////////////////////////////////////////////////////////////
+int clear( void )
+{
+    uint8_t  blank[M24512_PAGE_SIZE];
+    uint32_t addr = FLIGHT_LOG_START_ADDR;
+
+    memset(blank, 0xFF, sizeof(blank));
+
+    while (addr < M24512_MEM_SIZE)
+    {
+        // Stop each write at the end of the current page
+        uint32_t bytesToPageEnd = M24512_PAGE_SIZE - (addr % M24512_PAGE_SIZE);
+        uint32_t remaining      = M24512_MEM_SIZE - addr;
+        uint16_t chunk          = (uint16_t)((remaining < bytesToPageEnd) ? remaining : bytesToPageEnd);
+
+        if ( M24512_WriteBytes((uint16_t) addr, blank, chunk) != 0 )
+        {
+            return -1;
+        }
+
+        addr += chunk;
+    }
+
+    return 0;
 }

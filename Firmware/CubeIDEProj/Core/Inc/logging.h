@@ -24,6 +24,9 @@
 #define RANGE_SIZE                  2U
 #define OPTION_SIZE                 1U
 
+// Address to start of the flight logs
+#define FLIGHT_LOG_START_ADDR       48U
+
 
 // Enumeration
 typedef enum
@@ -45,4 +48,7 @@ int get_config_string( sw_config_e config_type, char * buf );
 int get_config_num( sw_config_e config_type, uint16_t * num);
 int set_config_string( sw_config_e config_type, const char * str );
 int set_config_num(sw_config_e config_type, int num);
+
+// System Functions
+int clear( void );
 #endif /* LOGGING_H_ */
