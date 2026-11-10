@@ -421,9 +421,12 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "SetStickCenter") == 0)                 return 0x8602;
     if (strcmp(command, "SetStickMax") == 0)                    return 0x8603;
     
-
     /* Firmware unit tests */
     if (strcmp(command, "RunFirmwareTests") == 0)               return 0x8700;
+
+    /* Logging Page */
+    if (strcmp(command, "GetFlightLogs") == 0)                  return 0x8800;
+    if (strcmp(command, "ClearFlightLogs") == 0)                return 0x8801;
 
     return 0xFFFF;  /* Unknown command */
 }
