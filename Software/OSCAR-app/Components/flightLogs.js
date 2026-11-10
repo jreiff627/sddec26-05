@@ -19,15 +19,11 @@
 //#region Firmware hook-up
 
 const FLIGHT_LOG_CONFIG = {
-  /* Flip to true once the firmware commands exist. While false, the buttons show
-   * a "not hooked up yet" message instead of sending an unknown command. */
-  ready: false,
-
-  /* PLACEHOLDER command names. Replace with the real ones from map_command(). */
-  storageCommand: "GetLogStorageInfo",   /* populateAll: how much EEPROM log storage is used / total */
-  logsCommand:    "GetFlightLogs",       /* populateAll: the stored log entries */
-  clearCommand:   "ClearFlightLogs",     /* updateValue: erase the stored logs */
-  clearPayload:   "",                    /* value sent with the clear command, if the firmware wants one */
+  ready: true,
+  storageCommand: null,            /* firmware doesn't report storage yet */
+  logsCommand:    "GetFlightLogs", /* already mapped to 0x8800 in C */
+  clearCommand:   "ClearFlightLogs", /* already mapped to 0x8801 in C */
+  clearPayload:   "",
 };
 
 /**
@@ -96,6 +92,7 @@ function flRenderStorage() {
 }
 
 async function flRefreshStorage() {
+  if (!FLIGHT_LOG_CONFIG.storageCommand) return;   /* not implemented in firmware yet */
   flEnsureReady();
   const response = await callFirmware("populateAll", FLIGHT_LOG_CONFIG.storageCommand);
   const { used, total } = flParseStorage(response);
