@@ -101,7 +101,7 @@ void dshot_set_type(dshot_type_e dshot_type)
 
 void dshot_write(uint16_t* motor_value)
 {
-	master_throttle_value = motor_value[0];
+	master_throttle_value = motor_value[4];
 	motor_one_throttle_value = motor_value[0];
 	motor_two_throttle_value = motor_value[1];
 	motor_three_throttle_value = motor_value[2];

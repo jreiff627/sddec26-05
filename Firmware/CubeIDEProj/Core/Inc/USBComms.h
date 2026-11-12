@@ -29,7 +29,8 @@
 #include "CRSF_Comm.h"
 #include "quaternionHelpers.h"
 #include "CRSF_Comm.h"
-
+#include "escTelem.h"
+#include "SensorUnitTests.h"
 
 //Variables/////////////
 extern volatile uint8_t resetQuatFlag;
@@ -114,6 +115,9 @@ typedef enum
 	e_SetStickCenter =					0x8602u,
 	e_SetStickMax =						0x8603u,
 
+	//Firmware Unit Testing 0x87xx series
+	e_GetUnitTests = 				0x8700u,
+
 } RecieveMessageType;
 
 
@@ -192,6 +196,10 @@ typedef enum
 	e_ResSetStickMin =					0x5601u,
 	e_ResSetStickCenter =				0x5602u,
 	e_ResSetStickMax =					0x5603u,
+
+	//Firmware Unit Testing 0x57xx series
+	e_ResGetUnitTests = 				0x5700u,
+
 
 } ResponseMessageType;
 

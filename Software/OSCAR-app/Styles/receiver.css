@@ -243,3 +243,20 @@
 .range-note {
   margin-top: 6px;
 }
+
+/* was: style="color: var(--fontGrey);" */
+.text-grey {
+  color: var(--fontGrey);
+}
+
+/* was: style="margin-bottom:0;" on the last .status-row */
+.status-row.status-row-last {
+  margin-bottom: 0;
+}
+
+/* was: style="display:flex; justify-content:space-between; align-items:center;" on .config-header */
+.config-header.config-header-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

@@ -58,6 +58,11 @@
  * queue per interval (packets are still queued for JS and printf'd every time). */
 #define STREAM_LOG_INTERVAL_MS 60000
 
+#define FW_TEST_TIMEOUT_MS 30000 /* Additional time to run tests*/
+#define FW_TEST_COMMAND 0x8700 /* Runs FW unit tests */
+#define DEFAULT_RESPONSE_TIMEOUT_MS 1000
+
+
 typedef enum { LOG_SOURCE_SW = 0, LOG_SOURCE_FW = 1 } LogSource;
 typedef enum { LOG_LEVEL_INFO = 0, LOG_LEVEL_WARNING = 1, LOG_LEVEL_ERROR = 2, LOG_LEVEL_TIMING = 3 } LogLevel;
 
@@ -332,11 +337,11 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "GetConnection") == 0)              return 0x8000;
 
     /* Power & Battery — individual settings */
-    if (strcmp(command, "VoltMeterSource") == 0)            return 0x8001;
-    if (strcmp(command, "CurrentMeterSource") == 0)         return 0x8002;
+    // if (strcmp(command, "VoltMeterSource") == 0)            return 0x8001;
+    // if (strcmp(command, "CurrentMeterSource") == 0)         return 0x8002;
     if (strcmp(command, "MinCellVoltage") == 0)             return 0x8003;
     if (strcmp(command, "WarningCellVoltage") == 0)         return 0x8004;
-    // if (strcmp(command, "BatteryCapacity") == 0)            return 0x8005;
+    if (strcmp(command, "BatteryCapacity") == 0)            return 0x8005;
     // if (strcmp(command, "VoltageCalibrationOffset") == 0)   return 0x8006;
     // if (strcmp(command, "CurrentScale") == 0)               return 0x8007;
     // if (strcmp(command, "CurrentOffset") == 0)              return 0x8008;
@@ -415,6 +420,10 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "SetStickMin") == 0)                    return 0x8601;
     if (strcmp(command, "SetStickCenter") == 0)                 return 0x8602;
     if (strcmp(command, "SetStickMax") == 0)                    return 0x8603;
+    
+
+    /* Firmware unit tests */
+    if (strcmp(command, "RunFirmwareTests") == 0)               return 0x8700;
 
     return 0xFFFF;  /* Unknown command */
 }
@@ -741,6 +750,18 @@ void cmd_port_close(void) {
     LeaveCriticalSection(&cmd_lock);
 }
 
+/* Long-running commands get a longer wait for the first reply bytes. */
+static int response_timeout_ms(unsigned short header) {
+    return header == FW_TEST_COMMAND ? FW_TEST_TIMEOUT_MS : DEFAULT_RESPONSE_TIMEOUT_MS;
+}
+
+/* The test command must NOT be resent: a retry would re-trigger the whole
+  test run. Every other command keeps MAX_RETRIES. 
+ */
+static int max_attempts_for(unsigned short header) {
+    return header == FW_TEST_COMMAND ? 1 : MAX_RETRIES;
+}
+
 static char* write_to_port_impl(const char* port_name, unsigned short header,
                                 const unsigned char* payload, int payload_length) {
 
@@ -793,8 +814,7 @@ static char* write_to_port_impl(const char* port_name, unsigned short header,
     }
 
     t_open = now_ms();
-
-    for (int attempt = 0; attempt < MAX_RETRIES; attempt++) {
+    for (int attempt = 0; attempt < max_attempts_for(header); attempt++) {
         printf("Attempt %d...\n", attempt + 1);
         log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Attempt %d...\n", attempt + 1);
 
@@ -856,6 +876,10 @@ static char* write_to_port_impl(const char* port_name, unsigned short header,
 
         t_w1 = now_ms();
 
+        if (header == FW_TEST_COMMAND){
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Firmware tests started - waiting up to %d ms", FW_TEST_TIMEOUT_MS);
+        }
+
         printf("bytes_written=%d index=%d\n", bytes_written, index);
         log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "bytes_written=%d index=%d", bytes_written, index);
 
@@ -871,7 +895,7 @@ static char* write_to_port_impl(const char* port_name, unsigned short header,
         t_r1 = now_ms();
 
         /* Read fixed 6-byte prefix (header + length) */
-        bytes_read = sp_blocking_read(port, response, 6, 1000);
+        bytes_read = sp_blocking_read(port, response, 6, response_timeout_ms(header));
         if (bytes_read != 6) {
             printf("Failed to read header/length (got %d, waiting=%d) — retrying\n",
                    bytes_read, sp_input_waiting(port));

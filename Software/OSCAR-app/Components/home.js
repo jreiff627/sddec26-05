@@ -133,6 +133,7 @@ async function refreshBackendStatus() {
   }
 
   populateSettings(data.HomePageValues);
+  await seedUncachedSettings(data.HomePageValues); 
   await restoreCachedConfiguration();
 }
 

@@ -46,17 +46,18 @@ function setDropdownByText(selectEl, text) {
 function populateSettings(data) {
     if (!data) return;
     document.querySelectorAll("[data-setting]").forEach(el => {
-        const key = el.dataset.setting;
-        if (data[key] === undefined) return;
+        // data-setting is the set command / cache key; data-read is the key in the JSON response
+        const readKey = el.dataset.read || el.dataset.setting;
+        if (data[readKey] === undefined) return;
         if (el.dataset.group && (el.type === "text" || el.type === "number") &&
             !isConfigurationSettingCached(el)) return;
 
         if (el.tagName === "SELECT") {
-            setDropdownByText(el, String(data[key]));
+            setDropdownByText(el, String(data[readKey]));
         } else {
             // Backend sends millivolts; the UI shows volts
             const scale = Number(el.dataset.scale) || 1;
-            el.value = String(Number(data[key]) / scale);
+            el.value = String(Number(data[readKey]) / scale);
         }
     });
 }
@@ -65,63 +66,107 @@ function isTrue(v) {
     return v === true || v === "True" || v === "true";
 }
 
+const PACK_BATTERY_COUNT = 4;
+
+/**
+ * Combines the four per-battery readings into pack-level values.
+ *  - connected: how many batteries report connected
+ *  - avgVoltage: mean voltage of the connected batteries
+ *  - mAhUsed: sum across all batteries
+ *  - currentDraw: sum across all batteries
+ */
+function computePackTelemetry(data) {
+    let connected = 0;
+    let voltSum = 0;
+    let voltCount = 0;
+    let mAhSum = 0;
+    let drawSum = 0;
+
+    for (let i = 1; i <= PACK_BATTERY_COUNT; i++) {
+        const isConnected = isTrue(data[`Connected${i}`]);
+        const volt = Number(data[`BatteryVolt${i}`]) || 0;
+
+        if (isConnected) {
+            connected++;
+            voltSum += volt;
+            voltCount++;
+        }
+        mAhSum += Number(data[`mAhUsed${i}`]) || 0;
+        drawSum += Number(data[`CurrentDraw${i}`]) || 0;
+    }
+
+    return {
+        PackConnected: `${connected} / ${PACK_BATTERY_COUNT}`,
+        PackAvgVoltage: voltCount > 0 ? (voltSum / voltCount).toFixed(2) : "0.00",
+        PackmAhUsed: String(Math.round(mAhSum)),
+        PackCurrentDraw: String(Math.round(drawSum))
+    };
+}
+
 function updateTelemetry(data) {
     if (!data) return;
+    const pack = computePackTelemetry(data);
+
     document.querySelectorAll("[data-telemetry]").forEach(el => {
         const key = el.dataset.telemetry;
-
-        // "Connected" shows how many of the 2 are connected
-        if (key === "PowerStateConnected") {
-            const count = [data.PowerStateConnected, data.PowerStateConnected_M2]
-                .filter(isTrue).length;
-            el.textContent = `${count} / 2`;
-            return;
-        }
-
-        if (data[key] === undefined) return;
-        const value = data[key];
-        if (isTrue(value)) {
-            el.textContent = "Yes";
-        } else if (value === false || value === "False" || value === "false") {
-            el.textContent = "No";
-        } else {
-            el.textContent = value;
+        if (pack[key] !== undefined) {
+            el.textContent = pack[key];
         }
     });
 }
 
 async function sendUpdate(element) {
     const settingKey = element.dataset.setting;
-    let newValue = element.value;
+    let outValue;
 
-    if (newValue === "" || Number.isNaN(Number(newValue))) return;
+    if (element.tagName === "SELECT") {
+        // Dropdowns send the selected option's text (matches how populateSettings reads it)
+        const selected = element.options[element.selectedIndex];
+        outValue = selected ? selected.text : "";
+        if (outValue === "") return;
+        if (element.dataset.lastValue === outValue) return;
+        element.dataset.lastValue = outValue;
+    } else {
+        const newValue = element.value;
+        if (newValue === "" || Number.isNaN(Number(newValue))) return;
 
-    // Clamp to the input's min/max (change events don't enforce them)
-    let num = Number(newValue);
-    if (element.min !== "") num = Math.max(num, Number(element.min));
-    if (element.max !== "") num = Math.min(num, Number(element.max));
-    element.value = String(num);
+        // Clamp to the input's min/max (change events don't enforce them)
+        let num = Number(newValue);
+        if (element.min !== "") num = Math.max(num, Number(element.min));
+        if (element.max !== "") num = Math.min(num, Number(element.max));
+        element.value = String(num);
 
-    if (element.dataset.lastValue === element.value) return;
-    element.dataset.lastValue = element.value;
+        if (element.dataset.lastValue === element.value) return;
+        element.dataset.lastValue = element.value;
 
-    // Volts shown in the UI -> millivolts sent to the hardware
-    const scale = Number(element.dataset.scale) || 1;
-    const outValue = String(Math.round(num * scale));
+        // Volts shown in the UI -> millivolts sent to the hardware
+        const scale = Number(element.dataset.scale) || 1;
+        outValue = String(Math.round(num * scale));
+    }
 
     // Write to the main key and any mirrored keys
     const keys = [settingKey];
     if (element.dataset.mirror) keys.push(element.dataset.mirror);
 
-    console.log("Updating:", settingKey, "=", outValue);
-    const response = await window.backendAPI.updateValue(settingKey, outValue);
-    if (response && response.ERROR) {
-        showError(response.ERROR);
-        return;
-    }
-    console.log("Update response:", response);
-}
+    for (const key of keys) {
+        console.log("Updating:", key, "=", outValue);
+        const raw = await window.backendAPI.updateValue(key, outValue);
+        console.log("Raw response:", raw);
 
+        let response;
+        try {
+            response = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
+        } catch (e) {
+            console.error("Failed to parse update response:", e);
+            return;
+        }
+        if (response && response.ERROR) {
+            showError(response.ERROR);
+            return;
+        }
+        console.log("Update response:", response);
+    }
+}
 
 //#region Debounce Functionality
 
@@ -176,21 +221,43 @@ async function refreshBackendStatus() {
     return;
   }
 
-  await restoreCachedConfiguration();
-  const data = await window.backendAPI.populateAll("GetInitialValuesVolt");
-  if (!data){
-    showError();
-    return;
-  } 
+  try {
+    await restoreCachedConfiguration();
+    let data = await window.backendAPI.populateAll("GetInitialValuesVolt");
+    console.log("populateAll raw response:", data);
 
-  if (data.ERROR) {
-    showError(data.ERROR);
-    return;
+    // If the backend hands back raw JSON text, parse it ourselves
+    if (typeof data === "string") {
+      try {
+        data = JSON.parse(data);
+      } catch (e) {
+        console.error("Response is not valid JSON (truncated?):", e, data);
+        showError("Backend returned invalid JSON");
+        return;
+      }
+    }
+
+    if (!data) {
+      showError();
+      return;
+    }
+    if (data.ERROR) {
+      showError(data.ERROR);
+      return;
+    }
+    if (!data.VoltagePageValues) {
+      console.error("No VoltagePageValues in response:", data);
+      showError("Unexpected response from backend");
+      return;
+    }
+
+    populateSettings(data.VoltagePageValues);
+    await seedUncachedSettings(data.VoltagePageValues);  
+    await restoreCachedConfiguration();
+    updateTelemetry(data.VoltagePageValues);
+  } catch (err) {
+    console.error("refreshBackendStatus failed:", err);
   }
-
-  populateSettings(data.VoltagePageValues);
-  await restoreCachedConfiguration();
-  updateTelemetry(data.VoltagePageValues);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

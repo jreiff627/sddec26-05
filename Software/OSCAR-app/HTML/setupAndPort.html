@@ -44,29 +44,29 @@
     <h1>Setup & Ports</h1>
   </div>
 
-  <!-- Callibration Buttons -->
+  <!-- Calibration Buttons -->
   <div class="pb-container">
     <div class="config-box">
-      <div class="config-header">Callibration</div>
-      <div class="callibration-buttons">
+      <div class="config-header">Calibration</div>
+      <div class="calibration-buttons">
         <button data-action="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
-        <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Gyroscope, and ensure platform
-          does not move until callibration is complete.</p>
+        <p class="paragraph-setup">Place board on a flat, level surface. Press Calibrate Gyroscope, and ensure board
+          does not move until calibration is complete. (Wait for about 30 seconds.)</p>
       </div>
-      <div class="callibration-buttons">
+      <div class="calibration-buttons">
         <button data-action="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
-        <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Accelerometer, and ensure
-          platform
-          does not move until callibration is complete.</p>
+        <p class="paragraph-setup">Place board on a flat, level surface. Press Calibrate Accelerometer, and ensure
+          board does not move until calibration is complete. (Wait for about 30 seconds.)</p>
       </div>
-      <div class="callibration-buttons">
+      <div class="calibration-buttons">
         <button data-action="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
-        <p class="paragraph-setup">Move multirotor at least 360 degrees on all axes of rotation. Complete this within 30
-          seconds.</p>
+        <p class="paragraph-setup">Place board on a flat, level surface. Press Calibrate Magnetometer, and ensure
+          board does not move until calibration is complete. (Wait for about 30 seconds.)</p>
       </div>
-      <div class="callibration-buttons">
+      <div class="calibration-buttons">
         <button data-action="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
-        <p class="paragraph-setup">Reset all settings to their default values.</p>
+        <p class="paragraph-setup">Calibrates all three sensors. (Wait for about 30 seconds to ensure all calibrations
+          succeed.)</p>
       </div>
     </div>
   </div>
@@ -130,7 +130,7 @@
             <span class="status-indicator" data-telemetry="Yaw">--</span>
           </div>
 
-          <div class="status-row">
+          <!-- <div class="status-row">
             <span>Battery Voltage:</span>
             <span class="status-indicator" data-telemetry="BatteryVoltage">--</span>
           </div>
@@ -138,7 +138,7 @@
           <div class="status-row">
             <span>Current Drawn:</span>
             <span class="status-indicator" data-telemetry="CurrentDrawn">--</span>
-          </div>
+          </div> -->
 
           <div class="status-row">
             <span>Barometer Temperature:</span>
