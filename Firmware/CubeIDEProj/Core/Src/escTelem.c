@@ -55,6 +55,10 @@ static void decode_packet(const uint8_t *p)
     {
         // CRC passed but the ID makes no sense
         bad_id_count++;
+        if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
+        {
+            log_write(LOG_ERROR, ESC, ESC_BAD_PACKET, (uint8_t) bad_count);
+        }        
         return;
     }
 
@@ -65,6 +69,24 @@ static void decode_packet(const uint8_t *p)
     m->consumption    = (uint16_t)((p[5] << 8) | p[6]);
     m->erpm           = (uint32_t)((p[7] << 8) | p[8]) * 100;
     m->last_update_ms = HAL_GetTick();
+
+    if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
+    {
+        if (m->voltage <= min_cell_voltage)
+        {
+            log_write(LOG_ERROR, ESC, ESC_MIN_CELL_VOLT, (uint8_t) m->voltage);
+        }
+        else if (m->voltage <= warning_cell_voltage)
+        {
+            log_write(LOG_WARNING, ESC, ESC_WARN_CELL_VOLT, (uint8_t) m->voltage);
+        }
+
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->motor_id);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->voltage);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->current);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->consumption);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->erpm);
+    }    
 }
 
 void esc_telem_init(void)
@@ -130,6 +152,10 @@ void esc_telem_process(void)
             good_count++;
         } else {
             bad_count++;
+            if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
+            {
+                log_write(LOG_ERROR, ESC, ESC_BAD_CRC, (uint8_t) bad_count);
+            }
         }
     }
 }

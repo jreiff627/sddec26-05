@@ -144,6 +144,13 @@ typedef enum
 	USB_MTR_ENABLED,
 } USB_motor_enabled_e;
 
+// Controller Motor Write Enabled
+typedef enum
+{
+	CNTRLR_MTR_DISABLED,
+	CNTRLR_MTR_ENABLED,
+} controller_motor_enabled_e;
+
 
 /* Functions */
 void dshot_init(dshot_type_e dshot_type);
@@ -173,6 +180,7 @@ void dshot_switch_usb_motor_one(USB_motor_enabled_e enabled);
 void dshot_switch_usb_motor_two(USB_motor_enabled_e enabled);
 void dshot_switch_usb_motor_three(USB_motor_enabled_e enabled);
 void dshot_switch_usb_motor_four(USB_motor_enabled_e enabled);
+void dshot_switch_controller_motors(controller_motor_enabled_e enabled);
 void switch_motor_stop_enabled(motor_stop_enabled_e enabled);
 
 
@@ -198,5 +206,6 @@ USB_motor_enabled_e dshot_get_usb_motor_one_enabled();
 USB_motor_enabled_e dshot_get_usb_motor_two_enabled();
 USB_motor_enabled_e dshot_get_usb_motor_three_enabled();
 USB_motor_enabled_e dshot_get_usb_motor_four_enabled();
+controller_motor_enabled_e dshot_get_controller_motors_enabled();
 
 #endif /* DSHOT_H */

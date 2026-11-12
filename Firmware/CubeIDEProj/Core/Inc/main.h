@@ -67,10 +67,14 @@ extern osSemaphoreId_t ArmSemHandle;
 extern osSemaphoreId_t ZeroThrottleSemHandle;
 extern osSemaphoreId_t QuaternioSemHandle;
 extern osSemaphoreId_t ReceiverSemHandle;
+extern osSemaphoreId_t LogSemHandle;
+extern osSemaphoreId_t ClearSemHandle;
 
 extern osMessageQueueId_t DShotWrite_QueueHandle;
 
 extern osMutexId_t DShotWrite_MutexHandle;
+extern osMutexId_t log_mutexHandle;
+extern osMutexId_t i2c3_mutexHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/

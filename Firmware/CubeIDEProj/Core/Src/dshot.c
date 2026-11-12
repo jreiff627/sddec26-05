@@ -35,6 +35,7 @@ static USB_motor_enabled_e usb_motor_one_enabled;
 static USB_motor_enabled_e usb_motor_two_enabled;
 static USB_motor_enabled_e usb_motor_three_enabled;
 static USB_motor_enabled_e usb_motor_four_enabled;
+static controller_motor_enabled_e controller_motors_enabled;
 
 /* Static functions */
 // dshot init
@@ -107,6 +108,7 @@ void dshot_init(dshot_type_e dshot_type)
 	usb_motor_two_enabled = USB_MTR_DISABLED;
 	usb_motor_three_enabled = USB_MTR_DISABLED;
 	usb_motor_four_enabled = USB_MTR_DISABLED;
+	controller_motors_enabled = CNTRLR_MTR_DISABLED;
 	is_armed = false;
 
 	dshot_put_tc_callback_function();
@@ -242,6 +244,8 @@ void arm()
 	{
 		dshot_switch_idle_motors(IDLE_ENABLED);
 	}
+
+	log_write(LOG_INFO, DSHOT, DSHOT_ARM, (uint8_t) is_armed);
 }
 
 void zero_throttle()
@@ -253,12 +257,14 @@ void zero_throttle()
 void enable_UART_telemetry()
 {
 	telemetry_enabled = TELEM_ENABLE;
+	log_write(LOG_INFO, DSHOT, DSHOT_ENABLE_TELEM, (uint8_t) telemetry_enabled);
 }
 
 
 void disable_UART_telemetry()
 {
 	telemetry_enabled = TELEM_DISABLE;
+	log_write(LOG_INFO, DSHOT, DSHOT_ENABLE_TELEM, (uint8_t) telemetry_enabled);
 }
 
 void switch_motor_direction()
@@ -293,6 +299,7 @@ void switch_motor_direction()
 		}
 	}
 
+	log_write(LOG_INFO, DSHOT, DSHOT_SWITCH_MTR_DIR, (uint8_t) motor_direction);
 }
 
 void dshot_set_idle_motor_value(float idle_percentage)
@@ -340,11 +347,14 @@ void dshot_idle_motor_four()
 
 void dshot_switch_idle_motors(idle_enabled_e enabled)
 {
+	log_write(LOG_INFO, DSHOT, DSHOT_MTR_IDLE, (uint8_t) enabled);
+	
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true)
 	{
-		// make sure the USB isn't driving the motors, and if it is, turn it off
+		// make sure the USB nor the controller aren't driving the motors, and if it is, turn it off
 		dshot_switch_usb_motors(USB_MTR_DISABLED);
+		dshot_switch_controller_motors(CNTRLR_MTR_DISABLED);
 
 		if (idle_motor_one_enabled == IDLE_DISABLED)
 		{
@@ -444,6 +454,8 @@ void dshot_switch_usb_motors(USB_motor_enabled_e enabled)
 	usb_motor_two_enabled = enabled;
 	usb_motor_three_enabled = enabled;
 	usb_motor_four_enabled = enabled;
+	
+	log_write(LOG_INFO, DSHOT, DSHOT_APP, (uint8_t) enabled);
 }
 
 void dshot_switch_usb_motor_one(USB_motor_enabled_e enabled)
@@ -466,6 +478,12 @@ void dshot_switch_usb_motor_four(USB_motor_enabled_e enabled)
 	usb_motor_four_enabled = enabled;
 }
 
+void dshot_switch_controller_motors(controller_motor_enabled_e enabled)
+{
+	controller_motors_enabled = enabled;
+	log_write(LOG_INFO, DSHOT, DSHOT_CONTROLER, (uint8_t) enabled);
+}
+
 void switch_motor_stop_enabled(motor_stop_enabled_e enabled)
 {
 	if (enabled)
@@ -481,6 +499,7 @@ void switch_motor_stop_enabled(motor_stop_enabled_e enabled)
 	}
 
 	motor_stop_enabled = enabled;
+	log_write(LOG_INFO, DSHOT, DSHOT_MTR_STP, (uint8_t) enabled);
 }
 
 // Getter Functions
@@ -609,6 +628,10 @@ USB_motor_enabled_e dshot_get_usb_motor_four_enabled()
 	return usb_motor_four_enabled;
 }
 
+controller_motor_enabled_e dshot_get_controller_motors_enabled()
+{
+	return controller_motors_enabled;
+}
 
 // Static functions
 static uint32_t dshot_choose_type(dshot_type_e dshot_type)

@@ -8,6 +8,7 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "logging.h"
+#include "dshot.h"
 
 #define ESC_PKT_LEN             10
 #define ESC_RX_BUF_LEN          32
