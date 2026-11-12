@@ -52,7 +52,7 @@
 #define CRC_POS_LEN 16 //bits 13-16 are the checksum
 
 
-#define DSHOT_KBAUD            300UL
+#define DSHOT_KBAUD            600UL
 #define DSHOT_BIT_TICKS        (SYSCLK_HZ / (DSHOT_KBAUD * 1000UL))     // 213 @300, 106 @600
 #define DSHOT_THRESHOLD_TICKS  ((DSHOT_BIT_TICKS * 9UL) / 16UL)         // between 0.375 and 0.75 bit
 #define DSHOT_MIN_HIGH_TICKS   (DSHOT_BIT_TICKS / 4UL)
@@ -223,7 +223,7 @@ int main(void)
   //NVIC_SetPriority(TIM16_IRQn, 1);   // below TIM14, above main loop
 
   //test throttle
-  g_throttle = 300u;
+  //g_throttle = 300u;
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
   HAL_Delay(100);
@@ -664,6 +664,7 @@ void Main_ProcessDshotFrame()
 	//variables used in calculations on received info
 	uint32_t ValueToCalcCRC = 0u;
 	uint16_t CalculatedChecksum = 0u;
+	float TimeDifference = 0.0f;
 
 	 if(DSohotFrameReady)
 		  {
@@ -675,20 +676,22 @@ void Main_ProcessDshotFrame()
 			  //run through the RX buffer from DMA
 			  for(i = 1; i < DSHOT_RX_LEN; i+= 2)
 			  {
-				  /* PATCH: integer, and uint16_t so a TIM3 wrap between the two
-				   * edges still gives the right width (the old int/float math
-				   * went negative and decoded as 0). No soft-float in an ISR. */
-				  uint16_t high = (uint16_t)(DShotRxBuf[i] - DShotRxBuf[i-1]);
+				  //grab the time difference between rising and falling edges
+				  TimeDifference = DShotRxBuf[i] - DShotRxBuf[i-1];
 
-				  /* PATCH: not a DSHOT pulse at this rate (or the buffer is
-				   * misaligned): drop the whole frame, keep the last throttle */
-				  if ((high < DSHOT_MIN_HIGH_TICKS) || (high > DSHOT_MAX_HIGH_TICKS))
+				  //check how long the rising edge was
+				  if(TimeDifference < DSHOT_THRESHOLD_TICKS)
 				  {
-					  return;
+					  //set bit to 0
+					  DecodedDShotBuf[j] = 0u;
+					  j++;
 				  }
-
-				  DecodedDShotBuf[j] = (high >= DSHOT_THRESHOLD_TICKS) ? 1u : 0u;
-				  j++;
+				  else
+				  {
+					  //set bit to 1
+					  DecodedDShotBuf[j] = 1u;
+					  j++;
+				  }
 			  }
 
 			  //iterate through the throttle bits
