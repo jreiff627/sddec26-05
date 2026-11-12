@@ -362,9 +362,8 @@ int main(void)
 
   while (1)
   {
-	  //GPS_DebugDump();
 	  GPS_Poll();             // grab a byte if one is waiting
-		GPS_Process();          // parse a finished sentence, if any
+	  GPS_Process();          // parse a finished sentence
 
 	    if (gps_cap_idx >= GPS_CAP_SIZE)
 	    {
