@@ -37,6 +37,7 @@
 #include "droneInfo.h"
 #include "escTelem.h"
 #include "ENS220.h"
+#include "TeseoLIV3R.h"
 
 /* USER CODE END Includes */
 
@@ -73,9 +74,11 @@ DMA_HandleTypeDef hdma_tim3_ch2;
 DMA_HandleTypeDef hdma_tim3_ch3;
 DMA_HandleTypeDef hdma_tim3_ch4;
 
+UART_HandleTypeDef huart4;
 UART_HandleTypeDef huart8;
 UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
+UART_HandleTypeDef huart3;
 DMA_HandleTypeDef hdma_usart1_rx;
 DMA_HandleTypeDef hdma_usart2_rx;
 
@@ -237,6 +240,8 @@ static void MX_I2C4_Init(void);
 static void MX_SPI4_Init(void);
 static void MX_USART1_UART_Init(void);
 static void MX_USART2_UART_Init(void);
+static void MX_UART4_Init(void);
+static void MX_USART3_UART_Init(void);
 void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
@@ -324,6 +329,8 @@ int main(void)
   MX_SPI4_Init();
   MX_USART1_UART_Init();
   MX_USART2_UART_Init();
+  MX_UART4_Init();
+  MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
    esc_telem_init();
   // Initialize the drone's about me info
@@ -331,53 +338,12 @@ int main(void)
   // Initialize the Magnotometer
   //MMC5983MA_init();   // FIXME
 
-  //MX_USB_OTG_FS_PCD_Init();
-//  //-------Fixme checking connections---------
-//  uint8_t tx_data = 0xAB;
-//  uint8_t rx_data = 0x00;
-//
-//  HAL_UART_Transmit(&huart2, &tx_data, 1, 100);
-//  HAL_UART_Receive(&huart2, &rx_data, 1, 100);
-//
-//  if (rx_data == 0xAB)
-//  {
-//      // UART is working
-//	  rx_data = 0xAB;
-//  }
   //------------------------------------------
 
-
- // MX_I2C4_Init();
- // MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
 
 
   /* USER CODE BEGIN 2 */
-
-//    printf("Scanning I2C bus...");
-//    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-
-//    HAL_StatusTypeDef result1, result2,result3 ;
-//    uint8_t i;
-//    for (i=1; i<128; i++)
-//    {
-//  	 HAL_Delay(5);
-//      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-//      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
-//      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
-//
-//
-//      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
-//      {
-//          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-//          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-//      }
-//    }
-//    printf("Scan complete.\r\n");
-
- // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
- // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-
 
   if ( ICM40609_checkChipID() != 1 ){
 	 // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
@@ -388,10 +354,30 @@ int main(void)
   }
 
   HAL_Delay(100);
-
 //  imu_loss_stats_t st;
 //  IMU_LossTest_Run(1000, 10000, 1000, &st);  // 1 kHz data rate, 10 s, drain FIFO every 1 ms
 //  IMU_LossTest_Print(&st);
+  GPS_Init();
+  GPS_Data_t fix = {0};
+
+  while (1)
+  {
+	  //GPS_DebugDump();
+	  GPS_Poll();             // grab a byte if one is waiting
+		GPS_Process();          // parse a finished sentence, if any
+
+	    if (gps_cap_idx >= GPS_CAP_SIZE)
+	    {
+	        __NOP();
+	    }
+
+		if (GPS_GetData(&fix) == 0)
+		{
+			printf("%02u:%02u:%02u  lat %.6f  lon %.6f  alt %.1f m  sats %u\r\n",
+				   fix.hours, fix.minutes, fix.seconds,
+				   fix.latitude, fix.longitude, fix.altitude, fix.satellites);
+		}
+  }
 
   /* USER CODE END 2 */
 
@@ -1079,6 +1065,54 @@ static void MX_TIM12_Init(void)
 }
 
 /**
+  * @brief UART4 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_UART4_Init(void)
+{
+
+  /* USER CODE BEGIN UART4_Init 0 */
+
+  /* USER CODE END UART4_Init 0 */
+
+  /* USER CODE BEGIN UART4_Init 1 */
+
+  /* USER CODE END UART4_Init 1 */
+  huart4.Instance = UART4;
+  huart4.Init.BaudRate = 9600;
+  huart4.Init.WordLength = UART_WORDLENGTH_8B;
+  huart4.Init.StopBits = UART_STOPBITS_1;
+  huart4.Init.Parity = UART_PARITY_NONE;
+  huart4.Init.Mode = UART_MODE_TX_RX;
+  huart4.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart4.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart4.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart4.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  huart4.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  if (HAL_UART_Init(&huart4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&huart4, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&huart4, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&huart4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN UART4_Init 2 */
+
+  /* USER CODE END UART4_Init 2 */
+
+}
+
+/**
   * @brief UART8 Initialization Function
   * @param None
   * @retval None
@@ -1220,6 +1254,54 @@ static void MX_USART2_UART_Init(void)
   /* USER CODE BEGIN USART2_Init 2 */
 
   /* USER CODE END USART2_Init 2 */
+
+}
+
+/**
+  * @brief USART3 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART3_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART3_Init 0 */
+
+  /* USER CODE END USART3_Init 0 */
+
+  /* USER CODE BEGIN USART3_Init 1 */
+
+  /* USER CODE END USART3_Init 1 */
+  huart3.Instance = USART3;
+  huart3.Init.BaudRate = 9600;
+  huart3.Init.WordLength = UART_WORDLENGTH_8B;
+  huart3.Init.StopBits = UART_STOPBITS_1;
+  huart3.Init.Parity = UART_PARITY_NONE;
+  huart3.Init.Mode = UART_MODE_TX_RX;
+  huart3.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart3.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart3.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart3.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  huart3.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  if (HAL_UART_Init(&huart3) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&huart3, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&huart3, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&huart3) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART3_Init 2 */
+
+  /* USER CODE END USART3_Init 2 */
 
 }
 
