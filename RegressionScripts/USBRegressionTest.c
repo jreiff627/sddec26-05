@@ -27,7 +27,7 @@
  * few real data packets rather than just checking the command-port ACK.
  *
  * To compile standalone:
- *   gcc -o RegressionTest.exe RegressionTest.c -lserialport -lsetupapi
+ *   gcc -o USBRegressionTest.exe USBRegressionTest.c -lserialport -lsetupapi
  *
  * Run it with props off / motor disconnected the first few times until
  * you're confident about which tests are safe to leave enabled.

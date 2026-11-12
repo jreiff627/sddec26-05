@@ -78,7 +78,7 @@ extern osMutexId_t DShotWrite_MutexHandle;
 #define SPI4_CS_Pin_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
-#define HAL_30S_DELAY 30000U
+#define HAL_3S_DELAY 3000U
 #define MOTOR_IDX_ALL  4
 /* USER CODE END Private defines */
 

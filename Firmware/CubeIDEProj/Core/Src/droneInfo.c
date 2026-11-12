@@ -8,9 +8,8 @@
 #include "droneInfo.h"
 
 //globals
-char * pilotName;
-char * droneName;
-
+static char pilotName[STRING_SIZE + 1];
+static char droneName[STRING_SIZE + 1];
 
 ///////////////////////////////////////////////////////////////
 /// Function: init_drone_info
@@ -101,21 +100,17 @@ char * get_drone_name( void )
 ///////////////////////////////////////////////////////////////
 void set_pilot_name( const char * newPilotName, size_t newPilotNameLen )
 {
-	char newCopy[STRING_SIZE + 1];
-
-	if ( newPilotName == NULL || newPilotNameLen > STRING_SIZE )
+	if (newPilotName == NULL || newPilotNameLen > STRING_SIZE)
 	{
 		return;
 	}
 
-	memcpy(newCopy, newPilotName, newPilotNameLen);
-	newCopy[newPilotNameLen] = '\0';
+    char tmp[STRING_SIZE + 1];
+    memcpy(tmp, newPilotName, newPilotNameLen);
+    tmp[newPilotNameLen] = '\0';
 
-	set_config_string(PILOT_NAME, newCopy);
-
-	char * old = droneName;
-	droneName = newCopy;
-	free(old);
+    if (set_config_string(PILOT_NAME, tmp) != 0) return;
+    memcpy(pilotName, tmp, newPilotNameLen + 1);
 }
 
 
@@ -133,19 +128,15 @@ void set_pilot_name( const char * newPilotName, size_t newPilotNameLen )
 ///////////////////////////////////////////////////////////////
 void set_drone_name( const char * newDroneName, size_t newDroneNameLen )
 {
-	char newCopy[STRING_SIZE + 1];
-
-	if ( newDroneName == NULL || newDroneNameLen > STRING_SIZE )
-	{
+	if (newDroneName == NULL || newDroneNameLen > STRING_SIZE)
+	{ 
 		return;
 	}
 
-	memcpy(newCopy, newDroneName, newDroneNameLen);
-	newCopy[newDroneNameLen] = '\0';
+    char tmp[STRING_SIZE + 1];
+    memcpy(tmp, newDroneName, newDroneNameLen);
+    tmp[newDroneNameLen] = '\0';
 
-	set_config_string(DRONE_NAME, newCopy);
-
-	char * old = droneName;
-	droneName = newCopy;
-	free(old);
+    if (set_config_string(DRONE_NAME, tmp) != 0) return;
+    memcpy(droneName, tmp, newDroneNameLen + 1);
 }

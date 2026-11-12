@@ -31,7 +31,6 @@
 #include "CRSF_Comm.h"
 #include "escTelem.h"
 #include "SensorUnitTests.h"
-#include "logging.h"
 
 //Variables/////////////
 extern volatile uint8_t resetQuatFlag;
