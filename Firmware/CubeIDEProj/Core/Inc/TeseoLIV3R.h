@@ -9,7 +9,7 @@
 #include "main.h"
 
 extern UART_HandleTypeDef huart3;
-
+extern volatile uint32_t gps_rx_count;
 // ---------------------------------------------------------------------------
 // Buffer sizes
 // ---------------------------------------------------------------------------

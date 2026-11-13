@@ -10,6 +10,7 @@ GPS_Data_t gps_data = {0};
 static char     nmea_line[GPS_LINE_BUFFER_SIZE];
 static uint16_t nmea_line_idx   = 0;
 static volatile uint8_t nmea_line_ready = 0;
+volatile uint32_t gps_rx_count = 0;
 
 // Snapshot of the sentence currently being parsed by GPS_Process()
 static char nmea_line_snapshot[GPS_LINE_BUFFER_SIZE];
@@ -105,6 +106,7 @@ void GPS_Poll(void)
         return;
 
     uint8_t byte = (uint8_t)(huart3.Instance->RDR & 0xFF);
+    gps_rx_count++;
 
 #if GPS_DEBUG_CAPTURE
     if (HAL_GetTick() > GPS_CAP_DELAY_MS && gps_cap_idx < GPS_CAP_SIZE)
