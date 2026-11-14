@@ -4,6 +4,9 @@
 
 extern UART_HandleTypeDef huart1;
 extern ADC_HandleTypeDef hadc1;
+extern volatile uint32_t g_tx_calls;
+extern volatile uint32_t g_tx_ok;
+extern volatile int      g_tx_last;
 
 volatile uint8_t g_telem_request = 0u;
 static uint8_t s_tx[10];
@@ -12,6 +15,11 @@ volatile uint16_t g_batt_cV  = 0;   // 0.01 V
 volatile uint16_t g_curr_cA  = 0;   // 0.01 A
 volatile uint16_t g_used_mAh = 0;   // consumption
 static uint32_t s_curr_offset = 0;  // raw counts at 0 A
+static uint32_t last_ms = 0;
+volatile uint16_t dbg_v_raw = 0;
+volatile uint16_t dbg_i_raw = 0;
+volatile uint16_t dbg_offset = 0;
+
 
 int BLDC_writeByte_Dummy()
 {
@@ -80,7 +88,14 @@ void Telem_Service(void)
     s_tx[8] = (uint8_t)(erpm100 & 0xFFu);
     s_tx[9] = crc8_kiss(s_tx, 9u);
 
-    HAL_UART_Transmit(&huart1, s_tx, 10u, 5u);
+    g_tx_calls++;
+    g_tx_last = (int)HAL_UART_Transmit(&huart1, s_tx, 10u, 5u);
+    if (g_tx_last == (int)HAL_OK)
+    {
+        g_tx_ok++;
+    }
+
+    //HAL_UART_Transmit(&huart1, s_tx, 10u, 5u);
 }
 
 
@@ -88,7 +103,7 @@ void Telem_Service(void)
 void Sense_Init(void)
 {
     HAL_ADCEx_Calibration_Start(&hadc1);
-
+    last_ms = millis();
     uint32_t sum = 0;
     for (int i = 0; i < 64; i++)
     {
@@ -104,9 +119,9 @@ void Sense_Init(void)
 
 void Sense_Update(void)
 {
-    static uint32_t last_ms = 0;
     static uint32_t v_filt = 0, i_filt = 0;
     static uint64_t charge_cA_ms = 0;
+
 
     uint32_t now = millis();
     uint32_t dt  = now - last_ms;
@@ -124,6 +139,7 @@ void Sense_Update(void)
     }
 
     uint32_t v_raw = HAL_ADC_GetValue(&hadc1);
+    dbg_v_raw = v_raw;
 
     if (HAL_ADC_PollForConversion(&hadc1, 1) != HAL_OK)
     {
@@ -133,6 +149,8 @@ void Sense_Update(void)
 
     uint32_t i_raw = HAL_ADC_GetValue(&hadc1);
     HAL_ADC_Stop(&hadc1);
+    dbg_i_raw  = i_raw;
+    dbg_offset = s_curr_offset;
 
     // voltage
     if (v_filt == 0u)
@@ -144,6 +162,12 @@ void Sense_Update(void)
     g_batt_cV = (uint16_t)(((v_filt >> 6) * 3630u) / 4095u);
 
     // current
+    static bool i_init = false;
+    if (!i_init)
+    {
+    	i_filt = i_raw << 4;
+    	i_init = true;
+    }
     i_raw = (i_raw > s_curr_offset) ? (i_raw - s_curr_offset) : 0u;
 
     if (i_filt == 0u)
