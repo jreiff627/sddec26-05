@@ -3,12 +3,83 @@ const motorEnableToggle = document.getElementById('SetMotorControlEnable');
 const motorStatus = document.getElementById('motorStatus');
 const sliderArea = document.getElementById('sliderArea');
 
-motorEnableToggle.addEventListener('change', () => {
+// Value sent to the firmware for "zero output". The sliders can't go below 48,
+// so the UI shows 48 but 0 is what gets sent.
+const MOTOR_OFF_VALUE = 0;
+
+const MOTOR_SLIDERS = [
+    { id: 'SetMotorOneThrottle',   valId: 'val1' },
+    { id: 'SetMotorTwoThrottle',   valId: 'val2' },
+    { id: 'SetMotorThreeThrottle', valId: 'val3' },
+    { id: 'SetMotorFourThrottle',  valId: 'val4' },
+    { id: 'masterMotor',           valId: 'valMaster' },
+];
+
+motorEnableToggle.addEventListener('change', async () => {
     const on = motorEnableToggle.checked;
     motorStatus.textContent = on ? 'ON' : 'OFF';
     motorStatus.classList.toggle('on', on);
     sliderArea.classList.toggle('sliders-disabled', !on);
+
+    // Zero the outputs and send motor stop BEFORE control is disabled
+    if (!on) await stopAndResetMotors();
+
+    await sendUpdate(motorEnableToggle);
 });
+
+/**
+ * Resets all sliders to minimum, sends zero throttle to every motor,
+ * then turns MOTOR_STOP on.
+ */
+async function stopAndResetMotors() {
+    // UI back to minimum
+    MOTOR_SLIDERS.forEach(({ id, valId }) => {
+        const s = document.getElementById(id);
+        s.value = s.min;
+        document.getElementById(valId).textContent = s.min;
+    });
+
+    // Zero the outputs on the flight controller
+    for (const { id } of MOTOR_SLIDERS) {
+        const s = document.getElementById(id);
+        await sendMotorCommand(s.dataset.cmd || s.id, MOTOR_OFF_VALUE);
+        s.dataset.lastValue = String(MOTOR_OFF_VALUE);
+    }
+
+    // Motor stop
+    const motorStopEl = document.querySelector('[data-setting="motorStop"]');
+    if (motorStopEl) {
+        motorStopEl.checked = true;
+        await sendUpdate(motorStopEl);
+    }
+}
+
+/** Sends one command and shows any backend error. Returns true on success. */
+async function sendMotorCommand(command, value) {
+    const raw = await window.backendAPI.updateValue(command, String(value));
+    let response;
+    try {
+        response = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
+    } catch (e) {
+        console.error("Failed to parse update response:", e);
+        return false;
+    }
+    if (response && response.ERROR) {
+        showError(response.ERROR);
+        return false;
+    }
+    return true;
+}
+
+// Swap the diagram arrows to match the reverse toggle
+const quadDiagram = document.getElementById('quadDiagram');
+const reverseToggle = document.getElementById('SetMotorsRevered');
+
+function updateDirectionDiagram() {
+    quadDiagram.classList.toggle('reversed', reverseToggle.checked);
+}
+reverseToggle.addEventListener('change', updateDirectionDiagram);
+updateDirectionDiagram();
 
 
 /* --------------UI Functionalities -------------- */
@@ -241,7 +312,7 @@ function updateTelemetry(flat) {
  * (except the mastor motor control)
  */
 function attachUpdateListeners() {
-    document.querySelectorAll("[data-setting]:not([data-cache-only])").forEach(el => {
+    document.querySelectorAll("[data-setting]:not([data-cache-only]):not([data-custom-send])").forEach(el => {
         const eventType = (el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
         const debouncedSend = debounce(() => sendUpdate(el), 300);
         el.addEventListener(eventType, debouncedSend);
@@ -263,43 +334,39 @@ function debounce(fn, delay) {
     };
 }
 
-/**
- * Converts the nexted motor-page response object from the backend into a
- * flat key/value map that can be fed directly to populateSettings/updateTelemtry
- * @param {Object} data - Raw response from the GetMotorPage backend call
- * @returns {Object} - flat - Flattened settings/telemtry map
- */
+// Returns the first value of a { "description": value } wrapper, or undefined
+function firstValue(obj) {
+    if (obj === undefined || obj === null) return undefined;
+    if (typeof obj !== "object") return obj;
+    return Object.values(obj)[0];
+}
+
 function flattenMotorData(data) {
     const flat = {};
+    const set = (key, val) => { if (val !== undefined) flat[key] = val; };
 
-    //Motor direction
-    const motorDir = data["Motor Direction"];
-    if (motorDir) flat.motorDirection = Object.values(motorDir)[0];
+    set("motorDirection", firstValue(data["Motor Direction"]));
 
-    //ESC / Motro feature block
     const esc = data["ESC / Motor Features"];
     if (esc) {
-        flat.escProtocol = Object.values(esc["ESC Protocol"])[0];
-        flat.motorStop = Object.values(esc["Motor Stop"])[0];
-        flat.escSensor = Object.values(esc["Separate Telemetry Wire"])[0];
-        flat.biDirectionalDshot = Object.values(esc["Bidirectional DShot"])[0];
-        flat.motorPoles = Object.values(esc["Motor Poles"])[0];
-        flat.motorIdle = esc["Motor Idle Percentage"];
+        set("escProtocol",        firstValue(esc["ESC Protocol"]));
+        set("motorStop",          firstValue(esc["Motor Stop"]));
+        set("escSensor",          firstValue(esc["Separate Telemetry Wire"]));
+        set("biDirectionalDshot", firstValue(esc["Bidirectional DShot"]));
+        set("motorPoles",         firstValue(esc["Motor Poles"]));
+        set("motorIdle",          esc["Motor Idle Percentage"]);
     }
 
-    //Motor control enable
-    const motorCtrl = data["Motor Control Enable"];
-    if (motorCtrl) flat.motorControlEnable = Object.values(motorCtrl)[0];
+    set("motorControlEnable", firstValue(data["Motor Control Enable"]));
 
-    // Motor output levels
     const outputs = data["Motor Outputs"];
     if (outputs) {
         const vals = Object.values(outputs);
-        flat.motor1 = vals[0];
-        flat.motor2 = vals[1];
-        flat.motor3 = vals[2];
-        flat.motor4 = vals[3];
-        flat.masterMotor = vals[4];
+        set("motor1", vals[0]);
+        set("motor2", vals[1]);
+        set("motor3", vals[2]);
+        set("motor4", vals[3]);
+        set("masterMotor", vals[4]);
     }
 
     return flat;
@@ -317,6 +384,8 @@ function populateSettings(flat) {
     document.querySelectorAll("[data-setting]").forEach(el => {
         const key = el.dataset.setting;
         if (flat[key] === undefined) return;
+        if (el.dataset.group && (el.type === "text" || el.type === "number") &&
+            !isConfigurationSettingCached(el)) return;
 
         const value = flat[key];
 
@@ -351,6 +420,7 @@ async function refreshBackendStatus() {
         return;
     }
 
+    await restoreCachedConfiguration();
     const data = await window.backendAPI.populateAll("GetMotorPage");
     if (!data) {
         showError();
@@ -364,8 +434,10 @@ async function refreshBackendStatus() {
 
     const flat = flattenMotorData(data);
     populateSettings(flat);
-    await cacheFrontendConfiguration();
+    await seedUncachedSettings(flat);
+    await restoreCachedConfiguration();
     updateTelemetry(flat);
+    updateDirectionDiagram();
 }
 
 /**

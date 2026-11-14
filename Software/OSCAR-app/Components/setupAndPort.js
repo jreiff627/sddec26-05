@@ -28,6 +28,15 @@ function setYAxisView() {
   camera.lookAt(0, 0, -0.5);
 }
 
+function applyCurrentView() {
+  const selected = document.getElementById("SetCurrentView")?.value?.trim();
+  if (selected && selected.toLowerCase().includes("angled")) {
+    setAngledView();
+  } else if (selected && selected.toLowerCase().includes("front")) {
+    setYAxisView();
+  }
+}
+
 //Default angle view:
 setYAxisView();
 
@@ -166,7 +175,7 @@ function updateQuaternion(w, x, y, z) {
 // Helper function to update an element with a value, using a custom formatter
 function updateElement(el, value, formatter) {
   if (!el) return;
-  el.textContent = (typeof value === 'number') ? formatter(value) : "--";
+  el.textContent = (typeof value === 'number' && Number.isFinite(value)) ? formatter(value) : "--";
 }
 
 function updateFCInfo(roll, pitch, yaw, heading, temp, pressure) {
@@ -290,6 +299,9 @@ function attachOnClickListeners() {
       const actionKey = btn.dataset.action;
       console.log("Button clicked for action:", actionKey);
       const response = await window.backendAPI.updateValue(actionKey, "");
+      if (response && response.ERROR) {
+        showError(response.ERROR);
+      }
     });
   });
 
@@ -337,6 +349,8 @@ async function refreshBackendStatus() {
     return;
   }
 
+  await restoreCachedConfiguration();
+  applyCurrentView();
   const data = await window.backendAPI.populateAll("GetSetupPortPageData");
   if (!data){
     showError();
@@ -348,7 +362,14 @@ async function refreshBackendStatus() {
     return;
   }
 
+  if (!data.SetupPortPageValues) {
+    showError();
+    return;
+  }
+
   populateSettings(data.SetupPortPageValues);
+  await restoreCachedConfiguration();
+  applyCurrentView();
   updateTelemetry(data.SetupPortPageValues);
 }
 

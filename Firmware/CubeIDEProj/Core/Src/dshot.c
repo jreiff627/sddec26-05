@@ -59,6 +59,7 @@ static void dshot_enable_dma_request_motor_one();
 static void dshot_enable_dma_request_motor_two();
 static void dshot_enable_dma_request_motor_three();
 static void dshot_enable_dma_request_motor_four();
+static void dshot_wait_dma(DMA_HandleTypeDef *h);
 
 // dshot special functions
 static void beep_one();
@@ -100,7 +101,7 @@ void dshot_set_type(dshot_type_e dshot_type)
 
 void dshot_write(uint16_t* motor_value)
 {
-	master_throttle_value = motor_value[0];
+	master_throttle_value = motor_value[4];
 	motor_one_throttle_value = motor_value[0];
 	motor_two_throttle_value = motor_value[1];
 	motor_three_throttle_value = motor_value[2];
@@ -215,7 +216,7 @@ void arm()
 	// if motor stop is disabled after arming, idle the motors
 	if (motor_stop_enabled == MTRSTP_DISABLED)
 	{
-		osSemaphoreRelease(IdleMotorsSemHandle);
+		dshot_switch_idle_motors(IDLE_ENABLED);
 	}
 }
 
@@ -734,19 +735,22 @@ static void dshot_prepare_dmabuffer_all(uint16_t* motor_value)
 
 static void dshot_dma_start()
 {
-
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC1]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 	    Error_Handler();
 	  }
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC2]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC2], (uint32_t)motor2_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR2, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
 	  }
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC3]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC3], (uint32_t)motor3_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR3, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
 	  }
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC4]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC4], (uint32_t)motor4_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR4, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -755,6 +759,7 @@ static void dshot_dma_start()
 
 static void dshot_dma_start_motor_one()
 {
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC1]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -763,6 +768,7 @@ static void dshot_dma_start_motor_one()
 
 static void dshot_dma_start_motor_two()
 {
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC2]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC2], (uint32_t)motor2_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR2, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -771,6 +777,7 @@ static void dshot_dma_start_motor_two()
 
 static void dshot_dma_start_motor_three()
 {
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC3]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC3], (uint32_t)motor3_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR3, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -779,6 +786,7 @@ static void dshot_dma_start_motor_three()
 
 static void dshot_dma_start_motor_four()
 {
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC4]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC4], (uint32_t)motor4_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR4, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -829,4 +837,10 @@ static void beep_three()
 {
 	uint16_t motor_values[] = {DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3};
 	dshot_write(motor_values);
+}
+
+static void dshot_wait_dma(DMA_HandleTypeDef *h)
+{
+    uint32_t t0 = HAL_GetTick();
+    while (HAL_DMA_GetState(h) != HAL_DMA_STATE_READY && (HAL_GetTick() - t0) < 2) {}
 }

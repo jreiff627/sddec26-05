@@ -3,13 +3,12 @@
 //#region Channel Definitions
 
 // Static config for each RC channel. min/max are the range the firmware
-// streams for that channel (the stick settings are -100..100, so I assumed the
-// same here). Adjust if the stream uses a different range, e.g. throttle 0..100.
+
 const CHANNELS = [
-    { label: 'Roll   (AIL)', color: '#FF9F68', min: -100, max: 100, value: 0 },
-    { label: 'Pitch  (ELE)', color: '#3B82F6', min: -100, max: 100, value: 0 },
-    { label: 'Throttle',     color: '#3DDC97', min: -100, max: 100, value: -100 },
-    { label: 'Yaw    (RUD)', color: '#c084fc', min: -100, max: 100, value: 0 },
+    { label: 'Roll   (AIL)', color: '#FF9F68', min: 1000, max: 2000, value: 1500 },
+    { label: 'Pitch  (ELE)', color: '#3B82F6', min: 1000, max: 2000, value: 1500 },
+    { label: 'Throttle',     color: '#3DDC97', min: 1000, max: 2000, value: 1000 },
+    { label: 'Yaw    (RUD)', color: '#c084fc', min: 1000, max: 2000, value: 1500 },
 ];
 
 // How far (in degrees) the attitude indicators rotate at full stick deflection
@@ -23,7 +22,6 @@ const MAX_INDICATOR_DEG = 45;
 // Build channel bars on page load
 const grid = document.getElementById('channelGrid');
 CHANNELS.forEach((ch, i) => {
-    const pct = channelPercent(i, ch.value);
     grid.innerHTML += `
         <div class="channel-row">
             <div class="channel-label-row">
@@ -31,9 +29,17 @@ CHANNELS.forEach((ch, i) => {
                 <span id="chVal${i}">${ch.value}</span>
             </div>
             <div class="channel-track">
-                <div class="channel-fill" id="chFill${i}" style="width:${pct}%; background:${ch.color};"></div>
+                <div class="channel-fill" id="chFill${i}"></div>
             </div>
         </div>`;
+});
+
+// Style via JS (inline style attributes are blocked by the CSP).
+// Done after the loop because += on innerHTML recreates the elements each pass.
+CHANNELS.forEach((ch, i) => {
+    const fill = document.getElementById('chFill' + i);
+    fill.style.width = channelPercent(i, ch.value) + '%';
+    fill.style.background = ch.color;
 });
 
 /**
@@ -63,7 +69,7 @@ function channelNormalized(i, val) {
 function updateChannel(i, val) {
     if (typeof val !== 'number') return;
     document.getElementById('chFill' + i).style.width = channelPercent(i, val) + '%';
-    document.getElementById('chVal' + i).textContent = val.toFixed(1);
+    document.getElementById('chVal' + i).textContent = val.toFixed(0);
 }
 
 /**
@@ -170,10 +176,11 @@ function flattenReceiverData(data) {
     if (rv["Receiver Protocol"] !== undefined) flat.communicationProtocol = rv["Receiver Protocol"];
 
     // Serial protocol (Receiver Configuration box). The firmware key is misspelled "Reciever"
-    if (rv["Serial Reciever Protocol"] !== undefined) flat.serialProtocol = rv["Serial Reciever Protocol"];
+    if (rv["Serial Receiver Protocol"] !== undefined) flat.serialProtocol = rv["Serial Receiver Protocol"];
 
-    // Link protocol (Link Status -> Protocol row). Also misspelled "Reciever" in the firmware
-    if (rv["Reciever Protocol"] !== undefined) flat.linkProtocol = rv["Reciever Protocol"];
+    // Link protocol (Link Status -> Protocol row)
+    const link = rv["Receiver Protocol"] ?? rv["Reciever Protocol"];
+    if (link !== undefined) flat.linkProtocol = link;
 
     // Stick settings
     if (rv["Stick Min"] !== undefined)    flat.StickMin    = rv["Stick Min"];
@@ -223,6 +230,8 @@ function populateSettings(flat) {
     document.querySelectorAll("[data-setting]").forEach(el => {
         const key = el.dataset.setting;
         if (flat[key] === undefined) return;
+        if (el.dataset.group && (el.type === "text" || el.type === "number") &&
+            !isConfigurationSettingCached(el)) return;
 
         const value = flat[key];
 
@@ -257,6 +266,7 @@ async function refreshBackendStatus() {
         return;
     }
 
+    await restoreCachedConfiguration();
     const data = await window.backendAPI.populateAll("GetReceiverPage");
     if (!data) {
         showError();
@@ -270,7 +280,8 @@ async function refreshBackendStatus() {
 
     const flat = flattenReceiverData(data);
     populateSettings(flat);
-    await cacheFrontendConfiguration();
+    await seedUncachedSettings(flat);
+    await restoreCachedConfiguration();
     updateTelemetry(flat);
 }
 
@@ -393,6 +404,38 @@ function clearLinkWarnings() {
     Object.values(LINK_LIMITS).forEach(l => setLinkWarning(l, undefined, true));
 }
 
+const LQ_RECHECK_BELOW = 20;          // re-check status when LQ drops below this (%)
+const LQ_RECHECK_INTERVAL_MS = 3000;  // minimum time between re-checks
+
+let lastLinkRecheck = 0;
+let linkRecheckInFlight = false;
+
+/**
+ * Re-fetches the receiver page from the backend and updates the Link Status
+ * rows (including the Connected/Disconnected pill). Only touches telemetry,
+ * not the stick inputs, so it won't overwrite anything the user is editing.
+ */
+async function recheckLinkStatus() {
+    if (linkRecheckInFlight) return;
+    linkRecheckInFlight = true;
+    try {
+        const data = await window.backendAPI.populateAll("GetReceiverPage");
+        if (!data || data.ERROR) return;
+        updateTelemetry(flattenReceiverData(data));
+    } catch (err) {
+        console.error("Link status re-check failed:", err);
+    } finally {
+        linkRecheckInFlight = false;
+    }
+}
+
+function checkLinkRecheck(linkQuality) {
+    if (typeof linkQuality !== 'number' || linkQuality >= LQ_RECHECK_BELOW) return;
+    const now = Date.now();
+    if (now - lastLinkRecheck < LQ_RECHECK_INTERVAL_MS) return;
+    lastLinkRecheck = now;
+    recheckLinkStatus();
+}
 
 /**
  * Handles one stream packet:
@@ -414,10 +457,8 @@ function handleReceiverPacket(packet) {
 
     // Link stats
     updateLinkInfo(d["Link Quality"], d["RSSI"], d["SNR"], d["TX Power"]);
-
-    // Link stats
-    updateLinkInfo(d["Link Quality"], d["RSSI"], d["SNR"], d["TX Power"]);
     updateLinkWarnings(d["Link Quality"], d["RSSI"], d["SNR"]);
+    checkLinkRecheck(d["Link Quality"]);
 }
 
 async function startReceiverStream() {

@@ -9,19 +9,22 @@
 async function collectCurrentConfiguration() {
     const settings = await window.backendAPI.getCachedConfiguration();
     const missingPages = new Set();
+    const configurationSettings = {};
 
     document.querySelectorAll("[data-setting][data-group][data-source-page]").forEach(element => {
         const { setting: key, group, sourcePage } = element.dataset;
         if (!settings[group] || settings[group][key] === undefined) {
             missingPages.add(sourcePage);
+            return;
         }
+        if (!configurationSettings[group]) configurationSettings[group] = {};
+        configurationSettings[group][key] = settings[group][key];
     });
 
     if (missingPages.size > 0) {
         throw new Error(`Open these pages to load their settings before saving: ${[...missingPages].join(", ")}.`);
     }
 
-    const { displayLabels, ...configurationSettings } = settings;
     return {
         formatVersion: 1,
         savedAt: new Date().toISOString(),

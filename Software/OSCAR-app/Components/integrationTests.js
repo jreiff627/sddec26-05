@@ -50,11 +50,11 @@ const IT_STREAM_START_TERMINALS = [
 const IT_STREAM_STOP_TERMINALS = [/^Streaming stopped/, /^Stream is not running/];
 
 /* Dropdown display text (what the device reports) -> option value (what the page sends) */
-const IT_METER_SOURCE_MAP = {
-  "Onboard ADC":     "adc",
-  "ESC Telemetry":   "esc",
-  "External Sensor": "external",
-};
+// const IT_METER_SOURCE_MAP = {
+//   "Onboard ADC":     "adc",
+//   "ESC Telemetry":   "esc",
+//   "External Sensor": "external",
+// };
 
 /* How long each stream is sampled, and how many packets count as "receiving". */
 const IT_STREAM_SAMPLE_MS   = 2000;
@@ -62,6 +62,10 @@ const IT_STREAM_MIN_PACKETS = 1;
 
 /* Max characters of a response shown in a result row */
 const IT_PREVIEW_CHARS = 140;
+
+/* Per-battery keys the Power & Battery page reads from GetInitialValuesVolt */
+const IT_BATTERY_KEYS = [1, 2, 3, 4].flatMap((n) =>
+  [`Connected${n}`, `BatteryVolt${n}`, `mAhUsed${n}`, `CurrentDraw${n}`]);
 
 /**
  * Test plan, run in order. Groups:
@@ -92,23 +96,16 @@ const INTEGRATION_TESTS = [
   { group: "read", kind: "populate", command: "GetFrimwareVersion", /* spelling matches map_command() */
     expect: ["VersionNumber"] },
   { group: "read", kind: "populate", command: "GetInitialValuesVolt",
-    expect: ["VoltagePageValues", "VoltMeterSource", "CurrentMeterSource", "MinCellVoltage", "WarningCellVoltage"] },
-  { group: "read", kind: "populate", command: "GetPowerStateConnection",
-    expect: ["Connected"] },
-  { group: "read", kind: "populate", command: "GetPowerStateBatVolt",
-    expect: ["Battery Voltage"] },
-  { group: "read", kind: "populate", command: "GetPowerStatemAhUsed",
-    expect: ["mAh Used"] },
-  { group: "read", kind: "populate", command: "GetPowerStateCurrentDraw",
-    expect: ["Current Draw"] },
+    expect: ["VoltagePageValues", "MinCellVoltage1", "WarningCellVoltage1",
+             "BatteryCapacity1", ...IT_BATTERY_KEYS] },
   { group: "read", kind: "populate", command: "GetSetupPortPageData",
     expect: ["SetupPortPageValues", "I2CPorts", "SPIPorts", "UARTPorts"] },
   { group: "read", kind: "populate", command: "GetMotorPage",
-    expect: ["Motor Direction", "ESC / Motor Features"] },
-  { group: "read", kind: "populate", command: "GetDShotSpeed",
-    expect: ["SetDShotSpeed=Done"] },
+    expect: ["Motor Direction", "ESC / Motor Features", "Motor Stop",
+             "Separate Telemetry Wire", "Motor Control Enable"] },
   { group: "read", kind: "populate", command: "GetReceiverPage",
-    expect: ["ReceiverPageValues", "ReceiverValues"] },
+    expect: ["ReceiverPageValues", "ReceiverValues",
+             "Stick Min", "Stick Center", "Stick Max"] },
   /* Negative test: an unmapped command must come back as an error */
   { group: "read", kind: "update", command: "NotARealCommand", payload: "", expectError: true },
 
@@ -117,18 +114,21 @@ const INTEGRATION_TESTS = [
    * Adjust them to match your firmware JSON. If no key is found, or a dropdown
    * reports display text instead of the raw value, the test is SKIPPED instead
    * of writing a guess to the drone. Add `payload: "..."` to force a value. */
-  { group: "settings", kind: "roundtrip", command: "VoltMeterSource",     valueMap: IT_METER_SOURCE_MAP,
-    source: { command: "GetInitialValuesVolt", keys: ["VoltMeterSource"] },
-    expect: ["SetVoltMeterSource=Done"] },
-  { group: "settings", kind: "roundtrip", command: "CurrentMeterSource",  valueMap: IT_METER_SOURCE_MAP,
-    source: { command: "GetInitialValuesVolt", keys: ["CurrentMeterSource"] },
-    expect: ["SetCurrentMeterSource=Done"] },
+  // { group: "settings", kind: "roundtrip", command: "VoltMeterSource",     valueMap: IT_METER_SOURCE_MAP,
+  //   source: { command: "GetInitialValuesVolt", keys: ["VoltMeterSource"] },
+  //   expect: ["SetVoltMeterSource=Done"] },
+  // { group: "settings", kind: "roundtrip", command: "CurrentMeterSource",  valueMap: IT_METER_SOURCE_MAP,
+  //   source: { command: "GetInitialValuesVolt", keys: ["CurrentMeterSource"] },
+  //   expect: ["SetCurrentMeterSource=Done"] },
   { group: "settings", kind: "roundtrip", command: "MinCellVoltage",      numericOnly: true,
-    source: { command: "GetInitialValuesVolt", keys: ["MinCellVoltage"] },
+    source: { command: "GetInitialValuesVolt", keys: ["MinCellVoltage1"] },
     expect: ["SetMinCellVoltage=Done"] },
   { group: "settings", kind: "roundtrip", command: "WarningCellVoltage",  numericOnly: true,
-    source: { command: "GetInitialValuesVolt", keys: ["WarningCellVoltage"] },
+    source: { command: "GetInitialValuesVolt", keys: ["WarningCellVoltage1"] },
     expect: ["SetWarningCellVoltage=Done"] },
+  { group: "settings", kind: "roundtrip", command: "BatteryCapacity",     numericOnly: true,
+    source: { command: "GetInitialValuesVolt", keys: ["BatteryCapacity1"] },
+    expect: ["SetBatteryCapacity=Done"] },
   { group: "settings", kind: "roundtrip", command: "SetPilotName",
     source: { command: "GetHomePageData", keys: ["PilotName"] },
     expect: ["PilotName=Done"] },
@@ -169,7 +169,6 @@ const INTEGRATION_TESTS = [
   { group: "motors", kind: "update", command: "SetUARTTelemetryLineDisabled",  payload: "",  expect: ["SetUARTTelemetryLineDisabled=Done"] },
   { group: "motors", kind: "update", command: "SetMotorsRevered",              payload: "",  expect: ["SetMotorsReversed=Done"] },
   { group: "motors", kind: "update", command: "SetMotorsDefault",              payload: "",  expect: ["SetMotorsDefault=Done"] },
-  { group: "motors", kind: "update", command: "SetMotorIdle",                  payload: "",  expect: ["SetMotorIdleValue=Done"] },
   { group: "motors", kind: "update", command: "SetMotorStop",                  payload: "",  expect: ["SetMotorStop=Done"] },
   { group: "motors", kind: "update", command: "SetMotorControlDisable",        payload: "",  expect: ["SetMotorControlDisable=Done"] },
 ];

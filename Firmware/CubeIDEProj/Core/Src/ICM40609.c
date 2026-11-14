@@ -4,6 +4,29 @@
 int16_t imu_data[7];  // [ax ay az gx gy gz temp]
 gyro_freq_type gyro_freq;
 
+static volatile uint32_t s_drdy_count;
+static volatile uint32_t s_drdy_pending;
+
+#define PKT_SIZE               16
+#define HDR_EMPTY              0x80
+#define HDR_MASK               0xFC
+#define HDR_PACKET3            0x68
+#define FIFO_SIZE_BYTES        2048
+#define INVALID_SAMPLE         ((int16_t)-32768)
+#define CHUNK                  ((SPI_MAX_BUFFER / PKT_SIZE) * PKT_SIZE)
+
+static struct {
+    uint8_t  sv_fifo_cfg, sv_fifo_cfg1, sv_intf0, sv_tmst, sv_accel0, sv_gyro0, sv_pwr;
+    uint16_t hw_lost_start;
+    uint32_t period_x16;     /* sample period in timestamp ticks, x16 fixed point */
+    uint16_t last_ts;
+    int      have_last;
+    uint32_t start_tick;
+    int16_t  latest[6];
+    uint8_t  buf[CHUNK];
+    imu_loss_stats_t st;
+} s;
+
 //----------------------------------  INIT Functions  ----------------------------------
 
 ///////////////////////////////////////////////////////////////
@@ -35,26 +58,33 @@ int ICM40609_Init(void)
 
 	//check Chip ID again to verify device is back on
 	 if ( ICM40609_checkChipID() != 1 )
-			return -1;
+	 {
+		 return -1;
+	 }
 
 	 HAL_Delay(10);
 
 	 if(ICM40609_deviceConfig() != 0)
+	 {
 		 return -1;
+	 }
 
 	 HAL_Delay(10);
 
 	 if(ICM40609_accelConfig() != 0)
+	 {
 		 return -1;
+	 }
 
 	 HAL_Delay(10);
-		 return -1;
 
 	 // gyro update frequency
 	 gyro_freq = UPDATE2000; // 2000 dps 32kHZ
 
 	 if(ICM40609_gyroConfig() != 0)
-        return -1;
+	 {
+		 return -1;
+	 }
 
 	 //HAL_Delay(10);
 
@@ -233,7 +263,9 @@ int ICM40609_accelConfig(void)
 	accelConfig |= 0x01;
 
     if (ICM40609_writeByte(ACC_CONFIG0, &accelConfig) != 0)
-        return -1;
+    {
+    	return -1;
+    }
 
     return 0;
 }
@@ -259,7 +291,9 @@ int ICM40609_gyroConfig(void)
 	gyroConfig |= 0x01;
 
     if (ICM40609_writeByte(GYR_CONFIG0, &gyroConfig) != 0)
-        return -1;
+    {
+    	return -1;
+    }
 
     return 0;
 }
@@ -287,7 +321,9 @@ int ICM40609_fifoConfig(void)
 	//fifoConfig |= 0x0B;
 
     if (ICM40609_writeByte(FIFO_CONFIG1, &fifoConfig) != 0)
-        return -1;
+    {
+    	return -1;
+    }
 
 	 HAL_Delay(10);
 
@@ -397,9 +433,13 @@ int SPI_WriteBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
     SPI4_CS_HIGH();
 
     if (status == HAL_OK)
-        return 0;
+    {
+    	return 0;
+    }
     else
+    {
         return -1;
+    }
 }
 
 ///////////////////////////////////////////////////////////////
@@ -438,7 +478,9 @@ int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
     SPI4_CS_HIGH();
 
     if (status != HAL_OK)
-        return -1;
+    {
+    	return -1;
+    }
 
     //first byte dummy data?
     for (uint16_t i = 0; i < size; i++)
@@ -468,7 +510,9 @@ uint16_t ICM40609_getFIFOCount(void)
     uint8_t buf[2];
 
     if(SPI_ReadBytes(FIFO_COUNTH, buf, 2) != 0)
-        return 0;
+    {
+    	return 0;
+    }
 
     return ((uint16_t)buf[0] << 8) | buf[1];
 }
@@ -665,18 +709,22 @@ void IMU_setGyroUpdateFrequency( uint8_t new_gyro_freq )
 		case 0:
 		{
 			gyro_freq = UPDATE2000;
+			break;
 		}
 		case 1:
 		{
 			gyro_freq = UPDATE1000;
+			break;
 		}
 		case 2:
 		{
 			gyro_freq =UPDATE500;
+			break;
 		}
 		case 3:
 		{
 			gyro_freq = UPDATE250;
+			break;
 		}
 		case 4:
 		{
@@ -685,14 +733,17 @@ void IMU_setGyroUpdateFrequency( uint8_t new_gyro_freq )
 		case 5:
 		{
 			gyro_freq = UPDATE62;
+			break;
 		}
 		case 6:
 		{
 			gyro_freq = UPDATE31;
+			break;
 		}
 		case 7:
 		{
 			gyro_freq = UPDATE15;
+			break;
 		}
 		default:
 		{
@@ -700,3 +751,260 @@ void IMU_setGyroUpdateFrequency( uint8_t new_gyro_freq )
 		}
 	}
 }
+
+// --------- TESTING THINGS ---------
+static void dwt_init(void)
+{
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->LAR = 0xC5ACCE55;              // unlock DWT on Cortex-M7
+    DWT->CYCCNT = 0;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+}
+
+static int rd(uint8_t reg, uint8_t *v)
+{
+	return SPI_ReadBytes(reg, v, 1);
+}
+static int wr(uint8_t reg, uint8_t v)
+{
+	return ICM40609_writeByte(reg, &v);
+}
+
+static void fifo_flush(void)
+{
+	(void)wr(R_SIGNAL_PATH_RESET, SPR_FIFO_FLUSH);
+}
+
+static int read_hw_lost(uint16_t *v)
+{
+    uint8_t b[2];
+    if (SPI_ReadBytes(R_FIFO_LOST_PKT0, b, 2) != 0)
+    {
+    	return -1;
+    }
+    *v = (uint16_t)(b[0] | ((uint16_t)b[1] << 8));
+    return 0;
+}
+
+static int sensors_off(void)
+{
+    if (wr(PWR_MGMT0, (uint8_t)(s.sv_pwr & ~PWR_SENSORS_MASK))) return -1;
+    HAL_Delay(1);
+    return 0;
+}
+
+static int odr_code(uint32_t hz)
+{
+    switch (hz) {                        // sec 5.5, same for gyro and accel
+        case 32000: return 0x1;
+        case 16000: return 0x2;
+        case 8000:  return 0x3;
+        case 4000:  return 0x4;
+        case 2000:  return 0x5;
+        case 1000:  return 0x6;
+        case 500:   return 0xF;
+        case 200:   return 0x7;
+        case 100:   return 0x8;
+        default:    return -1;
+    }
+}
+
+static inline int16_t be16(const uint8_t *p) { return (int16_t)(((uint16_t)p[0] << 8) | p[1]); }
+
+/* 0 = good packet, 1 = FIFO empty marker (stop), -1 = bad header (resync) */
+static int parse_packet(const uint8_t *p)
+{
+    uint8_t hdr = p[0];
+
+    if (hdr & HDR_EMPTY)
+        return 1;
+
+    if ((hdr & HDR_MASK) != HDR_PACKET3) {
+        s.st.bad_headers++;
+        return -1;
+    }
+
+    int16_t v[6];
+    int invalid = 0;
+    for (int i = 0; i < 6; i++) {
+        v[i] = be16(&p[1 + 2 * i]);         // ax ay az gx gy gz
+        if (v[i] == INVALID_SAMPLE) invalid = 1;
+    }
+    if (invalid) s.st.invalid_samples++;
+    else         memcpy(s.latest, v, sizeof(v));
+
+    uint16_t ts = (uint16_t)(((uint16_t)p[14] << 8) | p[15]);
+
+    if (s.have_last) {
+        uint32_t dt_x16 = (uint32_t)(uint16_t)(ts - s.last_ts) * 16u;
+
+        if (dt_x16 < s.period_x16 / 2u) {
+            s.st.ts_anomalies++;
+        } else if (dt_x16 > s.period_x16 + s.period_x16 / 2u) {
+            uint32_t steps = (dt_x16 + s.period_x16 / 2u) / s.period_x16;
+            s.st.gap_events++;
+            s.st.samples_lost += steps - 1u;
+        }
+    }
+    s.last_ts   = ts;
+    s.have_last = 1;
+    s.st.packets_ok++;
+    return 0;
+}
+
+/* ---------------------------------------------------------------- */
+
+int IMU_LossTest_Begin(uint32_t odr_hz)
+{
+    int code = odr_code(odr_hz);
+    if (code < 0) return -1;
+
+    dwt_init();
+    memset(&s, 0, sizeof(s));
+    s.st.odr_hz = odr_hz;
+
+    /* Save everything we touch so End() can restore normal operation */
+    if (rd(PWR_MGMT0,     &s.sv_pwr)       ||
+        rd(FIFO_CONFIG,   &s.sv_fifo_cfg)  ||
+        rd(FIFO_CONFIG1,  &s.sv_fifo_cfg1) ||
+        rd(INTF_CONFIG0,  &s.sv_intf0)     ||
+        rd(R_TMST_CONFIG,   &s.sv_tmst)      ||
+        rd(ACC_CONFIG0, &s.sv_accel0)    ||
+        rd(GYR_CONFIG0,  &s.sv_gyro0))
+        return -1;
+
+    if (sensors_off() != 0) return -1;
+
+    if (wr(R_FIFO_CONFIG, FIFO_MODE_BYPASS)) return -1;
+
+    /* Same ODR on accel and gyro (different ODRs produce invalid samples), keep FSR */
+    if (wr(ACC_CONFIG0, (uint8_t)((s.sv_accel0 & 0xF0) | code))) return -1;
+    if (wr(GYR_CONFIG0,  (uint8_t)((s.sv_gyro0  & 0xF0) | code))) return -1;
+
+    /* FIFO count in BYTES, big-endian count and data (reset defaults) */
+    uint8_t v = s.sv_intf0;
+    v &= (uint8_t)~INTF0_FIFO_COUNT_REC;
+    v |= INTF0_COUNT_BIG_END | INTF0_DATA_BIG_END;
+    if (wr(INTF_CONFIG0, v)) return -1;
+
+    /* Absolute ODR timestamps. 16 us ticks at <= 2 kHz (wraps after ~1 s),
+       1 us ticks above that (wraps after ~65 ms). */
+    uint32_t res_us = (odr_hz <= 2000u) ? 16u : 1u;
+    v = s.sv_tmst;
+    v &= (uint8_t)~(TMST_FSYNC_EN | TMST_DELTA_EN | TMST_RES_16US);
+    v |= TMST_EN;
+    if (res_us == 16u) v |= TMST_RES_16US;
+    if (wr(R_TMST_CONFIG, v)) return -1;
+    s.period_x16 = (16000000u / res_us) / odr_hz;
+
+    /* accel + gyro + temp -> 16-byte packet with ODR timestamp (sec 6.4 table).
+       FIFO_TMST_FSYNC_EN left 0 so packets never carry FSYNC time instead.
+       Partial reads allowed so a drain can span several SPI transactions. */
+    if (wr(FIFO_CONFIG1,
+           (uint8_t)((s.sv_fifo_cfg1 & 0x80) | FIFO1_RESUME_PARTIAL | FIFO1_TEMP_GYRO_ACCEL)))
+        return -1;
+
+    if (wr(R_FIFO_CONFIG, FIFO_MODE_STREAM)) return -1;
+
+    /* Sensors back on in Low Noise; gyro start-up is ~30 ms (Table 1) */
+    if (wr(PWR_MGMT0, (uint8_t)((s.sv_pwr & ~PWR_SENSORS_MASK) | PWR_SENSORS_LN))) return -1;
+    HAL_Delay(50);
+
+    fifo_flush();                        /* drop start-up (invalid) samples */
+    uint8_t dummy;
+    (void)rd(R_INT_STATUS, &dummy);      /* clear stale FIFO_FULL */
+    (void)read_hw_lost(&s.hw_lost_start);
+
+    s.start_tick = HAL_GetTick();
+    return 0;
+}
+
+void IMU_LossTest_Service(void)
+{
+    uint32_t t0 = DWT->CYCCNT;
+    uint8_t status, cnt[2];
+
+    s.st.service_calls++;
+
+    if (rd(R_INT_STATUS, &status) != 0) { s.st.reads_failed++; return; }
+    if (status & INT_STATUS_FIFO_FULL)   s.st.overflow_events++;
+
+    if (SPI_ReadBytes(FIFO_COUNTH, cnt, 2) != 0) { s.st.reads_failed++; return; }
+    uint32_t bytes = ((uint32_t)cnt[0] << 8) | cnt[1];
+    if (bytes > s.st.peak_fifo_bytes) s.st.peak_fifo_bytes = bytes;
+    bytes -= bytes % PKT_SIZE;
+
+    while (bytes > 0) {
+        uint32_t n = (bytes > CHUNK) ? CHUNK : bytes;
+
+        if (SPI_ReadBytes(FIFO_DATA, s.buf, (uint16_t)n) != 0) {
+            /* Bytes may have been popped mid-packet: flush to realign.
+               last_ts is kept, so the samples lost here show up as a gap. */
+            s.st.reads_failed++;
+            fifo_flush();
+            break;
+        }
+        bytes -= n;
+
+        int stop = 0;
+        for (uint32_t i = 0; i < n; i += PKT_SIZE) {
+            int r = parse_packet(&s.buf[i]);
+            if (r < 0) { fifo_flush(); stop = 1; break; }
+            if (r > 0) { stop = 1; break; }
+        }
+        if (stop) break;
+    }
+
+    uint32_t us = (DWT->CYCCNT - t0) / (SystemCoreClock / 1000000u);
+    if (us > s.st.max_service_us) s.st.max_service_us = us;
+}
+
+int IMU_LossTest_End(imu_loss_stats_t *out)
+{
+    s.st.duration_ms = HAL_GetTick() - s.start_tick;
+
+    uint16_t hw_lost_end;
+    if (read_hw_lost(&hw_lost_end) == 0)
+        s.st.hw_lost_pkts = (uint16_t)(hw_lost_end - s.hw_lost_start);
+
+    if (out) *out = s.st;
+
+    // Restore normal (register-read) operation, sensors off while changing config
+    int err = 0;
+    err |= sensors_off();
+    err |= wr(FIFO_CONFIG,   FIFO_MODE_BYPASS);
+    err |= wr(FIFO_CONFIG1,  s.sv_fifo_cfg1);
+    err |= wr(R_TMST_CONFIG,   s.sv_tmst);
+    err |= wr(INTF_CONFIG0,  s.sv_intf0);
+    err |= wr(ACC_CONFIG0, s.sv_accel0);
+    err |= wr(GYR_CONFIG0,  s.sv_gyro0);
+    fifo_flush();
+    err |= wr(R_FIFO_CONFIG,   s.sv_fifo_cfg);
+    err |= wr(PWR_MGMT0,     s.sv_pwr);
+    HAL_Delay(50);
+
+    return err ? -1 : 0;
+}
+
+int IMU_LossTest_Run(uint32_t odr_hz, uint32_t duration_ms,
+                     uint32_t service_period_us, imu_loss_stats_t *out)
+{
+    if (IMU_LossTest_Begin(odr_hz) != 0) {
+        printf("IMU loss test: Begin failed (bad ODR or SPI error)\r\n");
+        return -1;
+    }
+
+    const uint32_t step = service_period_us * (SystemCoreClock / 1000000u);
+    uint32_t next = DWT->CYCCNT;
+
+    while ((HAL_GetTick() - s.start_tick) < duration_ms) {
+        if ((int32_t)(DWT->CYCCNT - next) >= 0) {
+            next += step;
+            IMU_LossTest_Service();
+        }
+    }
+    IMU_LossTest_Service();               // drain what's left
+
+    return IMU_LossTest_End(out);
+}
+

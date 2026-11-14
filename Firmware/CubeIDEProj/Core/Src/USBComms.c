@@ -81,20 +81,22 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
-	uint32_t Len = ((uint32_t)Buf[2] << 24) | 
+	uint32_t Len = ((uint32_t)Buf[2] << 24) |
 				   ((uint32_t)Buf[3] << 16) |
-               	   ((uint32_t)Buf[4] << 8)  |  
+               	   ((uint32_t)Buf[4] << 8)  |
 				   (uint32_t)Buf[5];
-	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
 	Len += 6;
-
+	if (Len < 8 || Len > sizeof(RxBuf))
+	{
+	    return e_FALSE;
+	}
 
 	//Receiving and Storing Data Helpers
 	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
 
 	char payload[payloadLen + 1];
-	for(int i = 0; i < payloadLen; i++){
-
+	for(int i = 0; i < payloadLen; i++)
+	{
 		payload[i] = Buf[6 + i];
 	}
 	//Add a null terminator to received payload
@@ -206,6 +208,12 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_GetInitalValuesVolt):
 			{
+				esc_telem_t t1, t2, t3, t4;
+				bool connected1 = esc_telem_get_motor(1, &t1);
+				bool connected2 = esc_telem_get_motor(2, &t2);
+				bool connected3 = esc_telem_get_motor(3, &t3);
+				bool connected4 = esc_telem_get_motor(4, &t4);
+
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "name", "Initial Values");
@@ -216,28 +224,63 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Onboard ADC");
 
 				//Create a JSON object for all the numbers to be used
-				cJSON* JSONValue = cJSON_CreateNumber(5.65);
-				cJSON* JSONValue2 = cJSON_CreateNumber(15.5);
-				cJSON* JSONValue3 = cJSON_CreateNumber(16);
-				cJSON* JSONValue4 = cJSON_CreateNumber(3.457);
-				cJSON* JSONValue5 = cJSON_CreateNumber(1.23);
-				cJSON* JSONValue6 = cJSON_CreateNumber(0.67);
+				//Motor 1
+				cJSON* JSONValue = cJSON_CreateNumber(67);
+				cJSON* JSONValue2 = cJSON_CreateNumber(67);
+				cJSON* JSONValue3 = cJSON_CreateNumber(67);
 
-				cJSON* JSONValue7 = cJSON_CreateNumber(8.8);
-				cJSON* JSONValue8 = cJSON_CreateNumber(54.3);
-				cJSON* JSONValue9 = cJSON_CreateNumber(12.1);
+				//Motor 1
+				cJSON* M1VolatageJSONValue = cJSON_CreateNumber(t1.voltage);
+				cJSON* M1CurrConsJSONValue = cJSON_CreateNumber(t1.consumption);
+				cJSON* M1CurrDrawJSONValue = cJSON_CreateNumber(t1.current);
+
+				//Motor 2
+				cJSON* M2VolatageJSONValue = cJSON_CreateNumber(t2.voltage);
+				cJSON* M2CurrConsJSONValue = cJSON_CreateNumber(t2.consumption);
+				cJSON* M2CurrDrawJSONValue = cJSON_CreateNumber(t2.current);
+
+				//Motor 3
+				cJSON* M3VolatageJSONValue = cJSON_CreateNumber(t3.voltage);
+				cJSON* M3CurrConsJSONValue = cJSON_CreateNumber(t3.consumption);
+				cJSON* M3CurrDrawJSONValue = cJSON_CreateNumber(t3.current);
+
+				//Motor 4
+				cJSON* M4VolatageJSONValue = cJSON_CreateNumber(t4.voltage);
+				cJSON* M4CurrConsJSONValue = cJSON_CreateNumber(t4.consumption);
+				cJSON* M4CurrDrawJSONValue = cJSON_CreateNumber(t4.current);
 
 				//Add each number with a name to the JSON that holds all the data
-				cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage", JSONValue);
-				cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage", JSONValue2);
-				cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity", JSONValue3);
-				cJSON_AddItemToObject(VoltageJSON, "VoltageCalibrationOffset", JSONValue4);
-				cJSON_AddItemToObject(VoltageJSON, "CurrentScale", JSONValue5);
-				cJSON_AddItemToObject(VoltageJSON, "CurrentOffset", JSONValue6);
-				cJSON_AddStringToObject(VoltageJSON, "PowerStateConnected", "True");
-				cJSON_AddItemToObject(VoltageJSON, "PowerStateBatteryVoltage", JSONValue7);
-				cJSON_AddItemToObject(VoltageJSON, "PowerStatemAHUsed", JSONValue8);
-				cJSON_AddItemToObject(VoltageJSON, "PowerStateCurrentDraw", JSONValue9);
+				//Motor 1
+				//Battery Side
+				cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage1", JSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage1", JSONValue2);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity1", JSONValue3);
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected1",   connected1);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt1", M1VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed1",    M1CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw1", M1CurrDrawJSONValue);
+
+				//Motor 2
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected2",   connected2);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt2", M2VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed2",    M2CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw2", M2CurrDrawJSONValue);
+
+				//Motor 3
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected3",   connected3);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt3", M3VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed3",    M3CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw3", M3CurrDrawJSONValue);
+
+				//Motor 4
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected4",   connected4);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt4", M4VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed4",    M4CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw4", M4CurrDrawJSONValue);
 
 
 				//Add the data JSON to the over-arching JSON
@@ -503,8 +546,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motor one
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = 0, .value = motor_value };
 
-				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				// if the throttle value is less than or equal to the idle throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
 				{
 					dshot_switch_idle_motor_one(IDLE_ENABLED);
@@ -521,7 +565,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motor_one(IDLE_DISABLED);
 					dshot_switch_usb_motor_one(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -535,6 +579,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motor two
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = 1, .value = motor_value };
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -553,7 +598,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motor_two(IDLE_DISABLED);
 					dshot_switch_usb_motor_two(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -567,6 +612,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motor three
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = 2, .value = motor_value };
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -585,7 +631,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motor_three(IDLE_DISABLED);
 					dshot_switch_usb_motor_three(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -599,6 +645,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motor four
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = 3, .value = motor_value };
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -617,7 +664,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motor_four(IDLE_DISABLED);
 					dshot_switch_usb_motor_four(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -631,6 +678,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motors
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = MOTOR_IDX_ALL, .value = motor_value };
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -649,7 +697,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motors(IDLE_DISABLED);
 					dshot_switch_usb_motors(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -929,8 +977,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ReceiverJSON, "Receiver Status", uartStr);
 				cJSON_AddStringToObject(ReceiverJSON, "Receiver Protocol", "ExpressLRS");
 
-				cJSON_AddStringToObject(ReceiverJSON, "Reciever Protocol", "ExpressLRS");
-				cJSON_AddStringToObject(ReceiverJSON, "Serial Reciever Protocol", "CRSF");
+				cJSON_AddStringToObject(ReceiverJSON, "Receiver Protocol", "ExpressLRS");
+				cJSON_AddStringToObject(ReceiverJSON, "Serial Receiver Protocol", "CRSF");
 				cJSON_AddNumberToObject(ReceiverJSON, "Stick Min", stickMin);
 				cJSON_AddNumberToObject(ReceiverJSON, "Stick Center", stickCenter);
 				cJSON_AddNumberToObject(ReceiverJSON, "Stick Max", stickMax);
@@ -975,7 +1023,15 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			}
 
 			// ----------------------------------- RECEIVER PAGE END -----------------------------------
+			//--------------------------------- Firmware Unit test Cases -------------------------------------
+			case(e_GetUnitTests):
+			{
+				ResponseJSON = SensorUnitTests_RunAll(payloadLen ? payload : "Sensor unit test");
+				ResponseCmd = e_ResGetUnitTests;
+				break;
 
+				break;
+			}
 
 			default:
 			{
@@ -1056,9 +1112,13 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
-	uint32_t Len = ((uint32_t)Buf[2] >> 8) | Buf[3];
-	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
+	uint32_t Len = ((uint32_t)Buf[2] << 24) | ((uint32_t)Buf[3] << 16) |
+    ((uint32_t)Buf[4] << 8)  |  (uint32_t)Buf[5];
 	Len += 6;
+	if (Len < 8 || Len > sizeof(RxBuf))
+	{
+		return e_FALSE;
+	}
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
@@ -1088,7 +1148,9 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	}
 	else
 	{
-		ResponseCmd = e_CRCFailure;
+	    ResponseCmd = e_CRCFailure;
+	    ResponseJSON = cJSON_CreateObject();
+	    cJSON_AddStringToObject(ResponseJSON, "Error", "CRC Failure");
 	}
 
 	//clear the transmit buffer before filling

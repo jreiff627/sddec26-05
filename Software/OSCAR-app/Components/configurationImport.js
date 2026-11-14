@@ -68,14 +68,29 @@ const configurationImport = (() => {
         const unsupported = [];
         for (const [group, values] of Object.entries(configuration.settings)) {
             const groupRules = configurationImportRules[group];
-            if (!Object.prototype.hasOwnProperty.call(configurationImportRules, group) ||
-                !groupRules || !isPlainObject(values)) {
+            if (!isPlainObject(values)) {
                 throw new Error(`Unsupported configuration group: ${group}.`);
+            }
+            if (!Object.prototype.hasOwnProperty.call(configurationImportRules, group) ||
+                !groupRules) {
+                for (const key of Object.keys(values)) {
+                    unsupported.push({
+                        name: `${group}.${key}`,
+                        reason: "This setting group is no longer supported by the current application."
+                    });
+                }
+                continue;
             }
 
             for (const [key, value] of Object.entries(values)) {
                 const rule = Object.prototype.hasOwnProperty.call(groupRules, key) ? groupRules[key] : null;
-                if (!rule) throw new Error(`Unsupported setting: ${group}.${key}.`);
+                if (!rule) {
+                    unsupported.push({
+                        name: `${group}.${key}`,
+                        reason: "This setting is no longer supported by the current application."
+                    });
+                    continue;
+                }
 
                 if (rule.unsupported) {
                     if (value === null || (typeof value !== "string" &&

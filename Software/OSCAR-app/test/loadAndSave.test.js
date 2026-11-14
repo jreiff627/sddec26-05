@@ -57,7 +57,7 @@ class MockElement {
     }
 }
 
-function parseInputElements(markup) {
+function parseInputElements(markup, tagName = "INPUT") {
     const attributes = [...markup.matchAll(/([:\w-]+)(?:="([^"]*)")?/g)];
     const values = Object.fromEntries(attributes.map(([, key, value]) => [key, value ?? ""]));
     const dataset = {};
@@ -68,11 +68,22 @@ function parseInputElements(markup) {
         }
     }
 
+    const options = [...markup.matchAll(/<option\b([^>]*)>([^<]*)<\/option>/gi)].map(([, optionMarkup, text]) => {
+        const optionAttributes = Object.fromEntries(
+            [...optionMarkup.matchAll(/([:\w-]+)(?:="([^"]*)")?/g)]
+                .map(([, key, value]) => [key, value ?? ""])
+        );
+        return {
+            value: optionAttributes.value || text.trim(),
+            textContent: text
+        };
+    });
+
     return {
         dataset,
         type: values.type || "text",
-        tagName: "INPUT",
-        options: [],
+        tagName,
+        options,
         getAttribute: name => Object.prototype.hasOwnProperty.call(values, name) ? values[name] : null,
         hasAttribute: name => Object.prototype.hasOwnProperty.call(values, name)
     };
@@ -145,15 +156,18 @@ function createHarness({ cachedSettings = {}, sourceMarkup = "", onSaveReview } 
         },
         createElement: () => new MockElement(),
         createTextNode: text => ({ textContent: text }),
-        addEventListener() {}
+        addEventListener() { }
     };
     class DOMParser {
         parseFromString(markup) {
             return {
                 querySelectorAll: selector => {
                     assert.equal(selector, "[data-setting][data-group]");
-                    return [...markup.matchAll(/<input\b[^>]*>/g)]
-                        .map(([inputMarkup]) => parseInputElements(inputMarkup));
+                    return [
+                        ...markup.matchAll(/<input\b[^>]*>/gi)
+                    ].map(([inputMarkup]) => parseInputElements(inputMarkup))
+                        .concat([...markup.matchAll(/<select\b[^>]*>[\s\S]*?<\/select>/gi)]
+                            .map(([selectMarkup]) => parseInputElements(selectMarkup, "SELECT")));
                 }
             };
         }
@@ -199,7 +213,7 @@ describe("Load & Save page", () => {
     it("collects a versioned configuration without display-only labels", async () => {
         const harness = createHarness({
             cachedSettings: {
-                motors: { Throttle: 50 },
+                motors: { Throttle: 50, mixerType: "QUAD X", motorStop: "1", escSensor: "1" },
                 displayLabels: { motors: { Throttle: "Half" } }
             }
         });

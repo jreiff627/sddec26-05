@@ -36,6 +36,7 @@
 #include "ICM40609.h"
 #include "droneInfo.h"
 #include "escTelem.h"
+#include "ENS220.h"
 
 /* USER CODE END Includes */
 
@@ -91,21 +92,21 @@ const osThreadAttr_t LEDTask1_attributes = {
 osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
-  .stack_size = 1024 * 4,
+  .stack_size = 1536 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for StreamQuaternio */
 osThreadId_t StreamQuaternioHandle;
 const osThreadAttr_t StreamQuaternio_attributes = {
   .name = "StreamQuaternio",
-  .stack_size = 512 * 4,
+  .stack_size = 1024 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
 /* Definitions for IdleMotors */
 osThreadId_t IdleMotorsHandle;
 const osThreadAttr_t IdleMotors_attributes = {
   .name = "IdleMotors",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for IdleMotor2 */
@@ -133,29 +134,43 @@ const osThreadAttr_t IdleMotor4_attributes = {
 osThreadId_t Arm_TaskHandle;
 const osThreadAttr_t Arm_Task_attributes = {
   .name = "Arm_Task",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for ZeroThrottle */
 osThreadId_t ZeroThrottleHandle;
 const osThreadAttr_t ZeroThrottle_attributes = {
   .name = "ZeroThrottle",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for DShotWrite_Task */
 osThreadId_t DShotWrite_TaskHandle;
 const osThreadAttr_t DShotWrite_Task_attributes = {
   .name = "DShotWrite_Task",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for ELRS_Comms_Task */
 osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .name = "ELRS_Comms_Task",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
+};
+/* Definitions for Start_StreamRec */
+osThreadId_t Start_StreamRecHandle;
+const osThreadAttr_t Start_StreamRec_attributes = {
+  .name = "Start_StreamRec",
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for ESCTelemTask */
+osThreadId_t ESCTelemTaskHandle;
+const osThreadAttr_t ESCTelemTask_attributes = {
+  .name = "ESCTelemTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
@@ -192,6 +207,11 @@ osSemaphoreId_t ReceiverSemHandle;
 const osSemaphoreAttr_t ReceiverSem_attributes = {
   .name = "ReceiverSem"
 };
+/* Definitions for EscTelemSem */
+osSemaphoreId_t EscTelemSemHandle;
+const osSemaphoreAttr_t EscTelemSem_attributes = {
+  .name = "EscTelemSem"
+};
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
 //FIXME TESTING TELEM
@@ -214,9 +234,9 @@ static void MX_SPI1_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_I2C4_Init(void);
-static void MX_USART2_UART_Init(void);
 static void MX_SPI4_Init(void);
 static void MX_USART1_UART_Init(void);
+static void MX_USART2_UART_Init(void);
 void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
@@ -228,9 +248,23 @@ void EnterArmTask(void *argument);
 void EnterZeroThrottle(void *argument);
 void EnterDShotWrite_Task(void *argument);
 void Start_ELRS_Task(void *argument);
+void Start_StreamReceiver(void *argument);
+void Start_EscTelemTask(void *argument);
 
 /* USER CODE BEGIN PFP */
+static bool idle_any_enabled(void)
+{
+    return dshot_get_idle_motor_one_enabled()   != IDLE_DISABLED ||
+           dshot_get_idle_motor_two_enabled()   != IDLE_DISABLED ||
+           dshot_get_idle_motor_three_enabled() != IDLE_DISABLED ||
+           dshot_get_idle_motor_four_enabled()  != IDLE_DISABLED;
+}
 
+static void idle_post(uint8_t idx, uint16_t value)
+{
+    MotorCmd_t m = { .idx = idx, .value = value };
+    osMessageQueuePut(DShotWrite_QueueHandle, &m, 0, 0);
+}
 
 
 /* USER CODE END PFP */
@@ -287,11 +321,11 @@ int main(void)
   MX_TIM3_Init();
   MX_USB_OTG_FS_PCD_Init();
   MX_I2C4_Init();
-  MX_USART2_UART_Init();
   MX_SPI4_Init();
   MX_USART1_UART_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  esc_telem_init();
+   esc_telem_init();
   // Initialize the drone's about me info
   init_drone_info();
   // Initialize the Magnotometer
@@ -355,6 +389,9 @@ int main(void)
 
   HAL_Delay(100);
 
+//  imu_loss_stats_t st;
+//  IMU_LossTest_Run(1000, 10000, 1000, &st);  // 1 kHz data rate, 10 s, drain FIFO every 1 ms
+//  IMU_LossTest_Print(&st);
 
   /* USER CODE END 2 */
 
@@ -385,6 +422,9 @@ int main(void)
   /* creation of ReceiverSem */
   ReceiverSemHandle = osSemaphoreNew(1, 0, &ReceiverSem_attributes);
 
+  /* creation of EscTelemSem */
+  EscTelemSemHandle = osSemaphoreNew(1, 0, &EscTelemSem_attributes);
+
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* creation of Idle Motor 1 Sem */
  // IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
@@ -411,7 +451,7 @@ int main(void)
 
   /* Create the queue(s) */
   /* creation of DShotWrite_Queue */
-  DShotWrite_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotWrite_Queue_attributes);
+  DShotWrite_QueueHandle = osMessageQueueNew (16, sizeof(MotorCmd_t), &DShotWrite_Queue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* creation of DShot Write Queue */
@@ -464,8 +504,15 @@ int main(void)
   /* creation of ELRS_Comms_Task */
   ELRS_Comms_TaskHandle = osThreadNew(Start_ELRS_Task, NULL, &ELRS_Comms_Task_attributes);
 
+  /* creation of Start_StreamRec */
+  Start_StreamRecHandle = osThreadNew(Start_StreamReceiver, NULL, &Start_StreamRec_attributes);
+
+  /* creation of ESCTelemTask */
+  ESCTelemTaskHandle = osThreadNew(Start_EscTelemTask, NULL, &ESCTelemTask_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+    osThreadSetPriority(DShotWrite_TaskHandle, osPriorityNormal1);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -1137,7 +1184,6 @@ static void MX_USART2_UART_Init(void)
 {
 
   /* USER CODE BEGIN USART2_Init 0 */
-	__HAL_RCC_USART2_CLK_ENABLE();
 
   /* USER CODE END USART2_Init 0 */
 
@@ -1221,7 +1267,6 @@ static void MX_DMA_Init(void)
 
   /* DMA controller clock enable */
   __HAL_RCC_DMA1_CLK_ENABLE();
-  __HAL_RCC_DMA2_CLK_ENABLE();
 
   /* DMA interrupt init */
   /* DMA1_Stream0_IRQn interrupt configuration */
@@ -1239,9 +1284,9 @@ static void MX_DMA_Init(void)
   /* DMA1_Stream4_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Stream4_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream4_IRQn);
-  /* DMA2_Stream0_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 5, 0);
-  HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn);
+  /* DMA1_Stream5_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Stream5_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(DMA1_Stream5_IRQn);
 
 }
 
@@ -1419,6 +1464,7 @@ void Start_StreamQuaternion(void *argument)
       getSmoothedQuaternion(qSmoothed, q, dt);
       getRollPitchYaw(qSmoothed, &roll, &pitch, &yaw);
 
+      count++;
       //bar values
       if(count > 9){
           temp = ENS220_readTemp_poll();
@@ -1496,62 +1542,15 @@ void EnterIdleMotors(void *argument)
   {
 	  osSemaphoreAcquire(IdleMotorsSemHandle, osWaitForever);
 
-	  	  while(1)
-	  	  {
-	  		  // if the drone isn't armed, don't idle the motors
-	  		  if (dshot_get_armed() == false)
-	  		  {
-	  			  break;
-	  		  }
-	  		  else
-	  		  {
-		  		  // if idle disabled, don't idle the motors
-		  		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED)
-		  		  {
-		  			  break;
-		  		  }
-		  		  else
-		  		  {
-		  			  dshot_idle_motor_one();
-		  			  osDelay(60);
-		  		  }
-
-		  		  // if idle disabled, don't idle the motors
-		  		  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED)
-		  		  {
-		  			  break;
-		  		  }
-		  		  else
-		  		  {
-		  			  dshot_idle_motor_two();
-		  			  osDelay(60);
-		  		  }
-
-		  		  // if idle disabled, don't idle the motors
-		  		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED)
-		  		  {
-		  			  break;
-		  		  }
-		  		  else
-		  		  {
-		  			  dshot_idle_motor_three();
-		  			  osDelay(60);
-		  		  }
-
-		  		  // if idle disabled, don't idle the motors
-		  		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED)
-		  		  {
-		  			  break;
-		  		  }
-		  		  else
-		  		  {
-		  			  dshot_idle_motor_four();
-		  			  osDelay(60);
-		  		  }
-
-	  		  }
-	  	  }
-
+    while (dshot_get_armed() && idle_any_enabled())
+    {
+        uint16_t idle = dshot_get_idle_motor_value();
+        idle_post(0, dshot_get_idle_motor_one_enabled()   == IDLE_DISABLED ? 0 : idle);
+        idle_post(1, dshot_get_idle_motor_two_enabled()   == IDLE_DISABLED ? 0 : idle);
+        idle_post(2, dshot_get_idle_motor_three_enabled() == IDLE_DISABLED ? 0 : idle);
+        idle_post(3, dshot_get_idle_motor_four_enabled()  == IDLE_DISABLED ? 0 : idle);
+        osDelay(10);
+    }	  
   }
   /* USER CODE END EnterIdleMotors */
 }
@@ -1661,57 +1660,52 @@ void EnterDShotWrite_Task(void *argument)
 {
   /* USER CODE BEGIN EnterDShotWrite_Task */
   /* Infinite loop */
+	uint16_t values[4] = {0};
+	MotorCmd_t cmd;
 
-  for(;;)
-  {
-	  // write to the motors
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotWrite_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  uint16_t throttle[] = {throttle_value, throttle_value, throttle_value, throttle_value};
+	for(;;)
+	{
+		// Apply all pending updates without blocking
+		while (osMessageQueueGet(DShotWrite_QueueHandle, &cmd, NULL, 0) == osOK)
+		{
+			if (cmd.idx < 4)
+			{
+				values[cmd.idx] = cmd.value;
+			}
+			else if (cmd.idx == MOTOR_IDX_ALL)
+			{
+				for (int i = 0; i < 4; i++) values[i] = cmd.value;
+			}
+		}
 
-	  if (dshot_get_usb_motor_one_enabled())
-	  {
-		  while(dshot_get_usb_motor_one_enabled() == USB_MTR_ENABLED)
-		  {
-			  dshot_write_motor_one(throttle_value);
-			  osDelay(10);
-		  }
-	  }
+		bool idle_active = dshot_get_armed() && idle_any_enabled();
 
-	  if (dshot_get_usb_motor_two_enabled())
-	  {
-		  while(dshot_get_usb_motor_two_enabled() == USB_MTR_ENABLED)
-		  {
-			  dshot_write_motor_two(throttle_value);
-			  osDelay(10);
-		  }
-	  }
-
-	  if (dshot_get_usb_motor_three_enabled())
-	  {
-		  while(dshot_get_usb_motor_three_enabled() == USB_MTR_ENABLED)
-		  {
-			  dshot_write_motor_three(throttle_value);
-			  osDelay(10);
-		  }
-	  }
-
-	  if (dshot_get_usb_motor_four_enabled())
-	  {
-		  while(dshot_get_usb_motor_four_enabled() == USB_MTR_ENABLED)
-		  {
-			  dshot_write_motor_four(throttle_value);
-			  osDelay(10);
-		  }
-	  }
-
-	  if(dshot_get_usb_motors_enabled() == USB_MTR_ENABLED)
-	  {
-		  dshot_write(throttle);
-		  osDelay(10); //temporary
-	  }
-
-  }
+		// Write whichever motors are enabled
+		if (dshot_get_usb_motors_enabled() == USB_MTR_ENABLED || idle_active)
+		{
+		    dshot_write(values);
+		}
+		else
+		{
+			if (dshot_get_usb_motor_one_enabled())
+			{
+				dshot_write_motor_one(values[0]);
+			}
+			if (dshot_get_usb_motor_two_enabled())
+			{
+				dshot_write_motor_two(values[1]);
+			}
+			if (dshot_get_usb_motor_three_enabled())
+			{
+				dshot_write_motor_three(values[2]);
+			}
+			if (dshot_get_usb_motor_four_enabled())
+			{
+				dshot_write_motor_four(values[3]);
+			}
+		}
+		osDelay(10);
+	}
   /* USER CODE END EnterDShotWrite_Task */
 }
 
@@ -1726,20 +1720,23 @@ void Start_ELRS_Task(void *argument)
 {
   /* USER CODE BEGIN Start_ELRS_Task */
   /* Infinite loop */
-	crsf_uart_init(); //DO NOT UNCOMMENT THIS LINE NO MATTER WHAT IT SAYS
+	crsf_uart_init();
 	extern crsf_channels_t crsf_channels;
-	uint8_t byte;
 	uint16_t throttle = 0, roll = 0, pitch = 0, yaw = 0;
+	static uint8_t link_was_up = 0;
 
 	for(;;)
 	{
 		HAL_GPIO_TogglePin(GPIOE, GPIO_PIN_3);
 
 
-		if (huart2.RxState == HAL_UART_STATE_READY)
+//		if (huart2.RxState == HAL_UART_STATE_READY)
+//		{
+//			HAL_UART_Receive_IT(&huart2, &byte, 1);
+//		}
+		if (crsf_check_chip())
 		{
-			HAL_UART_Receive_IT(&huart2, &byte, 1);
-		}
+			link_was_up = 1;
 
 			if (crsf_channels.updated)
 			{
@@ -1750,53 +1747,183 @@ void Start_ELRS_Task(void *argument)
 				pitch    = crsf_channels.ch[1];
 				yaw      = crsf_channels.ch[3];
 
-				//limit values
-				if (throttle > get_stick_max())
+				// limit values
+        int lim_min = stick_pct_to_us(get_stick_min());
+        int lim_max = stick_pct_to_us(get_stick_max());
+        if (lim_min >= lim_max) 
+        { 
+          lim_min = 1000; 
+          lim_max = 2000; 
+        }
+				if (throttle > lim_max)
 				{
-					throttle = get_stick_max();
+					throttle = lim_max;
 				}
-				else if (throttle < get_stick_min())
+				else if (throttle < lim_min)
 				{
-					throttle = get_stick_min();
-				}
-
-				if (roll > get_stick_max())
-				{
-					roll = get_stick_max();
-				}
-				else if (roll < get_stick_min())
-				{
-					roll = get_stick_min();
+					throttle = lim_min;
 				}
 
-				if (pitch > get_stick_max())
+				if (roll > lim_max)
 				{
-					pitch = get_stick_max();
+					roll = lim_max;
 				}
-				else if (pitch < get_stick_min())
+				else if (roll < lim_min)
 				{
-					pitch = get_stick_min();
-				}
-
-				if (yaw > get_stick_max())
-				{
-					yaw = get_stick_max();
-				}
-				else if (yaw < get_stick_min())
-				{
-					yaw = get_stick_min();
+					roll = lim_min;
 				}
 
-				//update values before modifying throttle value
+				if (pitch > lim_max)
+				{
+					pitch = lim_max;
+				}
+				else if (pitch < lim_min)
+				{
+					pitch = lim_min;
+				}
+
+				if (yaw > lim_max)
+				{
+					yaw = lim_max;
+				}
+				else if (yaw < lim_min)
+				{
+					yaw = lim_min;
+				}
+
+				// update values before modifying throttle value
 				update_attitude(throttle, roll, pitch, yaw);
 
-				throttle = 2 * throttle - 1952;
+				// map stick range to DShot range, clamped so it can't wrap
+				int32_t t = 2 * (int32_t)throttle - 1952;
+				if (t < DSHOT_MIN_THROTTLE) t = DSHOT_MIN_THROTTLE;
+				if (t > DSHOT_MAX_THROTTLE) t = DSHOT_MAX_THROTTLE;
+
 				dshot_switch_idle_motors(IDLE_DISABLED);
-				osMessageQueuePut(DShotWrite_QueueHandle, &throttle, 0, 0);
+				dshot_switch_usb_motors(USB_MTR_ENABLED);
+
+				MotorCmd_t queue_throttle = { .idx = MOTOR_IDX_ALL, .value = (uint16_t)t };
+				osMessageQueuePut(DShotWrite_QueueHandle, &queue_throttle, 0, 0);
 			}
-			osDelay(10);
+		}
+		else if (link_was_up)
+		{
+			link_was_up = 0;
+			MotorCmd_t stop = { .idx = MOTOR_IDX_ALL, .value = DSHOT_MIN_THROTTLE };
+			osMessageQueuePut(DShotWrite_QueueHandle, &stop, 0, 0);
+		}
+
+		osDelay(10);
 	}
   /* USER CODE END Start_ELRS_Task */
+}
+
+/* USER CODE BEGIN Header_Start_StreamReceiver */
+/**
+* @brief Function implementing the Start_StreamRec thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_StreamReceiver */
+void Start_StreamReceiver(void *argument)
+{
+  /* USER CODE BEGIN Start_StreamReceiver */
+  /* Infinite loop */
+  float throttle, roll, pitch, yaw;
+  int linkQuality, rssi, snr, txPower;
+  char buf[16];
+
+	//create the object for the response
+	cJSON *ResponseJSON;
+
+	/* Infinite loop */
+	for(;;)
+	{
+		//wait on semaphore
+		osSemaphoreAcquire(ReceiverSemHandle, osWaitForever);
+
+		while(1)
+		{
+			//If the streaming state is set to not stream stop the stream
+			if(USBComms_GetCtrlrStreamingState() == e_NotStreaming)
+			{
+				break;
+			}
+
+			//Create the overall JSON object
+			ResponseJSON = cJSON_CreateObject();
+
+		  cJSON_AddStringToObject(ResponseJSON, "name", "ReceiverValues");
+
+		  //create the JSON object that will hold all the data
+		  cJSON* ReceiverJSON = cJSON_CreateObject();
+
+		  linkQuality = get_link_quality();
+		  rssi = get_RSSI();
+		  snr = get_SNR();
+		  txPower = get_TX_Power();
+
+		  throttle = get_throttle();
+		  roll = get_roll();
+		  pitch = get_pitch();
+		  yaw = get_yaw();
+
+		  //limit output to only have 2 decimal places
+		  snprintf(buf, sizeof(buf), "%.2f", throttle);
+		  cJSON* ThrottleValue = cJSON_CreateRaw(buf);
+
+		  snprintf(buf, sizeof(buf), "%.2f", roll);
+		  cJSON* RollValue = cJSON_CreateRaw(buf);
+
+		  snprintf(buf, sizeof(buf), "%.2f", pitch);
+		  cJSON* PitchValue = cJSON_CreateRaw(buf);
+
+		  snprintf(buf, sizeof(buf), "%.2f", yaw);
+		  cJSON* YawValue = cJSON_CreateRaw(buf);
+
+		  //Add each number with a name to the JSON that holds all the data
+		  cJSON_AddNumberToObject(ReceiverJSON, "Link Quality", linkQuality);
+		  cJSON_AddNumberToObject(ReceiverJSON, "RSSI",         rssi);
+		  cJSON_AddNumberToObject(ReceiverJSON, "SNR",          snr);
+		  cJSON_AddNumberToObject(ReceiverJSON, "TX Power",     txPower);
+		  cJSON_AddItemToObject(ReceiverJSON,   "Throttle",     ThrottleValue);
+		  cJSON_AddItemToObject(ReceiverJSON,   "Roll",         RollValue);
+		  cJSON_AddItemToObject(ReceiverJSON,   "Pitch",        PitchValue);
+		  cJSON_AddItemToObject(ReceiverJSON,   "Yaw",          YawValue);
+		  cJSON_AddItemToObject(ResponseJSON,   "ReceiverData", ReceiverJSON);
+
+		  //Send the Receiver values over COM port 2
+		  USBComms_SendReceiverData(ResponseJSON);
+
+		  osDelay(60); //can not be less than 20 (found in testing)
+		}
+	}
+  /* USER CODE END Start_StreamReceiver */
+}
+
+/* USER CODE BEGIN Header_Start_EscTelemTask */
+/**
+* @brief Function implementing the ESCTelemTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_EscTelemTask */
+void Start_EscTelemTask(void *argument)
+{
+  /* USER CODE BEGIN Start_EscTelemTask */
+  /* Infinite loop */
+
+	esc_telem_init();
+
+  for(;;)
+  {
+	if (osSemaphoreAcquire(EscTelemSemHandle, 2500) == osOK)
+	{
+		esc_telem_process();
+	}
+    osDelay(1);
+  }
+  /* USER CODE END Start_EscTelemTask */
 }
 
  /* MPU Configuration */
