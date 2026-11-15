@@ -92,7 +92,7 @@ osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
   .stack_size = 1536 * 4,
-  .priority = (osPriority_t) osPriorityRealtime,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for StreamQuaternio */
 osThreadId_t StreamQuaternioHandle;
@@ -171,6 +171,13 @@ const osThreadAttr_t ESCTelemTask_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
+/* Definitions for BaroTask */
+osThreadId_t BaroTaskHandle;
+const osThreadAttr_t BaroTask_attributes = {
+  .name = "BaroTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal,
+};
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
 const osMessageQueueAttr_t DShotWrite_Queue_attributes = {
@@ -213,7 +220,7 @@ const osSemaphoreAttr_t EscTelemSem_attributes = {
 };
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
-//FIXME TESTING TELEM
+static volatile BaroData_t g_baro = {0};
 
 /* USER CODE END PV */
 
@@ -248,6 +255,7 @@ void EnterDShotWrite_Task(void *argument);
 void Start_ELRS_Task(void *argument);
 void Start_StreamReceiver(void *argument);
 void Start_EscTelemTask(void *argument);
+void Start_BaroTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 static bool idle_any_enabled(void)
@@ -333,6 +341,7 @@ int main(void)
   if (ICM40609_Init() != 0){
 	// HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
   }
+  ENS220_init();
 
   HAL_Delay(100);
 
@@ -456,6 +465,9 @@ int main(void)
 
   /* creation of ESCTelemTask */
   ESCTelemTaskHandle = osThreadNew(Start_EscTelemTask, NULL, &ESCTelemTask_attributes);
+
+  /* creation of BaroTask */
+  BaroTaskHandle = osThreadNew(Start_BaroTask, NULL, &BaroTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -1315,7 +1327,6 @@ void Start_StreamQuaternion(void *argument)
     float roll, pitch, yaw, temp, pressure;
     uint32_t lastTick = HAL_GetTick();
     char buf[16];
-    int count = 0;
 
   //create the object for the response
   cJSON *ResponseJSON;
@@ -1325,8 +1336,6 @@ void Start_StreamQuaternion(void *argument)
     osSemaphoreAcquire(QuaternioSemHandle, osWaitForever);
     alignQuaternionToGravity(q);
     lastTick = HAL_GetTick();
-    temp = ENS220_readTemp_poll();
-    pressure = ENS220_readPressure_poll();
 
     while(1)
     {
@@ -1361,13 +1370,11 @@ void Start_StreamQuaternion(void *argument)
       getSmoothedQuaternion(qSmoothed, q, dt);
       getRollPitchYaw(qSmoothed, &roll, &pitch, &yaw);
 
-      count++;
       //bar values
-      if(count > 9){
-          temp = ENS220_readTemp_poll();
-          pressure = ENS220_readPressure_poll();
-          count = 0;
-      }
+      osKernelLock();
+      temp = g_baro.temp;
+      pressure = g_baro.pressure;
+      osKernelUnlock();
 
       //limit output to only have 4 decimal places and be a float
       snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[0]);
@@ -1821,6 +1828,33 @@ void Start_EscTelemTask(void *argument)
     osDelay(1);
   }
   /* USER CODE END Start_EscTelemTask */
+}
+
+/* USER CODE BEGIN Header_Start_BaroTask */
+/**
+* @brief Function implementing the BaroTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_BaroTask */
+void Start_BaroTask(void *argument)
+{
+  /* USER CODE BEGIN Start_BaroTask */
+  /* Infinite loop */
+  for(;;)
+  {
+	float t = ENS220_readTemp_poll();
+	float p = ENS220_readPressure_poll();
+
+	osKernelLock();
+	g_baro.temp = t;
+	g_baro.pressure = p;
+	g_baro.tick = HAL_GetTick();
+	osKernelUnlock();
+
+	osDelay(500);
+  }
+  /* USER CODE END Start_BaroTask */
 }
 
  /* MPU Configuration */
