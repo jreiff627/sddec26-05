@@ -47,7 +47,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+	size_t freeNow;
+	size_t lowest;
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -74,9 +75,7 @@ DMA_HandleTypeDef hdma_tim3_ch3;
 DMA_HandleTypeDef hdma_tim3_ch4;
 
 UART_HandleTypeDef huart8;
-UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
-DMA_HandleTypeDef hdma_usart1_rx;
 DMA_HandleTypeDef hdma_usart2_rx;
 
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
@@ -93,14 +92,14 @@ osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
   .stack_size = 1536 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityRealtime,
 };
 /* Definitions for StreamQuaternio */
 osThreadId_t StreamQuaternioHandle;
 const osThreadAttr_t StreamQuaternio_attributes = {
   .name = "StreamQuaternio",
   .stack_size = 1024 * 4,
-  .priority = (osPriority_t) osPriorityNormal1,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for IdleMotors */
 osThreadId_t IdleMotorsHandle;
@@ -235,7 +234,6 @@ static void MX_TIM3_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_I2C4_Init(void);
 static void MX_SPI4_Init(void);
-static void MX_USART1_UART_Init(void);
 static void MX_USART2_UART_Init(void);
 void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
@@ -322,63 +320,12 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   MX_I2C4_Init();
   MX_SPI4_Init();
-  MX_USART1_UART_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-   esc_telem_init();
+  // esc_telem_init();
   // Initialize the drone's about me info
   init_drone_info();
-  // Initialize the Magnotometer
-  //MMC5983MA_init();   // FIXME
-
-  //MX_USB_OTG_FS_PCD_Init();
-//  //-------Fixme checking connections---------
-//  uint8_t tx_data = 0xAB;
-//  uint8_t rx_data = 0x00;
-//
-//  HAL_UART_Transmit(&huart2, &tx_data, 1, 100);
-//  HAL_UART_Receive(&huart2, &rx_data, 1, 100);
-//
-//  if (rx_data == 0xAB)
-//  {
-//      // UART is working
-//	  rx_data = 0xAB;
-//  }
-  //------------------------------------------
-
-
- // MX_I2C4_Init();
- // MX_SPI4_Init();
-  /* USER CODE BEGIN 2 */
-
-
-  /* USER CODE BEGIN 2 */
-
-//    printf("Scanning I2C bus...");
-//    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-
-//    HAL_StatusTypeDef result1, result2,result3 ;
-//    uint8_t i;
-//    for (i=1; i<128; i++)
-//    {
-//  	 HAL_Delay(5);
-//      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
-//      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
-//      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
-//
-//
-//      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
-//      {
-//          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
-//          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-//      }
-//    }
-//    printf("Scan complete.\r\n");
-
- // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
- // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
-
-
+  MMC5983MA_init();
   if ( ICM40609_checkChipID() != 1 ){
 	 // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
   }
@@ -1127,55 +1074,6 @@ static void MX_UART8_Init(void)
 }
 
 /**
-  * @brief USART1 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_USART1_UART_Init(void)
-{
-
-  /* USER CODE BEGIN USART1_Init 0 */
-
-  /* USER CODE END USART1_Init 0 */
-
-  /* USER CODE BEGIN USART1_Init 1 */
-
-  /* USER CODE END USART1_Init 1 */
-  huart1.Instance = USART1;
-  huart1.Init.BaudRate = 115200;
-  huart1.Init.WordLength = UART_WORDLENGTH_8B;
-  huart1.Init.StopBits = UART_STOPBITS_1;
-  huart1.Init.Parity = UART_PARITY_NONE;
-  huart1.Init.Mode = UART_MODE_TX_RX;
-  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
-  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
-  huart1.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
-  huart1.Init.ClockPrescaler = UART_PRESCALER_DIV1;
-  huart1.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_RXOVERRUNDISABLE_INIT;
-  huart1.AdvancedInit.OverrunDisable = UART_ADVFEATURE_OVERRUN_DISABLE;
-  if (HAL_UART_Init(&huart1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_UARTEx_SetTxFifoThreshold(&huart1, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_UARTEx_SetRxFifoThreshold(&huart1, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_UARTEx_DisableFifoMode(&huart1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN USART1_Init 2 */
-
-  /* USER CODE END USART1_Init 2 */
-
-}
-
-/**
   * @brief USART2 Initialization Function
   * @param None
   * @retval None
@@ -1284,9 +1182,6 @@ static void MX_DMA_Init(void)
   /* DMA1_Stream4_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Stream4_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream4_IRQn);
-  /* DMA1_Stream5_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Stream5_IRQn, 5, 0);
-  HAL_NVIC_EnableIRQ(DMA1_Stream5_IRQn);
 
 }
 
@@ -1358,6 +1253,8 @@ void StartLEDTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
   /* Infinite loop */
+	 freeNow = xPortGetFreeHeapSize();
+	 lowest  = xPortGetMinimumEverFreeHeapSize();
 
   for(;;)
   {
@@ -1913,14 +1810,14 @@ void Start_EscTelemTask(void *argument)
   /* USER CODE BEGIN Start_EscTelemTask */
   /* Infinite loop */
 
-	esc_telem_init();
+	//esc_telem_init();
 
   for(;;)
   {
-	if (osSemaphoreAcquire(EscTelemSemHandle, 2500) == osOK)
-	{
-		esc_telem_process();
-	}
+//	if (osSemaphoreAcquire(EscTelemSemHandle, 2500) == osOK)
+//	{
+//		esc_telem_process();
+//	}
     osDelay(1);
   }
   /* USER CODE END Start_EscTelemTask */
