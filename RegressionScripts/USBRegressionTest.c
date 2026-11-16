@@ -1,5 +1,5 @@
 /*
- * RegressionTest.c - Automated regression test harness for OSCAR's USB backend
+ * USBRegressionTest.c - Automated regression test harness for OSCAR's USB backend
  *
  * This is a standalone test runner built from the port-handling code in
  * USBCommunication.c (find_com_port / write_to_port / map_command / CRC

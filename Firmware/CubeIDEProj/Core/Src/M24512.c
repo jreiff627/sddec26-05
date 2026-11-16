@@ -23,7 +23,7 @@ static int I2C3_ReadBytes(uint8_t devAddr, uint16_t memAddr, uint8_t *pData, uin
 
 static int I2C3_WriteBytes(uint8_t devAddr, uint16_t memAddr, uint8_t *pData, uint16_t size)
 {
-    if (HAL_I2C_Mem_Write(&hi2c3, devAddr << 1, memAddr, I2C_MEMADD_SIZE_16BIT, pData, size, HAL_MAX_DELAY) == HAL_OK)
+    if (HAL_I2C_Mem_Write(&hi2c3, devAddr << 1, memAddr, I2C_MEMADD_SIZE_16BIT, pData, size, HAL_3S_DELAY) == HAL_OK)
         return 0;
     else
         return -1;
@@ -37,19 +37,23 @@ int M24512_Init(void)
     return 0;
 }
 
-int M24512_WaitEepromReady(void)
+static int wait_ready_unlocked(void)
 {
-    int ret = -1;
-    i2c3_lock();
     uint32_t start = HAL_GetTick();
     while ((HAL_GetTick() - start) < M24512_WRITE_CYCLE_MS + 5)
     {
         if (HAL_I2C_IsDeviceReady(&hi2c3, M24512_I2C_ADDR << 1, 1, 5) == HAL_OK)
-        {
-            ret = 0;
-            break;
-        }
+            return 0;
+        if (osKernelGetState() == osKernelRunning)
+            osDelay(1);              // let other tasks run during the ~5 ms write cycle
     }
+    return -1;
+}
+
+int M24512_WaitEepromReady(void)     // public: takes the lock itself
+{
+    i2c3_lock();
+    int ret = wait_ready_unlocked();
     i2c3_unlock();
     return ret;
 }
@@ -80,11 +84,14 @@ int M24512_WriteBytes(uint16_t memAddr, uint8_t *pData, uint16_t len)
         uint16_t remaining      = len - written;
         uint16_t chunk          = (remaining < bytesToPageEnd) ? remaining : bytesToPageEnd;
 
-        if (I2C3_WriteBytes(M24512_I2C_ADDR, currentAddr, &pData[written], chunk) != 0 ||
-            M24512_WaitEepromReady() != 0)
+        if ( I2C3_WriteBytes(M24512_I2C_ADDR, currentAddr, &pData[written], chunk) != 0 || wait_ready_unlocked() != 0 )
+        {
             ret = -1;
+        }
         else
+        {
             written += chunk;
+        }
     }
     i2c3_unlock();
     return ret;

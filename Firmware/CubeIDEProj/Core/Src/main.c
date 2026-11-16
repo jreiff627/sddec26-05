@@ -126,14 +126,14 @@ const osThreadAttr_t ZeroThrottle_attributes = {
 osThreadId_t DShotWrite_TaskHandle;
 const osThreadAttr_t DShotWrite_Task_attributes = {
   .name = "DShotWrite_Task",
-  .stack_size = 256 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for ELRS_Comms_Task */
 osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .name = "ELRS_Comms_Task",
-  .stack_size = 256 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
 /* Definitions for Start_StreamRec */
@@ -156,8 +156,8 @@ const osThreadAttr_t BaroTask_attributes = {
   .name = "BaroTask",
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityBelowNormal,
-/* Definitions for Stream_Log */
 };
+/* Definitions for Stream_Log */
 osThreadId_t Stream_LogHandle;
 const osThreadAttr_t Stream_Log_attributes = {
   .name = "Stream_Log",
@@ -168,14 +168,14 @@ const osThreadAttr_t Stream_Log_attributes = {
 osThreadId_t ClearEEPROMHandle;
 const osThreadAttr_t ClearEEPROM_attributes = {
   .name = "ClearEEPROM",
-  .stack_size = 128 * 4,
+  .stack_size = 384 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for PeripheralCheck */
 osThreadId_t PeripheralCheckHandle;
 const osThreadAttr_t PeripheralCheck_attributes = {
   .name = "PeripheralCheck",
-  .stack_size = 128 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityBelowNormal7,
 };
 /* Definitions for DShotWrite_Queue */
@@ -196,8 +196,7 @@ const osMutexAttr_t log_mutex_attributes = {
 /* Definitions for i2c3_mutex */
 osMutexId_t i2c3_mutexHandle;
 const osMutexAttr_t i2c3_mutex_attributes = {
-  .name = "i2c3_mutex",
-  .attr_bits = osMutexRecursive
+  .name = "i2c3_mutex"
 };
 /* Definitions for IdleMotorsSem */
 osSemaphoreId_t IdleMotorsSemHandle;
@@ -543,7 +542,7 @@ int main(void)
 
   /* creation of BaroTask */
   BaroTaskHandle = osThreadNew(Start_BaroTask, NULL, &BaroTask_attributes);
-  
+
   /* creation of Stream_Log */
   Stream_LogHandle = osThreadNew(Start_Stream_Log, NULL, &Stream_Log_attributes);
 
@@ -1628,11 +1627,13 @@ void EnterDShotWrite_Task(void *argument)
 		}
 
 		bool idle_active = dshot_get_armed() && idle_any_enabled();
+		bool ctrl_active = dshot_get_armed() && dshot_get_controller_motors_enabled() == CNTRLR_MTR_ENABLED;
+		bool usbc_active = dshot_get_armed() && dshot_get_usb_motors_enabled() == USB_MTR_ENABLED;
 
 		// Write whichever motors are enabled
-		if (dshot_get_usb_motors_enabled() == USB_MTR_ENABLED || idle_active)
+		if (usbc_active || idle_active || ctrl_active)
 		{
-		    dshot_write(values);
+			dshot_write(values);
 		}
 		else
 		{
@@ -1685,10 +1686,11 @@ void Start_ELRS_Task(void *argument)
 //		}
 		if (crsf_check_chip())
 		{
-      if (link_was_up == 0)
-      {
+			if (link_was_up == 0)
+			{
 				log_write(LOG_INFO, ELRS, ELRS_LINK, (uint8_t) 1U);
-      }
+				arm();
+			}
 
 			link_was_up = 1;
 
@@ -1702,15 +1704,15 @@ void Start_ELRS_Task(void *argument)
 				yaw      = crsf_channels.ch[3];
 
 				// limit values
-        int lim_min = stick_pct_to_us(get_stick_min());
-        int lim_max = stick_pct_to_us(get_stick_max());
-        int idle_val = dshot_get_idle_motor_value();
+				int lim_min = stick_pct_to_us(get_stick_min());
+				int lim_max = stick_pct_to_us(get_stick_max());
+				int idle_val = dshot_get_idle_motor_value();
 
-        if (lim_min >= lim_max) 
-        { 
-          lim_min = 1000; 
-          lim_max = 2000; 
-        }
+				if (lim_min >= lim_max)
+				{
+					lim_min = 1000;
+					lim_max = 2000;
+				}
 				if (throttle > lim_max)
 				{
 					throttle = lim_max;
@@ -1756,40 +1758,50 @@ void Start_ELRS_Task(void *argument)
 				if (t > DSHOT_MAX_THROTTLE) t = DSHOT_MAX_THROTTLE;
 
 				// Set the state to Controller run, not USB run
-				if (dshot_get_usb_motors_enabled() == USB_MTR_ENABLED)
+				if (dshot_get_armed())
 				{
-				  dshot_switch_usb_motors(USB_MTR_DISABLED);
-				}
+					if (t <= idle_val)
+					{
+						if (!idle_any_enabled())
+						{
+							dshot_switch_idle_motors(IDLE_ENABLED);
+						}
+					}
+					else
+					{
+						// enable controller BEFORE disabling idle so there is no gap in frames
+						if ( dshot_get_controller_motors_enabled() == CNTRLR_MTR_DISABLED )
+						{
+							dshot_switch_controller_motors(CNTRLR_MTR_ENABLED);
+						}
 
-				if(dshot_get_controller_motors_enabled() == CNTRLR_MTR_ENABLED)
-				{
-				  dshot_switch_controller_motors(CNTRLR_MTR_ENABLED);
-				}
+						if ( idle_any_enabled() )
+						{
+							dshot_switch_idle_motors(IDLE_DISABLED);
+						}
 
-				// If the throttle value is less than or equal
-				// to the idle value, idle the motors.
-				// Otherwise write the current throttle value.
-				if( throttle <= idle_val )
-				{
-				  dshot_switch_idle_motors(IDLE_ENABLED);
-				}
-				else
-				{
-				  if (idle_any_enabled() == IDLE_ENABLED)
-				  {
-					  dshot_switch_idle_motors(IDLE_DISABLED);
-				  }
+						if ( dshot_get_usb_motors_enabled() == USB_MTR_ENABLED )
+						{
+							dshot_switch_usb_motors(USB_MTR_DISABLED);
+						}
 
-				  MotorCmd_t queue_throttle = { .idx = MOTOR_IDX_ALL, .value = (uint16_t)t };
-				  osMessageQueuePut(DShotWrite_QueueHandle, &queue_throttle, 0, 0);
+						MotorCmd_t queue_throttle = { .idx = MOTOR_IDX_ALL, .value = (uint16_t)t };
+						osMessageQueuePut(DShotWrite_QueueHandle, &queue_throttle, 0, 0);
+					}
 				}
 			}
 		}
 		else if (link_was_up)
 		{
 			link_was_up = 0;
-      log_write(LOG_INFO, ELRS, ELRS_LINK, (uint8_t) 0U);
-      dshot_switch_idle_motors(IDLE_ENABLED);
+			log_write(LOG_INFO, ELRS, ELRS_LINK, (uint8_t) 0U);
+
+			if (dshot_get_controller_motors_enabled() == CNTRLR_MTR_ENABLED)
+			{
+				dshot_switch_controller_motors(CNTRLR_MTR_DISABLED);
+			}
+
+			dshot_switch_idle_motors(IDLE_ENABLED);
 		}
 
 		osDelay(10);
