@@ -1,5 +1,4 @@
 #include "CRSF_Comm.h"
-#include "escTelem.h"
 
 extern UART_HandleTypeDef huart2;
 volatile uint32_t crsf_packet_count = 0; //FIXME for debugging
@@ -18,9 +17,9 @@ volatile uint16_t roll = 0;
 volatile uint16_t pitch = 0;
 volatile uint16_t yaw = 0;
 
-int stick_min = STICK_MIN_VAL;
-int stick_max = STICK_MAX_VAL;
-int stick_center = STICK_CENTER_VAL; 
+int stick_min;
+int stick_max;
+int stick_center; 
 
 
 
@@ -49,6 +48,36 @@ int stick_center = STICK_CENTER_VAL;
  ///////////////////////////////////////////////////////////////
  void crsf_uart_init(void)
  {
+    //Get stick range from EEPROM
+    uint16_t min_val, center_val, max_val;
+
+    if ( get_config_num(STICK_MIN, &min_val)== 0 )
+    {
+        stick_min = min_val;
+    }
+    else
+    {
+        stick_min = STICK_MIN_VAL;
+    }
+
+    if ( get_config_num(STICK_CENTER, &center_val)== 0 )
+    {
+        stick_center = center_val;
+    }
+    else
+    {
+        stick_center = STICK_CENTER_VAL;
+    }
+
+    if ( get_config_num(STICK_MAX, &max_val)== 0 )
+    {
+        stick_max = max_val;
+    }
+    else
+    {
+        stick_max = STICK_MAX_VAL;
+    }
+
     HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
  }
 

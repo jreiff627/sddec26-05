@@ -31,6 +31,7 @@
 #include "CRSF_Comm.h"
 #include "escTelem.h"
 #include "SensorUnitTests.h"
+#include "logging.h"
 
 //Variables/////////////
 extern volatile uint8_t resetQuatFlag;
@@ -108,6 +109,8 @@ typedef enum
 	e_StopQuaternionStream	=			0x8501u,
 	e_StartReceiverStream 	=			0x8502u,
 	e_StopReceiverStream  	=			0x8503u,
+	e_StartFlightLogStream 	=			0x8504u,
+	e_StopFlightLogStream  	=			0x8505u,
 
 	//Receiver Section - Receiver Page
 	e_GetReceiverPage =					0x8600u,
@@ -115,8 +118,12 @@ typedef enum
 	e_SetStickCenter =					0x8602u,
 	e_SetStickMax =						0x8603u,
 
+	//Flight Logs Section
+	e_GetFlightLogsSize		=			0x8800u,
+	e_ClearFlightLogs		=			0x8801u,
+
 	//Firmware Unit Testing 0x87xx series
-	e_GetUnitTests = 				0x8700u,
+	e_GetUnitTests = 					0x8700u,
 
 } RecieveMessageType;
 
@@ -190,12 +197,18 @@ typedef enum
 	e_ResStopQuaternionStream	=		0x5501u,
 	e_ResStartReceiverStream  	=		0x5502u,
 	e_ResStopReceiverStream   	=		0x5503u,
+	e_ResStartFlightLogStream 	=		0x5504u,
+	e_ResStopFlightLogStream  	=		0x5505u,
 
 	//Receiver Section - Receiver Page
 	e_ResGetReceiverPage 		=		0x5600u,
-	e_ResSetStickMin =					0x5601u,
-	e_ResSetStickCenter =				0x5602u,
-	e_ResSetStickMax =					0x5603u,
+	e_ResSetStickMin 			=		0x5601u,
+	e_ResSetStickCenter 		=		0x5602u,
+	e_ResSetStickMax 			=		0x5603u,
+
+	//Flight Logs Section
+	e_ResGetFlightLogsSize		=		0x5800u,
+	e_ResClearFlightLogs		=		0x5801u,
 
 	//Firmware Unit Testing 0x57xx series
 	e_ResGetUnitTests = 				0x5700u,
@@ -209,6 +222,7 @@ typedef enum
 	e_GetStreamingConnection	=		0x4000u,
 	e_QuaternionData 			=		0x4001u,
 	e_ReceiverData				=		0x4002u,
+	e_FlightLogs				=		0x4003u,
 
 } StreamingMessageType;
 
@@ -218,6 +232,7 @@ typedef enum
 	e_ResGetStreamingConnection	=	    0x2000u,
 	e_ResQuaternionData 		=		0x2001u,
 	e_ResReceiverData			=		0x2002u,
+	e_ResFlightLogs				=		0x2003u,
 
 } StreamingResponseMessageType;
 
@@ -249,8 +264,12 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf);
 BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf);
 StreamState USBComms_GetQuatStreamingState();
 StreamState USBComms_GetCtrlrStreamingState();
+StreamState USBComms_GetFlightLogsStreamingState();
+void USBComms_SetFlightLogsStreamingState( StreamState state );
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON);
 BOOL USBComms_SendReceiverData(cJSON *ResponseJSON);
+BOOL USBComms_SendFlightLogs(cJSON *ResponseJSON);
+void SendStreamEnd(uint32_t total_packets, int status);
 
 
 #endif /* USBCOMMS_H_ */

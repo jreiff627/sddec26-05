@@ -473,7 +473,7 @@ int SPI_ReadBytes(uint8_t regAddr, uint8_t *pData, uint16_t size)
 
     SPI4_CS_LOW();
 
-    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, size + 1, HAL_30S_DELAY);
+    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi4, txBuf, rxBuf, size + 1, HAL_3S_DELAY);
 
     SPI4_CS_HIGH();
 

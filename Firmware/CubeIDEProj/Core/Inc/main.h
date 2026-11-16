@@ -33,8 +33,9 @@ extern "C" {
 /* USER CODE BEGIN Includes */
 #include <stdbool.h>
 #include "cmsis_os.h"
-#include "USBComms.h"
 #include "cJSON.h"
+#include "USBComms.h"
+#include "M24512.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
@@ -66,10 +67,14 @@ extern osSemaphoreId_t ArmSemHandle;
 extern osSemaphoreId_t ZeroThrottleSemHandle;
 extern osSemaphoreId_t QuaternioSemHandle;
 extern osSemaphoreId_t ReceiverSemHandle;
+extern osSemaphoreId_t LogSemHandle;
+extern osSemaphoreId_t ClearSemHandle;
 
 extern osMessageQueueId_t DShotWrite_QueueHandle;
 
 extern osMutexId_t DShotWrite_MutexHandle;
+extern osMutexId_t log_mutexHandle;
+extern osMutexId_t i2c3_mutexHandle;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
@@ -77,7 +82,7 @@ extern osMutexId_t DShotWrite_MutexHandle;
 #define SPI4_CS_Pin_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
-#define HAL_30S_DELAY 30000U
+#define HAL_3S_DELAY 3000U
 #define MOTOR_IDX_ALL  4
 /* USER CODE END Private defines */
 

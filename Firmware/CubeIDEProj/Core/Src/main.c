@@ -108,27 +108,6 @@ const osThreadAttr_t IdleMotors_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-/* Definitions for IdleMotor2 */
-osThreadId_t IdleMotor2Handle;
-const osThreadAttr_t IdleMotor2_attributes = {
-  .name = "IdleMotor2",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for IdleMotor3 */
-osThreadId_t IdleMotor3Handle;
-const osThreadAttr_t IdleMotor3_attributes = {
-  .name = "IdleMotor3",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityBelowNormal,
-};
-/* Definitions for IdleMotor4 */
-osThreadId_t IdleMotor4Handle;
-const osThreadAttr_t IdleMotor4_attributes = {
-  .name = "IdleMotor4",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
 /* Definitions for Arm_Task */
 osThreadId_t Arm_TaskHandle;
 const osThreadAttr_t Arm_Task_attributes = {
@@ -147,14 +126,14 @@ const osThreadAttr_t ZeroThrottle_attributes = {
 osThreadId_t DShotWrite_TaskHandle;
 const osThreadAttr_t DShotWrite_Task_attributes = {
   .name = "DShotWrite_Task",
-  .stack_size = 256 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for ELRS_Comms_Task */
 osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .name = "ELRS_Comms_Task",
-  .stack_size = 256 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
 /* Definitions for Start_StreamRec */
@@ -178,6 +157,27 @@ const osThreadAttr_t BaroTask_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityBelowNormal,
 };
+/* Definitions for Stream_Log */
+osThreadId_t Stream_LogHandle;
+const osThreadAttr_t Stream_Log_attributes = {
+  .name = "Stream_Log",
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for ClearEEPROM */
+osThreadId_t ClearEEPROMHandle;
+const osThreadAttr_t ClearEEPROM_attributes = {
+  .name = "ClearEEPROM",
+  .stack_size = 384 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for PeripheralCheck */
+osThreadId_t PeripheralCheckHandle;
+const osThreadAttr_t PeripheralCheck_attributes = {
+  .name = "PeripheralCheck",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal7,
+};
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
 const osMessageQueueAttr_t DShotWrite_Queue_attributes = {
@@ -187,6 +187,16 @@ const osMessageQueueAttr_t DShotWrite_Queue_attributes = {
 osMutexId_t DShotWrite_MutexHandle;
 const osMutexAttr_t DShotWrite_Mutex_attributes = {
   .name = "DShotWrite_Mutex"
+};
+/* Definitions for log_mutex */
+osMutexId_t log_mutexHandle;
+const osMutexAttr_t log_mutex_attributes = {
+  .name = "log_mutex"
+};
+/* Definitions for i2c3_mutex */
+osMutexId_t i2c3_mutexHandle;
+const osMutexAttr_t i2c3_mutex_attributes = {
+  .name = "i2c3_mutex"
 };
 /* Definitions for IdleMotorsSem */
 osSemaphoreId_t IdleMotorsSemHandle;
@@ -218,6 +228,16 @@ osSemaphoreId_t EscTelemSemHandle;
 const osSemaphoreAttr_t EscTelemSem_attributes = {
   .name = "EscTelemSem"
 };
+/* Definitions for LogSem */
+osSemaphoreId_t LogSemHandle;
+const osSemaphoreAttr_t LogSem_attributes = {
+  .name = "LogSem"
+};
+/* Definitions for ClearSem */
+osSemaphoreId_t ClearSemHandle;
+const osSemaphoreAttr_t ClearSem_attributes = {
+  .name = "ClearSem"
+};
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
 static volatile BaroData_t g_baro = {0};
@@ -246,9 +266,6 @@ void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
 void EnterIdleMotors(void *argument);
-void EnterIdleMotor2(void *argument);
-void EnterIdleMotor3(void *argument);
-void EnterIdleMotor4(void *argument);
 void EnterArmTask(void *argument);
 void EnterZeroThrottle(void *argument);
 void EnterDShotWrite_Task(void *argument);
@@ -256,6 +273,9 @@ void Start_ELRS_Task(void *argument);
 void Start_StreamReceiver(void *argument);
 void Start_EscTelemTask(void *argument);
 void Start_BaroTask(void *argument);
+void Start_Stream_Log(void *argument);
+void ClearEEPROMTask(void *argument);
+void StartPeripheralCheck(void *argument);
 
 /* USER CODE BEGIN PFP */
 static bool idle_any_enabled(void)
@@ -331,6 +351,9 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   // esc_telem_init();
+  // Initialize the EEPROM
+  // THIS HAS TO BE FIRST, MANY THINGS WILL FAIL IF IT IS NOT
+  M24512_Init();
   // Initialize the drone's about me info
   init_drone_info();
   MMC5983MA_init();
@@ -341,7 +364,55 @@ int main(void)
   if (ICM40609_Init() != 0){
 	// HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
   }
+  
   ENS220_init();
+
+  //MX_USB_OTG_FS_PCD_Init();
+//  //-------Fixme checking connections---------
+//  uint8_t tx_data = 0xAB;
+//  uint8_t rx_data = 0x00;
+//
+//  HAL_UART_Transmit(&huart2, &tx_data, 1, 100);
+//  HAL_UART_Receive(&huart2, &rx_data, 1, 100);
+//
+//  if (rx_data == 0xAB)
+//  {
+//      // UART is working
+//	  rx_data = 0xAB;
+//  }
+  //------------------------------------------
+
+
+ // MX_I2C4_Init();
+ // MX_SPI4_Init();
+  /* USER CODE BEGIN 2 */
+
+
+  /* USER CODE BEGIN 2 */
+
+//    printf("Scanning I2C bus...");
+//    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+
+//    HAL_StatusTypeDef result1, result2,result3 ;
+//    uint8_t i;
+//    for (i=1; i<128; i++)
+//    {
+//  	 HAL_Delay(5);
+//      result1 = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(i<<1), 2, 10);
+//      result2 = HAL_I2C_IsDeviceReady(&hi2c2, (uint16_t)(i<<1), 2, 10);
+//      result3 = HAL_I2C_IsDeviceReady(&hi2c3, (uint16_t)(i<<1), 2, 10);
+//
+//
+//      if (result1 == HAL_OK || result2 == HAL_OK || result3== HAL_OK  ) // Sensor responded with ACK!
+//      {
+//          printf("Device found at address: 0x%02X (7-bit) / 0x%02X (8-bit)\r\n", i, i<<1);
+//          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+//      }
+//    }
+//    printf("Scan complete.\r\n");
+
+ // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
+ // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
 
   HAL_Delay(100);
 
@@ -356,6 +427,12 @@ int main(void)
   /* Create the mutex(es) */
   /* creation of DShotWrite_Mutex */
   DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
+
+  /* creation of log_mutex */
+  log_mutexHandle = osMutexNew(&log_mutex_attributes);
+
+  /* creation of i2c3_mutex */
+  i2c3_mutexHandle = osMutexNew(&i2c3_mutex_attributes);
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* creation of DShot Write Mutex */
@@ -380,6 +457,12 @@ int main(void)
 
   /* creation of EscTelemSem */
   EscTelemSemHandle = osSemaphoreNew(1, 0, &EscTelemSem_attributes);
+
+  /* creation of LogSem */
+  LogSemHandle = osSemaphoreNew(1, 0, &LogSem_attributes);
+
+  /* creation of ClearSem */
+  ClearSemHandle = osSemaphoreNew(1, 0, &ClearSem_attributes);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* creation of Idle Motor 1 Sem */
@@ -439,15 +522,6 @@ int main(void)
   /* creation of IdleMotors */
   IdleMotorsHandle = osThreadNew(EnterIdleMotors, NULL, &IdleMotors_attributes);
 
-  /* creation of IdleMotor2 */
-  IdleMotor2Handle = osThreadNew(EnterIdleMotor2, NULL, &IdleMotor2_attributes);
-
-  /* creation of IdleMotor3 */
-  IdleMotor3Handle = osThreadNew(EnterIdleMotor3, NULL, &IdleMotor3_attributes);
-
-  /* creation of IdleMotor4 */
-  IdleMotor4Handle = osThreadNew(EnterIdleMotor4, NULL, &IdleMotor4_attributes);
-
   /* creation of Arm_Task */
   Arm_TaskHandle = osThreadNew(EnterArmTask, NULL, &Arm_Task_attributes);
 
@@ -469,9 +543,18 @@ int main(void)
   /* creation of BaroTask */
   BaroTaskHandle = osThreadNew(Start_BaroTask, NULL, &BaroTask_attributes);
 
+  /* creation of Stream_Log */
+  Stream_LogHandle = osThreadNew(Start_Stream_Log, NULL, &Stream_Log_attributes);
+
+  /* creation of ClearEEPROM */
+  ClearEEPROMHandle = osThreadNew(ClearEEPROMTask, NULL, &ClearEEPROM_attributes);
+
+  /* creation of PeripheralCheck */
+  PeripheralCheckHandle = osThreadNew(StartPeripheralCheck, NULL, &PeripheralCheck_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
-    osThreadSetPriority(DShotWrite_TaskHandle, osPriorityNormal1);
+  osThreadSetPriority(DShotWrite_TaskHandle, osPriorityNormal1);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -1440,11 +1523,12 @@ void Start_StreamQuaternion(void *argument)
 void EnterIdleMotors(void *argument)
 {
   /* USER CODE BEGIN EnterIdleMotors */
-  /* Infinite loop */
+  uint8_t idle_logged_mask = 0;
 
+  /* Infinite loop */
   for(;;)
   {
-	  osSemaphoreAcquire(IdleMotorsSemHandle, osWaitForever);
+    osSemaphoreAcquire(IdleMotorsSemHandle, osWaitForever);
 
     while (dshot_get_armed() && idle_any_enabled())
     {
@@ -1453,64 +1537,24 @@ void EnterIdleMotors(void *argument)
         idle_post(1, dshot_get_idle_motor_two_enabled()   == IDLE_DISABLED ? 0 : idle);
         idle_post(2, dshot_get_idle_motor_three_enabled() == IDLE_DISABLED ? 0 : idle);
         idle_post(3, dshot_get_idle_motor_four_enabled()  == IDLE_DISABLED ? 0 : idle);
+
+        uint8_t mask = 0;
+        if (dshot_get_idle_motor_one_enabled()   == IDLE_ENABLED) mask |= 1U << 0;
+        if (dshot_get_idle_motor_two_enabled()   == IDLE_ENABLED) mask |= 1U << 1;
+        if (dshot_get_idle_motor_three_enabled() == IDLE_ENABLED) mask |= 1U << 2;
+        if (dshot_get_idle_motor_four_enabled()  == IDLE_ENABLED) mask |= 1U << 3;
+
+        uint8_t entered = mask & (uint8_t)~idle_logged_mask;
+        for (uint8_t m = 0; m < 4; m++)
+            if (entered & (1U << m))
+                log_write(LOG_INFO, DSHOT, DSHOT_MTR_IDLE, (uint8_t)(m + 1U));
+        idle_logged_mask = mask;
+
         osDelay(10);
-    }	  
+    }
+    idle_logged_mask = 0;
   }
   /* USER CODE END EnterIdleMotors */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor2 */
-/**
-* @brief Function implementing the IdleMotor2 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor2 */
-void EnterIdleMotor2(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor2 */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END EnterIdleMotor2 */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor3 */
-/**
-* @brief Function implementing the IdleMotor3 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor3 */
-void EnterIdleMotor3(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor3 */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END EnterIdleMotor3 */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor4 */
-/**
-* @brief Function implementing the IdleMotor4 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor4 */
-void EnterIdleMotor4(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor4 */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END EnterIdleMotor4 */
 }
 
 /* USER CODE BEGIN Header_EnterArmTask */
@@ -1583,11 +1627,13 @@ void EnterDShotWrite_Task(void *argument)
 		}
 
 		bool idle_active = dshot_get_armed() && idle_any_enabled();
+		bool ctrl_active = dshot_get_armed() && dshot_get_controller_motors_enabled() == CNTRLR_MTR_ENABLED;
+		bool usbc_active = dshot_get_armed() && dshot_get_usb_motors_enabled() == USB_MTR_ENABLED;
 
 		// Write whichever motors are enabled
-		if (dshot_get_usb_motors_enabled() == USB_MTR_ENABLED || idle_active)
+		if (usbc_active || idle_active || ctrl_active)
 		{
-		    dshot_write(values);
+			dshot_write(values);
 		}
 		else
 		{
@@ -1640,6 +1686,12 @@ void Start_ELRS_Task(void *argument)
 //		}
 		if (crsf_check_chip())
 		{
+			if (link_was_up == 0)
+			{
+				log_write(LOG_INFO, ELRS, ELRS_LINK, (uint8_t) 1U);
+				arm();
+			}
+
 			link_was_up = 1;
 
 			if (crsf_channels.updated)
@@ -1652,13 +1704,15 @@ void Start_ELRS_Task(void *argument)
 				yaw      = crsf_channels.ch[3];
 
 				// limit values
-        int lim_min = stick_pct_to_us(get_stick_min());
-        int lim_max = stick_pct_to_us(get_stick_max());
-        if (lim_min >= lim_max) 
-        { 
-          lim_min = 1000; 
-          lim_max = 2000; 
-        }
+				int lim_min = stick_pct_to_us(get_stick_min());
+				int lim_max = stick_pct_to_us(get_stick_max());
+				int idle_val = dshot_get_idle_motor_value();
+
+				if (lim_min >= lim_max)
+				{
+					lim_min = 1000;
+					lim_max = 2000;
+				}
 				if (throttle > lim_max)
 				{
 					throttle = lim_max;
@@ -1703,18 +1757,51 @@ void Start_ELRS_Task(void *argument)
 				if (t < DSHOT_MIN_THROTTLE) t = DSHOT_MIN_THROTTLE;
 				if (t > DSHOT_MAX_THROTTLE) t = DSHOT_MAX_THROTTLE;
 
-				dshot_switch_idle_motors(IDLE_DISABLED);
-				dshot_switch_usb_motors(USB_MTR_ENABLED);
+				// Set the state to Controller run, not USB run
+				if (dshot_get_armed())
+				{
+					if (t <= idle_val)
+					{
+						if (!idle_any_enabled())
+						{
+							dshot_switch_idle_motors(IDLE_ENABLED);
+						}
+					}
+					else
+					{
+						// enable controller BEFORE disabling idle so there is no gap in frames
+						if ( dshot_get_controller_motors_enabled() == CNTRLR_MTR_DISABLED )
+						{
+							dshot_switch_controller_motors(CNTRLR_MTR_ENABLED);
+						}
 
-				MotorCmd_t queue_throttle = { .idx = MOTOR_IDX_ALL, .value = (uint16_t)t };
-				osMessageQueuePut(DShotWrite_QueueHandle, &queue_throttle, 0, 0);
+						if ( idle_any_enabled() )
+						{
+							dshot_switch_idle_motors(IDLE_DISABLED);
+						}
+
+						if ( dshot_get_usb_motors_enabled() == USB_MTR_ENABLED )
+						{
+							dshot_switch_usb_motors(USB_MTR_DISABLED);
+						}
+
+						MotorCmd_t queue_throttle = { .idx = MOTOR_IDX_ALL, .value = (uint16_t)t };
+						osMessageQueuePut(DShotWrite_QueueHandle, &queue_throttle, 0, 0);
+					}
+				}
 			}
 		}
 		else if (link_was_up)
 		{
 			link_was_up = 0;
-			MotorCmd_t stop = { .idx = MOTOR_IDX_ALL, .value = DSHOT_MIN_THROTTLE };
-			osMessageQueuePut(DShotWrite_QueueHandle, &stop, 0, 0);
+			log_write(LOG_INFO, ELRS, ELRS_LINK, (uint8_t) 0U);
+
+			if (dshot_get_controller_motors_enabled() == CNTRLR_MTR_ENABLED)
+			{
+				dshot_switch_controller_motors(CNTRLR_MTR_DISABLED);
+			}
+
+			dshot_switch_idle_motors(IDLE_ENABLED);
 		}
 
 		osDelay(10);
@@ -1855,6 +1942,165 @@ void Start_BaroTask(void *argument)
 	osDelay(500);
   }
   /* USER CODE END Start_BaroTask */
+}
+
+/* USER CODE BEGIN Header_Start_Stream_Log */
+/**
+* @brief Function implementing the Stream_Log thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_Stream_Log */
+void Start_Stream_Log(void *argument)
+{
+  /* USER CODE BEGIN Start_Stream_Log */
+  static char hex_buf[LOG_PACKET_RAW_BYTES * 2U + 1U];
+  /* Infinite loop */
+  for(;;)
+  {
+	 osSemaphoreAcquire(LogSemHandle, osWaitForever);
+
+    // reset for every new stream
+    uint32_t packet = 0;
+    int status = 0;
+    uint32_t total_packets = log_get_packet_count();
+
+	  while (1)
+	  {
+		  // If the streaming state is set to not stream stop the stream
+		  if(USBComms_GetFlightLogsStreamingState() == e_NotStreaming)
+		  {
+			  break;
+		  }
+
+      // If all the packets have been read, end stream
+      if (packet >= total_packets)
+      {
+        break;
+      }
+
+      uint16_t records = 0;
+      status = log_read_packet(packet, hex_buf, sizeof(hex_buf), &records);
+
+      // if status doesn't return 0, send error to software and end stream
+      if (status != 0)
+      {
+        break;
+      }
+
+      //Create the overall JSON object
+      cJSON *ResponseJSON = cJSON_CreateObject();
+      cJSON *ReceiverJSON = cJSON_CreateObject();
+
+      cJSON_AddStringToObject(ResponseJSON, "name", "Flight Log Dump");
+      cJSON_AddNumberToObject(ReceiverJSON, "packet",  packet);
+      cJSON_AddNumberToObject(ReceiverJSON, "total",   total_packets);
+      cJSON_AddNumberToObject(ReceiverJSON, "records", records);
+      cJSON_AddStringToObject(ReceiverJSON, "data",    hex_buf);
+
+      cJSON_AddItemToObject(ResponseJSON, "log", ReceiverJSON);
+      USBComms_SendFlightLogs(ResponseJSON);
+
+      packet++;
+      osDelay(1);
+	  }
+
+    SendStreamEnd(total_packets, status);
+    USBComms_SetFlightLogsStreamingState(e_NotStreaming);
+  }
+  /* USER CODE END Start_Stream_Log */
+}
+
+/* USER CODE BEGIN Header_ClearEEPROMTask */
+/**
+* @brief Function implementing the ClearEEPROM thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_ClearEEPROMTask */
+void ClearEEPROMTask(void *argument)
+{
+  /* USER CODE BEGIN ClearEEPROMTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osSemaphoreAcquire(ClearSemHandle, osWaitForever);
+    osMutexAcquire(log_mutexHandle, osWaitForever);
+    clear_logs();
+    log_init();
+    osMutexRelease(log_mutexHandle);
+    osDelay(1);
+  }
+  /* USER CODE END ClearEEPROMTask */
+}
+
+/* USER CODE BEGIN Header_StartPeripheralCheck */
+/**
+* @brief Function implementing the PeripheralCheck thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartPeripheralCheck */
+void StartPeripheralCheck(void *argument)
+{
+  /* USER CODE BEGIN StartPeripheralCheck */
+  int imu_is_conn, mag_is_conn, bar_is_conn;
+  int imu_now, mag_now, bar_now;
+
+  imu_is_conn = ICM40609_checkChipID();
+  mag_is_conn = MMC5983MA_checkChipID();
+  bar_is_conn = ENS220_checkChipID();
+
+  /* Infinite loop */
+  for(;;)
+  {
+    // One read per chip per pass
+    imu_now = ICM40609_checkChipID();
+    mag_now = MMC5983MA_checkChipID();
+    bar_now = ENS220_checkChipID();
+
+    // IMU
+    if (imu_now != imu_is_conn)
+    {
+      imu_is_conn = imu_now;
+
+      switch( imu_is_conn )
+      {
+        case(0):  log_write(LOG_INFO,    PERIPHERAL, PERIPH_IMU_CONN, (uint8_t) 0);  break;
+        case(1):  log_write(LOG_WARNING, PERIPHERAL, PERIPH_IMU_CONN, (uint8_t) 1);  break;
+        case(-1): log_write(LOG_ERROR,   PERIPHERAL, PERIPH_IMU_CONN, (uint8_t) -1); break;
+      }
+    }
+
+    // Magnetometer
+    if (mag_now != mag_is_conn)
+    {
+      mag_is_conn = mag_now;
+
+      switch( mag_is_conn )
+      {
+        case(0):  log_write(LOG_INFO,    PERIPHERAL, PERIPH_MAG_CONN, (uint8_t) 0);  break;
+        case(1):  log_write(LOG_WARNING, PERIPHERAL, PERIPH_MAG_CONN, (uint8_t) 1);  break;
+        case(-1): log_write(LOG_ERROR,   PERIPHERAL, PERIPH_MAG_CONN, (uint8_t) -1); break;
+      }
+    }
+
+    // Barometer
+    if (bar_now != bar_is_conn)
+    {
+      bar_is_conn = bar_now;
+
+      switch( bar_is_conn )
+      {
+        case(0):  log_write(LOG_INFO,    PERIPHERAL, PERIPH_BAR_CONN, (uint8_t) 0);  break;
+        case(1):  log_write(LOG_WARNING, PERIPHERAL, PERIPH_BAR_CONN, (uint8_t) 1);  break;
+        case(-1): log_write(LOG_ERROR,   PERIPHERAL, PERIPH_BAR_CONN, (uint8_t) -1); break;
+      }
+    }
+
+    osDelay(100);
+  }
+  /* USER CODE END StartPeripheralCheck */
 }
 
  /* MPU Configuration */
