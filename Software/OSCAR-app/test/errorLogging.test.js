@@ -1,0 +1,1106 @@
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { performance } = require("node:perf_hooks");
+
+const appRoot = path.join(__dirname, "..");
+
+/* Supports the selector forms the Error Logging scripts use:
+ * tag, .class, [attr], [attr='value'] and :not(.class), combined in one compound selector. */
+function matchesSelector(element, selector) {
+    const exclusions = [...selector.matchAll(/:not\(\.([\w-]+)\)/g)].map(match => match[1]);
+    if (exclusions.some(name => element.classList.contains(name))) return false;
+
+    const base = selector.replace(/:not\([^)]*\)/g, "");
+    const tokens = base.match(/\[[^\]]+\]|\.[\w-]+|^[a-zA-Z][\w-]*/g) || [];
+    return tokens.every(token => {
+        if (token.startsWith(".")) return element.classList.contains(token.slice(1));
+        if (token.startsWith("[")) {
+            const [, name, value] = token.match(/^\[([\w-]+)(?:=['"]?([^'"\]]*)['"]?)?\]$/);
+            const actual = name.startsWith("data-")
+                ? element.dataset[name.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())]
+                : element[name];
+            return value === undefined ? actual !== undefined : String(actual) === value;
+        }
+        return element.tagName.toLowerCase() === token.toLowerCase();
+    });
+}
+
+class MockElement {
+    constructor(tagName = "div", { className = "", dataset = {}, type = "" } = {}) {
+        this.tagName = tagName.toUpperCase();
+        this.type = type;
+        this.dataset = { ...dataset };
+        this.children = [];
+        this.parentElement = null;
+        this.listeners = new Map();
+        this.textContent = "";
+        this.value = "";
+        this.checked = false;
+        this.disabled = false;
+        this.scrollTop = 0;
+        this.scrollHeight = 0;
+        this.clientHeight = 0;
+        this.innerHTMLWrites = [];
+
+        const classes = new Set(className.split(/\s+/).filter(Boolean));
+        this.classList = {
+            values: classes,
+            add: name => classes.add(name),
+            remove: name => classes.delete(name),
+            contains: name => classes.has(name),
+            toggle: (name, force) => {
+                const on = force ?? !classes.has(name);
+                if (on) classes.add(name); else classes.delete(name);
+                return on;
+            }
+        };
+    }
+
+    get className() { return [...this.classList.values].join(" "); }
+    set className(value) {
+        this.classList.values.clear();
+        String(value).split(/\s+/).filter(Boolean).forEach(name => this.classList.values.add(name));
+    }
+
+    get innerHTML() { return ""; }
+    set innerHTML(value) {
+        this.innerHTMLWrites.push(value);
+        this.children = [];
+    }
+
+    get firstElementChild() { return this.children[0] ?? null; }
+    get childElementCount() { return this.children.length; }
+
+    addEventListener(type, callback, options = {}) {
+        const entries = this.listeners.get(type) || [];
+        entries.push({ callback, once: !!options.once });
+        this.listeners.set(type, entries);
+    }
+
+    removeEventListener(type, callback) {
+        this.listeners.set(type, (this.listeners.get(type) || []).filter(entry => entry.callback !== callback));
+    }
+
+    dispatch(type, event = {}) {
+        const entries = [...(this.listeners.get(type) || [])];
+        return Promise.all(entries.map(entry => {
+            if (entry.once) this.removeEventListener(type, entry.callback);
+            return entry.callback({ type, target: this, ...event });
+        }));
+    }
+
+    click() { return this.dispatch("click"); }
+
+    adopt(nodes) { nodes.forEach(node => { node.parentElement = this; }); }
+
+    appendChild(child) {
+        const nodes = child.isFragment ? child.children.splice(0) : [child];
+        this.adopt(nodes);
+        this.children.push(...nodes);
+        return child;
+    }
+
+    append(...nodes) { nodes.forEach(node => this.appendChild(node)); }
+
+    prepend(child) {
+        const nodes = child.isFragment ? child.children.splice(0) : [child];
+        this.adopt(nodes);
+        this.children.unshift(...nodes);
+    }
+
+    remove() {
+        if (this.parentElement) {
+            const index = this.parentElement.children.indexOf(this);
+            if (index >= 0) this.parentElement.children.splice(index, 1);
+        }
+        this.parentElement = null;
+    }
+
+    replaceChildren(...nodes) {
+        this.children = [];
+        nodes.forEach(node => this.appendChild(node));
+    }
+
+    querySelectorAll(selector) {
+        const found = [];
+        const walk = node => node.children.forEach(child => {
+            if (matchesSelector(child, selector)) found.push(child);
+            walk(child);
+        });
+        walk(this);
+        return found;
+    }
+
+    querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
+}
+
+// Harness
+const SCRIPTS = ["log.js", "logShared.js", "integrationTests.js", "firmwareTests.js"];
+const scriptSource = SCRIPTS
+    .map(file => fs.readFileSync(path.join(appRoot, "Components", file), "utf8"))
+    .join("\n");
+
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+const DEFAULT_TEST_GROUPS = { settings: true, streaming: true, calibration: false, motors: false };
+
+function createHarness({
+    history = [],
+    backend = {},
+    forwardLogs = true,
+    callLogs = null,
+    responses = {},
+    patches = {},
+    groups = {},
+    dialogChoice = "confirm"
+} = {}) {
+    const calls = [];
+    const downloads = [];
+    const blobsByUrl = new Map();
+    const documentListeners = new Map();
+    const windowListeners = new Map();
+    const registered = { logCallback: null };
+    const elements = new Map();
+    let hooks = null;
+
+    const element = id => {
+        if (!elements.has(id)) elements.set(id, new MockElement("div"));
+        return elements.get(id);
+    };
+    const emitLog = entry => registered.logCallback?.(entry);
+
+    const defaultResponse = command => {
+        const test = hooks.INTEGRATION_TESTS.find(candidate => candidate.command === command);
+        if (!test || test.expectError) return { ERROR: `Unknown command ${command}` };
+
+        const body = {};
+        for (const spec of test.expect || []) {
+            const eq = spec.indexOf("=");
+            if (eq === -1) body[spec] = "1";
+            else body[spec.slice(0, eq)] = spec.slice(eq + 1);
+        }
+        return body;
+    };
+
+    const emitCallLogs = (command, result) => {
+        const attempts = callLogs[command] ?? 1;
+        for (let n = 1; n <= attempts; n++) {
+            emitLog({ source: "SW", level: "INFO", message: `Attempt ${n}...` });
+        }
+        emitLog(result == null
+            ? { source: "SW", level: "ERROR", message: "All retries failed" }
+            : { source: "SW", level: "INFO", message: "Valid response received" });
+        emitLog({ source: "SW", level: "TIMING", message: "Timing: total 1.0 ms" });
+    };
+
+    const respond = (api, command, payload) => {
+        calls.push(api === "populateAll" ? [api, command] : [api, command, payload]);
+
+        let result;
+        if (Object.prototype.hasOwnProperty.call(responses, command)) {
+            const configured = responses[command];
+            result = typeof configured === "function" ? configured() : configured;
+        } else {
+            result = defaultResponse(command);
+            if (patches[command]) Object.assign(result, patches[command]);
+        }
+        if (callLogs) emitCallLogs(command, result);
+        return result;
+    };
+
+    const backendAPI = backend === null ? undefined : {
+        async getLogHistory() { return history; },
+        async saveLogFile(file) {
+            calls.push(["saveLogFile", JSON.parse(JSON.stringify(file))]);
+            return { canceled: false };
+        },
+        offLogData() { calls.push(["offLogData"]); },
+        async populateAll(command) { return respond("populateAll", command); },
+        async updateValue(command, payload) { return respond("updateValue", command, payload); },
+        ...(forwardLogs ? { onLogData: callback => { registered.logCallback = callback; } } : {}),
+        ...backend
+    };
+
+    // page elements
+    const logList = element("logList");
+
+    const filterBoxes = [];
+    for (const [kind, values] of [["source", ["SW", "FW"]], ["level", ["INFO", "TIMING", "WARNING", "ERROR"]]]) {
+        for (const value of values) {
+            const box = new MockElement("input", { type: "checkbox", dataset: { filter: kind } });
+            box.value = value;
+            box.checked = true;
+            filterBoxes.push(box);
+        }
+    }
+    element("logFilterPanel").querySelectorAll = selector => {
+        assert.equal(selector, "input[type='checkbox'][data-filter]");
+        return filterBoxes;
+    };
+    const filterBox = (kind, value) =>
+        filterBoxes.find(box => box.dataset.filter === kind && box.value === value);
+    const setFilter = (kind, value, checked) => {
+        const box = filterBox(kind, value);
+        box.checked = checked;
+        return box.dispatch("change");
+    };
+
+    const options = element("integrationOptions");
+    const readBox = new MockElement("input", { type: "checkbox" });
+    readBox.checked = true;
+    readBox.disabled = true;
+    options.appendChild(readBox);
+    const groupBoxes = {};
+    for (const [group, checked] of Object.entries({ ...DEFAULT_TEST_GROUPS, ...groups })) {
+        const box = new MockElement("input", { type: "checkbox", dataset: { testGroup: group } });
+        box.checked = checked;
+        options.appendChild(box);
+        groupBoxes[group] = box;
+    }
+
+    const dialog = element("integrationConfirmDialog");
+    const confirmButton = new MockElement("button");
+    const cancelButton = new MockElement("button");
+    dialog.shownCount = 0;
+    dialog.querySelectorAll = selector => {
+        if (selector === "[data-dialog-confirm]") return [confirmButton];
+        if (selector === "[data-dialog-cancel]") return [cancelButton];
+        return [];
+    };
+    dialog.showModal = () => {
+        dialog.shownCount++;
+        (dialogChoice === "confirm" ? confirmButton : cancelButton).click();
+    };
+    dialog.close = returnValue => {
+        dialog.returnValue = returnValue;
+        return dialog.dispatch("close");
+    };
+
+    element("integrationTestStatus").textContent = "Not run";
+    element("firmwareTestStatus").textContent = "Not run";
+    for (const id of ["integrationTestResults", "firmwareTestResults"]) {
+        element(id).appendChild(new MockElement("p", { className: "log-empty" }));
+    }
+
+    // globals the script expects
+    class MockBlob {
+        constructor(parts, blobOptions) {
+            this.text = parts.join("");
+            this.type = blobOptions?.type;
+        }
+    }
+    const URL = {
+        createObjectURL(blob) {
+            const url = `blob:mock-${blobsByUrl.size + 1}`;
+            blobsByUrl.set(url, blob);
+            return url;
+        },
+        revokeObjectURL() { }
+    };
+
+    const document = {
+        body: new MockElement("body"),
+        getElementById: element,
+        querySelectorAll(selector) {
+            const [first, ...rest] = selector.split(" ");
+            assert.ok(first.startsWith("#"), `unsupported document selector: ${selector}`);
+            return element(first.slice(1)).querySelectorAll(rest.join(" "));
+        },
+        createElement(tag) {
+            const created = new MockElement(tag);
+            if (tag === "a") {
+                created.click = () => {
+                    downloads.push({
+                        download: created.download,
+                        content: blobsByUrl.get(created.href)?.text
+                    });
+                };
+            }
+            return created;
+        },
+        createDocumentFragment() {
+            const fragment = new MockElement("fragment");
+            fragment.isFragment = true;
+            return fragment;
+        },
+        addEventListener(type, callback) {
+            documentListeners.set(type, [...(documentListeners.get(type) || []), callback]);
+        }
+    };
+    const window = {
+        backendAPI,
+        addEventListener(type, callback) { windowListeners.set(type, callback); }
+    };
+
+    const context = {
+        window,
+        document,
+        console,
+        performance,
+        URL,
+        Blob: MockBlob,
+        setTimeout: (callback, ms) => {
+            const timer = setTimeout(callback, ms);
+            if (ms >= 1000) timer.unref?.();
+            return timer;
+        },
+        showError: message => calls.push(["showError", message])
+    };
+
+    vm.runInNewContext(
+        `${scriptSource}
+        globalThis.errorLoggingTestHooks = {
+            MAX_LOG_ENTRIES, INTEGRATION_TESTS, itState, itGetEnabledGroups
+        };`,
+        context,
+        { filename: "errorLogging-scripts.js" }
+    );
+    hooks = context.errorLoggingTestHooks;
+
+    return {
+        calls, downloads, context, hooks, element, emitLog, logList, dialog, windowListeners, groupBoxes,
+        filterBox, setFilter,
+        click: id => element(id).click(),
+        flush,
+        // Fires DOMContentLoaded the way the browser does, then lets async loaders settle
+        async start() {
+            (documentListeners.get("DOMContentLoaded") || []).forEach(callback => callback());
+            await flush();
+        },
+        errors: () => calls.filter(([name]) => name === "showError").map(([, message]) => message),
+        commands: () => calls
+            .filter(([name]) => name === "populateAll" || name === "updateValue")
+            .map(([, command]) => command)
+    };
+}
+
+async function startHarness(options) {
+    const harness = createHarness(options);
+    await harness.start();
+    return harness;
+}
+
+async function startIntegrationHarness(options = {}) {
+    return startHarness({
+        forwardLogs: false,
+        ...options,
+        groups: { streaming: false, ...options.groups }
+    });
+}
+
+// Helpers
+function entryOf(message, extra = {}) {
+    return { source: "SW", level: "INFO", timestamp: "10:00:00.000", message, ...extra };
+}
+
+function readRows(list) {
+    return list.children
+        .filter(row => row.classList.contains("log-entry"))
+        .map(row => ({
+            time: row.children[0].textContent,
+            source: row.children[1].textContent,
+            tag: row.children[2].textContent,
+            text: row.children[3].textContent,
+            severity: ["info", "warning", "error"].find(level => row.classList.contains(`log-${level}`)),
+            hidden: row.classList.contains("log-filtered-out"),
+            row
+        }));
+}
+
+const messagesOf = list => readRows(list).map(row => row.text);
+const visibleMessagesOf = list => readRows(list).filter(row => !row.hidden).map(row => row.text);
+
+const CALIBRATION_COMMANDS = [
+    "GetAccelCal", "GetGyroCal", "GetMagCal", "GetSetAngleMode",
+    "SetStickMin", "SetStickCenter", "SetStickMax", "GetResetCalToDefault"
+];
+const MOTOR_COMMANDS = [
+    "SetMotorStop", "ReleaseMotorStop", "SetMotorControlEnable",
+    "SetMotorOneThrottle", "SetMotorTwoThrottle", "SetMotorThreeThrottle", "SetMotorFourThrottle",
+    "SetMotorThrottleMaster", "SetUARTTelemetryLineEnabled", "SetUARTTelemetryLineDisabled",
+    "SetMotorsRevered", "SetMotorsDefault", "SetMotorControlDisable"
+];
+
+function emitSampleEntries(harness) {
+    harness.emitLog(entryOf("a", { source: "SW", level: "INFO" }));
+    harness.emitLog(entryOf("b", { source: "FW", level: "ERROR" }));
+    harness.emitLog(entryOf("c", { source: "SW", level: "WARNING" }));
+    harness.emitLog(entryOf("d", { source: "FW", level: "TIMING" }));
+}
+
+// Ground Station Debug Log 
+describe("Ground Station Debug Log - history and live events", () => {
+    it("loads existing history and appends live events after it", async () => {
+        const harness = await startHarness({
+            history: [entryOf("old one"), JSON.stringify(entryOf("old two", { source: "FW" }))]
+        });
+        assert.deepEqual(messagesOf(harness.logList), ["old one", "old two"]);
+
+        harness.emitLog(entryOf("live one"));
+        harness.emitLog(JSON.stringify(entryOf("live two")));
+
+        assert.deepEqual(messagesOf(harness.logList), ["old one", "old two", "live one", "live two"]);
+    });
+
+    it("keeps history above live entries that arrive while it is still loading", async () => {
+        let release;
+        const pending = new Promise(resolve => { release = resolve; });
+        const harness = await startHarness({ backend: { getLogHistory: () => pending } });
+
+        harness.emitLog(entryOf("live while loading"));
+        release([entryOf("from history")]);
+        await harness.flush();
+
+        assert.deepEqual(messagesOf(harness.logList), ["from history", "live while loading"]);
+    });
+
+    it("ignores a history response that is not a list", async () => {
+        const harness = await startHarness({ backend: { getLogHistory: async () => null } });
+        assert.equal(harness.logList.childElementCount, 0);
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("stops listening for log events when the page unloads", async () => {
+        const harness = await startHarness();
+        harness.windowListeners.get("beforeunload")();
+        assert.ok(harness.calls.some(([name]) => name === "offLogData"));
+    });
+});
+
+describe("Ground Station Debug Log - row content", () => {
+    it("shows the timestamp, source, level, and message of a valid entry", async () => {
+        const harness = await startHarness();
+        harness.emitLog({ source: "fw", level: "warning", timestamp: "12:00:01.250", message: "Low voltage" });
+
+        const [row] = readRows(harness.logList);
+        assert.equal(row.time, "12:00:01.250");
+        assert.equal(row.source, "FW");
+        assert.equal(row.tag, "WARNING");
+        assert.equal(row.text, "Low voltage");
+        assert.equal(row.severity, "warning");
+        assert.equal(row.row.classList.contains("src-fw"), true);
+        assert.equal(row.row.dataset.source, "FW");
+        assert.equal(row.row.dataset.level, "WARNING");
+    });
+
+    it("accepts the timestamp key older backend builds emitted with stray spaces", async () => {
+        const harness = await startHarness();
+        harness.emitLog({ source: "SW", level: "INFO", " timestamp ": "09:30:00.000", message: "legacy" });
+        assert.equal(readRows(harness.logList)[0].time, "09:30:00.000");
+    });
+
+    it("fills in defaults for missing fields", async () => {
+        const harness = await startHarness();
+        harness.emitLog({});
+
+        const [row] = readRows(harness.logList);
+        assert.deepEqual(
+            { time: row.time, source: row.source, tag: row.tag, text: row.text, severity: row.severity },
+            { time: "", source: "SW", tag: "INFO", text: "", severity: "info" }
+        );
+    });
+
+    it("falls back to a plain SW INFO row for malformed entries", async () => {
+        const harness = await startHarness();
+        for (const malformed of ["plain text", "{broken json", "42", null]) harness.emitLog(malformed);
+
+        const rows = readRows(harness.logList);
+        assert.deepEqual(rows.map(row => row.text), ["plain text", "{broken json", "42", "null"]);
+        for (const row of rows) {
+            assert.equal(row.time, "");
+            assert.equal(row.source, "SW");
+            assert.equal(row.tag, "INFO");
+            assert.equal(row.severity, "info");
+        }
+    });
+
+    it("shows unknown sources and levels without special styling", async () => {
+        const harness = await startHarness();
+        harness.emitLog({ source: "zz", level: "debug", message: "odd" });
+
+        const [row] = readRows(harness.logList);
+        assert.equal(row.source, "ZZ");
+        assert.equal(row.tag, "DEBUG");
+        assert.equal(row.severity, "info");
+        assert.deepEqual([...row.row.classList.values].filter(name => name.startsWith("src-")), []);
+    });
+});
+
+describe("Ground Station Debug Log - text, not HTML", () => {
+    it("renders message and timestamp content as plain text", async () => {
+        const harness = await startHarness();
+        const payloads = [
+            "<img src=x onerror=alert(1)>",
+            "<script>alert('x')</script>",
+            "&lt;b&gt;bold&lt;/b&gt;"
+        ];
+        payloads.forEach(payload => harness.emitLog({ source: "FW", level: "INFO", timestamp: "<i>t</i>", message: payload }));
+
+        const rows = readRows(harness.logList);
+        assert.deepEqual(rows.map(row => row.text), payloads);
+        for (const { row } of rows) {
+            assert.equal(row.children.length, 4);                       /* only the four field spans */
+            assert.equal(row.children[0].textContent, "<i>t</i>");
+            assert.equal(row.innerHTMLWrites.length, 0);
+            row.children.forEach(span => {
+                assert.equal(span.children.length, 0);
+                assert.equal(span.innerHTMLWrites.length, 0);
+            });
+        }
+    });
+
+    it("renders history entries as plain text too", async () => {
+        const harness = await startHarness({ history: [entryOf("<b>history</b>")] });
+        const [{ row, text }] = readRows(harness.logList);
+        assert.equal(text, "<b>history</b>");
+        assert.equal(row.children[3].children.length, 0);
+    });
+});
+
+describe("Ground Station Debug Log - filters", () => {
+    it("hides and shows rows by source", async () => {
+        const harness = await startHarness();
+        emitSampleEntries(harness);
+
+        await harness.setFilter("source", "FW", false);
+        assert.deepEqual(visibleMessagesOf(harness.logList), ["a", "c"]);
+
+        await harness.setFilter("source", "FW", true);
+        assert.deepEqual(visibleMessagesOf(harness.logList), ["a", "b", "c", "d"]);
+    });
+
+    it("hides and shows rows by level", async () => {
+        const harness = await startHarness();
+        emitSampleEntries(harness);
+
+        await harness.setFilter("level", "INFO", false);
+        await harness.setFilter("level", "TIMING", false);
+        assert.deepEqual(visibleMessagesOf(harness.logList), ["b", "c"]);
+
+        await harness.setFilter("level", "INFO", true);
+        assert.deepEqual(visibleMessagesOf(harness.logList), ["a", "b", "c"]);
+    });
+
+    it("requires a row to pass both the source and the level filter", async () => {
+        const harness = await startHarness();
+        emitSampleEntries(harness);
+
+        await harness.setFilter("source", "FW", false);
+        await harness.setFilter("level", "WARNING", false);
+        assert.deepEqual(visibleMessagesOf(harness.logList), ["a"]);
+    });
+
+    it("applies the current filter to entries that arrive later", async () => {
+        const harness = await startHarness();
+        await harness.setFilter("source", "FW", false);
+
+        harness.emitLog(entryOf("from firmware", { source: "FW" }));
+        harness.emitLog(entryOf("from software", { source: "SW" }));
+
+        assert.equal(readRows(harness.logList)[0].hidden, true);
+        assert.deepEqual(visibleMessagesOf(harness.logList), ["from software"]);
+    });
+
+    it("always shows entries with an unknown source or level", async () => {
+        const harness = await startHarness();
+        harness.emitLog({ source: "ZZ", level: "DEBUG", message: "odd" });
+        for (const value of ["SW", "FW"]) await harness.setFilter("source", value, false);
+        for (const value of ["INFO", "TIMING", "WARNING", "ERROR"]) await harness.setFilter("level", value, false);
+
+        assert.deepEqual(visibleMessagesOf(harness.logList), ["odd"]);
+    });
+
+    it("restores every filter and every row when Reset is clicked", async () => {
+        const harness = await startHarness();
+        emitSampleEntries(harness);
+        await harness.setFilter("source", "FW", false);
+        await harness.setFilter("level", "ERROR", false);
+        assert.notDeepEqual(visibleMessagesOf(harness.logList), ["a", "b", "c", "d"]);
+
+        await harness.click("logFilterReset");
+
+        for (const [kind, value] of [["source", "SW"], ["source", "FW"],
+        ["level", "INFO"], ["level", "TIMING"], ["level", "WARNING"], ["level", "ERROR"]]) {
+            assert.equal(harness.filterBox(kind, value).checked, true, `${kind} ${value}`);
+        }
+        assert.deepEqual(visibleMessagesOf(harness.logList), ["a", "b", "c", "d"]);
+
+        harness.emitLog(entryOf("after reset", { source: "FW", level: "ERROR" }));
+        assert.equal(visibleMessagesOf(harness.logList).includes("after reset"), true);
+    });
+});
+
+describe("Ground Station Debug Log - size limit and auto-scroll", () => {
+    it("drops the oldest live rows once the maximum is exceeded", async () => {
+        const harness = await startHarness();
+        const max = harness.hooks.MAX_LOG_ENTRIES;
+        assert.equal(typeof max, "number");
+
+        for (let i = 0; i <= max; i++) harness.emitLog(entryOf(`entry ${i}`));
+
+        assert.equal(harness.logList.childElementCount, max);
+        assert.equal(harness.logList.children[0].children[3].textContent, "entry 1");
+        assert.equal(harness.logList.children[max - 1].children[3].textContent, `entry ${max}`);
+    });
+
+    it("keeps only the newest entries when the history is longer than the maximum", async () => {
+        const probe = createHarness();
+        const max = probe.hooks.MAX_LOG_ENTRIES;
+        const history = Array.from({ length: max + 3 }, (_, i) => entryOf(`h${i}`));
+
+        const harness = await startHarness({ history });
+
+        assert.equal(harness.logList.childElementCount, max);
+        assert.equal(harness.logList.children[0].children[3].textContent, "h3");
+        assert.equal(harness.logList.children[max - 1].children[3].textContent, `h${max + 2}`);
+    });
+
+    it("scrolls to the new entry when the list is already at the bottom", async () => {
+        const harness = await startHarness();
+        Object.assign(harness.logList, { scrollHeight: 1000, clientHeight: 200, scrollTop: 800 });
+
+        harness.emitLog(entryOf("new"));
+
+        assert.equal(harness.logList.scrollTop, 1000);
+    });
+
+    it("keeps auto-scrolling when within the bottom threshold", async () => {
+        const harness = await startHarness();
+        /* 1000 - 770 - 200 = 30 px from the bottom */
+        Object.assign(harness.logList, { scrollHeight: 1000, clientHeight: 200, scrollTop: 770 });
+
+        harness.emitLog(entryOf("new"));
+
+        assert.equal(harness.logList.scrollTop, 1000);
+    });
+
+    it("does not move the view when the user has scrolled up", async () => {
+        const harness = await startHarness();
+        Object.assign(harness.logList, { scrollHeight: 1000, clientHeight: 200, scrollTop: 100 });
+        harness.emitLog(entryOf("new"));
+        assert.equal(harness.logList.scrollTop, 100);
+
+        /* 1000 - 750 - 200 = 50 px from the bottom, just past the threshold */
+        harness.logList.scrollTop = 750;
+        harness.emitLog(entryOf("newer"));
+        assert.equal(harness.logList.scrollTop, 750);
+    });
+});
+
+describe("Ground Station Debug Log - saving", () => {
+    it("exports only the entries that are currently visible", async () => {
+        const harness = await startHarness();
+        harness.emitLog(entryOf("alpha", { timestamp: "t1", source: "SW", level: "INFO" }));
+        harness.emitLog(entryOf("beta", { timestamp: "t2", source: "FW", level: "ERROR" }));
+        harness.emitLog(entryOf("gamma", { timestamp: "", source: "SW", level: "WARNING" }));
+        await harness.setFilter("source", "FW", false);
+
+        await harness.click("saveGroundStationLogs");
+
+        const [, file] = harness.calls.find(([name]) => name === "saveLogFile");
+        assert.equal(file.content, "[t1] [SW] [INFO   ] alpha\n[SW] [WARNING] gamma\n");
+        assert.match(file.defaultFileName, /^oscar-debug-log-.*\.txt$/);
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("exports every entry when no filter is active", async () => {
+        const harness = await startHarness();
+        emitSampleEntries(harness);
+
+        await harness.click("saveGroundStationLogs");
+
+        const [, file] = harness.calls.find(([name]) => name === "saveLogFile");
+        assert.equal(file.content.trim().split("\n").length, 4);
+    });
+
+    it("shows an error and does not save when there are no entries", async () => {
+        const harness = await startHarness();
+
+        await harness.click("saveGroundStationLogs");
+
+        assert.deepEqual(harness.errors(), ["There are no log entries to save."]);
+        assert.equal(harness.calls.some(([name]) => name === "saveLogFile"), false);
+    });
+
+    it("shows an error and does not save when every entry is filtered out", async () => {
+        const harness = await startHarness();
+        harness.emitLog(entryOf("only", { source: "FW" }));
+        await harness.setFilter("source", "FW", false);
+
+        await harness.click("saveGroundStationLogs");
+
+        assert.deepEqual(harness.errors(), ["There are no log entries to save."]);
+        assert.equal(harness.calls.some(([name]) => name === "saveLogFile"), false);
+    });
+
+    it("stays quiet when the save dialog is canceled", async () => {
+        const harness = await startHarness({
+            backend: { saveLogFile: async () => ({ canceled: true }) }
+        });
+        harness.emitLog(entryOf("alpha"));
+
+        await harness.click("saveGroundStationLogs");
+
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("reports a failure to write the file", async () => {
+        const harness = await startHarness({
+            backend: { saveLogFile: async () => { throw new Error("Disk full"); } }
+        });
+        harness.emitLog(entryOf("alpha"));
+
+        await harness.click("saveGroundStationLogs");
+
+        assert.deepEqual(harness.errors(), ["Disk full"]);
+    });
+});
+
+// Integration tests
+describe("Integration tests - group selection", () => {
+    it("runs read and settings tests by default and keeps calibration and motor tests opt-in", async () => {
+        const harness = await startIntegrationHarness();
+
+        await harness.click("runIntegrationTests");
+
+        const sent = harness.commands();
+        for (const command of ["GetConnection", "GetHomePageData", "MinCellVoltage", "SetPilotName", "SetDroneName"]) {
+            assert.ok(sent.includes(command), `${command} should run`);
+        }
+        for (const command of [...CALIBRATION_COMMANDS, ...MOTOR_COMMANDS]) {
+            assert.equal(sent.includes(command), false, `${command} must not run by default`);
+        }
+        assert.equal(harness.dialog.shownCount, 0);
+    });
+
+    it("always runs the read group, even with every optional group unchecked", async () => {
+        const harness = await startIntegrationHarness({ groups: { settings: false } });
+        assert.deepEqual([...harness.hooks.itGetEnabledGroups()], ["read"]);
+
+        await harness.click("runIntegrationTests");
+
+        const sent = harness.commands();
+        assert.ok(sent.includes("GetConnection"));
+        assert.equal(sent.includes("MinCellVoltage"), false);
+        assert.equal(sent.includes("SetPilotName"), false);
+    });
+
+    it("reports the enabled groups as the checkboxes are set", async () => {
+        const harness = await startIntegrationHarness({ groups: { streaming: true, motors: true } });
+        assert.deepEqual([...harness.hooks.itGetEnabledGroups()], ["read", "settings", "streaming", "motors"]);
+    });
+
+    it("asks for confirmation before running calibration and reset tests, then runs only those extras", async () => {
+        const harness = await startIntegrationHarness({ groups: { calibration: true } });
+
+        await harness.click("runIntegrationTests");
+
+        assert.equal(harness.dialog.shownCount, 1);
+        assert.equal(
+            harness.element("integrationConfirmSummary").textContent,
+            "Enabled groups that can change the drone: Calibration & reset."
+        );
+        const sent = harness.commands();
+        for (const command of CALIBRATION_COMMANDS) assert.ok(sent.includes(command), `${command} should run`);
+        for (const command of MOTOR_COMMANDS) assert.equal(sent.includes(command), false, `${command} must not run`);
+        assert.ok(sent.indexOf("GetResetCalToDefault") > sent.indexOf("SetStickMax"), "destructive reset runs last");
+    });
+
+    it("asks for confirmation before running motor tests, then runs only those extras", async () => {
+        const harness = await startIntegrationHarness({ groups: { motors: true } });
+
+        await harness.click("runIntegrationTests");
+
+        assert.equal(harness.dialog.shownCount, 1);
+        assert.equal(
+            harness.element("integrationConfirmSummary").textContent,
+            "Enabled groups that can change the drone: Motors."
+        );
+        const sent = harness.commands();
+        for (const command of MOTOR_COMMANDS) assert.ok(sent.includes(command), `${command} should run`);
+        for (const command of CALIBRATION_COMMANDS) assert.equal(sent.includes(command), false, `${command} must not run`);
+        assert.equal(sent[sent.length - 1], "SetMotorControlDisable", "motor tests end in a stopped state");
+        assert.ok(harness.calls.some(call => call[0] === "updateValue" && call[1] === "SetMotorOneThrottle" && call[2] === "0"));
+    });
+
+    it("names both risky groups in the warning when both are enabled", async () => {
+        const harness = await startIntegrationHarness({ groups: { calibration: true, motors: true } });
+
+        await harness.click("runIntegrationTests");
+
+        assert.equal(
+            harness.element("integrationConfirmSummary").textContent,
+            "Enabled groups that can change the drone: Calibration & reset and Motors."
+        );
+    });
+
+    it("sends nothing when the warning is canceled", async () => {
+        const harness = await startIntegrationHarness({
+            groups: { calibration: true, motors: true },
+            dialogChoice: "cancel"
+        });
+
+        await harness.click("runIntegrationTests");
+
+        assert.equal(harness.dialog.shownCount, 1);
+        assert.deepEqual(harness.commands(), []);
+        assert.equal(harness.element("integrationTestStatus").textContent, "Not run");
+        assert.equal(harness.hooks.itState.running, false);
+        assert.equal(readRows(harness.element("integrationTestResults")).length, 0);
+    });
+});
+
+describe("Integration tests - status and results", () => {
+    const resultsOf = harness => readRows(harness.element("integrationTestResults"));
+    const summaryRow = (rows, prefix) => rows.find(row => row.tag === "SUMMARY" && row.text.startsWith(prefix));
+
+    it("shows passing results, an expected-error result, and a clean summary", async () => {
+        const harness = await startIntegrationHarness();
+
+        await harness.click("runIntegrationTests");
+
+        const rows = resultsOf(harness);
+        const connection = rows.find(row => row.text.startsWith('populateAll("GetConnection")'));
+        assert.equal(connection.tag, "PASS");
+        assert.equal(connection.severity, "info");
+
+        const negative = rows.find(row => row.text.startsWith('updateValue("NotARealCommand"'));
+        assert.equal(negative.tag, "PASS");
+        assert.match(negative.text, /error returned as expected/);
+
+        assert.match(summaryRow(rows, "Total").text, /^Total 12 \| Passed 12 \| Failed 0 \| Skipped 0 \| Run time /);
+        assert.match(summaryRow(rows, "Expected-error test").text, /NotARealCommand.* - PASS$/);
+        assert.ok(rows.some(row => row.text === "No failed calls."));
+        assert.equal(harness.element("integrationTestStatus").textContent, "Complete - 12 passed, 0 failed, 0 skipped");
+        assert.equal(harness.element("runIntegrationTests").textContent, "Run Integration Tests");
+        assert.equal(harness.element("saveIntegrationResults").disabled, false);
+        assert.equal(harness.element("integrationTestResults").querySelector(".log-empty"), null);
+    });
+
+    it("shows failures and skipped tests, and lists them in the summary", async () => {
+        const harness = await startIntegrationHarness({
+            responses: { GetHomePageData: { ERROR: "Controller offline" } }
+        });
+
+        await harness.click("runIntegrationTests");
+
+        const rows = resultsOf(harness);
+        const failed = rows.find(row => row.text.startsWith('populateAll("GetHomePageData")'));
+        assert.equal(failed.tag, "FAIL");
+        assert.equal(failed.severity, "error");
+        assert.match(failed.text, /ERROR: Controller offline/);
+
+        // The pilot/drone name round trips depend on GetHomePageData, so they are skipped, not sent
+        const skipped = rows.filter(row => row.tag === "SKIP");
+        assert.deepEqual(skipped.map(row => row.text), [
+            'updateValue("SetPilotName", …) | skipped: GetHomePageData was not read successfully',
+            'updateValue("SetDroneName", …) | skipped: GetHomePageData was not read successfully'
+        ]);
+        assert.ok(skipped.every(row => row.severity === "warning"));
+        assert.equal(harness.commands().includes("SetPilotName"), false);
+
+        assert.ok(rows.some(row => row.tag === "FAILED" && /GetHomePageData.*Controller offline/.test(row.text)));
+        assert.equal(rows.filter(row => row.tag === "SKIPPED").length, 2);
+        assert.equal(harness.element("integrationTestStatus").textContent, "Complete - 9 passed, 1 failed, 2 skipped");
+    });
+
+    it("fails a response that is missing an expected key", async () => {
+        const harness = await startIntegrationHarness({
+            responses: { GetFrimwareVersion: { Unrelated: 1 } }
+        });
+
+        await harness.click("runIntegrationTests");
+
+        const row = resultsOf(harness).find(r => r.text.startsWith('populateAll("GetFrimwareVersion")'));
+        assert.equal(row.tag, "FAIL");
+        assert.match(row.text, /unexpected response: missing key "VersionNumber"/);
+    });
+
+    it("fails a response whose value differs from the expected one", async () => {
+        const harness = await startIntegrationHarness({
+            responses: { MinCellVoltage: { "SetMinCellVoltage": "Failed" } }
+        });
+
+        await harness.click("runIntegrationTests");
+
+        const row = resultsOf(harness).find(r => r.text.startsWith('updateValue("MinCellVoltage"'));
+        assert.equal(row.tag, "FAIL");
+        assert.match(row.text, /"SetMinCellVoltage" is "Failed", expected "Done"/);
+    });
+
+    it("skips streaming tests when the streaming API is not exposed", async () => {
+        const harness = await startIntegrationHarness({ groups: { streaming: true } });
+
+        await harness.click("runIntegrationTests");
+
+        const skipped = resultsOf(harness).filter(row => row.tag === "SKIP");
+        assert.deepEqual(skipped.map(row => row.text), [
+            "StartStreamingQuaternionData | skipped: streaming API not exposed by preload",
+            "StartReceiverStreamData | skipped: streaming API not exposed by preload"
+        ]);
+        assert.equal(harness.element("integrationTestStatus").textContent, "Complete - 12 passed, 0 failed, 2 skipped");
+    });
+
+    it("flags calls that needed retries as warnings and counts them in the statistics", async () => {
+        const harness = await startIntegrationHarness({
+            forwardLogs: true,
+            callLogs: { GetConnection: 2 }
+        });
+
+        await harness.click("runIntegrationTests");
+
+        const rows = resultsOf(harness);
+        const retried = rows.find(row => row.text.startsWith('populateAll("GetConnection")'));
+        assert.equal(retried.tag, "PASS");
+        assert.equal(retried.severity, "warning");
+        assert.match(retried.text, /attempts 2 \| retries 1/);
+
+        const clean = rows.find(row => row.text.startsWith('populateAll("GetHomePageData")'));
+        assert.equal(clean.severity, "info");
+        assert.match(clean.text, /attempts 1 \| retries 0/);
+
+        assert.match(rows.find(row => row.text.startsWith("Retries:")).text, /^Retries: total 1 \|/);
+        assert.match(rows.find(row => row.text.startsWith("USB communication accuracy")).text, /\(12\/13\)/);
+    });
+});
+
+describe("Integration tests - saving results", () => {
+    it("shows an error and downloads nothing when no tests have been run", async () => {
+        const harness = await startIntegrationHarness();
+
+        await harness.click("saveIntegrationResults");
+
+        assert.deepEqual(harness.errors(), ["Run the integration tests first - there are no results to save."]);
+        assert.deepEqual(harness.downloads, []);
+    });
+
+    it("downloads a text report of the last run", async () => {
+        const harness = await startIntegrationHarness();
+        await harness.click("runIntegrationTests");
+
+        await harness.click("saveIntegrationResults");
+
+        assert.deepEqual(harness.errors(), []);
+        assert.equal(harness.downloads.length, 1);
+        const [download] = harness.downloads;
+        assert.match(download.download, /^oscar-integration-tests-\d{8}-\d{6}\.txt$/);
+        assert.match(download.content, /^OSCAR Integration Test Report - /);
+        assert.match(download.content, /\nGroups: read, settings\n/);
+        assert.match(download.content, /\[PASS\] populateAll\("GetConnection"\)/);
+        assert.match(download.content, /\[SUMMARY\] Total 12 \| Passed 12/);
+    });
+
+    it("does not save a report for a run that was canceled at the warning", async () => {
+        const harness = await startIntegrationHarness({ groups: { motors: true }, dialogChoice: "cancel" });
+        await harness.click("runIntegrationTests");
+
+        await harness.click("saveIntegrationResults");
+
+        assert.deepEqual(harness.errors(), ["Run the integration tests first - there are no results to save."]);
+        assert.deepEqual(harness.downloads, []);
+    });
+});
+
+// Connection failures
+describe("Connection failures", () => {
+    it("does not contact the controller or show a dialog just for opening the page", async () => {
+        let controllerCalls = 0;
+        const unreachable = async () => { controllerCalls++; throw new Error("controller unreachable"); };
+
+        const harness = await startHarness({ backend: { populateAll: unreachable, updateValue: unreachable } });
+
+        assert.equal(controllerCalls, 0);
+        assert.deepEqual(harness.errors(), []);
+        assert.equal(harness.dialog.shownCount, 0);
+    });
+
+    it("opens without errors even if the backend API is missing", async () => {
+        const harness = await startHarness({ backend: null });
+
+        assert.deepEqual(harness.errors(), []);
+        assert.equal(harness.logList.childElementCount, 0);
+    });
+
+    it("keeps the Debug Log working while the controller is unreachable", async () => {
+        const harness = await startHarness({
+            backend: { populateAll: async () => null, updateValue: async () => null }
+        });
+
+        harness.emitLog(entryOf("still logging"));
+
+        assert.deepEqual(messagesOf(harness.logList), ["still logging"]);
+    });
+
+    it("stops the integration tests after GetConnection gets no response", async () => {
+        const harness = await startIntegrationHarness({ responses: { GetConnection: null } });
+
+        await harness.click("runIntegrationTests");
+
+        assert.deepEqual(harness.commands(), ["GetConnection"]);
+        const rows = readRows(harness.element("integrationTestResults"));
+        const failed = rows.find(row => row.text.startsWith('populateAll("GetConnection")'));
+        assert.equal(failed.tag, "FAIL");
+        assert.equal(failed.severity, "error");
+        assert.match(failed.text, /No response \(null\)/);
+        assert.ok(rows.some(row => row.text === "Device did not respond to GetConnection - remaining tests aborted."));
+        assert.equal(harness.element("integrationTestStatus").textContent, "Aborted - 0 passed, 1 failed, 0 skipped");
+        assert.equal(harness.hooks.itState.running, false);
+        assert.equal(harness.element("runIntegrationTests").textContent, "Run Integration Tests");
+        assert.deepEqual(harness.errors(), []);       /* reported in the results list, not a popup */
+    });
+
+    it("reports an exception from the controller call as a failure and aborts", async () => {
+        const harness = await startIntegrationHarness({
+            responses: { GetConnection: () => { throw new Error("USB unplugged"); } }
+        });
+
+        await harness.click("runIntegrationTests");
+
+        const rows = readRows(harness.element("integrationTestResults"));
+        const failed = rows.find(row => row.text.startsWith('populateAll("GetConnection")'));
+        assert.equal(failed.tag, "FAIL");
+        assert.match(failed.text, /Exception: USB unplugged/);
+        assert.deepEqual(harness.commands(), ["GetConnection"]);
+        assert.match(harness.element("integrationTestStatus").textContent, /^Aborted/);
+    });
+
+    it("shows an error only when a test run is attempted without a backend API", async () => {
+        const harness = await startHarness({ backend: null });
+        assert.deepEqual(harness.errors(), []);
+
+        await harness.click("runIntegrationTests");
+
+        assert.deepEqual(harness.errors(), ["Backend API not available - cannot run integration tests."]);
+        assert.equal(harness.element("integrationTestStatus").textContent, "Not run");
+        assert.equal(harness.hooks.itState.running, false);
+    });
+
+    it("reports a firmware test run that gets no reply in the results list", async () => {
+        const harness = await startHarness({ backend: { updateValue: async () => null } });
+
+        await harness.click("runFirmwareTests");
+
+        const rows = readRows(harness.element("firmwareTestResults"));
+        assert.equal(rows[0].tag, "FAIL");
+        assert.equal(rows[0].severity, "error");
+        assert.equal(rows[0].text, "RunFirmwareTests returned no response.");
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Failed - see the results list");
+        assert.equal(harness.element("runFirmwareTests").disabled, false);
+        assert.equal(harness.element("runFirmwareTests").textContent, "Run Firmware Tests");
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("reports a firmware test run without a backend API", async () => {
+        const harness = await startHarness({ backend: null });
+
+        await harness.click("runFirmwareTests");
+
+        const rows = readRows(harness.element("firmwareTestResults"));
+        assert.equal(rows[0].tag, "FAIL");
+        assert.equal(rows[0].text, "Backend API not available.");
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Failed - see the results list");
+    });
+});
