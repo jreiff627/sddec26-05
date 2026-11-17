@@ -49,9 +49,9 @@ int stick_center;
  void crsf_uart_init(void)
  {
     //Get stick range from EEPROM
-    uint16_t min_val, center_val, max_val;
+    int min_val, center_val, max_val;
 
-    if ( get_config_num(STICK_MIN, &min_val)== 0 )
+    if ( get_config_num(STICK_MIN, &min_val) == 0 )
     {
         stick_min = min_val;
     }
@@ -60,7 +60,7 @@ int stick_center;
         stick_min = STICK_MIN_VAL;
     }
 
-    if ( get_config_num(STICK_CENTER, &center_val)== 0 )
+    if ( get_config_num(STICK_CENTER, &center_val) == 0 )
     {
         stick_center = center_val;
     }
@@ -69,7 +69,7 @@ int stick_center;
         stick_center = STICK_CENTER_VAL;
     }
 
-    if ( get_config_num(STICK_MAX, &max_val)== 0 )
+    if ( get_config_num(STICK_MAX, &max_val) == 0 )
     {
         stick_max = max_val;
     }
@@ -456,16 +456,19 @@ int stick_pct_to_us(int pct)
 
 void set_stick_min(int data)
 {
+    set_config_num(STICK_MIN, data);
     stick_min = data;
 }
 
 void set_stick_max(int data)
 {
+    set_config_num(STICK_MAX, data);
     stick_max = data;
 }
 
 void set_stick_center(int data)
 {
+    set_config_num(STICK_CENTER, data);
     stick_center = data;
 }
 
