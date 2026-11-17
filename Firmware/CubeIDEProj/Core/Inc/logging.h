@@ -115,7 +115,7 @@ typedef enum
 
 // Software Config Functions
 int get_config_string( sw_config_e config_type, char * buf );
-int get_config_num( sw_config_e config_type, uint16_t * num);
+int get_config_num( sw_config_e config_type, int * num);
 int set_config_string( sw_config_e config_type, const char * str );
 int set_config_num(sw_config_e config_type, int num);
 

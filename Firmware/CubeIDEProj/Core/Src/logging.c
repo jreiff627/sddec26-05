@@ -125,26 +125,37 @@ int get_config_string( sw_config_e config_type, char * buf )
     return 0;
 }
 
-int get_config_num( sw_config_e config_type, uint16_t * num)
+int get_config_num(sw_config_e config_type, int *num)
 {
-    uint16_t len = get_size(config_type);
+    int len = (int)get_size(config_type);
     uint16_t num_addr = get_addr(config_type);
     uint8_t buf[4];
 
-    // Read value
-    if ( M24512_ReadBytes(num_addr, buf, len) != 0 )
+    if (num == NULL || len <= 0 || len > (int)sizeof(buf))
     {
         return -1;
     }
 
-    uint32_t value = 0;
-    for (uint16_t i = 0; i < len; i++)
+    // Read value
+    if (M24512_ReadBytes(num_addr, buf, len) != 0)
     {
-        // little endian
-        value |= (uint32_t)buf[i] << (8U * i);
+        return -1;
     }
 
-    *num = (uint16_t) value;
+    // Assemble little endian
+    uint32_t value = 0;
+    for (int i = 0; i < len; i++)
+    {
+        value |= (uint32_t)buf[i] << (8U * (unsigned)i);
+    }
+
+    // Sign-extend if the stored field is narrower than 32 bits
+    if (len < 4 && (buf[len - 1] & 0x80U))
+    {
+        value |= ~0U << (8U * (unsigned)len);
+    }
+
+    *num = (int)(int32_t)value;
     return 0;
 }
 
@@ -192,8 +203,23 @@ int set_config_num(sw_config_e config_type, int num)
     uint8_t  buf[4];
 
     if (len == 0 || len > sizeof(buf))
+    {
         return -1;
+    }
 
+    // Make sure the value fits in 'len' bytes as a signed number
+    if (len < 4)
+    {
+        int32_t max =  (int32_t)((1UL << (8U * len - 1U)) - 1U);
+        int32_t min = -max - 1;
+
+        if (num > max || num < min)
+        {
+            return -1;
+        }
+    }
+
+    // Store little endian (two's complement)
     for (uint16_t i = 0; i < len; i++)
     {
         buf[i] = (uint8_t)((uint32_t)num >> (8U * i));
