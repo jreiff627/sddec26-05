@@ -138,10 +138,10 @@ class MockElement {
 }
 
 // Harness
-const SCRIPTS = ["log.js", "logShared.js", "integrationTests.js", "firmwareTests.js"];
-const scriptSource = SCRIPTS
-    .map(file => fs.readFileSync(path.join(appRoot, "Components", file), "utf8"))
-    .join("\n");
+const SCRIPTS = ["log.js", "logShared.js", "integrationTests.js", "firmwareTests.js"].map(file => {
+    const filename = path.join(appRoot, "Components", file);
+    return { filename, source: fs.readFileSync(filename, "utf8") };
+});
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
@@ -172,6 +172,7 @@ function createHarness({
     };
     const emitLog = entry => registered.logCallback?.(entry);
 
+    /* ----- backend ----- */
     const defaultResponse = command => {
         const test = hooks.INTEGRATION_TESTS.find(candidate => candidate.command === command);
         if (!test || test.expectError) return { ERROR: `Unknown command ${command}` };
@@ -224,7 +225,7 @@ function createHarness({
         ...backend
     };
 
-    // page elements
+    /* ----- page elements ----- */
     const logList = element("logList");
 
     const filterBoxes = [];
@@ -285,7 +286,7 @@ function createHarness({
         element(id).appendChild(new MockElement("p", { className: "log-empty" }));
     }
 
-    // globals the script expects
+    /* ----- globals the scripts expect ----- */
     class MockBlob {
         constructor(parts, blobOptions) {
             this.text = parts.join("");
@@ -350,13 +351,16 @@ function createHarness({
         showError: message => calls.push(["showError", message])
     };
 
-    vm.runInNewContext(
-        `${scriptSource}
-        globalThis.errorLoggingTestHooks = {
+    /* Each script runs under its real path so the CI coverage report attributes lines to
+     * Components/log.js etc. Scripts in one context share top-level const/let, like <script> tags. */
+    vm.createContext(context);
+    for (const { filename, source } of SCRIPTS) vm.runInContext(source, context, { filename });
+    vm.runInContext(
+        `globalThis.errorLoggingTestHooks = {
             MAX_LOG_ENTRIES, INTEGRATION_TESTS, itState, itGetEnabledGroups
         };`,
         context,
-        { filename: "errorLogging-scripts.js" }
+        { filename: "errorLogging-hooks.js" }
     );
     hooks = context.errorLoggingTestHooks;
 
@@ -365,7 +369,6 @@ function createHarness({
         filterBox, setFilter,
         click: id => element(id).click(),
         flush,
-        // Fires DOMContentLoaded the way the browser does, then lets async loaders settle
         async start() {
             (documentListeners.get("DOMContentLoaded") || []).forEach(callback => callback());
             await flush();
@@ -383,6 +386,8 @@ async function startHarness(options) {
     return harness;
 }
 
+/* Integration tests wait for backend log lines when onLogData exists, so unless a test
+ * is about that, run them without log forwarding and with streaming off (it samples for 2 s). */
 async function startIntegrationHarness(options = {}) {
     return startHarness({
         forwardLogs: false,
@@ -392,6 +397,7 @@ async function startIntegrationHarness(options = {}) {
 }
 
 // Helpers
+
 function entryOf(message, extra = {}) {
     return { source: "SW", level: "INFO", timestamp: "10:00:00.000", message, ...extra };
 }
@@ -431,7 +437,8 @@ function emitSampleEntries(harness) {
     harness.emitLog(entryOf("d", { source: "FW", level: "TIMING" }));
 }
 
-// Ground Station Debug Log 
+// Ground Station Debug Log
+
 describe("Ground Station Debug Log - history and live events", () => {
     it("loads existing history and appends live events after it", async () => {
         const harness = await startHarness({
@@ -759,7 +766,8 @@ describe("Ground Station Debug Log - saving", () => {
     });
 });
 
-// Integration tests
+// Integration tests                                                 
+
 describe("Integration tests - group selection", () => {
     it("runs read and settings tests by default and keeps calibration and motor tests opt-in", async () => {
         const harness = await startIntegrationHarness();
@@ -1005,6 +1013,7 @@ describe("Integration tests - saving results", () => {
 });
 
 // Connection failures
+
 describe("Connection failures", () => {
     it("does not contact the controller or show a dialog just for opening the page", async () => {
         let controllerCalls = 0;
