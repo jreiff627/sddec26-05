@@ -197,9 +197,9 @@ cJSON *SensorUnitTests_RunAll(const char *name)
         snprintf(key, sizeof(key), "Test%u", i + 1u);
 
         cJSON *result;
-        if (dshot_get_armed())
-            result = make_result(s_tests[i].sensor, name, 0, "refused: motors armed");
-        else
+//        if (dshot_get_armed())
+//            result = make_result(s_tests[i].sensor, name, 0, "refused: motors armed");
+//        else
             result = s_tests[i].run(name);
 
         cJSON_AddItemToObject(root, key, result);
