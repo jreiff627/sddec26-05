@@ -398,6 +398,12 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 
         HAL_UART_Receive_IT(huart, &rx_byte, 1);
     }
+
+	if (huart->Instance == UART4)
+	{
+		esc_telem_error();
+	}
+
 }
 
 void update_attitude( uint16_t new_throttle, uint16_t new_roll, uint16_t new_pitch, uint16_t new_yaw )
