@@ -162,32 +162,33 @@ void Sense_Update(void)
     g_batt_cV = (uint16_t)(((v_filt >> 6) * 3630u) / 4095u);
 
     // current
-    static bool i_init = false;
+    static bool     i_init = false;
+    static int32_t  i_filt_q4 = 0;
+    static int64_t  charge_cnt_ms = 0;
+
+    int32_t i_s = (int32_t)i_raw - (int32_t)s_curr_offset;
+
     if (!i_init)
     {
-    	i_filt = i_raw << 4;
+    	i_filt_q4 = i_s << 4;
     	i_init = true;
     }
-    i_raw = (i_raw > s_curr_offset) ? (i_raw - s_curr_offset) : 0u;
 
-    if (i_filt == 0u)
-    {
-    	i_filt = i_raw << 4;
-    }
+    i_filt_q4 += i_s - (i_filt_q4 >> 4);
 
-    i_filt = i_filt - (i_filt >> 4) + i_raw;
-    uint32_t cA = ((i_filt >> 4) * 6600u) / 4095u;
-
-    if (cA < 5u)
-	{
-    	//below 50 mA = 0
-    	cA = 0u;
-	}
+    int32_t cA = (int32_t)(((int64_t)i_filt_q4 * 6600) / (4095 * 16));
+    if (cA < 5) cA = 0;
     g_curr_cA = (uint16_t)cA;
 
-    // consumption: 1 mAh = 0.1 cA * 3,600,000 ms
-    charge_cA_ms += (uint64_t)cA * dt;
-    g_used_mAh = (uint16_t)(charge_cA_ms / 360000ULL);
+    // consumption: integrate raw signed counts at full resolution
+    charge_cnt_ms += (int64_t)i_s * (int64_t)dt;
+    if (charge_cnt_ms < 0)
+    {
+    	charge_cnt_ms = 0;
+    }
+
+    // mAh = counts*ms * (6600 cA / 4095 counts) / 360000 (cA*ms per mAh)
+    g_used_mAh = (uint16_t)((charge_cnt_ms * 6600LL) / (4095LL * 360000LL));
 }
 
 
