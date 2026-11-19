@@ -96,7 +96,7 @@ function flEnsureReady() {
 
 //#region State + storage display
 
-const flState = { used: null, total: null, busy: false };
+const flState = { used: null, total: null, busy: false, clearing: false };
 
 const flFormatBytes = (n) => Number(n).toLocaleString("en-US");
 
@@ -106,6 +106,13 @@ function flRenderStorage() {
   const bytesEl   = document.getElementById("flightLogStorageBytes");
   const percentEl = document.getElementById("flightLogStoragePercent");
   const barEl     = document.getElementById("flightLogStorageBar");
+
+  if (flState.clearing) {
+    if (bytesEl)   bytesEl.textContent   = "Clearing…";
+    if (percentEl) percentEl.textContent = "Clearing…";
+    if (barEl)     barEl.value           = 0;
+    return;
+  }
 
   const known = Number.isFinite(flState.used) && Number.isFinite(flState.total) && flState.total > 0;
   const percent = known ? Math.min(100, (flState.used / flState.total) * 100) : null;
@@ -283,22 +290,29 @@ async function flClearLogs() {
   }
 
   await flRun(async () => {
+    const before = flState.used;   // usage before the clear
+
     await callFirmware("updateValue", FLIGHT_LOG_CONFIG.clearCommand, FLIGHT_LOG_CONFIG.clearPayload);
     flRenderLogs([]);
 
-    /* The drone erases in the background and it can take about a minute */
-    const bytesEl   = document.getElementById("flightLogStorageBytes");
-    const percentEl = document.getElementById("flightLogStoragePercent");
-    if (bytesEl)   bytesEl.textContent   = "Clearing…";
-    if (percentEl) percentEl.textContent = "Clearing…";
+    flState.clearing = true;
+    flRenderStorage();   // shows "Clearing…"
 
-    const deadline = Date.now() + 120000;   // give up after 2 minutes
-    while (Date.now() < deadline) {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      try { await flRefreshStorage(); } catch { /* drone may be busy erasing; try again */ }
-      if (flState.used === 0) break;
+    try {
+      const deadline = Date.now() + 120000;   // give up after 2 minutes
+      while (Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        try { await flRefreshStorage(); } catch { /* drone may be busy erasing; try again */ }
+
+        /* Done as soon as the reported usage drops below what it was before */
+        if (Number.isFinite(before) && flState.used < before) break;
+        /* If we never knew the starting value, stop once usage stops changing is not possible,
+           so fall back to the timeout */
+      }
+    } finally {
+      flState.clearing = false;
+      flRenderStorage();   // show the real numbers
     }
-    flRenderStorage();   // show the real numbers (or the last known ones if it timed out)
   });
 }
 
