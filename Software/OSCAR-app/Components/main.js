@@ -227,6 +227,79 @@ function runInStreamWorker(method, args) {
 
 //#endregion
 
+//#region Flight Log Dump
+
+/**
+ * Runs one complete flight log dump:
+ *   start the stream -> drain packets until the end packet -> stop the stream.
+ * Resolves to { packets, status } or { error }. It never throws, so the renderer
+ * gets a clean message instead of Electron's "Error invoking remote method..." text.
+ */
+let flightLogDumpActive = false;
+const FLIGHT_LOG_IDLE_TIMEOUT_MS = 15000;   // give up if no packet arrives for this long
+
+ipcMain.handle("dumpFlightLogs", async (_event, startCommand) => {
+  if (flightLogDumpActive) {
+    return { error: "A flight log request is already in progress." };
+  }
+  // streamPollInterval is only set while the normal (quaternion/receiver) stream is running
+  if (streamPollInterval) {
+    return { error: "Another data stream is running. Stop it before requesting flight logs." };
+  }
+
+  flightLogDumpActive = true;
+  let streamStarted = false;
+  const packets = [];
+
+  try {
+
+    // Clear any stream the firmware may still have running from a previous session
+    await runAddonInWorker("updateValue", ["StopReceiverStreamData", ""]);
+    await runAddonInWorker("updateValue", ["StopStreamingQuaternionData", ""]);
+    const started = await runAddonInWorker("startStreaming", [startCommand]);
+    if (!started || started.ERROR) {
+      return { error: "Could not start the flight log stream. Check that the drone is connected." };
+    }
+    streamStarted = true;
+
+    let status = 0;
+    let lastPacketAt = Date.now();
+
+    for (;;) {
+      const raw = await runInStreamWorker("getNextStreamPacket", []);
+
+      if (!raw) {
+        if (Date.now() - lastPacketAt > FLIGHT_LOG_IDLE_TIMEOUT_MS) {
+          return { error: "The drone stopped sending flight logs before the dump finished." };
+        }
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        continue;
+      }
+      lastPacketAt = Date.now();
+
+      let packet;
+      try { packet = JSON.parse(raw); } catch { continue; }   // skip a malformed packet
+
+      if (packet && packet.done === true) {     // SendStreamEnd() packet
+        status = Number(packet.status) || 0;
+        break;
+      }
+      packets.push(packet);
+    }
+
+    return { packets, status };
+  } catch (err) {
+    return { error: err.message };
+  } finally {
+    // Always send the stop command and join the C thread, even after an error
+    if (streamStarted) await runAddonInWorker("stopStreaming", []);
+    if (streamWorker) { streamWorker.terminate(); streamWorker = null; }
+    flightLogDumpActive = false;
+  }
+});
+
+//#endregion
+
 //#region IPC Handlers
 
 const frontendConfiguration = {

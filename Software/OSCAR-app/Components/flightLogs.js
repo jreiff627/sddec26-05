@@ -20,33 +20,30 @@
 
 const FLIGHT_LOG_CONFIG = {
   ready: true,
-  storageCommand: null,            /* firmware doesn't report storage yet */
-  logsCommand:    "GetFlightLogs", /* already mapped to 0x8800 in C */
-  clearCommand:   "ClearFlightLogs", /* already mapped to 0x8801 in C */
+  storageCommand: "GetFlightLogsSize",
+  startCommand:   "StartFlightLogStream",
+  clearCommand:   "ClearFlightLogs",
   clearPayload:   "",
 };
 
-/**
- * Turns the storage response into { used, total } in BYTES.
- * PLACEHOLDER key names: change them to what the firmware sends.
- */
 function flParseStorage(response) {
   return {
-    used:  Number(findKeyDeep(response, ["LogStorageUsed"])),
-    total: Number(findKeyDeep(response, ["LogStorageTotal"])),
+    used:  Number(findKeyDeep(response, ["Current Usage (in bytes)"])),
+    total: Number(findKeyDeep(response, ["Total (in bytes)"])),
   };
 }
 
 /**
- * Turns the logs response into an array of entries.
- * Each entry can be an object { source, level, timestamp, message } or a JSON
- * string of one. The source defaults to FW if the firmware does not send one.
- * PLACEHOLDER key names: change them to what the firmware sends.
+ * Turns the dump packets into an array of log entries.
+ * A packet may hold a list of entries (under "FlightLogs" or "Logs"), or be one entry itself.
+ * PLACEHOLDER: adjust to what the firmware's dump task actually sends.
  */
-function flParseLogs(response) {
-  const list = Array.isArray(response) ? response : findKeyDeep(response, ["FlightLogs", "Logs"]);
-  if (!Array.isArray(list)) {
-    throw new Error("The flight log response did not contain a list of log entries.");
+function flParseLogs(packets) {
+  const list = [];
+  for (const packet of packets) {
+    const inner = findKeyDeep(packet, ["FlightLogs", "Logs"]);
+    if (Array.isArray(inner)) list.push(...inner);
+    else list.push(packet);
   }
 
   return list.map((item) => {
@@ -160,8 +157,14 @@ function flRenderLogs(entries) {
 
 async function flRequestLogs() {
   flEnsureReady();
-  const response = await callFirmware("populateAll", FLIGHT_LOG_CONFIG.logsCommand);
-  flRenderLogs(flParseLogs(response));
+  const result = await window.backendAPI.dumpFlightLogs(FLIGHT_LOG_CONFIG.startCommand);
+  if (result?.error) throw new Error(result.error);
+
+  flRenderLogs(flParseLogs(result.packets));   // show what we got, even on a partial read
+
+  if (result.status < 0) {
+    throw new Error(`The drone reported an error while reading flight logs (status ${result.status}). The list may be incomplete.`);
+  }
   await flRefreshStorage();
 }
 
