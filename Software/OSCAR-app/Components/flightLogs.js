@@ -285,7 +285,20 @@ async function flClearLogs() {
   await flRun(async () => {
     await callFirmware("updateValue", FLIGHT_LOG_CONFIG.clearCommand, FLIGHT_LOG_CONFIG.clearPayload);
     flRenderLogs([]);
-    await flRefreshStorage();
+
+    /* The drone erases in the background and it can take about a minute */
+    const bytesEl   = document.getElementById("flightLogStorageBytes");
+    const percentEl = document.getElementById("flightLogStoragePercent");
+    if (bytesEl)   bytesEl.textContent   = "Clearing…";
+    if (percentEl) percentEl.textContent = "Clearing…";
+
+    const deadline = Date.now() + 120000;   // give up after 2 minutes
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      try { await flRefreshStorage(); } catch { /* drone may be busy erasing; try again */ }
+      if (flState.used === 0) break;
+    }
+    flRenderStorage();   // show the real numbers (or the last known ones if it timed out)
   });
 }
 
