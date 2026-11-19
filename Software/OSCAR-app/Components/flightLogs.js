@@ -33,27 +33,54 @@ function flParseStorage(response) {
   };
 }
 
-/**
- * Turns the dump packets into an array of log entries.
- * A packet may hold a list of entries (under "FlightLogs" or "Logs"), or be one entry itself.
- * PLACEHOLDER: adjust to what the firmware's dump task actually sends.
- */
-function flParseLogs(packets) {
-  const list = [];
-  for (const packet of packets) {
-    const inner = findKeyDeep(packet, ["FlightLogs", "Logs"]);
-    if (Array.isArray(inner)) list.push(...inner);
-    else list.push(packet);
-  }
+/* Record layout (8 bytes): [level][subsystem][event][value][timestamp u32, little-endian] */
+const FL_RECORD_HEX_CHARS = 16;
 
-  return list.map((item) => {
-    let entry = item;
-    if (typeof entry === "string") {
-      try { entry = JSON.parse(entry); } catch { entry = { message: item }; }
-    }
-    if (!entry || typeof entry !== "object") entry = { message: String(item) };
-    return { source: "FW", ...entry };
-  });
+/* PLACEHOLDER names: confirm against logging.h and add the rest */
+const FL_LEVELS = { 0: "INFO", 1: "WARNING", 2: "ERROR" };
+
+const FL_SUBSYSTEMS = {
+  0: "ESC", 1: "DSHOT", 2: "QUATERNION", 3: "ELRS", 4: "USBC", 5: "PERIPHERAL",
+};
+
+const FL_EVENTS = {
+  0: { 0: "Motor eRPM", 1: "Warning cell voltage", 2: "Minimum cell voltage",
+       3: "Bad CRC", 4: "Bad packet" },
+  1: { 0: "Arm", 1: "Enable telemetry", 2: "Switch motor direction",
+       3: "Motor idle", 4: "Motor stop", 5: "Controller", 6: "App" },
+  2: { 0: "Quaternion stream" },
+  3: { 0: "ELRS stream", 1: "ELRS link" },
+  4: { 0: "Connection", 1: "Invalid CRC (COM1)", 2: "Invalid CRC (COM2)",
+       3: "Invalid packet (COM1)", 4: "Invalid packet (COM2)" },
+  5: { 0: "IMU connection", 1: "MAG connection", 2: "BAR connection" },
+};
+
+function flDecodeRecords(hex) {
+  const entries = [];
+  for (let i = 0; i + FL_RECORD_HEX_CHARS <= hex.length; i += FL_RECORD_HEX_CHARS) {
+    const b = [];
+    for (let j = 0; j < 8; j++) b.push(parseInt(hex.substr(i + j * 2, 2), 16));
+    const [level, subsystem, event, value] = b;
+    const ms = (b[4] | (b[5] << 8) | (b[6] << 16) | (b[7] << 24)) >>> 0;
+
+    const subsystemName = FL_SUBSYSTEMS[subsystem] ?? `SUBSYS ${subsystem}`;
+    const eventName     = FL_EVENTS[subsystem]?.[event] ?? `event ${event}`;
+
+    entries.push({
+      source: "FW",
+      level: FL_LEVELS[level] ?? "INFO",
+      timestamp: `${(ms / 1000).toFixed(3)}s`,
+      message: `${subsystemName}: ${eventName} (value ${value})`,
+    });
+  }
+  return entries;
+}
+
+function flParseLogs(packets) {
+  return packets
+    .filter((p) => p?.log?.data)
+    .sort((a, b) => a.log.packet - b.log.packet)
+    .flatMap((p) => flDecodeRecords(p.log.data));
 }
 
 function flEnsureReady() {
@@ -155,13 +182,55 @@ function flRenderLogs(entries) {
   list.scrollTop = list.scrollHeight;
 }
 
+/* Adds rows to the end of the list without clearing it */
+function flAppendEntries(entries) {
+  const list = document.getElementById("flightLogList");
+  if (!list || !entries.length) return;
+
+  list.querySelector(".log-empty")?.remove();
+
+  const wasAtBottom =
+    list.scrollHeight - list.scrollTop - list.clientHeight <= AUTOSCROLL_THRESHOLD_PX;
+
+  const fragment = document.createDocumentFragment();
+  entries.forEach((entry) => {
+    const row = createLogRow(entry);
+    row.classList.remove("log-filtered-out");
+    fragment.appendChild(row);
+  });
+  list.appendChild(fragment);
+  trimLogList(list);
+
+  if (wasAtBottom) list.scrollTop = list.scrollHeight;
+}
+
 async function flRequestLogs() {
   flEnsureReady();
-  const result = await window.backendAPI.dumpFlightLogs(FLIGHT_LOG_CONFIG.startCommand);
-  if (result?.error) throw new Error(result.error);
 
-  flRenderLogs(flParseLogs(result.packets));   // show what we got, even on a partial read
+  const list = document.getElementById("flightLogList");
+  list?.replaceChildren();
+  let shown = 0;
 
+  window.backendAPI.onFlightLogPacket((packet) => {
+    const data = packet?.log?.data;
+    if (!data) return;
+    const entries = flDecodeRecords(data);
+    shown += entries.length;
+    flAppendEntries(entries);
+  });
+
+  let result;
+  try {
+    result = await window.backendAPI.dumpFlightLogs(FLIGHT_LOG_CONFIG.startCommand);
+  } finally {
+    window.backendAPI.offFlightLogPacket();
+  }
+
+  if (shown === 0) flRenderLogs([]);   // shows "The drone has no stored flight logs."
+
+  if (result?.error) {
+    throw new Error(shown ? `${result.error} Showing the ${shown} entries received so far.` : result.error);
+  }
   if (result.status < 0) {
     throw new Error(`The drone reported an error while reading flight logs (status ${result.status}). The list may be incomplete.`);
   }

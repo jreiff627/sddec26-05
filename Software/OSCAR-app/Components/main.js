@@ -238,64 +238,70 @@ function runInStreamWorker(method, args) {
 let flightLogDumpActive = false;
 const FLIGHT_LOG_IDLE_TIMEOUT_MS = 15000;   // give up if no packet arrives for this long
 
-ipcMain.handle("dumpFlightLogs", async (_event, startCommand) => {
+ipcMain.handle("dumpFlightLogs", async (event, startCommand) => {
   if (flightLogDumpActive) {
-    return { error: "A flight log request is already in progress." };
+    return { count: 0, status: 0, error: "A flight log request is already in progress." };
   }
-  // streamPollInterval is only set while the normal (quaternion/receiver) stream is running
   if (streamPollInterval) {
-    return { error: "Another data stream is running. Stop it before requesting flight logs." };
+    return { count: 0, status: 0, error: "Another data stream is running. Stop it before requesting flight logs." };
   }
 
   flightLogDumpActive = true;
+  const sender = event.sender;
   let streamStarted = false;
-  const packets = [];
+  let count = 0;
+  let status = 0;
+  let failure = null;
 
   try {
-
-    // Clear any stream the firmware may still have running from a previous session
     await runAddonInWorker("updateValue", ["StopReceiverStreamData", ""]);
     await runAddonInWorker("updateValue", ["StopStreamingQuaternionData", ""]);
+
     const started = await runAddonInWorker("startStreaming", [startCommand]);
+    console.log("[flightLogs] startStreaming returned:", started);
     if (!started || started.ERROR) {
-      return { error: "Could not start the flight log stream. Check that the drone is connected." };
+      return { count: 0, status: 0, error: "Could not start the flight log stream. Check that the drone is connected." };
     }
     streamStarted = true;
 
-    let status = 0;
+    const startedAt = Date.now();
     let lastPacketAt = Date.now();
 
     for (;;) {
-      const raw = await runInStreamWorker("getNextStreamPacket", []);
+      if (Date.now() - startedAt > 60000) { failure = "The flight log dump did not finish within 60 seconds."; break; }
+
+      const raw = await runAddonInWorker("getNextStreamPacket", []);
 
       if (!raw) {
         if (Date.now() - lastPacketAt > FLIGHT_LOG_IDLE_TIMEOUT_MS) {
-          return { error: "The drone stopped sending flight logs before the dump finished." };
+          failure = "The drone stopped sending flight logs before the dump finished.";
+          break;
         }
         await new Promise((resolve) => setTimeout(resolve, 5));
         continue;
       }
       lastPacketAt = Date.now();
 
-      let packet;
-      try { packet = JSON.parse(raw); } catch { continue; }   // skip a malformed packet
-
-      if (packet && packet.done === true) {     // SendStreamEnd() packet
-        status = Number(packet.status) || 0;
-        break;
+      // The worker may hand back a string or an already-parsed object
+      let packet = raw;
+      if (typeof raw === "string") {
+        try { packet = JSON.parse(raw); } catch { console.log("[flightLogs] bad JSON"); continue; }
       }
-      packets.push(packet);
-    }
+      console.log("[flightLogs] packet:", JSON.stringify(packet).slice(0, 120));
 
-    return { packets, status };
+      if (packet && packet.done === true) { status = Number(packet.status) || 0; break; }
+
+      count++;
+      if (!sender.isDestroyed()) sender.send("flightLogPacket", packet);   // show it right away
+    }
   } catch (err) {
-    return { error: err.message };
+    failure = err.message;
   } finally {
-    // Always send the stop command and join the C thread, even after an error
     if (streamStarted) await runAddonInWorker("stopStreaming", []);
-    if (streamWorker) { streamWorker.terminate(); streamWorker = null; }
     flightLogDumpActive = false;
   }
+
+  return { count, status, error: failure };
 });
 
 //#endregion
