@@ -27,10 +27,12 @@ uint8_t StreamTxBuf[APP_TX_DATA_SIZE];
 uint8_t QuaternionTxBuf[APP_TX_DATA_SIZE];
 uint8_t ReceiverTxBuf[APP_TX_DATA_SIZE];
 uint8_t FlightLogsTxBuf[APP_TX_DATA_SIZE];
+uint8_t ERPMTxBuf[APP_TX_DATA_SIZE];
 uint8_t RxBuf[APP_RX_DATA_SIZE];
 StreamState QuatCurrentState = e_NotStreaming;
 StreamState CtrlrCurrentState = e_NotStreaming;
 StreamState FlightLogsCurrentState = e_NotStreaming;
+StreamState ERPMCurrentState = e_NotStreaming;
 //extern osSemaphoreId_t QuaternionSemHandle;
 
 
@@ -980,6 +982,27 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 
+			case(e_StartERPMStream):
+			{
+				ERPMCurrentState = e_Streaming;
+				osSemaphoreRelease(ErpmSemHandle); 
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
+				ResponseCmd = e_ResStartERPMStream;
+				tud_cdc_n_write_flush(1);
+				break;
+			}
+
+			case(e_StopERPMStream):
+			{
+				ERPMCurrentState = e_NotStreaming;
+				tud_cdc_n_write_flush(1);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
+				ResponseCmd = e_ResStopERPMStream;
+				break;
+			}
+
 			// ----------------------------------- RECEIVER PAGE START -----------------------------------
 
 			case(e_GetReceiverPage):
@@ -1387,8 +1410,8 @@ BOOL USBComms_SendReceiverData(cJSON *ResponseJSON)
 //////////////////////////////////////////////////////////////
 /// Function: USBComms_SendFlightLogs
 ///
-/// Description:Function to load the receiver buffer to be sent out
-///
+/// Description:Function to load the flight log buffer to be 
+/// sent out
 ///
 /// Inputs: cJSON* ResponseJSON
 ///
@@ -1399,7 +1422,7 @@ BOOL USBComms_SendReceiverData(cJSON *ResponseJSON)
 ///////////////////////////////////////////////////////////////
 BOOL USBComms_SendFlightLogs(cJSON *ResponseJSON)
 {
-	StreamingResponseMessageType ReceiverCmd = e_ResFlightLogs;
+	StreamingResponseMessageType FlightLogsCmd = e_ResFlightLogs;
 	char *JSONAsString;
 	size_t JSONLen;
 	uint16_t CRC_Calculation = 0u;
@@ -1409,8 +1432,8 @@ BOOL USBComms_SendFlightLogs(cJSON *ResponseJSON)
 	memset(FlightLogsTxBuf, 0, sizeof(FlightLogsTxBuf));
 
 	//Load the command header for the response
-	FlightLogsTxBuf[0] = (uint8_t)(ReceiverCmd >> 8);
-	FlightLogsTxBuf[1] = (uint8_t)(ReceiverCmd & 0xFF);
+	FlightLogsTxBuf[0] = (uint8_t)(FlightLogsCmd >> 8);
+	FlightLogsTxBuf[1] = (uint8_t)(FlightLogsCmd & 0xFF);
 
 	//turn the JSON into a string that we can send
 	JSONAsString = cJSON_Print(ResponseJSON);
@@ -1433,6 +1456,68 @@ BOOL USBComms_SendFlightLogs(cJSON *ResponseJSON)
 
 
 	tud_cdc_n_write(COM_PORT_2, FlightLogsTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+
+
+	//Clean up memory
+	cJSON_Delete(ResponseJSON);
+	free(JSONAsString);
+
+
+	tud_cdc_n_write_flush(COM_PORT_2);
+
+
+	return e_TRUE;
+}
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_SendERPM
+///
+/// Description:Function to load the ERPM buffer to be sent
+/// out
+///
+/// Inputs: cJSON* ResponseJSON
+///
+///
+/// Outputs: Boolean
+///
+///
+///////////////////////////////////////////////////////////////
+BOOL USBComms_SendERPM(cJSON *ResponseJSON)
+{
+	StreamingResponseMessageType ERPMCmd = e_ResERPMData;
+	char *JSONAsString;
+	size_t JSONLen;
+	uint16_t CRC_Calculation = 0u;
+	uint32_t TransmissionLength = 0u;
+
+	//clear the transmit buffer before filling
+	memset(ERPMTxBuf, 0, sizeof(ERPMTxBuf));
+
+	//Load the command header for the response
+	ERPMTxBuf[0] = (uint8_t)(ERPMCmd >> 8);
+	ERPMTxBuf[1] = (uint8_t)(ERPMCmd & 0xFF);
+
+	//turn the JSON into a string that we can send
+	JSONAsString = cJSON_Print(ResponseJSON);
+	JSONLen = strlen(JSONAsString);
+
+	//Add the transmission size of the packet minus the header and this length data
+	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
+	ERPMTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	ERPMTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	ERPMTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	ERPMTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+
+	//Copy over the JSON to the buffer
+
+	memcpy(&ERPMTxBuf[6], JSONAsString, JSONLen);
+
+	CRC_Calculation = CRC_crc16_ccitt(ERPMTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	ERPMTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	ERPMTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+
+
+	tud_cdc_n_write(COM_PORT_2, ERPMTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
 
 
 	//Clean up memory
@@ -1501,6 +1586,25 @@ StreamState USBComms_GetCtrlrStreamingState()
 StreamState USBComms_GetFlightLogsStreamingState()
 {
 	return FlightLogsCurrentState;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_GetERPMStreamingState
+///
+/// Description: Retrieves the current streaming state
+///
+///
+/// Inputs: None
+///
+///
+/// Outputs: StreamState
+///
+///
+///////////////////////////////////////////////////////////////
+StreamState USBComms_GetERPMStreamingState()
+{
+	return ERPMCurrentState;
 }
 
 

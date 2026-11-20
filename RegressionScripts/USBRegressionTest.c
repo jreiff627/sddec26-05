@@ -69,6 +69,7 @@ static char stream_port[64] = {0};
 #define STREAM_HANDSHAKE_ACK    0x2000
 #define QUAT_STREAM_STOP_ACK    0x5501
 #define RECV_STREAM_STOP_ACK    0x5503
+#define ERPM_STREAM_STOP_ACK    0x5505
 #define STREAM_READ_TIMEOUT_MS  2000
 #define STREAM_MIN_PACKETS      3   /* number of valid data packets required to call streaming "working" */
 
@@ -140,6 +141,8 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "StopReceiverStream") == 0)         return 0x8503;
     if (strcmp(command, "StartFlightLogStream") == 0)       return 0x8504;
     if (strcmp(command, "StopFlightLogStream") == 0)        return 0x8505;
+    if (strcmp(command, "StartERPMStream") == 0)            return 0x8506;
+    if (strcmp(command, "StopERPMStream") == 0)             return 0x8507;
 
     if (strcmp(command, "GetReceiverPage") == 0)            return 0x8600;
     if (strcmp(command, "SetStickMin") == 0)                return 0x8601;
@@ -986,6 +989,198 @@ static int run_receiver_streaming_test(FILE* log) {
     return 1;
 }
 
+static int run_erpm_streaming_test(FILE* log) {
+    printf("%-38s ", "ERPM Data Streaming");
+    fflush(stdout);
+
+    unsigned short erpm_start_header = map_command("StartERPMStream");
+    unsigned short erpm_stop_header  = map_command("StopERPMStream");
+
+    /* Step 1: locate the stream port now that streaming has been started */
+    if (!find_com_port(STREAM_HANDSHAKE_HEADER, STREAM_HANDSHAKE_ACK,
+                       stream_port, sizeof(stream_port), verified_port)) {
+        printf("[FAIL] Stream port never responded to handshake after start command\n");
+        if (log) {
+            fprintf(log, "[FAIL] ERPM Data Streaming\n");
+            fprintf(log, "         Step:   Locating stream port\n");
+            fprintf(log, "         Reason: No port answered the 0x%04X handshake after StartERPMStream was sent\n\n",
+                    STREAM_HANDSHAKE_HEADER);
+        }
+        char* stop_result = write_to_port(verified_port, erpm_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+
+    /* Step 2: send the start command over the command port */
+    char* start_result = write_to_port(verified_port, erpm_start_header, NULL, 0);
+    if (is_error_result(start_result)) {
+        printf("[FAIL] %s\n", start_result ? start_result : "(no response)");
+        if (log) {
+            fprintf(log, "[FAIL] ERPM Data Streaming\n");
+            fprintf(log, "         Step:   Sending start-streaming command\n");
+            fprintf(log, "         Reason: %s\n\n", start_result ? start_result : "No response received from device");
+        }
+        if (start_result) free(start_result);
+        return 0;
+    }
+    if (start_result) free(start_result);
+
+    /* Step 3: open the stream port */
+    struct sp_port* port;
+    if (sp_get_port_by_name(stream_port, &port) != SP_OK) {
+        printf("[FAIL] Could not get handle for stream port %s\n", stream_port);
+        if (log) {
+            fprintf(log, "[FAIL] ERPM Data Streaming\n");
+            fprintf(log, "         Step:   Opening stream port\n");
+            fprintf(log, "         Reason: sp_get_port_by_name failed for %s\n\n", stream_port);
+        }
+        char* stop_result = write_to_port(verified_port, erpm_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+    if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK) {
+        printf("[FAIL] Could not open stream port %s\n", stream_port);
+        if (log) {
+            fprintf(log, "[FAIL] ERPM Data Streaming\n");
+            fprintf(log, "         Step:   Opening stream port\n");
+            fprintf(log, "         Reason: sp_open failed for %s\n\n", stream_port);
+        }
+        sp_free_port(port);
+        char* stop_result = write_to_port(verified_port, erpm_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+    check(sp_set_baudrate(port, BAUD_RATE));
+    check(sp_set_bits(port, DATA_BITS));
+    check(sp_set_parity(port, SP_PARITY_NONE));
+    check(sp_set_stopbits(port, STOP_BITS));
+    sp_flush(port, SP_BUF_BOTH);
+
+    /* Step 4: read the start-streaming ack packet */
+    unsigned char ack_buf[256];
+    int ack_read = sp_blocking_read(port, ack_buf, 6, STREAM_READ_TIMEOUT_MS);
+    if (ack_read != 6) {
+        printf("[FAIL] Timed out waiting for stream start-ack header\n");
+        if (log) {
+            fprintf(log, "[FAIL] ERPM Data Streaming\n");
+            fprintf(log, "         Step:   Reading start-ack from stream port\n");
+            fprintf(log, "         Reason: Expected 6-byte header, got %d bytes\n\n", ack_read);
+        }
+        sp_close(port); sp_free_port(port);
+        char* stop_result = write_to_port(verified_port, erpm_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+
+    uint32_t ack_payload_len =
+        ((uint32_t)ack_buf[2] << 24) | ((uint32_t)ack_buf[3] << 16) |
+        ((uint32_t)ack_buf[4] <<  8) |  (uint32_t)ack_buf[5];
+    int ack_remaining = (int)ack_payload_len;
+    int ack_offset    = 6;
+    while (ack_remaining > 0 && ack_offset < (int)sizeof(ack_buf)) {
+        int n = sp_blocking_read(port, ack_buf + ack_offset, ack_remaining, 1000);
+        if (n <= 0) break;
+        ack_offset    += n;
+        ack_remaining -= n;
+    }
+
+    unsigned short ack_header = (ack_buf[0] << 8) | ack_buf[1];
+    if ((ack_header & 0xF000) != 0x2000) {
+        printf("[FAIL] Unexpected stream start-ack header 0x%04X\n", ack_header);
+        if (log) {
+            fprintf(log, "[FAIL] ERPM Data Streaming\n");
+            fprintf(log, "         Step:   Reading start-ack from stream port\n");
+            fprintf(log, "         Reason: Header 0x%04X is not in the 0x2000 family\n\n", ack_header);
+        }
+        sp_close(port); sp_free_port(port);
+        char* stop_result = write_to_port(verified_port, erpm_stop_header, NULL, 0);
+        if (stop_result) free(stop_result);
+        return 0;
+    }
+
+    /* Step 5: read real data packets, CRC-validate each, and confirm they
+     * contain receiver data (not quaternion data or anything else). */
+    unsigned char buffer[2048];
+    int valid_packets = 0;
+    int attempts       = 0;
+    const int max_attempts = STREAM_MIN_PACKETS * 10;
+
+    while (valid_packets < STREAM_MIN_PACKETS && attempts < max_attempts) {
+        attempts++;
+
+        int header_read = sp_blocking_read(port, buffer, 6, STREAM_READ_TIMEOUT_MS);
+        if (header_read != 6) continue;
+
+        unsigned short data_header = (buffer[0] << 8) | buffer[1];
+        if (data_header == ERPM_STREAM_STOP_ACK) break;
+        if ((data_header & 0xF000) != 0x2000) continue;
+
+        uint32_t payload_crc_len =
+            ((uint32_t)buffer[2] << 24) | ((uint32_t)buffer[3] << 16) |
+            ((uint32_t)buffer[4] <<  8) |  (uint32_t)buffer[5];
+        if (payload_crc_len < 2 || payload_crc_len > sizeof(buffer) - 6) continue;
+
+        int remaining = (int)payload_crc_len;
+        int offset    = 6;
+        while (remaining > 0) {
+            int n = sp_blocking_read(port, buffer + offset, remaining, 500);
+            if (n <= 0) break;
+            offset    += n;
+            remaining -= n;
+        }
+        int total_bytes = offset;
+        if (total_bytes < 8) continue;
+
+        uint16_t received_crc = (buffer[total_bytes - 2] << 8) | buffer[total_bytes - 1];
+        uint16_t computed_crc = CRC_crc16_ccitt(buffer, total_bytes - 2);
+        if (received_crc != computed_crc) continue;
+
+        /* Content check: overwrite the CRC bytes with a terminator and look
+         * for the key the firmware adds in Start_StreamReceiver. */
+        buffer[total_bytes - 2] = '\0';
+        if (strstr((const char*)&buffer[6], "ERPMData") == NULL) continue;
+
+        valid_packets++;
+    }
+
+    sp_close(port);
+    sp_free_port(port);
+
+    /* Step 6: always send the stop command */
+    char* stop_result = write_to_port(verified_port, erpm_stop_header, NULL, 0);
+    int stop_ok = !is_error_result(stop_result);
+    if (!stop_ok && log) {
+        fprintf(log, "[WARN] ERPM Data Streaming\n");
+        fprintf(log, "         Step:   Sending stop-streaming command\n");
+        fprintf(log, "         Reason: %s\n\n", stop_result ? stop_result : "No response received from device");
+    }
+    if (stop_result) free(stop_result);
+
+    if (valid_packets < STREAM_MIN_PACKETS) {
+        printf("[FAIL] Only received %d/%d valid receiver packets\n", valid_packets, STREAM_MIN_PACKETS);
+        if (log) {
+            fprintf(log, "[FAIL] ERPM Data Streaming\n");
+            fprintf(log, "         Step:   Reading receiver data packets\n");
+            fprintf(log, "         Reason: Only %d/%d packets passed CRC and content validation within %d read attempts\n\n",
+                    valid_packets, STREAM_MIN_PACKETS, max_attempts);
+        }
+        return 0;
+    }
+
+    if (!stop_ok) {
+        printf("[FAIL] Data streamed correctly but stop command was not acknowledged\n");
+        if (log) {
+            fprintf(log, "[FAIL] ERPM Data Streaming\n");
+            fprintf(log, "         Step:   Sending stop-streaming command\n");
+            fprintf(log, "         Reason: Streaming and validation passed, but the stop command was not acknowledged\n\n");
+        }
+        return 0;
+    }
+
+    printf("[PASS]\n");
+    return 1;
+}
+
 static int json_get_long(const char* json, const char* key, long* out) {
     char pat[32];
     snprintf(pat, sizeof(pat), "\"%s\"", key);
@@ -1319,6 +1514,8 @@ int main(void) {
     if (run_quat_streaming_test(log)) passed++;
     total++;
     if (run_receiver_streaming_test(log)) passed++;
+    total++;
+    if(run_erpm_streaming_test(log)) passed++;
     total++;
     if (run_flight_logs_streaming_test(log)) passed++;
 
