@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
   <title>Motors Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/log.css">
   <script src="../Components/disclaimerGate.js"></script>
   <script src="../Components/inputLimits.js"></script>
   <link rel="stylesheet" href="../Styles/motor.css">
@@ -300,46 +301,60 @@
 
   </div><!-- /motors-page -->
 
-  <!-- ── Telemetry Graph – full width ── -->
-  <!-- <div class="telemetry-panel">
+   <!-- Live motor RPM (streamed from the firmware once the backend exists) -->
+  <div class="telemetry-panel">
     <div class="config-box">
-      <div class="config-header telemetry-header">
-        <span>Motor Telemetry</span>
-        <div class="telemetry-controls">
-          <select id="telemetryMetric" data-session-key="telemetryMetric">
-            <option value="rpm">RPM</option>
-            <option value="current">Current (A)</option>
-            <option value="temp">Temperature (°C)</option>
-          </select>
-          <button id="telemetryResetBtn">Reset</button>
-          <div class="live-indicator" id="liveIndicator">
-            <span class="live-dot"></span>
-            <span class="live-label">NO DATA</span>
+      <div class="config-header">Live Motor RPM</div>
+      <div class="config-content">
+        <p class="paragraph-home">Live RPM reported by the ESCs for each motor. Press Start to begin streaming from
+          the drone. Each reading is also added to the list below, and the list can be saved to a file.</p>
+
+        <div class="log-storage">
+          <div class="log-storage-top">
+            <span class="log-storage-heading">Motor RPM</span>
+          </div>
+          <div class="log-storage-readouts">
+            <div class="log-storage-readout">
+              <span class="log-storage-label">Motor 1</span>
+              <span class="log-storage-value" id="rpmMotor1">--</span>
+            </div>
+            <div class="log-storage-readout">
+              <span class="log-storage-label">Motor 2</span>
+              <span class="log-storage-value" id="rpmMotor2">--</span>
+            </div>
+            <div class="log-storage-readout">
+              <span class="log-storage-label">Motor 3</span>
+              <span class="log-storage-value" id="rpmMotor3">--</span>
+            </div>
+            <div class="log-storage-readout">
+              <span class="log-storage-label">Motor 4</span>
+              <span class="log-storage-value" id="rpmMotor4">--</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="config-content telemetry-content">
-        <div class="telemetry-legend">
-          <span class="legend-item"><span class="legend-swatch swatch-m1"></span>Motor 1</span>
-          <span class="legend-item"><span class="legend-swatch swatch-m2"></span>Motor 2</span>
-          <span class="legend-item"><span class="legend-swatch swatch-m3"></span>Motor 3</span>
-          <span class="legend-item"><span class="legend-swatch swatch-m4"></span>Motor 4</span>
+        <div class="status-row">
+          <span>Status:</span>
+          <span id="rpmStatus">Not started</span>
         </div>
-        <div class="telemetry-canvas-wrap">
-          <div class="telemetry-y-axis" id="yAxis"></div>
-          <canvas id="telemetryCanvas"></canvas>
+
+        <div id="rpmList" class="log-list log-list-flight">
+          <p class="log-empty">No RPM data yet. Press Start RPM Stream.</p>
         </div>
-        <div class="telemetry-overlay" id="telemetryOverlay">
-          Waiting for telemetry data…
+
+        <div class="log-toolbar">
+          <button type="button" class="log-action-button" id="startRpmStream">Start RPM Stream</button>
+          <button type="button" class="log-action-button" id="saveRpmLog">Save RPM Log</button>
+          <button type="button" class="log-action-button is-danger" id="clearRpmLog">Clear List</button>
         </div>
       </div>
     </div>
-  </div> -->
+  </div>
 
   <script src="../Components/errorHandler.js"></script>
   <script src="../Components/configurationState.js"></script>
   <script src="../Components/motors.js"></script>
+  <script src="../Components/rpmDisplay.js"></script>
 </body>
 
 </html>
