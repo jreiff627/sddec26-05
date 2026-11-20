@@ -1,14 +1,6 @@
 #include "escTelem.h"
-#include "main.h"
-#include "cmsis_os.h"
-#include <string.h>
 
-#define ESC_PKT_LEN     10
-#define ESC_RX_BUF_LEN  32
-#define ESC_STALE_MS    2500
-#define ESC_NUM_MOTORS  4
-
-extern UART_HandleTypeDef huart1;
+extern UART_HandleTypeDef huart4;
 extern osSemaphoreId_t EscTelemSemHandle;
 
 __attribute__((section(".dma_buffer"), aligned(32)))
@@ -23,6 +15,10 @@ static volatile uint16_t proc_len;
 volatile uint32_t dbg_rx_events  = 0;
 volatile uint32_t dbg_errors     = 0;
 volatile int32_t  dbg_rel_status = 99;
+
+uint16_t min_cell_voltage;
+uint16_t warning_cell_voltage;
+uint16_t battery_capacity;
 
 static uint8_t crc8(const uint8_t *buf, uint8_t len)
 {
@@ -41,13 +37,13 @@ static uint8_t crc8(const uint8_t *buf, uint8_t len)
 // clear any leftover errors / stale byte, then start (or restart) the DMA receive
 static void start_rx(void)
 {
-    __HAL_UART_CLEAR_FLAG(&huart1, UART_CLEAR_OREF | UART_CLEAR_NEF |
+    __HAL_UART_CLEAR_FLAG(&huart4, UART_CLEAR_OREF | UART_CLEAR_NEF |
                                    UART_CLEAR_FEF  | UART_CLEAR_IDLEF);
-    __HAL_UART_SEND_REQ(&huart1, UART_RXDATA_FLUSH_REQUEST);
+    __HAL_UART_SEND_REQ(&huart4, UART_RXDATA_FLUSH_REQUEST);
 
-    if (HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rx_buf, ESC_RX_BUF_LEN) == HAL_OK)
+    if (HAL_UARTEx_ReceiveToIdle_DMA(&huart4, rx_buf, ESC_RX_BUF_LEN) == HAL_OK)
     {
-        __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
+        __HAL_DMA_DISABLE_IT(huart4.hdmarx, DMA_IT_HT);
     }
 }
 
@@ -59,6 +55,10 @@ static void decode_packet(const uint8_t *p)
     {
         // CRC passed but the ID makes no sense
         bad_id_count++;
+        if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )7
+        {
+            log_write(LOG_ERROR, ESC, ESC_BAD_PACKET, (uint8_t) bad_count);
+        }        
         return;
     }
 
@@ -69,10 +69,58 @@ static void decode_packet(const uint8_t *p)
     m->consumption    = (uint16_t)((p[5] << 8) | p[6]);
     m->erpm           = (uint32_t)((p[7] << 8) | p[8]) * 100;
     m->last_update_ms = HAL_GetTick();
+
+    if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
+    {
+        if (m->voltage <= min_cell_voltage)
+        {
+            log_write(LOG_ERROR, ESC, ESC_MIN_CELL_VOLT, (uint8_t) m->voltage);
+        }
+        else if (m->voltage <= warning_cell_voltage)
+        {
+            log_write(LOG_WARNING, ESC, ESC_WARN_CELL_VOLT, (uint8_t) m->voltage);
+        }
+
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->motor_id);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->voltage);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->current);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->consumption);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->erpm);
+    }    
 }
 
 void esc_telem_init(void)
 {
+    uint16_t val;
+
+    //Grab voltages and battery capacity from EEPROM
+    if ( get_config_num(MIN_CELL_VOLTS, &val) == 0 )
+	{
+		min_cell_voltage = (uint16_t) val;
+	}
+	else
+	{
+		min_cell_voltage = MIN_CELL_VOLTAGE;
+	}
+
+    if ( get_config_num(WARNING_CELL_VOLTS, &val) == 0 )
+	{
+		warning_cell_voltage = (uint16_t) val;
+	}
+	else
+	{
+		warning_cell_voltage = WARNING_CELL_VOLTAGE;
+	}
+
+    if ( get_config_num(BATTERY_CAPACITY, &val) == 0 )
+	{
+		battery_capacity = (uint16_t) val;
+	}
+	else
+	{
+		battery_capacity = BATT_CAPACITY;
+	}
+
     start_rx();
 }
 
@@ -104,6 +152,10 @@ void esc_telem_process(void)
             good_count++;
         } else {
             bad_count++;
+            if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
+            {
+                log_write(LOG_ERROR, ESC, ESC_BAD_CRC, (uint8_t) bad_count);
+            }
         }
     }
 }
@@ -163,7 +215,7 @@ uint32_t esc_telem_get_bad_id_count(void)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
-    if (huart->Instance == USART1)
+    if (huart->Instance == UART4)
     {
         esc_telem_rx_event(Size);
     }
@@ -171,8 +223,55 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 
 //void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 //{
-//    if (huart->Instance == USART1)
+//    if (huart->Instance == UART4)
 //    {
 //        esc_telem_error();
 //    }
 //}
+
+// Battery getters
+uint16_t get_min_cell_volt( void )
+{
+    return min_cell_voltage;
+}
+
+uint16_t get_warning_cell_volt( void )
+{
+    return warning_cell_voltage;
+}
+
+uint16_t get_batt_capacity( void )
+{
+    return battery_capacity;
+}
+
+// Battery setters
+void set_min_cell_volt( uint16_t mvolts )
+{
+    if ( set_config_num(MIN_CELL_VOLTS, mvolts) != 0 )
+	{
+		return;
+	}
+
+    min_cell_voltage = mvolts;
+}
+
+void set_warning_cell_volt( uint16_t mvolts )
+{
+    if ( set_config_num(WARNING_CELL_VOLTS, mvolts) != 0 )
+	{
+		return;
+	}
+
+    warning_cell_voltage = mvolts;
+}
+
+void set_batt_capacity( uint16_t mvolts )
+{
+    if ( set_config_num(BATTERY_CAPACITY, mvolts) != 0 )
+	{
+		return;
+	}
+
+    battery_capacity = mvolts;
+}

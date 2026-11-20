@@ -3,6 +3,7 @@
 
 //#include "stm32g0xx_hal_uart.h"
 #include "main.h"
+#include <stdbool.h>
 
 
 //variables

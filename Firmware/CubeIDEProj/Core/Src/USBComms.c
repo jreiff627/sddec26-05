@@ -23,11 +23,14 @@
 
 //variables////////////
 uint8_t TxBuf[APP_TX_DATA_SIZE];
+uint8_t StreamTxBuf[APP_TX_DATA_SIZE];
 uint8_t QuaternionTxBuf[APP_TX_DATA_SIZE];
 uint8_t ReceiverTxBuf[APP_TX_DATA_SIZE];
+uint8_t FlightLogsTxBuf[APP_TX_DATA_SIZE];
 uint8_t RxBuf[APP_RX_DATA_SIZE];
 StreamState QuatCurrentState = e_NotStreaming;
 StreamState CtrlrCurrentState = e_NotStreaming;
+StreamState FlightLogsCurrentState = e_NotStreaming;
 //extern osSemaphoreId_t QuaternionSemHandle;
 
 
@@ -47,8 +50,8 @@ StreamState CtrlrCurrentState = e_NotStreaming;
 ///////////////////////////////////////////////////////////////
 void tud_cdc_rx_cb(uint8_t itf)
 {
-	//read in the data that was received
-	uint32_t num_bytes_received = tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
+    //read in the data that was received
+    tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
 
 	//Go to the COM port specific message handler
 	if(itf == COM_PORT_1)
@@ -114,6 +117,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
 				ResponseCmd = e_ResGetConnection;
+	
+      			log_write(LOG_INFO, USBC, COMM_CONN, (uint8_t) 1U);
 				break;
 			}
 			
@@ -142,7 +147,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case (e_SetMinCellVoltage):
 			{
 				//Process Data
-
+				uint16_t data = (uint16_t) atoi(payload);
+				set_min_cell_volt(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMinCellVoltage", "Done");
@@ -153,7 +159,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case (e_SetWarningCellVoltage):
 			{
 				//Process Data
-
+				uint16_t data = (uint16_t) atoi(payload);
+				set_warning_cell_volt(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetWarningCellVoltage", "Done");
@@ -164,8 +171,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_SetBatteryCapacity):
 			{
-
 				//Process Data
+				uint16_t data = (uint16_t) atoi(payload);
+				set_batt_capacity(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetBatteryCapacity", "Done");
@@ -225,9 +233,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 				//Create a JSON object for all the numbers to be used
 				//Motor 1
-				cJSON* JSONValue = cJSON_CreateNumber(67);
-				cJSON* JSONValue2 = cJSON_CreateNumber(67);
-				cJSON* JSONValue3 = cJSON_CreateNumber(67);
+				cJSON* JSONValue  = cJSON_CreateNumber(get_min_cell_volt());
+				cJSON* JSONValue2 = cJSON_CreateNumber(get_warning_cell_volt());
+				cJSON* JSONValue3 = cJSON_CreateNumber(get_batt_capacity());
 
 				//Motor 1
 				cJSON* M1VolatageJSONValue = cJSON_CreateNumber(t1.voltage);
@@ -909,6 +917,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
 				ResponseCmd = e_ResStartQuaternionStream;
 				tud_cdc_n_write_flush(1);
+
+				log_write(LOG_INFO, QUATERNION, QUAT_STREAM, (uint8_t) 1U);
 				break;
 			}
 
@@ -919,8 +929,11 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
 				ResponseCmd = e_ResStopQuaternionStream;
+
+				log_write(LOG_INFO, QUATERNION, QUAT_STREAM, (uint8_t) 0U);
 				break;
 			}
+
 			case(e_StartReceiverStream):
 			{
 				CtrlrCurrentState = e_Streaming;
@@ -929,6 +942,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
 				ResponseCmd = e_ResStartReceiverStream;
 				tud_cdc_n_write_flush(1);
+
+				log_write(LOG_INFO, ELRS, ELRS_STREAM, (uint8_t) 1U);
 				break;
 			}
 
@@ -939,6 +954,29 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
 				ResponseCmd = e_ResStopReceiverStream;
+
+				log_write(LOG_INFO, ELRS, ELRS_STREAM, (uint8_t) 0U);
+				break;
+			}
+
+			case(e_StartFlightLogStream):
+			{
+				FlightLogsCurrentState = e_Streaming;
+				osSemaphoreRelease(LogSemHandle);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
+				ResponseCmd = e_ResStartFlightLogStream;
+				tud_cdc_n_write_flush(1);
+				break;
+			}
+
+			case(e_StopFlightLogStream):
+			{
+				FlightLogsCurrentState = e_NotStreaming;
+				tud_cdc_n_write_flush(1);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
+				ResponseCmd = e_ResStopFlightLogStream;
 				break;
 			}
 
@@ -1023,6 +1061,31 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			}
 
 			// ----------------------------------- RECEIVER PAGE END -----------------------------------
+
+			// ----------------------------------- FLIGHT LOGS START -----------------------------------
+
+			case(e_GetFlightLogsSize):
+			{
+				uint32_t current_usage = get_log_usage();
+				uint32_t total_size = get_total_log_size();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddNumberToObject(ResponseJSON, "Current Usage (in bytes)", current_usage);
+				cJSON_AddNumberToObject(ResponseJSON, "Total (in bytes)", total_size);
+				ResponseCmd = e_ResGetFlightLogsSize;
+				break;
+			}
+
+			case(e_ClearFlightLogs):
+			{
+				osSemaphoreRelease(ClearSemHandle);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Clear Flight Logs", "Done");
+				ResponseCmd = e_ResClearFlightLogs;
+				break;
+			}
+
 			//--------------------------------- Firmware Unit test Cases -------------------------------------
 			case(e_GetUnitTests):
 			{
@@ -1038,6 +1101,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ErrorUknownCommand;
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
+				log_write(LOG_INFO, USBC, COMM_INVALID_PKT_COM_1, (uint8_t) e_ErrorUknownCommand);
 			}
 		}
 	}
@@ -1046,6 +1110,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 		ResponseCmd = e_CRCFailure;
 		ResponseJSON = cJSON_CreateObject();
     	cJSON_AddStringToObject(ResponseJSON, "Error", "CRC Failure");
+		log_write(LOG_INFO, USBC, COMM_INVALID_CRC_COM_1, (uint8_t) e_CRCFailure);
 	}
 
 	//clear the transmit buffer before filling
@@ -1141,6 +1206,7 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ErrorUknownCommand;
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
+				log_write(LOG_INFO, USBC, COMM_INVALID_PKT_COM_2, (uint8_t) e_ErrorUknownCommand);
 			}
 
 		}
@@ -1151,14 +1217,15 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	    ResponseCmd = e_CRCFailure;
 	    ResponseJSON = cJSON_CreateObject();
 	    cJSON_AddStringToObject(ResponseJSON, "Error", "CRC Failure");
+		log_write(LOG_INFO, USBC, COMM_INVALID_CRC_COM_2, (uint8_t) e_CRCFailure);
 	}
 
 	//clear the transmit buffer before filling
-	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
+	memset(StreamTxBuf, 0, sizeof(StreamTxBuf));
 
 	//Load the command header for the response
-	QuaternionTxBuf[0] = (uint8_t)(ResponseCmd >> 8);
-	QuaternionTxBuf[1] = (uint8_t)(ResponseCmd & 0xFF);
+	StreamTxBuf[0] = (uint8_t)(ResponseCmd >> 8);
+	StreamTxBuf[1] = (uint8_t)(ResponseCmd & 0xFF);
 
 	//turn the JSON into a string that we can send
 	JSONAsString = cJSON_Print(ResponseJSON);
@@ -1166,21 +1233,21 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 	//Add the transmission size of the packet minus the header and this length data
 	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
-	QuaternionTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
-	QuaternionTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
-	QuaternionTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
-	QuaternionTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+	StreamTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	StreamTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	StreamTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	StreamTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
 
 	//Copy over the JSON to the buffer
 
-	memcpy(&QuaternionTxBuf[6], JSONAsString, JSONLen);
+	memcpy(&StreamTxBuf[6], JSONAsString, JSONLen);
 
-	CRC_Calculation = CRC_crc16_ccitt(QuaternionTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
-	QuaternionTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
-	QuaternionTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+	CRC_Calculation = CRC_crc16_ccitt(StreamTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	StreamTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	StreamTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
 
 	//transmit the response
-	tud_cdc_n_write(COM_PORT_2, QuaternionTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+	tud_cdc_n_write(COM_PORT_2, StreamTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
 
 
 	//Clean up memory
@@ -1270,7 +1337,6 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 ///////////////////////////////////////////////////////////////
 BOOL USBComms_SendReceiverData(cJSON *ResponseJSON)
 {
-
 	StreamingResponseMessageType ReceiverCmd = e_ResReceiverData;
 	char *JSONAsString;
 	size_t JSONLen;
@@ -1318,6 +1384,68 @@ BOOL USBComms_SendReceiverData(cJSON *ResponseJSON)
 	return e_TRUE;
 }
 
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_SendFlightLogs
+///
+/// Description:Function to load the receiver buffer to be sent out
+///
+///
+/// Inputs: cJSON* ResponseJSON
+///
+///
+/// Outputs: Boolean
+///
+///
+///////////////////////////////////////////////////////////////
+BOOL USBComms_SendFlightLogs(cJSON *ResponseJSON)
+{
+	StreamingResponseMessageType ReceiverCmd = e_ResFlightLogs;
+	char *JSONAsString;
+	size_t JSONLen;
+	uint16_t CRC_Calculation = 0u;
+	uint32_t TransmissionLength = 0u;
+
+	//clear the transmit buffer before filling
+	memset(FlightLogsTxBuf, 0, sizeof(FlightLogsTxBuf));
+
+	//Load the command header for the response
+	FlightLogsTxBuf[0] = (uint8_t)(ReceiverCmd >> 8);
+	FlightLogsTxBuf[1] = (uint8_t)(ReceiverCmd & 0xFF);
+
+	//turn the JSON into a string that we can send
+	JSONAsString = cJSON_Print(ResponseJSON);
+	JSONLen = strlen(JSONAsString);
+
+	//Add the transmission size of the packet minus the header and this length data
+	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
+	FlightLogsTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	FlightLogsTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	FlightLogsTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	FlightLogsTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+
+	//Copy over the JSON to the buffer
+
+	memcpy(&FlightLogsTxBuf[6], JSONAsString, JSONLen);
+
+	CRC_Calculation = CRC_crc16_ccitt(FlightLogsTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	FlightLogsTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	FlightLogsTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+
+
+	tud_cdc_n_write(COM_PORT_2, FlightLogsTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+
+
+	//Clean up memory
+	cJSON_Delete(ResponseJSON);
+	free(JSONAsString);
+
+
+	tud_cdc_n_write_flush(COM_PORT_2);
+
+
+	return e_TRUE;
+}
+
 
 //////////////////////////////////////////////////////////////
 /// Function: USBComms_GetQuatStreamingState
@@ -1328,7 +1456,7 @@ BOOL USBComms_SendReceiverData(cJSON *ResponseJSON)
 /// Inputs: None
 ///
 ///
-/// Outputs: QuaternionStreamState
+/// Outputs: StreamState
 ///
 ///
 ///////////////////////////////////////////////////////////////
@@ -1347,11 +1475,75 @@ StreamState USBComms_GetQuatStreamingState()
 /// Inputs: None
 ///
 ///
-/// Outputs: QuaternionStreamState
+/// Outputs: StreamState
 ///
 ///
 ///////////////////////////////////////////////////////////////
 StreamState USBComms_GetCtrlrStreamingState()
 {
 	return CtrlrCurrentState;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_GetFlightLogsStreamingState
+///
+/// Description: Retrieves the current streaming state
+///
+///
+/// Inputs: None
+///
+///
+/// Outputs: StreamState
+///
+///
+///////////////////////////////////////////////////////////////
+StreamState USBComms_GetFlightLogsStreamingState()
+{
+	return FlightLogsCurrentState;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_SetFlightLogsStreamingState
+///
+/// Description: Sets the current streaming state
+///
+///
+/// Inputs: StreamState
+///
+///
+/// Outputs: None
+///
+///
+///////////////////////////////////////////////////////////////
+void USBComms_SetFlightLogsStreamingState( StreamState state )
+{
+	FlightLogsCurrentState = state;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: SendStreamEnd
+///
+/// Description: Sends the end of the stream
+///
+///
+/// Inputs: total number of packets & status
+///
+///
+/// Outputs: None
+///
+///
+///////////////////////////////////////////////////////////////
+void SendStreamEnd(uint32_t total_packets, int status)
+{
+    cJSON *end = cJSON_CreateObject();
+    cJSON_AddStringToObject(end, "name",   "Flight Log Dump");
+    cJSON_AddBoolToObject  (end, "done",   cJSON_True);
+    cJSON_AddNumberToObject(end, "total",  total_packets);
+	// 0 means exited as expected
+	// negative number means the was a read packet error
+    cJSON_AddNumberToObject(end, "status", status);
+    USBComms_SendFlightLogs(end);
 }

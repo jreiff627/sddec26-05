@@ -12,7 +12,7 @@
 #include "stm32h7xx_hal_i2c.h"
 
 int ENS220_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size) {
-	switch ( HAL_I2C_Mem_Read( &hi2c2, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT, pData, size, HAL_30S_DELAY ) )
+	switch ( HAL_I2C_Mem_Read( &hi2c2, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT, pData, size, HAL_3S_DELAY ) )
 	{
 		case HAL_OK:
 			return 1;
