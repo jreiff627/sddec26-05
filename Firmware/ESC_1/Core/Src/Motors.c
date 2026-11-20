@@ -84,6 +84,16 @@ const s_CommutationStep COMMUTATION_TABLE[6] = {
 
 };
 
+//motor direction reversed table
+//const s_CommutationStep COMMUTATION_TABLE[6] = {
+//    {e_Phase_FLOAT, e_Phase_LOW,   e_Phase_HIGH,  e_FLOAT_A, COMP2_SEL_ACOMP, 1},
+//    {e_Phase_LOW,   e_Phase_FLOAT, e_Phase_HIGH,  e_FLOAT_B, COMP2_SEL_BCOMP, 0},
+//    {e_Phase_LOW,   e_Phase_HIGH,  e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 1},
+//    {e_Phase_FLOAT, e_Phase_HIGH,  e_Phase_LOW,   e_FLOAT_A, COMP2_SEL_ACOMP, 0},
+//    {e_Phase_HIGH,  e_Phase_FLOAT, e_Phase_LOW,   e_FLOAT_B, COMP2_SEL_BCOMP, 1},
+//    {e_Phase_HIGH,  e_Phase_LOW,   e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 0},
+//};
+
 //////////////////////////////////////////////////////////////
 /// Function: Motors_phase_A_set
 ///
