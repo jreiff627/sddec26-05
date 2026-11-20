@@ -76,12 +76,12 @@ function flDecodeRecords(hex) {
   return entries;
 }
 
-function flParseLogs(packets) {
-  return packets
-    .filter((p) => p?.log?.data)
-    .sort((a, b) => a.log.packet - b.log.packet)
-    .flatMap((p) => flDecodeRecords(p.log.data));
-}
+// function flParseLogs(packets) {
+//   return packets
+//     .filter((p) => p?.log?.data)
+//     .sort((a, b) => a.log.packet - b.log.packet)
+//     .flatMap((p) => flDecodeRecords(p.log.data));
+// }
 
 function flEnsureReady() {
   if (!FLIGHT_LOG_CONFIG.ready) {
@@ -97,6 +97,11 @@ function flEnsureReady() {
 //#region State + storage display
 
 const flState = { used: null, total: null, busy: false, clearing: false };
+
+const FL_EMPTY_USAGE     = 48;     // FLIGHT_LOG_START_ADDR: what an empty log area reports
+const FL_CLEAR_POLL_MS   = 2000;
+const FL_CLEAR_MAX_POLLS = 60;     // 60 x 2 s = 2 minutes
+const flDeps = { sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
 
 const flFormatBytes = (n) => Number(n).toLocaleString("en-US");
 
@@ -213,6 +218,9 @@ function flAppendEntries(entries) {
 
 async function flRequestLogs() {
   flEnsureReady();
+  if (!window.backendAPI?.dumpFlightLogs || !window.backendAPI?.onFlightLogPacket) {
+    throw new Error("Backend API not available.");
+  }
 
   const list = document.getElementById("flightLogList");
   list?.replaceChildren();
@@ -295,23 +303,23 @@ async function flClearLogs() {
     await callFirmware("updateValue", FLIGHT_LOG_CONFIG.clearCommand, FLIGHT_LOG_CONFIG.clearPayload);
     flRenderLogs([]);
 
+    /* Nothing to wait for if usage was unknown or already at the empty baseline */
+    if (!Number.isFinite(before) || before <= FL_EMPTY_USAGE) {
+      await flRefreshStorage().catch(() => {});
+      return;
+    }
+
     flState.clearing = true;
     flRenderStorage();   // shows "Clearing…"
-
     try {
-      const deadline = Date.now() + 120000;   // give up after 2 minutes
-      while (Date.now() < deadline) {
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+      for (let i = 0; i < FL_CLEAR_MAX_POLLS; i++) {
+        await flDeps.sleep(FL_CLEAR_POLL_MS);
         try { await flRefreshStorage(); } catch { /* drone may be busy erasing; try again */ }
-
-        /* Done as soon as the reported usage drops below what it was before */
-        if (Number.isFinite(before) && flState.used < before) break;
-        /* If we never knew the starting value, stop once usage stops changing is not possible,
-           so fall back to the timeout */
+        if (flState.used < before) break;   // usage dropped, erase is done
       }
     } finally {
       flState.clearing = false;
-      flRenderStorage();   // show the real numbers
+      flRenderStorage();
     }
   });
 }
