@@ -184,7 +184,7 @@ const osThreadAttr_t PeripheralCheck_attributes = {
 osThreadId_t Stream_ErpmHandle;
 const osThreadAttr_t Stream_Erpm_attributes = {
   .name = "Stream_Erpm",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for DShotWrite_Queue */
@@ -2222,24 +2222,24 @@ void Start_Stream_Erpm(void *argument)
 
       cJSON_AddStringToObject(ResponseJSON, "name", "ERPM Data");
 
-      cJSON_AddNumberToObject(MotorOneJSON, "voltage",  motor_1_telem.voltage);
-      cJSON_AddNumberToObject(MotorOneJSON, "current",   motor_1_telem.current);
-      cJSON_AddNumberToObject(MotorOneJSON, "consumption", motor_1_telem.consumption);
+//      cJSON_AddNumberToObject(MotorOneJSON, "voltage",  motor_1_telem.voltage);
+//      cJSON_AddNumberToObject(MotorOneJSON, "current",   motor_1_telem.current);
+//      cJSON_AddNumberToObject(MotorOneJSON, "consumption", motor_1_telem.consumption);
       cJSON_AddNumberToObject(MotorOneJSON, "erpm",    motor_1_telem.erpm);
 
-      cJSON_AddNumberToObject(MotorTwoJSON, "voltage",  motor_2_telem.voltage);
-      cJSON_AddNumberToObject(MotorTwoJSON, "current",   motor_2_telem.current);
-      cJSON_AddNumberToObject(MotorTwoJSON, "consumption", motor_2_telem.consumption);
+//      cJSON_AddNumberToObject(MotorTwoJSON, "voltage",  motor_2_telem.voltage);
+//      cJSON_AddNumberToObject(MotorTwoJSON, "current",   motor_2_telem.current);
+//      cJSON_AddNumberToObject(MotorTwoJSON, "consumption", motor_2_telem.consumption);
       cJSON_AddNumberToObject(MotorTwoJSON, "erpm",    motor_2_telem.erpm);
 
-      cJSON_AddNumberToObject(MotorThreeJSON, "voltage",  motor_3_telem.voltage);
-      cJSON_AddNumberToObject(MotorThreeJSON, "current",   motor_3_telem.current);
-      cJSON_AddNumberToObject(MotorThreeJSON, "consumption", motor_3_telem.consumption);
+//      cJSON_AddNumberToObject(MotorThreeJSON, "voltage",  motor_3_telem.voltage);
+//      cJSON_AddNumberToObject(MotorThreeJSON, "current",   motor_3_telem.current);
+//      cJSON_AddNumberToObject(MotorThreeJSON, "consumption", motor_3_telem.consumption);
       cJSON_AddNumberToObject(MotorThreeJSON, "erpm",    motor_3_telem.erpm);
 
-      cJSON_AddNumberToObject(MotorFourJSON, "voltage",  motor_4_telem.voltage);
-      cJSON_AddNumberToObject(MotorFourJSON, "current",   motor_4_telem.current);
-      cJSON_AddNumberToObject(MotorFourJSON, "consumption", motor_4_telem.consumption);
+//      cJSON_AddNumberToObject(MotorFourJSON, "voltage",  motor_4_telem.voltage);
+//      cJSON_AddNumberToObject(MotorFourJSON, "current",   motor_4_telem.current);
+//      cJSON_AddNumberToObject(MotorFourJSON, "consumption", motor_4_telem.consumption);
       cJSON_AddNumberToObject(MotorFourJSON, "erpm",    motor_4_telem.erpm);
 
       cJSON_AddItemToObject(ERPMJSON, "Motor 1", MotorOneJSON);
@@ -2248,9 +2248,9 @@ void Start_Stream_Erpm(void *argument)
       cJSON_AddItemToObject(ERPMJSON, "Motor 4", MotorFourJSON);
 
       cJSON_AddItemToObject(ResponseJSON, "ERPM", ERPMJSON);
-      USBComms_SendFlightLogs(ResponseJSON);
+      USBComms_SendERPM(ResponseJSON);
 
-      osDelay(1);
+      osDelay(60);
     }
   }
   /* USER CODE END Start_Stream_Erpm */
