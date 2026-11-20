@@ -55,7 +55,7 @@ static void decode_packet(const uint8_t *p)
     {
         // CRC passed but the ID makes no sense
         bad_id_count++;
-        if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )7
+        if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
         {
             log_write(LOG_ERROR, ESC, ESC_BAD_PACKET, (uint8_t) bad_count);
         }        

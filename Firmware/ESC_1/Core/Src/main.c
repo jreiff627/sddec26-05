@@ -257,8 +257,8 @@ int main(void)
 		last_led = millis();
 	  }
 
-	  Sense_Update();
-	  Telem_Service();
+	  //Sense_Update();
+	  //Telem_Service();
 
   }
   /* USER CODE END 3 */
