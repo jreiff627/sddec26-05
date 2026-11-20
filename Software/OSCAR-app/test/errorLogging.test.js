@@ -366,7 +366,7 @@ function createHarness({
     vm.runInContext(
         `globalThis.errorLoggingTestHooks = {
             MAX_LOG_ENTRIES, INTEGRATION_TESTS, itState, itGetEnabledGroups, FLIGHT_LOG_CONFIG, flState,
-            flDeps, FL_EMPTY_USAGE, FL_CLEAR_MAX_POLLS
+            flDeps, FL_EMPTY_USAGE, FL_CLEAR_MAX_POLLS, FW_TEST_CONFIG
         };`,
         context,
         { filename: "errorLogging-hooks.js" }
@@ -1723,5 +1723,309 @@ describe("Flight Logs - clearing", () => {
 
         assert.equal(harness.clearDialog.shownCount, 1);
         assert.deepEqual(harness.errors(), ["Backend API not available."]);
+    });
+});
+describe("Flight Logs - extra coverage", () => {
+    it("skips the storage read when no storage command is configured", async () => {
+        const { backend } = flightBackend();
+        const harness = createHarness({ backend });
+        harness.hooks.FLIGHT_LOG_CONFIG.ready = true;
+        harness.hooks.FLIGHT_LOG_CONFIG.storageCommand = "";
+        await harness.start();
+        assert.deepEqual(harness.commands(), []);
+
+        await harness.click("requestFlightLogs");
+
+        assert.equal(flightRows(harness).length, 3);
+        assert.deepEqual(harness.commands(), []);
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("ignores a trailing partial record in a packet", async () => {
+        const { backend } = flightBackend({
+            packets: [{ log: { data: REC_INFO + "0004" } }]
+        });
+        const harness = await startFlightHarness({
+            responses: { [SIZE]: storageResponse(1024) }, backend
+        });
+
+        await harness.click("requestFlightLogs");
+
+        assert.deepEqual(plainRows(harness), [EXPECTED_FLIGHT_ROWS[2]]);
+    });
+
+    it("reads timestamps with the top bit set as unsigned", async () => {
+        const { backend } = flightBackend({
+            packets: [packetOf(recordHex(0, 4, 0, 1, 0x80000000))]
+        });
+        const harness = await startFlightHarness({
+            responses: { [SIZE]: storageResponse(1024) }, backend
+        });
+
+        await harness.click("requestFlightLogs");
+
+        assert.equal(flightRows(harness)[0].time, "2147483.648s");
+    });
+});
+describe("Flight Logs - direct rendering", () => {
+    it("draws a list of entries, keeps only the newest, and ignores the Debug Log filters", async () => {
+        const harness = await startFlightHarness({ ready: false });
+        await harness.setFilter("source", "FW", false);
+        const max = harness.hooks.MAX_LOG_ENTRIES;
+        const entries = Array.from({ length: max + 2 }, (_, i) => (
+            { source: "FW", level: "INFO", timestamp: `${i}s`, message: `m${i}` }
+        ));
+
+        harness.context.flRenderLogs(entries);
+
+        const rows = flightRows(harness);
+        assert.equal(rows.length, max);
+        assert.equal(rows[0].text, "m2");
+        assert.ok(rows.every(row => !row.hidden));
+    });
+});
+// Firmware tests
+
+const FW_REPLY = {
+    Test10: { time: 3, Sensor: "mag", Name: "Late", passed: "pass" },
+    Test2: { time: 5, Sensor: "BAR", Name: "Pressure", passed: "fail", Reason: "out of range" },
+    Test1: { time: 12, Sensor: "imu", Name: "WhoAmI", passed: "true", Details: { a: 1 } },
+    Test3: { Sensor: "MAG", Name: "Self test", passed: "skipped", Reason: "no mag" }
+};
+const FW_ERROR_ROW = "RunFirmwareTests";
+const fwRows = harness => readRows(harness.element("firmwareTestResults"));
+const fwRow = (harness, prefix) => fwRows(harness).find(row => row.text.startsWith(prefix));
+
+describe("Firmware tests - results", () => {
+    it("lists each result in numeric order with its status, and a statistics summary", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: FW_REPLY } });
+
+        await harness.click("runFirmwareTests");
+
+        assert.ok(harness.calls.some(c => c[0] === "updateValue" && c[1] === "RunFirmwareTests" && c[2] === "1"));
+        const rows = fwRows(harness);
+        assert.equal(rows[0].tag, "DONE");
+        assert.equal(rows[0].text, "Firmware reported 4 test result(s).");
+        assert.deepEqual(rows.slice(1, 5).map(r => r.text.split(" | ")[0]),
+            ["IMU #WhoAmI", "BAR #Pressure", "MAG #Self test", "MAG #Late"]);
+
+        const imu = fwRow(harness, "IMU #WhoAmI");
+        assert.equal(imu.tag, "PASS");
+        assert.equal(imu.severity, "info");
+        assert.equal(imu.text, "IMU #WhoAmI | fw time 12 ms | a=1");
+
+        const bar = fwRow(harness, "BAR #Pressure");
+        assert.equal(bar.tag, "FAIL");
+        assert.equal(bar.severity, "error");
+        assert.match(bar.text, /out of range/);
+
+        const mag = fwRow(harness, "MAG #Self test");
+        assert.equal(mag.tag, "SKIP");
+        assert.equal(mag.severity, "warning");
+
+        assert.ok(rows.some(r => r.tag === "SUMMARY" && /^Total 4 \| Passed 2 \| Failed 1 \| Skipped 1 \| Run time /.test(r.text)));
+        assert.ok(rows.some(r => r.tag === "SUMMARY" && r.text.startsWith("Pass rate: 66.7% (2/3)")));
+        assert.ok(rows.some(r => r.tag === "SUMMARY" && r.text === "IMU: 1/1 passed | 0 failed | 0 skipped"));
+        assert.ok(rows.some(r => r.tag === "SUMMARY" && r.text === "MAG: 1/1 passed | 0 failed | 1 skipped"));
+        assert.ok(rows.some(r => r.tag === "FAILED" && r.text === "BAR #Pressure - out of range"));
+        assert.ok(rows.some(r => r.tag === "SKIPPED" && r.text === "MAG #Self test - no mag"));
+        assert.equal(rows.some(r => r.text === "No failed tests."), false);
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Complete - 2 passed, 1 failed, 1 skipped");
+        assert.equal(harness.element("runFirmwareTests").disabled, false);
+        assert.equal(harness.element("runFirmwareTests").textContent, "Run Firmware Tests");
+        assert.equal(harness.element("firmwareTestResults").querySelector(".log-empty"), null);
+    });
+
+    it("says there were no failed tests when everything passes", async () => {
+        const harness = await startHarness({
+            responses: { RunFirmwareTests: { Test1: { Sensor: "IMU", Name: "A", passed: "ok", time: 1 } } }
+        });
+
+        await harness.click("runFirmwareTests");
+
+        assert.ok(fwRows(harness).some(r => r.text === "No failed tests."));
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Complete - 1 passed, 0 failed, 0 skipped");
+    });
+
+    it("shows an unreadable test entry as a failure", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: { Test1: "garbage" } } });
+
+        await harness.click("runFirmwareTests");
+
+        const row = fwRow(harness, "? #Test1");
+        assert.equal(row.tag, "FAIL");
+        assert.match(row.text, /unreadable test entry/);
+    });
+
+    it("fails when the reply holds no test results", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: { Unrelated: 1 } } });
+
+        await harness.click("runFirmwareTests");
+
+        const [row] = fwRows(harness);
+        assert.equal(row.tag, "FAIL");
+        assert.equal(row.text, "The firmware did not return any test results.");
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Failed - see the results list");
+    });
+
+    it("fails with the firmware's message when the controller returns an error", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: { ERROR: "sensor bus busy" } } });
+
+        await harness.click("runFirmwareTests");
+
+        const [row] = fwRows(harness);
+        assert.equal(row.tag, "FAIL");
+        assert.match(row.text, /sensor bus busy/);
+        assert.equal(harness.element("runFirmwareTests").disabled, false);
+    });
+
+    it("explains that the tests are not hooked up and sends nothing", async () => {
+        const harness = createHarness();
+        harness.hooks.FW_TEST_CONFIG.ready = false;
+        await harness.start();
+
+        await harness.click("runFirmwareTests");
+
+        assert.equal(harness.errors().length, 1);
+        assert.match(harness.errors()[0], /not hooked up yet/);
+        assert.deepEqual(harness.commands(), []);
+    });
+
+    it("locks the buttons and ignores repeat clicks while the tests run", async () => {
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        const harness = await startHarness({ responses: { RunFirmwareTests: () => gate } });
+
+        const first = harness.click("runFirmwareTests");
+        await harness.flush();
+        assert.equal(harness.element("runFirmwareTests").disabled, true);
+        assert.equal(harness.element("runFirmwareTests").textContent, "Running...");
+        assert.equal(harness.element("saveFirmwareTestResults").disabled, true);
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Running...");
+
+        await harness.click("runFirmwareTests");
+        assert.equal(harness.commands().filter(c => c === "RunFirmwareTests").length, 1);
+
+        release(FW_REPLY);
+        await first;
+        assert.equal(harness.element("runFirmwareTests").disabled, false);
+        assert.equal(harness.element("saveFirmwareTestResults").disabled, false);
+    });
+});
+
+describe("Firmware tests - two-step firmware", () => {
+    async function startTwoStep(responses, config = {}) {
+        const harness = createHarness({ responses });
+        Object.assign(harness.hooks.FW_TEST_CONFIG, { resultsCommand: "GetFirmwareTestResults", pollMs: 1, ...config });
+        await harness.start();
+        return harness;
+    }
+
+    it("polls the results command until the firmware is done", async () => {
+        let polls = 0;
+        const harness = await startTwoStep({
+            RunFirmwareTests: { Started: "1" },
+            GetFirmwareTestResults: () => (++polls < 3 ? { Status: "Running" } : FW_REPLY)
+        });
+
+        await harness.click("runFirmwareTests");
+
+        assert.equal(polls, 3);
+        assert.equal(harness.commands().filter(c => c === "GetFirmwareTestResults").length, 3);
+        assert.equal(fwRows(harness)[0].tag, "DONE");
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Complete - 2 passed, 1 failed, 1 skipped");
+    });
+
+    it("times out when the firmware never finishes", async () => {
+        const harness = await startTwoStep(
+            { RunFirmwareTests: { Started: "1" }, GetFirmwareTestResults: { Status: "Running" } },
+            { timeoutMs: 5, pollMs: 2 }
+        );
+
+        await harness.click("runFirmwareTests");
+
+        const [row] = fwRows(harness);
+        assert.equal(row.tag, "FAIL");
+        assert.match(row.text, /^Timed out after /);
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Failed - see the results list");
+    });
+});
+
+describe("Firmware tests - filters", () => {
+    async function startWithFilters() {
+        const harness = createHarness({ responses: { RunFirmwareTests: FW_REPLY } });
+        const panel = harness.element("firmwareFilterPanel");
+        const boxes = {};
+        for (const [kind, value] of [["sensor", "IMU"], ["sensor", "BAR"], ["sensor", "MAG"], ["result", "FAIL"]]) {
+            const box = new MockElement("input", { type: "checkbox", dataset: { fwtFilter: kind } });
+            box.value = value;
+            box.checked = true;
+            panel.appendChild(box);
+            boxes[value] = box;
+        }
+        await harness.start();
+        await harness.click("runFirmwareTests");
+        return { harness, boxes };
+    }
+
+    it("hides and shows rows by sensor and by result, and Reset restores them", async () => {
+        const { harness, boxes } = await startWithFilters();
+        const hidden = () => fwRows(harness).filter(r => r.hidden).map(r => r.text.split(" | ")[0]);
+        assert.deepEqual(hidden(), []);
+
+        boxes.IMU.checked = false;
+        await boxes.IMU.dispatch("change");
+        assert.deepEqual(hidden(), ["IMU #WhoAmI"]);
+
+        boxes.FAIL.checked = false;
+        await boxes.FAIL.dispatch("change");
+        assert.deepEqual(hidden(), ["IMU #WhoAmI", "BAR #Pressure"]);
+
+        boxes.IMU.checked = true;
+        await boxes.IMU.dispatch("change");
+        assert.deepEqual(hidden(), ["BAR #Pressure"]);
+
+        await harness.click("firmwareFilterReset");
+        assert.deepEqual(hidden(), []);
+        assert.ok(Object.values(boxes).every(box => box.checked));
+    });
+
+    it("never hides statistics rows", async () => {
+        const { harness, boxes } = await startWithFilters();
+        for (const box of Object.values(boxes)) {
+            box.checked = false;
+            await box.dispatch("change");
+        }
+
+        const summary = fwRows(harness).filter(r => r.tag === "SUMMARY");
+        assert.ok(summary.length > 0);
+        assert.ok(summary.every(r => !r.hidden));
+    });
+});
+
+describe("Firmware tests - saving", () => {
+    it("shows an error and downloads nothing before a run", async () => {
+        const harness = await startHarness();
+
+        await harness.click("saveFirmwareTestResults");
+
+        assert.deepEqual(harness.errors(), ["Run the firmware tests first - there are no results to save."]);
+        assert.deepEqual(harness.downloads, []);
+    });
+
+    it("downloads a text report of the last run", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: FW_REPLY } });
+        await harness.click("runFirmwareTests");
+
+        await harness.click("saveFirmwareTestResults");
+
+        assert.deepEqual(harness.errors(), []);
+        assert.equal(harness.downloads.length, 1);
+        const [download] = harness.downloads;
+        assert.match(download.download, /^oscar-firmware-tests-\d{8}-\d{6}\.txt$/);
+        assert.match(download.content, /^OSCAR Firmware Unit Test Report - /);
+        assert.match(download.content, /\[PASS\] IMU #WhoAmI \| fw time 12 ms \| a=1/);
+        assert.match(download.content, /\[FAIL\] BAR #Pressure/);
+        assert.match(download.content, /\[SUMMARY\] Total 4 \| Passed 2/);
     });
 });
