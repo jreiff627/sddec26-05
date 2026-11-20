@@ -75,7 +75,7 @@ void dshot_init(dshot_type_e dshot_type)
 	//initialize EEPROM values
 	if ( get_config_num(ESC_PROTOCOL, &val) == 0 )
 	{
-		dshot_set_timer( (dshot_type_e) val );
+		dshot_set_timer(dshot_type);
 	}
 	else
 	{
