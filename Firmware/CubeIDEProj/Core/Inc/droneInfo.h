@@ -10,9 +10,10 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include "logging.h"
 
-#define PILOT_NAME "¯\\_(ツ)_/¯"
-#define DRONE_NAME "DroneyMcDroneFace"
+#define DEFAULT_PILOT_NAME "¯\\_(ツ)_/¯"
+#define DEFAULT_DRONE_NAME "DroneyMcDroneFace"
 
 // Functions
 void init_drone_info( void );

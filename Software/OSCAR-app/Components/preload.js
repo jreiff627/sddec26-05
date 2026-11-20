@@ -68,4 +68,10 @@ contextBridge.exposeInMainWorld("backendAPI", {
     return ipcRenderer.invoke("saveConfiguration", configuration);
   },
   saveLogFile: (logFile) => ipcRenderer.invoke("save-log-file", logFile),
+  dumpFlightLogs: (command) => ipcRenderer.invoke("dumpFlightLogs", command),
+  onFlightLogPacket: (callback) => {
+    ipcRenderer.removeAllListeners("flightLogPacket");
+    ipcRenderer.on("flightLogPacket", (event, packet) => callback(packet));
+  },
+  offFlightLogPacket: () => ipcRenderer.removeAllListeners("flightLogPacket"),
 });

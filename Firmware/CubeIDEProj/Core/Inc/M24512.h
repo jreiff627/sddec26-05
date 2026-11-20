@@ -3,13 +3,15 @@
 
 #include "stm32h7xx_hal.h"   // adjust if your project's HAL header differs
 #include <stdint.h>
+#include "cmsis_os.h"
+#include "main.h"
 
 extern I2C_HandleTypeDef hi2c3;
 
 // ---- Device parameters (M24512-RMN6TP, 512Kbit = 64KB, 128-byte pages) ----
 #define M24512_I2C_ADDR         0x50    // 7-bit base address
 #define M24512_PAGE_SIZE        128     // bytes per page
-#define M24512_MEM_SIZE         65536   // total bytes (0x0000 - 0xFFFF)
+#define M24512_MEM_SIZE         65536U  // total bytes (0x0000 - 0xFFFF)
 #define M24512_WRITE_CYCLE_MS   5
 
 // ---- Public API ----

@@ -42,11 +42,13 @@
                 <div class="config-content">
                     <p class="paragraph-home">This page collects the logs and tests you need to debug OSCAR. There are
                         two kinds of logs and two kinds of tests, covering both the desktop app and the drone.</p>
-                    <p class="paragraph-home"><strong>Onboard Flight Logs</strong> shows events, errors, and diagnostic
-                        output that the drone recorded in its own EEPROM, including flights where it was not connected to
-                        OSCAR Ground Station. They are read from the drone when you request them. The card also shows how
-                        much of the log storage is in use, and lets you save the logs to a file or clear them from the
-                        drone. Clearing cannot be undone, so save the logs first if you want to keep them.</p>
+                    <p class="paragraph-home"><strong>Onboard Flight Logs</strong> shows events that the drone recorded in its own
+                        EEPROM, such as stream starts and stops, communication errors, and sensor or receiver connection changes.
+                        This includes times when it was not connected to OSCAR Ground Station. The logs are read from the drone
+                        when you request them, and entries appear in the list as they arrive. The card also shows how much of the
+                        log storage is in use, and lets you save the logs to a file or clear them from the drone. Clearing cannot
+                        be undone, so save the logs first if you want to keep them. After a clear, the drone can take about a
+                        minute to finish erasing, so the storage readout may take that long to update.</p>
                     <p class="paragraph-home"><strong>OSCAR Ground Station Debug Log</strong> shows live messages from
                         OSCAR Ground Station itself, including debug output, warnings, and errors from the communication
                         layer between the desktop app and the drone. It updates in real time while the app is running and
@@ -100,9 +102,13 @@
                         <progress class="log-storage-bar" id="flightLogStorageBar" max="100" value="0"></progress>
                     </div>
 
-                    <p class="paragraph-home">Events, errors, and diagnostic output that the drone recorded in its own
-                        EEPROM, including times when it was not connected to OSCAR Ground Station. They are not loaded
-                        automatically. Use Request Flight Logs to read them from the drone.</p>
+                    <p class="paragraph-home">Events that the drone recorded in its own EEPROM, including times when it was not
+                        connected to OSCAR Ground Station. Each entry shows the subsystem, what happened, and the time it was
+                        recorded, counted from when the drone powered on. Logs are not loaded automatically. Use Request Flight
+                        Logs to read them from the drone, and entries will appear below as they arrive.</p>
+                    <p class="paragraph-home"><strong>Note:</strong> After you clear the flight logs, the drone can take about a
+                        minute to finish erasing its EEPROM. The storage readout shows "Clearing…" until the drone reports that
+                        the space is free, and the buttons stay disabled in the meantime. Keep the drone powered until it finishes.</p>
 
                     <div id="flightLogList" class="log-list log-list-flight">
                         <p class="log-empty">No flight logs have been loaded from the drone yet.</p>
@@ -171,6 +177,10 @@
                         be used for Integration and Regression Testing in relation to the Software and Firmware parts of the 
                         OSCAR Platform. If changes in relation to adding new commands or changing JSON values it is recommended
                         that these tests be updated as they will no longer be completely accurate and may produce incorrect results.</p>
+
+                    <p class="paragraph-home"><strong>Note:</strong> The EEPROM flight log commands, such as starting
+                        the flight log stream and clearing the logs, are triggers that are not included in these tests.
+                        Use the Onboard Flight Logs card above to check them.</p>
 
 
                     <div class="log-filter-panel" id="integrationOptions">

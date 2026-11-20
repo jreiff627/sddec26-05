@@ -72,6 +72,13 @@ typedef struct {
     int32_t  last_temp_centi_c;  // last good reading, 0.01 C
 } ens220_loss_stats_t;
 
+
+typedef struct {
+    float temp;
+    float pressure;
+    uint32_t tick;
+} BaroData_t;
+
 int ENS220_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);
 int ENS220_WriteBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);
 void ENS220_write8(uint8_t reg, uint8_t value);

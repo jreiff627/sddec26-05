@@ -95,8 +95,6 @@ function disableMotorStopIfNeeded() {
     if (!motorStopEl.checked) return;
 
     motorStopEl.checked = false;
-    motorStopEl.dataset.lastValue = "0";
-
     // Fire the backend update through your existing sendUpdate path
     sendUpdate(motorStopEl);
 }
@@ -357,7 +355,7 @@ function flattenMotorData(data) {
         set("motorIdle",          esc["Motor Idle Percentage"]);
     }
 
-    set("motorControlEnable", firstValue(data["Motor Control Enable"]));
+    set("SetMotorControlEnable", firstValue(data["Motor Control Enable"]));
 
     const outputs = data["Motor Outputs"];
     if (outputs) {
@@ -429,6 +427,12 @@ async function refreshBackendStatus() {
 
     if (data.ERROR) {
         showError(data.ERROR);
+        return;
+    }
+    if (typeof data !== "object" || Array.isArray(data) ||
+        !["Motor Direction", "ESC / Motor Features", "Motor Control Enable", "Motor Outputs"]
+            .some(key => data[key] !== undefined)) {
+        showError("Unexpected response from backend");
         return;
     }
 
