@@ -19,49 +19,69 @@
 //#region Firmware hook-up
 
 const FLIGHT_LOG_CONFIG = {
-  /* Flip to true once the firmware commands exist. While false, the buttons show
-   * a "not hooked up yet" message instead of sending an unknown command. */
-  ready: false,
-
-  /* PLACEHOLDER command names. Replace with the real ones from map_command(). */
-  storageCommand: "GetLogStorageInfo",   /* populateAll: how much EEPROM log storage is used / total */
-  logsCommand:    "GetFlightLogs",       /* populateAll: the stored log entries */
-  clearCommand:   "ClearFlightLogs",     /* updateValue: erase the stored logs */
-  clearPayload:   "",                    /* value sent with the clear command, if the firmware wants one */
+  ready: true,
+  storageCommand: "GetFlightLogsSize",
+  startCommand:   "StartFlightLogStream",
+  clearCommand:   "ClearFlightLogs",
+  clearPayload:   "",
 };
 
-/**
- * Turns the storage response into { used, total } in BYTES.
- * PLACEHOLDER key names: change them to what the firmware sends.
- */
 function flParseStorage(response) {
   return {
-    used:  Number(findKeyDeep(response, ["LogStorageUsed"])),
-    total: Number(findKeyDeep(response, ["LogStorageTotal"])),
+    used:  Number(findKeyDeep(response, ["Current Usage (in bytes)"])),
+    total: Number(findKeyDeep(response, ["Total (in bytes)"])),
   };
 }
 
-/**
- * Turns the logs response into an array of entries.
- * Each entry can be an object { source, level, timestamp, message } or a JSON
- * string of one. The source defaults to FW if the firmware does not send one.
- * PLACEHOLDER key names: change them to what the firmware sends.
- */
-function flParseLogs(response) {
-  const list = Array.isArray(response) ? response : findKeyDeep(response, ["FlightLogs", "Logs"]);
-  if (!Array.isArray(list)) {
-    throw new Error("The flight log response did not contain a list of log entries.");
-  }
+/* Record layout (8 bytes): [level][subsystem][event][value][timestamp u32, little-endian] */
+const FL_RECORD_HEX_CHARS = 16;
 
-  return list.map((item) => {
-    let entry = item;
-    if (typeof entry === "string") {
-      try { entry = JSON.parse(entry); } catch { entry = { message: item }; }
-    }
-    if (!entry || typeof entry !== "object") entry = { message: String(item) };
-    return { source: "FW", ...entry };
-  });
+/* PLACEHOLDER names: confirm against logging.h and add the rest */
+const FL_LEVELS = { 0: "INFO", 1: "WARNING", 2: "ERROR" };
+
+const FL_SUBSYSTEMS = {
+  0: "ESC", 1: "DSHOT", 2: "QUATERNION", 3: "ELRS", 4: "USBC", 5: "PERIPHERAL",
+};
+
+const FL_EVENTS = {
+  0: { 0: "Motor eRPM", 1: "Warning cell voltage", 2: "Minimum cell voltage",
+       3: "Bad CRC", 4: "Bad packet" },
+  1: { 0: "Arm", 1: "Enable telemetry", 2: "Switch motor direction",
+       3: "Motor idle", 4: "Motor stop", 5: "Controller", 6: "App" },
+  2: { 0: "Quaternion stream" },
+  3: { 0: "ELRS stream", 1: "ELRS link" },
+  4: { 0: "Connection", 1: "Invalid CRC (COM1)", 2: "Invalid CRC (COM2)",
+       3: "Invalid packet (COM1)", 4: "Invalid packet (COM2)" },
+  5: { 0: "IMU connection", 1: "MAG connection", 2: "BAR connection" },
+};
+
+function flDecodeRecords(hex) {
+  const entries = [];
+  for (let i = 0; i + FL_RECORD_HEX_CHARS <= hex.length; i += FL_RECORD_HEX_CHARS) {
+    const b = [];
+    for (let j = 0; j < 8; j++) b.push(parseInt(hex.substr(i + j * 2, 2), 16));
+    const [level, subsystem, event, value] = b;
+    const ms = (b[4] | (b[5] << 8) | (b[6] << 16) | (b[7] << 24)) >>> 0;
+
+    const subsystemName = FL_SUBSYSTEMS[subsystem] ?? `SUBSYS ${subsystem}`;
+    const eventName     = FL_EVENTS[subsystem]?.[event] ?? `event ${event}`;
+
+    entries.push({
+      source: "FW",
+      level: FL_LEVELS[level] ?? "INFO",
+      timestamp: `${(ms / 1000).toFixed(3)}s`,
+      message: `${subsystemName}: ${eventName} (value ${value})`,
+    });
+  }
+  return entries;
 }
+
+// function flParseLogs(packets) {
+//   return packets
+//     .filter((p) => p?.log?.data)
+//     .sort((a, b) => a.log.packet - b.log.packet)
+//     .flatMap((p) => flDecodeRecords(p.log.data));
+// }
 
 function flEnsureReady() {
   if (!FLIGHT_LOG_CONFIG.ready) {
@@ -76,7 +96,12 @@ function flEnsureReady() {
 
 //#region State + storage display
 
-const flState = { used: null, total: null, busy: false };
+const flState = { used: null, total: null, busy: false, clearing: false };
+
+const FL_EMPTY_USAGE     = 48;     // FLIGHT_LOG_START_ADDR: what an empty log area reports
+const FL_CLEAR_POLL_MS   = 2000;
+const FL_CLEAR_MAX_POLLS = 60;     // 60 x 2 s = 2 minutes
+const flDeps = { sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
 
 const flFormatBytes = (n) => Number(n).toLocaleString("en-US");
 
@@ -87,6 +112,13 @@ function flRenderStorage() {
   const percentEl = document.getElementById("flightLogStoragePercent");
   const barEl     = document.getElementById("flightLogStorageBar");
 
+  if (flState.clearing) {
+    if (bytesEl)   bytesEl.textContent   = "Clearing…";
+    if (percentEl) percentEl.textContent = "Clearing…";
+    if (barEl)     barEl.value           = 0;
+    return;
+  }
+
   const known = Number.isFinite(flState.used) && Number.isFinite(flState.total) && flState.total > 0;
   const percent = known ? Math.min(100, (flState.used / flState.total) * 100) : null;
 
@@ -96,6 +128,7 @@ function flRenderStorage() {
 }
 
 async function flRefreshStorage() {
+  if (!FLIGHT_LOG_CONFIG.storageCommand) return;   /* not implemented in firmware yet */
   flEnsureReady();
   const response = await callFirmware("populateAll", FLIGHT_LOG_CONFIG.storageCommand);
   const { used, total } = flParseStorage(response);
@@ -161,10 +194,61 @@ function flRenderLogs(entries) {
   list.scrollTop = list.scrollHeight;
 }
 
+/* Adds rows to the end of the list without clearing it */
+function flAppendEntries(entries) {
+  const list = document.getElementById("flightLogList");
+  if (!list || !entries.length) return;
+
+  list.querySelector(".log-empty")?.remove();
+
+  const wasAtBottom =
+    list.scrollHeight - list.scrollTop - list.clientHeight <= AUTOSCROLL_THRESHOLD_PX;
+
+  const fragment = document.createDocumentFragment();
+  entries.forEach((entry) => {
+    const row = createLogRow(entry);
+    row.classList.remove("log-filtered-out");
+    fragment.appendChild(row);
+  });
+  list.appendChild(fragment);
+  trimLogList(list);
+
+  if (wasAtBottom) list.scrollTop = list.scrollHeight;
+}
+
 async function flRequestLogs() {
   flEnsureReady();
-  const response = await callFirmware("populateAll", FLIGHT_LOG_CONFIG.logsCommand);
-  flRenderLogs(flParseLogs(response));
+  if (!window.backendAPI?.dumpFlightLogs || !window.backendAPI?.onFlightLogPacket) {
+    throw new Error("Backend API not available.");
+  }
+
+  const list = document.getElementById("flightLogList");
+  list?.replaceChildren();
+  let shown = 0;
+
+  window.backendAPI.onFlightLogPacket((packet) => {
+    const data = packet?.log?.data;
+    if (!data) return;
+    const entries = flDecodeRecords(data);
+    shown += entries.length;
+    flAppendEntries(entries);
+  });
+
+  let result;
+  try {
+    result = await window.backendAPI.dumpFlightLogs(FLIGHT_LOG_CONFIG.startCommand);
+  } finally {
+    window.backendAPI.offFlightLogPacket();
+  }
+
+  if (shown === 0) flRenderLogs([]);   // shows "The drone has no stored flight logs."
+
+  if (result?.error) {
+    throw new Error(shown ? `${result.error} Showing the ${shown} entries received so far.` : result.error);
+  }
+  if (result.status < 0) {
+    throw new Error(`The drone reported an error while reading flight logs (status ${result.status}). The list may be incomplete.`);
+  }
   await flRefreshStorage();
 }
 
@@ -214,9 +298,29 @@ async function flClearLogs() {
   }
 
   await flRun(async () => {
+    const before = flState.used;   // usage before the clear
+
     await callFirmware("updateValue", FLIGHT_LOG_CONFIG.clearCommand, FLIGHT_LOG_CONFIG.clearPayload);
     flRenderLogs([]);
-    await flRefreshStorage();
+
+    /* Nothing to wait for if usage was unknown or already at the empty baseline */
+    if (!Number.isFinite(before) || before <= FL_EMPTY_USAGE) {
+      await flRefreshStorage().catch(() => {});
+      return;
+    }
+
+    flState.clearing = true;
+    flRenderStorage();   // shows "Clearing…"
+    try {
+      for (let i = 0; i < FL_CLEAR_MAX_POLLS; i++) {
+        await flDeps.sleep(FL_CLEAR_POLL_MS);
+        try { await flRefreshStorage(); } catch { /* drone may be busy erasing; try again */ }
+        if (flState.used < before) break;   // usage dropped, erase is done
+      }
+    } finally {
+      flState.clearing = false;
+      flRenderStorage();
+    }
   });
 }
 

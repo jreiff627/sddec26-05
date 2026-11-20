@@ -365,12 +365,20 @@ function createHarness({
     for (const { filename, source } of SCRIPTS) vm.runInContext(source, context, { filename });
     vm.runInContext(
         `globalThis.errorLoggingTestHooks = {
-            MAX_LOG_ENTRIES, INTEGRATION_TESTS, itState, itGetEnabledGroups, FLIGHT_LOG_CONFIG, flState
+            MAX_LOG_ENTRIES, INTEGRATION_TESTS, itState, itGetEnabledGroups, FLIGHT_LOG_CONFIG, flState,
+            flDeps, FL_EMPTY_USAGE, FL_CLEAR_MAX_POLLS, FW_TEST_CONFIG
         };`,
         context,
         { filename: "errorLogging-hooks.js" }
     );
     hooks = context.errorLoggingTestHooks;
+
+    /** The page now reads storage on open when the flight log commands are ready, so keep
+     * them off for every test except the flight log ones (startFlightHarness turns them on),
+     * and never wait real seconds while polling. 
+     */
+    hooks.FLIGHT_LOG_CONFIG.ready = false;
+    hooks.flDeps.sleep = async () => {};
 
     return {
         calls, downloads, context, hooks, element, emitLog, logList, dialog, clearDialog, windowListeners, groupBoxes,
@@ -1124,16 +1132,56 @@ describe("Connection failures", () => {
 
 // Flight Logs
 
-const FLIGHT_ENTRIES = [
-    { level: "ERROR", timestamp: "00:00:05", message: "Brownout" },
-    JSON.stringify({ source: "SW", level: "WARNING", timestamp: "00:00:09", message: "Low battery" }),
-    "plain text entry"
-];
-const storageResponse = (used, total = 4096) => ({ LogStorageUsed: used, LogStorageTotal: total });
-const FLIGHT_BUTTONS = ["requestFlightLogs", "saveFlightLogs", "clearFlightLogs"];
+/* ----- helpers: build firmware-style records and a fake streaming backend ----- */
+const hex2 = n => n.toString(16).padStart(2, "0").toUpperCase();
 
-/* The flight log commands are placeholders until the firmware has them, so tests switch
- * FLIGHT_LOG_CONFIG.ready on (or leave it off) before the page opens. */
+/* Record layout (8 bytes): level, subsystem, event, value, timestamp u32 little-endian */
+const recordHex = (level, subsystem, event, value, ms) =>
+    [level, subsystem, event, value, ms & 255, (ms >> 8) & 255, (ms >> 16) & 255, (ms >>> 24) & 255]
+        .map(hex2).join("");
+
+const packetOf = (...records) => ({
+    name: "Flight Log Dump",
+    log: { packet: 0, total: 1, records: records.length, data: records.join("") }
+});
+
+const REC_ERROR = recordHex(2, 0, 3, 7, 5000);      // ERROR   ESC: Bad CRC (value 7)        5.000s
+const REC_WARN  = recordHex(1, 4, 1, 2, 9000);      // WARNING USBC: Invalid CRC (COM1)      9.000s
+const REC_INFO  = recordHex(0, 4, 0, 1, 53451);     // INFO    USBC: Connection (value 1)   53.451s
+const FLIGHT_PACKETS = [packetOf(REC_ERROR, REC_WARN), packetOf(REC_INFO)];
+const EXPECTED_FLIGHT_ROWS = [
+    { time: "5.000s",  source: "FW", tag: "ERROR",   text: "ESC: Bad CRC (value 7)" },
+    { time: "9.000s",  source: "FW", tag: "WARNING", text: "USBC: Invalid CRC (COM1) (value 2)" },
+    { time: "53.451s", source: "FW", tag: "INFO",    text: "USBC: Connection (value 1)" }
+];
+
+const OK_RESULT = { count: 3, status: 0, error: null };
+
+/* Fake preload streaming API. Packets are pushed to the listener while dumpFlightLogs runs.
+ * Pass `dump` to take full control (for example to wait on a promise). */
+function flightBackend({ packets = FLIGHT_PACKETS, result = OK_RESULT, dump } = {}) {
+    const state = { listener: null, dumps: [], offCalls: 0 };
+    const backend = {
+        onFlightLogPacket: callback => { state.listener = callback; },
+        offFlightLogPacket: () => { state.listener = null; state.offCalls++; },
+        dumpFlightLogs: async command => {
+            state.dumps.push(command);
+            if (dump) return dump(state);
+            packets.forEach(packet => state.listener?.(packet));
+            return result;
+        }
+    };
+    return { backend, state };
+}
+
+const storageResponse = (used, total = 4096) => ({
+    "Current Usage (in bytes)": used,
+    "Total (in bytes)": total
+});
+const FLIGHT_BUTTONS = ["requestFlightLogs", "saveFlightLogs", "clearFlightLogs"];
+const SIZE = "GetFlightLogsSize";
+
+/* The harness leaves the flight log commands off; these tests switch them on before the page opens. */
 async function startFlightHarness({ ready = true, ...options } = {}) {
     const harness = createHarness(options);
     harness.hooks.FLIGHT_LOG_CONFIG.ready = ready;
@@ -1142,6 +1190,8 @@ async function startFlightHarness({ ready = true, ...options } = {}) {
 }
 
 const flightRows = harness => readRows(harness.element("flightLogList"));
+const plainRows = harness =>
+    flightRows(harness).map(({ time, source, tag, text }) => ({ time, source, tag, text }));
 
 describe("Flight Logs - storage display", () => {
     it("shows placeholders and sends nothing while the firmware commands are not hooked up", async () => {
@@ -1155,16 +1205,16 @@ describe("Flight Logs - storage display", () => {
     });
 
     it("reads and shows the storage usage when the page opens", async () => {
-        const harness = await startFlightHarness({ responses: { GetLogStorageInfo: storageResponse(1024) } });
+        const harness = await startFlightHarness({ responses: { [SIZE]: storageResponse(1024) } });
 
-        assert.deepEqual(harness.commands(), ["GetLogStorageInfo"]);
+        assert.deepEqual(harness.commands(), [SIZE]);
         assert.equal(harness.element("flightLogStorageBytes").textContent, "1,024 / 4,096 bytes");
         assert.equal(harness.element("flightLogStoragePercent").textContent, "25.0%");
         assert.equal(harness.element("flightLogStorageBar").value, 25);
     });
 
     it("caps the percentage and bar at 100%", async () => {
-        const harness = await startFlightHarness({ responses: { GetLogStorageInfo: storageResponse(5000) } });
+        const harness = await startFlightHarness({ responses: { [SIZE]: storageResponse(5000) } });
 
         assert.equal(harness.element("flightLogStoragePercent").textContent, "100.0%");
         assert.equal(harness.element("flightLogStorageBar").value, 100);
@@ -1187,7 +1237,7 @@ describe("Flight Logs - storage display", () => {
 
     it("stays quiet when the storage cannot be read on open", async () => {
         for (const response of [{ ERROR: "offline" }, null, { Unrelated: 1 }]) {
-            const harness = await startFlightHarness({ responses: { GetLogStorageInfo: response } });
+            const harness = await startFlightHarness({ responses: { [SIZE]: response } });
 
             assert.deepEqual(harness.errors(), []);
             assert.equal(harness.element("flightLogStorageBytes").textContent, "-- / -- bytes");
@@ -1203,7 +1253,7 @@ describe("Flight Logs - storage display", () => {
 });
 
 describe("Flight Logs - requesting", () => {
-    const hookedUp = { GetLogStorageInfo: storageResponse(1024), GetFlightLogs: { FlightLogs: FLIGHT_ENTRIES } };
+    const storage = { [SIZE]: storageResponse(1024) };
 
     it("explains that the commands are not hooked up yet", async () => {
         const harness = await startFlightHarness({ ready: false });
@@ -1216,33 +1266,66 @@ describe("Flight Logs - requesting", () => {
         for (const id of FLIGHT_BUTTONS) assert.equal(harness.element(id).disabled, false);
     });
 
-    it("lists the logs from the drone and refreshes the storage", async () => {
-        const harness = await startFlightHarness({ responses: hookedUp });
+    it("lists the streamed logs in order, starts the dump, and refreshes the storage", async () => {
+        const { backend, state } = flightBackend();
+        const harness = await startFlightHarness({ responses: storage, backend });
 
         await harness.click("requestFlightLogs");
 
-        assert.deepEqual(flightRows(harness).map(({ time, source, tag, text }) => ({ time, source, tag, text })), [
-            { time: "00:00:05", source: "FW", tag: "ERROR", text: "Brownout" },
-            { time: "00:00:09", source: "SW", tag: "WARNING", text: "Low battery" },
-            { time: "", source: "FW", tag: "INFO", text: "plain text entry" }
-        ]);
-        assert.deepEqual(harness.commands(), ["GetLogStorageInfo", "GetFlightLogs", "GetLogStorageInfo"]);
+        assert.deepEqual(plainRows(harness), EXPECTED_FLIGHT_ROWS);
+        assert.deepEqual(state.dumps, [harness.hooks.FLIGHT_LOG_CONFIG.startCommand]);
+        assert.equal(state.offCalls, 1, "the packet listener is removed afterwards");
+        assert.deepEqual(harness.commands(), [SIZE, SIZE]);   /* once on open, once after the dump */
         assert.equal(harness.element("flightLogList").querySelector(".log-empty"), null);
         assert.deepEqual(harness.errors(), []);
     });
 
-    it("accepts a bare list and the alternate Logs key", async () => {
-        for (const reply of [FLIGHT_ENTRIES, { Logs: FLIGHT_ENTRIES }]) {
-            const harness = await startFlightHarness({ responses: { ...hookedUp, GetFlightLogs: reply } });
+    it("shows rows as packets arrive, before the dump has finished", async () => {
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        const { backend } = flightBackend({
+            dump: async state => {
+                state.listener(FLIGHT_PACKETS[0]);
+                await gate;
+                state.listener(FLIGHT_PACKETS[1]);
+                return OK_RESULT;
+            }
+        });
+        const harness = await startFlightHarness({ responses: storage, backend });
 
-            await harness.click("requestFlightLogs");
+        const pending = harness.click("requestFlightLogs");
+        await harness.flush();
+        assert.deepEqual(plainRows(harness), EXPECTED_FLIGHT_ROWS.slice(0, 2));
 
-            assert.equal(flightRows(harness).length, 3);
-        }
+        release();
+        await pending;
+        assert.deepEqual(plainRows(harness), EXPECTED_FLIGHT_ROWS);
+    });
+
+    it("clears the previous list before a new request", async () => {
+        const { backend } = flightBackend();
+        const harness = await startFlightHarness({ responses: storage, backend });
+        await harness.click("requestFlightLogs");
+
+        await harness.click("requestFlightLogs");
+
+        assert.equal(flightRows(harness).length, 3);
+    });
+
+    it("decodes unknown level, subsystem and event codes without failing", async () => {
+        const { backend } = flightBackend({ packets: [packetOf(recordHex(9, 99, 5, 1, 1000))] });
+        const harness = await startFlightHarness({ responses: storage, backend });
+
+        await harness.click("requestFlightLogs");
+
+        assert.deepEqual(plainRows(harness), [
+            { time: "1.000s", source: "FW", tag: "INFO", text: "SUBSYS 99: event 5 (value 1)" }
+        ]);
     });
 
     it("is not affected by the Debug Log filters", async () => {
-        const harness = await startFlightHarness({ responses: hookedUp });
+        const { backend } = flightBackend();
+        const harness = await startFlightHarness({ responses: storage, backend });
         await harness.setFilter("source", "FW", false);
         await harness.setFilter("source", "SW", false);
 
@@ -1252,21 +1335,22 @@ describe("Flight Logs - requesting", () => {
         assert.ok(flightRows(harness).every(row => !row.hidden));
     });
 
-    it("renders flight log content as plain text", async () => {
-        const harness = await startFlightHarness({
-            responses: { ...hookedUp, GetFlightLogs: { FlightLogs: [{ message: "<img src=x onerror=alert(1)>" }] } }
-        });
+    it("renders each entry as four plain-text spans", async () => {
+        const { backend } = flightBackend();
+        const harness = await startFlightHarness({ responses: storage, backend });
 
         await harness.click("requestFlightLogs");
 
-        const [{ row, text }] = flightRows(harness);
-        assert.equal(text, "<img src=x onerror=alert(1)>");
-        assert.equal(row.children.length, 4);
-        assert.equal(row.children[3].children.length, 0);
+        for (const { row } of flightRows(harness)) {
+            assert.equal(row.children.length, 4);
+            assert.equal(row.innerHTMLWrites.length, 0);
+            row.children.forEach(span => assert.equal(span.children.length, 0));
+        }
     });
 
     it("shows a message when the drone has no stored logs", async () => {
-        const harness = await startFlightHarness({ responses: { ...hookedUp, GetFlightLogs: { FlightLogs: [] } } });
+        const { backend } = flightBackend({ packets: [], result: { count: 0, status: 0, error: null } });
+        const harness = await startFlightHarness({ responses: storage, backend });
 
         await harness.click("requestFlightLogs");
 
@@ -1274,59 +1358,85 @@ describe("Flight Logs - requesting", () => {
         assert.equal(empty.classList.contains("log-empty"), true);
         assert.equal(empty.textContent, "The drone has no stored flight logs.");
         assert.equal(flightRows(harness).length, 0);
+        assert.deepEqual(harness.errors(), []);
     });
 
-    it("keeps only the newest entries when the drone returns more than the maximum", async () => {
+    it("ignores packets that carry no log data", async () => {
+        const { backend } = flightBackend({ packets: [{ name: "Flight Log Dump" }, { log: {} }, null] });
+        const harness = await startFlightHarness({ responses: storage, backend });
+
+        await harness.click("requestFlightLogs");
+
+        assert.equal(flightRows(harness).length, 0);
+        assert.equal(harness.element("flightLogList").children[0].textContent, "The drone has no stored flight logs.");
+    });
+
+    it("keeps only the newest entries when the drone sends more than the maximum", async () => {
         const max = createHarness().hooks.MAX_LOG_ENTRIES;
-        const many = Array.from({ length: max + 2 }, (_, i) => ({ message: `f${i}` }));
-        const harness = await startFlightHarness({ responses: { ...hookedUp, GetFlightLogs: { FlightLogs: many } } });
+        const records = Array.from({ length: max + 2 }, (_, i) => recordHex(0, 4, 0, 1, i * 1000));
+        const { backend } = flightBackend({ packets: [packetOf(...records)] });
+        const harness = await startFlightHarness({ responses: storage, backend });
 
         await harness.click("requestFlightLogs");
 
         const rows = flightRows(harness);
         assert.equal(rows.length, max);
-        assert.equal(rows[0].text, "f2");
-        assert.equal(rows[max - 1].text, `f${max + 1}`);
+        assert.equal(rows[0].time, "2.000s");
+        assert.equal(rows[max - 1].time, `${max + 1}.000s`);
     });
 
-    it("shows an error and keeps the current list when the reply has no list of entries", async () => {
-        let reply = { FlightLogs: FLIGHT_ENTRIES };
-        const harness = await startFlightHarness({ responses: { ...hookedUp, GetFlightLogs: () => reply } });
-        await harness.click("requestFlightLogs");
-        reply = { Other: 1 };
+    it("shows an error when the dump fails before any entry arrives", async () => {
+        const { backend, state } = flightBackend({
+            packets: [],
+            result: { count: 0, status: 0, error: "EEPROM read failed" }
+        });
+        const harness = await startFlightHarness({ responses: storage, backend });
 
         await harness.click("requestFlightLogs");
 
-        assert.deepEqual(harness.errors(), ["The flight log response did not contain a list of log entries."]);
+        assert.deepEqual(harness.errors(), ["EEPROM read failed"]);
+        assert.equal(state.offCalls, 1);
+        for (const id of FLIGHT_BUTTONS) assert.equal(harness.element(id).disabled, false);
+    });
+
+    it("keeps the entries received so far when the dump fails part way", async () => {
+        const { backend } = flightBackend({
+            packets: [FLIGHT_PACKETS[0]],
+            result: { count: 2, status: 0, error: "The drone stopped sending flight logs before the dump finished." }
+        });
+        const harness = await startFlightHarness({ responses: storage, backend });
+
+        await harness.click("requestFlightLogs");
+
+        assert.deepEqual(harness.errors(), [
+            "The drone stopped sending flight logs before the dump finished. Showing the 2 entries received so far."
+        ]);
+        assert.equal(flightRows(harness).length, 2);
+    });
+
+    it("reports a negative status from the drone", async () => {
+        const { backend } = flightBackend({ result: { count: 3, status: -2, error: null } });
+        const harness = await startFlightHarness({ responses: storage, backend });
+
+        await harness.click("requestFlightLogs");
+
+        assert.deepEqual(harness.errors(), [
+            "The drone reported an error while reading flight logs (status -2). The list may be incomplete."
+        ]);
         assert.equal(flightRows(harness).length, 3);
     });
 
     it("shows an error when the storage reply after the logs has no valid numbers", async () => {
-        let storage = storageResponse(1024);
-        const harness = await startFlightHarness({
-            responses: { GetLogStorageInfo: () => storage, GetFlightLogs: { FlightLogs: FLIGHT_ENTRIES } }
-        });
-        storage = { LogStorageUsed: "abc", LogStorageTotal: 4096 };
+        let size = storageResponse(1024);
+        const { backend } = flightBackend();
+        const harness = await startFlightHarness({ responses: { [SIZE]: () => size }, backend });
+        size = { "Current Usage (in bytes)": "abc", "Total (in bytes)": 4096 };
 
         await harness.click("requestFlightLogs");
 
         assert.deepEqual(harness.errors(), ["The storage response did not include valid used and total values."]);
         assert.equal(harness.element("flightLogStorageBytes").textContent, "1,024 / 4,096 bytes");
-    });
-
-    it("shows controller failures in the error dialog and unlocks the buttons", async () => {
-        const cases = [
-            [{ GetFlightLogs: { ERROR: "EEPROM read failed" } }, "GetFlightLogs failed: EEPROM read failed"],
-            [{ GetFlightLogs: null }, "GetFlightLogs returned no response."]
-        ];
-        for (const [responses, message] of cases) {
-            const harness = await startFlightHarness({ responses: { ...hookedUp, ...responses } });
-
-            await harness.click("requestFlightLogs");
-
-            assert.deepEqual(harness.errors(), [message]);
-            for (const id of FLIGHT_BUTTONS) assert.equal(harness.element(id).disabled, false);
-        }
+        assert.equal(flightRows(harness).length, 3);
     });
 
     it("shows an error when a request is attempted without a backend API", async () => {
@@ -1337,10 +1447,21 @@ describe("Flight Logs - requesting", () => {
         assert.deepEqual(harness.errors(), ["Backend API not available."]);
     });
 
+    it("shows an error when the backend has no streaming functions", async () => {
+        const harness = await startFlightHarness({ responses: storage });
+
+        await harness.click("requestFlightLogs");
+
+        assert.deepEqual(harness.errors(), ["Backend API not available."]);
+    });
+
     it("locks the buttons and ignores repeat clicks while a request is running", async () => {
         let release;
-        const pending = new Promise(resolve => { release = resolve; });
-        const harness = await startFlightHarness({ responses: { ...hookedUp, GetFlightLogs: () => pending } });
+        const gate = new Promise(resolve => { release = resolve; });
+        const { backend, state } = flightBackend({
+            dump: async s => { FLIGHT_PACKETS.forEach(p => s.listener(p)); await gate; return OK_RESULT; }
+        });
+        const harness = await startFlightHarness({ responses: storage, backend });
 
         const first = harness.click("requestFlightLogs");
         await harness.flush();
@@ -1348,10 +1469,10 @@ describe("Flight Logs - requesting", () => {
 
         await harness.click("requestFlightLogs");
         await harness.click("clearFlightLogs");
-        assert.equal(harness.commands().filter(command => command === "GetFlightLogs").length, 1);
+        assert.equal(state.dumps.length, 1);
         assert.equal(harness.clearDialog.shownCount, 0);
 
-        release({ FlightLogs: FLIGHT_ENTRIES });
+        release();
         await first;
         for (const id of FLIGHT_BUTTONS) assert.equal(harness.element(id).disabled, false, id);
         assert.equal(flightRows(harness).length, 3);
@@ -1359,10 +1480,10 @@ describe("Flight Logs - requesting", () => {
 });
 
 describe("Flight Logs - saving", () => {
-    const hookedUp = { GetLogStorageInfo: storageResponse(1024), GetFlightLogs: { FlightLogs: FLIGHT_ENTRIES } };
+    const storage = { [SIZE]: storageResponse(1024) };
 
     it("shows an error and does not save when no logs have been requested", async () => {
-        const harness = await startFlightHarness({ responses: hookedUp });
+        const harness = await startFlightHarness({ responses: storage });
 
         await harness.click("saveFlightLogs");
 
@@ -1371,7 +1492,7 @@ describe("Flight Logs - saving", () => {
     });
 
     it("saves the listed logs in the Debug Log line format", async () => {
-        const harness = await startFlightHarness({ responses: hookedUp });
+        const harness = await startFlightHarness({ responses: storage, backend: flightBackend().backend });
         await harness.click("requestFlightLogs");
 
         await harness.click("saveFlightLogs");
@@ -1379,14 +1500,17 @@ describe("Flight Logs - saving", () => {
         const [, file] = harness.calls.find(([name]) => name === "saveLogFile");
         assert.equal(
             file.content,
-            "[00:00:05] [FW] [ERROR  ] Brownout\n[00:00:09] [SW] [WARNING] Low battery\n[FW] [INFO   ] plain text entry\n"
+            "[5.000s] [FW] [ERROR  ] ESC: Bad CRC (value 7)\n" +
+            "[9.000s] [FW] [WARNING] USBC: Invalid CRC (COM1) (value 2)\n" +
+            "[53.451s] [FW] [INFO   ] USBC: Connection (value 1)\n"
         );
         assert.match(file.defaultFileName, /^oscar-flight-log-.*\.txt$/);
         assert.deepEqual(harness.errors(), []);
     });
 
     it("does not save the empty-list message as a log", async () => {
-        const harness = await startFlightHarness({ responses: { ...hookedUp, GetFlightLogs: { FlightLogs: [] } } });
+        const { backend } = flightBackend({ packets: [] });
+        const harness = await startFlightHarness({ responses: storage, backend });
         await harness.click("requestFlightLogs");
 
         await harness.click("saveFlightLogs");
@@ -1396,8 +1520,8 @@ describe("Flight Logs - saving", () => {
 
     it("stays quiet when the save dialog is canceled", async () => {
         const harness = await startFlightHarness({
-            responses: hookedUp,
-            backend: { saveLogFile: async () => ({ canceled: true }) }
+            responses: storage,
+            backend: { ...flightBackend().backend, saveLogFile: async () => ({ canceled: true }) }
         });
         await harness.click("requestFlightLogs");
 
@@ -1408,8 +1532,8 @@ describe("Flight Logs - saving", () => {
 
     it("reports a failure to write the file", async () => {
         const harness = await startFlightHarness({
-            responses: hookedUp,
-            backend: { saveLogFile: async () => { throw new Error("Disk full"); } }
+            responses: storage,
+            backend: { ...flightBackend().backend, saveLogFile: async () => { throw new Error("Disk full"); } }
         });
         await harness.click("requestFlightLogs");
 
@@ -1420,14 +1544,31 @@ describe("Flight Logs - saving", () => {
 });
 
 describe("Flight Logs - clearing", () => {
-    const clearedStorage = () => {
-        let used = 1024;
-        return {
-            GetLogStorageInfo: () => storageResponse(used),
-            GetFlightLogs: { FlightLogs: FLIGHT_ENTRIES },
-            ClearFlightLogs: () => { used = 0; return { Cleared: "Done" }; }
+    /* A drone whose usage only drops after `dropAfterPolls` size reads following the clear.
+     * An empty log area reads 48 (FLIGHT_LOG_START_ADDR), not 0. */
+    function erasingDrone({ start = 1024, dropAfterPolls = 0, clear } = {}) {
+        const drone = { cleared: false, polls: 0, sizeReads: 0 };
+        drone.responses = {
+            [SIZE]: () => {
+                drone.sizeReads++;
+                if (drone.cleared) drone.polls++;
+                const erased = drone.cleared && drone.polls >= dropAfterPolls;
+                return storageResponse(erased ? 48 : start);
+            },
+            ClearFlightLogs: clear ?? (() => { drone.cleared = true; return { Cleared: "Done" }; })
         };
-    };
+        return drone;
+    }
+
+    /* Records every sleep and what the storage readout said at that moment */
+    function watchSleeps(harness) {
+        const watch = { count: 0, readouts: [] };
+        harness.hooks.flDeps.sleep = async () => {
+            watch.count++;
+            watch.readouts.push(harness.element("flightLogStorageBytes").textContent);
+        };
+        return watch;
+    }
 
     it("explains that the commands are not hooked up before showing the warning", async () => {
         const harness = await startFlightHarness({ ready: false });
@@ -1440,7 +1581,10 @@ describe("Flight Logs - clearing", () => {
     });
 
     it("warns with the amount of stored data and erases nothing when canceled", async () => {
-        const harness = await startFlightHarness({ responses: clearedStorage(), dialogChoice: "cancel" });
+        const drone = erasingDrone();
+        const harness = await startFlightHarness({
+            responses: drone.responses, backend: flightBackend().backend, dialogChoice: "cancel"
+        });
         await harness.click("requestFlightLogs");
 
         await harness.click("clearFlightLogs");
@@ -1457,7 +1601,7 @@ describe("Flight Logs - clearing", () => {
 
     it("uses a general warning when the stored amount is unknown", async () => {
         const harness = await startFlightHarness({
-            responses: { GetLogStorageInfo: { ERROR: "offline" } },
+            responses: { [SIZE]: { ERROR: "offline" } },
             dialogChoice: "cancel"
         });
 
@@ -1469,8 +1613,9 @@ describe("Flight Logs - clearing", () => {
         );
     });
 
-    it("erases the logs after confirmation, empties the list, and refreshes the storage", async () => {
-        const harness = await startFlightHarness({ responses: clearedStorage() });
+    it("erases the logs after confirmation, empties the list, and shows the new usage", async () => {
+        const drone = erasingDrone();
+        const harness = await startFlightHarness({ responses: drone.responses, backend: flightBackend().backend });
         await harness.click("requestFlightLogs");
 
         await harness.click("clearFlightLogs");
@@ -1478,22 +1623,97 @@ describe("Flight Logs - clearing", () => {
         assert.ok(harness.calls.some(call => call[0] === "updateValue" && call[1] === "ClearFlightLogs" && call[2] === ""));
         assert.equal(flightRows(harness).length, 0);
         assert.equal(harness.element("flightLogList").children[0].textContent, "The drone has no stored flight logs.");
-        assert.equal(harness.element("flightLogStorageBytes").textContent, "0 / 4,096 bytes");
-        assert.equal(harness.element("flightLogStoragePercent").textContent, "0.0%");
+        assert.equal(harness.element("flightLogStorageBytes").textContent, "48 / 4,096 bytes");
+        assert.equal(harness.element("flightLogStoragePercent").textContent, "1.2%");
+        assert.equal(harness.hooks.flState.clearing, false);
         assert.deepEqual(harness.errors(), []);
         for (const id of FLIGHT_BUTTONS) assert.equal(harness.element(id).disabled, false);
     });
 
-    it("keeps the logs and shows the error when the drone refuses to clear", async () => {
+    it("shows Clearing… and keeps polling until the usage drops", async () => {
+        const drone = erasingDrone({ dropAfterPolls: 3 });
+        const harness = await startFlightHarness({ responses: drone.responses });
+        const watch = watchSleeps(harness);
+
+        await harness.click("clearFlightLogs");
+
+        assert.equal(drone.polls, 3);
+        assert.equal(watch.count, 3);
+        assert.deepEqual(watch.readouts, ["Clearing…", "Clearing…", "Clearing…"]);
+        assert.equal(harness.element("flightLogStorageBytes").textContent, "48 / 4,096 bytes");
+        assert.equal(harness.hooks.flState.clearing, false);
+    });
+
+    it("stops waiting after the maximum number of polls if the usage never drops", async () => {
+        const drone = erasingDrone({ dropAfterPolls: Infinity });
+        const harness = await startFlightHarness({ responses: drone.responses });
+        const watch = watchSleeps(harness);
+
+        await harness.click("clearFlightLogs");
+
+        assert.equal(watch.count, harness.hooks.FL_CLEAR_MAX_POLLS);
+        assert.equal(harness.hooks.flState.clearing, false);
+        assert.equal(harness.element("flightLogStorageBytes").textContent, "1,024 / 4,096 bytes");
+        for (const id of FLIGHT_BUTTONS) assert.equal(harness.element(id).disabled, false);
+    });
+
+    it("keeps polling through failed size reads while the drone is busy", async () => {
+        let reads = 0;
+        let cleared = false;
         const harness = await startFlightHarness({
-            responses: { ...clearedStorage(), ClearFlightLogs: { ERROR: "write protected" } }
+            responses: {
+                [SIZE]: () => {
+                    if (!cleared) return storageResponse(1024);
+                    reads++;
+                    return reads < 3 ? { ERROR: "busy" } : storageResponse(48);
+                },
+                ClearFlightLogs: () => { cleared = true; return { Cleared: "Done" }; }
+            }
         });
+        const watch = watchSleeps(harness);
+
+        await harness.click("clearFlightLogs");
+
+        assert.equal(watch.count, 3);
+        assert.equal(harness.element("flightLogStorageBytes").textContent, "48 / 4,096 bytes");
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("does not poll when the log area was already empty", async () => {
+        const drone = erasingDrone({ start: 48 });
+        const harness = await startFlightHarness({ responses: drone.responses });
+        const watch = watchSleeps(harness);
+
+        await harness.click("clearFlightLogs");
+
+        assert.equal(watch.count, 0);
+        assert.equal(harness.hooks.flState.clearing, false);
+        assert.equal(harness.element("flightLogStorageBytes").textContent, "48 / 4,096 bytes");
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("does not poll when the starting usage is unknown", async () => {
+        const harness = await startFlightHarness({
+            responses: { [SIZE]: { ERROR: "offline" }, ClearFlightLogs: { Cleared: "Done" } }
+        });
+        const watch = watchSleeps(harness);
+
+        await harness.click("clearFlightLogs");
+
+        assert.equal(watch.count, 0);
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("keeps the logs and shows the error when the drone refuses to clear", async () => {
+        const drone = erasingDrone({ clear: { ERROR: "write protected" } });
+        const harness = await startFlightHarness({ responses: drone.responses, backend: flightBackend().backend });
         await harness.click("requestFlightLogs");
 
         await harness.click("clearFlightLogs");
 
         assert.deepEqual(harness.errors(), ["ClearFlightLogs failed: write protected"]);
         assert.equal(flightRows(harness).length, 3);
+        assert.equal(harness.hooks.flState.clearing, false);
     });
 
     it("shows an error after confirmation when there is no backend API", async () => {
@@ -1503,5 +1723,309 @@ describe("Flight Logs - clearing", () => {
 
         assert.equal(harness.clearDialog.shownCount, 1);
         assert.deepEqual(harness.errors(), ["Backend API not available."]);
+    });
+});
+describe("Flight Logs - extra coverage", () => {
+    it("skips the storage read when no storage command is configured", async () => {
+        const { backend } = flightBackend();
+        const harness = createHarness({ backend });
+        harness.hooks.FLIGHT_LOG_CONFIG.ready = true;
+        harness.hooks.FLIGHT_LOG_CONFIG.storageCommand = "";
+        await harness.start();
+        assert.deepEqual(harness.commands(), []);
+
+        await harness.click("requestFlightLogs");
+
+        assert.equal(flightRows(harness).length, 3);
+        assert.deepEqual(harness.commands(), []);
+        assert.deepEqual(harness.errors(), []);
+    });
+
+    it("ignores a trailing partial record in a packet", async () => {
+        const { backend } = flightBackend({
+            packets: [{ log: { data: REC_INFO + "0004" } }]
+        });
+        const harness = await startFlightHarness({
+            responses: { [SIZE]: storageResponse(1024) }, backend
+        });
+
+        await harness.click("requestFlightLogs");
+
+        assert.deepEqual(plainRows(harness), [EXPECTED_FLIGHT_ROWS[2]]);
+    });
+
+    it("reads timestamps with the top bit set as unsigned", async () => {
+        const { backend } = flightBackend({
+            packets: [packetOf(recordHex(0, 4, 0, 1, 0x80000000))]
+        });
+        const harness = await startFlightHarness({
+            responses: { [SIZE]: storageResponse(1024) }, backend
+        });
+
+        await harness.click("requestFlightLogs");
+
+        assert.equal(flightRows(harness)[0].time, "2147483.648s");
+    });
+});
+describe("Flight Logs - direct rendering", () => {
+    it("draws a list of entries, keeps only the newest, and ignores the Debug Log filters", async () => {
+        const harness = await startFlightHarness({ ready: false });
+        await harness.setFilter("source", "FW", false);
+        const max = harness.hooks.MAX_LOG_ENTRIES;
+        const entries = Array.from({ length: max + 2 }, (_, i) => (
+            { source: "FW", level: "INFO", timestamp: `${i}s`, message: `m${i}` }
+        ));
+
+        harness.context.flRenderLogs(entries);
+
+        const rows = flightRows(harness);
+        assert.equal(rows.length, max);
+        assert.equal(rows[0].text, "m2");
+        assert.ok(rows.every(row => !row.hidden));
+    });
+});
+// Firmware tests
+
+const FW_REPLY = {
+    Test10: { time: 3, Sensor: "mag", Name: "Late", passed: "pass" },
+    Test2: { time: 5, Sensor: "BAR", Name: "Pressure", passed: "fail", Reason: "out of range" },
+    Test1: { time: 12, Sensor: "imu", Name: "WhoAmI", passed: "true", Details: { a: 1 } },
+    Test3: { Sensor: "MAG", Name: "Self test", passed: "skipped", Reason: "no mag" }
+};
+const FW_ERROR_ROW = "RunFirmwareTests";
+const fwRows = harness => readRows(harness.element("firmwareTestResults"));
+const fwRow = (harness, prefix) => fwRows(harness).find(row => row.text.startsWith(prefix));
+
+describe("Firmware tests - results", () => {
+    it("lists each result in numeric order with its status, and a statistics summary", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: FW_REPLY } });
+
+        await harness.click("runFirmwareTests");
+
+        assert.ok(harness.calls.some(c => c[0] === "updateValue" && c[1] === "RunFirmwareTests" && c[2] === "1"));
+        const rows = fwRows(harness);
+        assert.equal(rows[0].tag, "DONE");
+        assert.equal(rows[0].text, "Firmware reported 4 test result(s).");
+        assert.deepEqual(rows.slice(1, 5).map(r => r.text.split(" | ")[0]),
+            ["IMU #WhoAmI", "BAR #Pressure", "MAG #Self test", "MAG #Late"]);
+
+        const imu = fwRow(harness, "IMU #WhoAmI");
+        assert.equal(imu.tag, "PASS");
+        assert.equal(imu.severity, "info");
+        assert.equal(imu.text, "IMU #WhoAmI | fw time 12 ms | a=1");
+
+        const bar = fwRow(harness, "BAR #Pressure");
+        assert.equal(bar.tag, "FAIL");
+        assert.equal(bar.severity, "error");
+        assert.match(bar.text, /out of range/);
+
+        const mag = fwRow(harness, "MAG #Self test");
+        assert.equal(mag.tag, "SKIP");
+        assert.equal(mag.severity, "warning");
+
+        assert.ok(rows.some(r => r.tag === "SUMMARY" && /^Total 4 \| Passed 2 \| Failed 1 \| Skipped 1 \| Run time /.test(r.text)));
+        assert.ok(rows.some(r => r.tag === "SUMMARY" && r.text.startsWith("Pass rate: 66.7% (2/3)")));
+        assert.ok(rows.some(r => r.tag === "SUMMARY" && r.text === "IMU: 1/1 passed | 0 failed | 0 skipped"));
+        assert.ok(rows.some(r => r.tag === "SUMMARY" && r.text === "MAG: 1/1 passed | 0 failed | 1 skipped"));
+        assert.ok(rows.some(r => r.tag === "FAILED" && r.text === "BAR #Pressure - out of range"));
+        assert.ok(rows.some(r => r.tag === "SKIPPED" && r.text === "MAG #Self test - no mag"));
+        assert.equal(rows.some(r => r.text === "No failed tests."), false);
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Complete - 2 passed, 1 failed, 1 skipped");
+        assert.equal(harness.element("runFirmwareTests").disabled, false);
+        assert.equal(harness.element("runFirmwareTests").textContent, "Run Firmware Tests");
+        assert.equal(harness.element("firmwareTestResults").querySelector(".log-empty"), null);
+    });
+
+    it("says there were no failed tests when everything passes", async () => {
+        const harness = await startHarness({
+            responses: { RunFirmwareTests: { Test1: { Sensor: "IMU", Name: "A", passed: "ok", time: 1 } } }
+        });
+
+        await harness.click("runFirmwareTests");
+
+        assert.ok(fwRows(harness).some(r => r.text === "No failed tests."));
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Complete - 1 passed, 0 failed, 0 skipped");
+    });
+
+    it("shows an unreadable test entry as a failure", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: { Test1: "garbage" } } });
+
+        await harness.click("runFirmwareTests");
+
+        const row = fwRow(harness, "? #Test1");
+        assert.equal(row.tag, "FAIL");
+        assert.match(row.text, /unreadable test entry/);
+    });
+
+    it("fails when the reply holds no test results", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: { Unrelated: 1 } } });
+
+        await harness.click("runFirmwareTests");
+
+        const [row] = fwRows(harness);
+        assert.equal(row.tag, "FAIL");
+        assert.equal(row.text, "The firmware did not return any test results.");
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Failed - see the results list");
+    });
+
+    it("fails with the firmware's message when the controller returns an error", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: { ERROR: "sensor bus busy" } } });
+
+        await harness.click("runFirmwareTests");
+
+        const [row] = fwRows(harness);
+        assert.equal(row.tag, "FAIL");
+        assert.match(row.text, /sensor bus busy/);
+        assert.equal(harness.element("runFirmwareTests").disabled, false);
+    });
+
+    it("explains that the tests are not hooked up and sends nothing", async () => {
+        const harness = createHarness();
+        harness.hooks.FW_TEST_CONFIG.ready = false;
+        await harness.start();
+
+        await harness.click("runFirmwareTests");
+
+        assert.equal(harness.errors().length, 1);
+        assert.match(harness.errors()[0], /not hooked up yet/);
+        assert.deepEqual(harness.commands(), []);
+    });
+
+    it("locks the buttons and ignores repeat clicks while the tests run", async () => {
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        const harness = await startHarness({ responses: { RunFirmwareTests: () => gate } });
+
+        const first = harness.click("runFirmwareTests");
+        await harness.flush();
+        assert.equal(harness.element("runFirmwareTests").disabled, true);
+        assert.equal(harness.element("runFirmwareTests").textContent, "Running...");
+        assert.equal(harness.element("saveFirmwareTestResults").disabled, true);
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Running...");
+
+        await harness.click("runFirmwareTests");
+        assert.equal(harness.commands().filter(c => c === "RunFirmwareTests").length, 1);
+
+        release(FW_REPLY);
+        await first;
+        assert.equal(harness.element("runFirmwareTests").disabled, false);
+        assert.equal(harness.element("saveFirmwareTestResults").disabled, false);
+    });
+});
+
+describe("Firmware tests - two-step firmware", () => {
+    async function startTwoStep(responses, config = {}) {
+        const harness = createHarness({ responses });
+        Object.assign(harness.hooks.FW_TEST_CONFIG, { resultsCommand: "GetFirmwareTestResults", pollMs: 1, ...config });
+        await harness.start();
+        return harness;
+    }
+
+    it("polls the results command until the firmware is done", async () => {
+        let polls = 0;
+        const harness = await startTwoStep({
+            RunFirmwareTests: { Started: "1" },
+            GetFirmwareTestResults: () => (++polls < 3 ? { Status: "Running" } : FW_REPLY)
+        });
+
+        await harness.click("runFirmwareTests");
+
+        assert.equal(polls, 3);
+        assert.equal(harness.commands().filter(c => c === "GetFirmwareTestResults").length, 3);
+        assert.equal(fwRows(harness)[0].tag, "DONE");
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Complete - 2 passed, 1 failed, 1 skipped");
+    });
+
+    it("times out when the firmware never finishes", async () => {
+        const harness = await startTwoStep(
+            { RunFirmwareTests: { Started: "1" }, GetFirmwareTestResults: { Status: "Running" } },
+            { timeoutMs: 5, pollMs: 2 }
+        );
+
+        await harness.click("runFirmwareTests");
+
+        const [row] = fwRows(harness);
+        assert.equal(row.tag, "FAIL");
+        assert.match(row.text, /^Timed out after /);
+        assert.equal(harness.element("firmwareTestStatus").textContent, "Failed - see the results list");
+    });
+});
+
+describe("Firmware tests - filters", () => {
+    async function startWithFilters() {
+        const harness = createHarness({ responses: { RunFirmwareTests: FW_REPLY } });
+        const panel = harness.element("firmwareFilterPanel");
+        const boxes = {};
+        for (const [kind, value] of [["sensor", "IMU"], ["sensor", "BAR"], ["sensor", "MAG"], ["result", "FAIL"]]) {
+            const box = new MockElement("input", { type: "checkbox", dataset: { fwtFilter: kind } });
+            box.value = value;
+            box.checked = true;
+            panel.appendChild(box);
+            boxes[value] = box;
+        }
+        await harness.start();
+        await harness.click("runFirmwareTests");
+        return { harness, boxes };
+    }
+
+    it("hides and shows rows by sensor and by result, and Reset restores them", async () => {
+        const { harness, boxes } = await startWithFilters();
+        const hidden = () => fwRows(harness).filter(r => r.hidden).map(r => r.text.split(" | ")[0]);
+        assert.deepEqual(hidden(), []);
+
+        boxes.IMU.checked = false;
+        await boxes.IMU.dispatch("change");
+        assert.deepEqual(hidden(), ["IMU #WhoAmI"]);
+
+        boxes.FAIL.checked = false;
+        await boxes.FAIL.dispatch("change");
+        assert.deepEqual(hidden(), ["IMU #WhoAmI", "BAR #Pressure"]);
+
+        boxes.IMU.checked = true;
+        await boxes.IMU.dispatch("change");
+        assert.deepEqual(hidden(), ["BAR #Pressure"]);
+
+        await harness.click("firmwareFilterReset");
+        assert.deepEqual(hidden(), []);
+        assert.ok(Object.values(boxes).every(box => box.checked));
+    });
+
+    it("never hides statistics rows", async () => {
+        const { harness, boxes } = await startWithFilters();
+        for (const box of Object.values(boxes)) {
+            box.checked = false;
+            await box.dispatch("change");
+        }
+
+        const summary = fwRows(harness).filter(r => r.tag === "SUMMARY");
+        assert.ok(summary.length > 0);
+        assert.ok(summary.every(r => !r.hidden));
+    });
+});
+
+describe("Firmware tests - saving", () => {
+    it("shows an error and downloads nothing before a run", async () => {
+        const harness = await startHarness();
+
+        await harness.click("saveFirmwareTestResults");
+
+        assert.deepEqual(harness.errors(), ["Run the firmware tests first - there are no results to save."]);
+        assert.deepEqual(harness.downloads, []);
+    });
+
+    it("downloads a text report of the last run", async () => {
+        const harness = await startHarness({ responses: { RunFirmwareTests: FW_REPLY } });
+        await harness.click("runFirmwareTests");
+
+        await harness.click("saveFirmwareTestResults");
+
+        assert.deepEqual(harness.errors(), []);
+        assert.equal(harness.downloads.length, 1);
+        const [download] = harness.downloads;
+        assert.match(download.download, /^oscar-firmware-tests-\d{8}-\d{6}\.txt$/);
+        assert.match(download.content, /^OSCAR Firmware Unit Test Report - /);
+        assert.match(download.content, /\[PASS\] IMU #WhoAmI \| fw time 12 ms \| a=1/);
+        assert.match(download.content, /\[FAIL\] BAR #Pressure/);
+        assert.match(download.content, /\[SUMMARY\] Total 4 \| Passed 2/);
     });
 });

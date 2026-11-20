@@ -77,10 +77,9 @@ char* populateAll(const char* command);
 char* updateValue(const char* command, const char* payload);
 int   startStreaming(const char* command);
 int   stopStreaming();
-void  stream_queue_push(const char* json);
 char* getNextStreamPacket();
 int   send_stop_command(struct sp_port* port);
-void log_queue_push(const char* json);
+void  stream_queue_push(const char* json, int block);
 char* getNextLogPacket();
 void log_event(LogSource source, LogLevel level, const char* format, ...);
 
@@ -119,6 +118,9 @@ static char*        stream_queue[STREAM_QUEUE_SIZE];
 static volatile int stream_queue_head = 0;  /* write index */
 static volatile int stream_queue_tail = 0;  /* read index  */
 static HANDLE       stream_queue_mutex = NULL;
+
+static unsigned short stream_stop_header = STREAM_STOP_COMMAND;
+static volatile int stream_block_on_full = 0;
 
 #pragma endregion
 
@@ -421,9 +423,14 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "SetStickCenter") == 0)                 return 0x8602;
     if (strcmp(command, "SetStickMax") == 0)                    return 0x8603;
     
-
     /* Firmware unit tests */
     if (strcmp(command, "RunFirmwareTests") == 0)               return 0x8700;
+
+    /* Logging Page */
+    if (strcmp(command, "StartFlightLogStream") == 0)  return 0x8504;  /* e_StartFlightLogStream */
+    if (strcmp(command, "StopFlightLogStream") == 0)   return 0x8505;  /* e_StopFlightLogStream  */
+    if (strcmp(command, "GetFlightLogsSize") == 0)     return 0x8800;  /* e_GetFlightLogsSize    */
+    if (strcmp(command, "ClearFlightLogs") == 0)       return 0x8801;  /* e_ClearFlightLogs      */
 
     return 0xFFFF;  /* Unknown command */
 }
@@ -1065,10 +1072,10 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     stream_port_handle = port;
     ReleaseMutex(stream_port_mutex);
 
-    /* Read start streaming ACK */
-    unsigned char ack_buf[256];
+        /* Read start streaming ACK */
+    unsigned char ack_buf[2048];                          
 
-    int ack_read = sp_blocking_read(port, ack_buf, 6, 2000);
+    int ack_read = sp_blocking_read(port, ack_buf, 6, 5000);   
     if (ack_read != 6) {
         printf("[STREAM] Failed to read start ack header\n");
         log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "[Stream] Failed to read start ack header");
@@ -1079,6 +1086,14 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     uint32_t ack_payload_len =
         ((uint32_t)ack_buf[2] << 24) | ((uint32_t)ack_buf[3] << 16) |
         ((uint32_t)ack_buf[4] <<  8) |  (uint32_t)ack_buf[5];
+
+    /* reject lengths that would overflow ack_buf */
+    if (ack_payload_len < 2 || ack_payload_len > sizeof(ack_buf) - 6) {
+        printf("[STREAM] Invalid ack payload length: %u\n", ack_payload_len);
+        log_event(LOG_SOURCE_FW, LOG_LEVEL_WARNING, "[Stream] Invalid ack payload length: %u", ack_payload_len);
+        sp_close(port); sp_free_port(port);
+        return 1;
+    }
 
     int ack_remaining = (int)ack_payload_len;
     int ack_offset    = 6;
@@ -1099,12 +1114,20 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
     int ack_json_len = ack_offset - 8;
     if (ack_json_len > 0) {
-        char ack_json[256];
+        char ack_json[2048];
+        if (ack_json_len > (int)sizeof(ack_json) - 1)
+            ack_json_len = sizeof(ack_json) - 1;
         memcpy(ack_json, &ack_buf[6], ack_json_len);
         ack_json[ack_json_len] = '\0';
         printf("[STREAM] Start ack: %s\n", ack_json);
         log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "[STREAM] Start ack: %s", ack_json);
-        stream_queue_push(ack_json);
+        stream_queue_push(ack_json, stream_block_on_full);
+
+        /* an empty log dump sends only the end packet, so stop here */
+        if (strstr(ack_json, "\"done\"")) {
+            stream_in_loop = 1;          /* let startStreaming() return */
+            goto stream_cleanup;
+        }
     }
 
     /* Signal startStreaming() that the thread is ready to receive data */
@@ -1120,17 +1143,17 @@ DWORD WINAPI stream_thread(LPVOID arg) {
     while (stream_running) {
 
         int header_read = sp_blocking_read(port, buffer, 6, 500);
-        if (header_read < 0)  { 
+        if (header_read < 0)  {
             log_event(LOG_SOURCE_FW, LOG_LEVEL_ERROR, "[Stream] Read error");
-            printf("[STREAM] Read error\n"); 
+            printf("[STREAM] Read error\n");
             sp_flush(port, SP_BUF_INPUT);
-            break; 
+            break;
         }
         if (header_read == 0) continue;
-        if (header_read != 6) { 
+        if (header_read != 6) {
             log_event(LOG_SOURCE_FW, LOG_LEVEL_ERROR, "[STREAM] Partial header: %d bytes\n", header_read);
-            printf("[STREAM] Partial header: %d bytes\n", header_read); 
-            continue; 
+            printf("[STREAM] Partial header: %d bytes\n", header_read);
+            continue;
         }
 
         unsigned short data_header = (buffer[0] << 8) | buffer[1];
@@ -1192,10 +1215,14 @@ DWORD WINAPI stream_thread(LPVOID arg) {
                 last_stream_log_ms = now_ms;
                 stream_logged_once = 1;
             }
-            stream_queue_push(json_buf);
+            stream_queue_push(json_buf, stream_block_on_full);
+
+            /* flight log dump finished */
+            if (strstr(json_buf, "\"done\"")) break;
         }
     }
 
+stream_cleanup:
     /* Clear shared handle before closing so callers can detect shutdown */
     WaitForSingleObject(stream_port_mutex, INFINITE);
     stream_port_handle = NULL;
@@ -1213,17 +1240,24 @@ DWORD WINAPI stream_thread(LPVOID arg) {
 
 /**
  * Pushes a heap copy of `json` onto the circular stream queue.
- * Called from the stream thread; safe to call concurrently with getNextStreamPacket().
- * Drops the packet silently if the queue is full.
+ * block = 0: drop the packet if the queue is full (quaternion / receiver streams).
+ * block = 1: wait for room instead (flight log dump, where every packet matters).
  */
-void stream_queue_push(const char* json) {
-    WaitForSingleObject(stream_queue_mutex, INFINITE);
-    int next_head = (stream_queue_head + 1) % STREAM_QUEUE_SIZE;
-    if (next_head != stream_queue_tail) {  /* drop if full */
-        stream_queue[stream_queue_head] = strdup(json);
-        stream_queue_head = next_head;
+void stream_queue_push(const char* json, int block) {
+    for (;;) {
+        WaitForSingleObject(stream_queue_mutex, INFINITE);
+        int next_head = (stream_queue_head + 1) % STREAM_QUEUE_SIZE;
+        if (next_head != stream_queue_tail) {
+            stream_queue[stream_queue_head] = strdup(json);
+            stream_queue_head = next_head;
+            ReleaseMutex(stream_queue_mutex);
+            return;
+        }
+        ReleaseMutex(stream_queue_mutex);
+
+        if (!block || !stream_running) return;   /* old behavior: drop */
+        Sleep(2);
     }
-    ReleaseMutex(stream_queue_mutex);
 }
 
 /**
@@ -1265,6 +1299,10 @@ int startStreaming(const char* command) {
 
     stream_header = header;
 
+    stream_block_on_full = (header == 0x8504);
+    stream_stop_header = (header == 0x8504) ? 0x8505 :
+                     (header == 0x8502) ? 0x8503 : STREAM_STOP_COMMAND;
+
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
             printf("Command port verification failed in startStreaming\n");
@@ -1287,14 +1325,14 @@ int startStreaming(const char* command) {
         log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Stream port verified: %s", stream_port);
     }
 
-    char* result = write_to_port(verified_port, header, NULL, 0);
-    if (is_error_result(result)) {
-        printf("Failed to send start streaming command\n");
-        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Failed to send start-streaming command");
-        free(result);
-        return 0;
-    }
-    free(result);
+    // char* result = write_to_port(verified_port, header, NULL, 0);
+    // if (is_error_result(result)) {
+    //     printf("Failed to send start streaming command\n");
+    //     log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Failed to send start-streaming command");
+    //     free(result);
+    //     return 0;
+    // }
+    // free(result);
 
     stream_port_mutex  = CreateMutex(NULL, FALSE, NULL);
     stream_queue_mutex = CreateMutex(NULL, FALSE, NULL);
@@ -1304,6 +1342,14 @@ int startStreaming(const char* command) {
         return 0;
     }
 
+    /* discard anything left over from a previous stream */
+    while (stream_queue_tail != stream_queue_head) {
+        free(stream_queue[stream_queue_tail]);
+        stream_queue_tail = (stream_queue_tail + 1) % STREAM_QUEUE_SIZE;
+    }
+
+    /* 1. Start the thread FIRST so the stream port is open before the firmware sends anything */
+    stream_port_handle = NULL;
     stream_running = 1;
     stream_in_loop = 0;
     stream_thread_handle = CreateThread(NULL, 0, stream_thread, NULL, 0, NULL);
@@ -1314,13 +1360,50 @@ int startStreaming(const char* command) {
         return 0;
     }
 
-    log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Streaming started (%s)", command);
-
-    while (1) {
+    /* 2. Wait until the thread has opened the port (it then blocks reading the first packet) */
+    for (int waited = 0; ; waited += 10) {
         WaitForSingleObject(stream_port_mutex, INFINITE);
         struct sp_port* h = stream_port_handle;
         ReleaseMutex(stream_port_mutex);
-        if (h != NULL && stream_in_loop) break;
+        if (h != NULL) break;
+
+        if (waited > 3000 || WaitForSingleObject(stream_thread_handle, 0) == WAIT_OBJECT_0) {
+            stream_running = 0;
+            WaitForSingleObject(stream_thread_handle, 6000);
+            CloseHandle(stream_thread_handle);
+            stream_thread_handle = NULL;
+            log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Stream port did not open in startStreaming()");
+            return 0;
+        }
+        Sleep(10);
+    }
+
+    /* 3. NOW tell the firmware to start sending */
+    char* result = write_to_port(verified_port, header, NULL, 0);
+    if (is_error_result(result)) {
+        printf("Failed to send start streaming command\n");
+        log_event(LOG_SOURCE_SW, LOG_LEVEL_ERROR, "Failed to send start-streaming command");
+        free(result);
+        stream_running = 0;
+        WaitForSingleObject(stream_thread_handle, 6000);   /* thread exits after its read times out */
+        CloseHandle(stream_thread_handle);
+        stream_thread_handle = NULL;
+        return 0;
+    }
+    free(result);
+
+    log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Streaming started (%s)", command);
+
+    /* 4. Wait for the thread to receive the first packet and enter its loop */
+    while (1) {
+        if (stream_in_loop) break;
+
+        if (WaitForSingleObject(stream_thread_handle, 0) == WAIT_OBJECT_0) {
+            CloseHandle(stream_thread_handle);
+            stream_thread_handle = NULL;
+            stream_running = 0;
+            return 0;
+        }
         Sleep(10);
     }
 
@@ -1339,7 +1422,7 @@ int startStreaming(const char* command) {
 int stopStreaming() {
     if (!stream_running) { printf("Stream is not running\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Stream is not running"); return 1; }
 
-    char* result = write_to_port(verified_port, STREAM_STOP_COMMAND, NULL, 0);
+    char* result = write_to_port(verified_port, stream_stop_header, NULL, 0);
     if (is_error_result(result)) {
         printf("Warning: Failed to send stop streaming command\n");
         log_event(LOG_SOURCE_SW, LOG_LEVEL_WARNING, "Failed to send stop-streaming command");
