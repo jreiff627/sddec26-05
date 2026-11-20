@@ -1189,7 +1189,10 @@ async function startFlightHarness({ ready = true, ...options } = {}) {
     return harness;
 }
 
-const flightRows = harness => readRows(harness.element("flightLogList"));
+const flightRows = harness => readRows(harness.element("flightLogList"))
+    .filter(row => !row.row.classList.contains("fl-stat"));
+const statRows = harness => readRows(harness.element("flightLogList"))
+    .filter(row => row.row.classList.contains("fl-stat"));
 const plainRows = harness =>
     flightRows(harness).map(({ time, source, tag, text }) => ({ time, source, tag, text }));
 
@@ -1255,6 +1258,46 @@ describe("Flight Logs - storage display", () => {
 describe("Flight Logs - requesting", () => {
     const storage = { [SIZE]: storageResponse(1024) };
 
+    it("adds statistics after the logs and leaves them out of the saved file", async () => {
+        const { backend } = flightBackend();
+        const harness = await startFlightHarness({ responses: storage, backend });
+
+        await harness.click("requestFlightLogs");
+
+        const stats = statRows(harness);
+        assert.equal(stats[0].text, "----- Statistics -----");
+        assert.match(stats[1].text, /^Total 3 \| Info 1 \| Warnings 1 \| Errors 1 \| Packets 2 \| Retrieval time /);
+        assert.equal(stats[1].severity, "error");
+        assert.ok(stats.some(r => r.text === "USBC: 2 entries | 1 warnings | 0 errors"));
+        assert.ok(stats.some(r => r.tag === "ERRORS" && r.text === "ESC: Bad CRC x1"));
+        assert.ok(stats.some(r => r.tag === "WARNINGS" && r.text === "USBC: Invalid CRC (COM1) x1"));
+
+        await harness.click("saveFlightLogs");
+        const [, file] = harness.calls.find(([name]) => name === "saveLogFile");
+        assert.equal(file.content.trim().split("\n").length, 3);
+    });
+
+    it("does not count peripheral entries in the statistics", async () => {
+        const { backend } = flightBackend({ packets: [packetOf(recordHex(0, 5, 0, 1, 1000), REC_INFO)] });
+        const harness = await startFlightHarness({ responses: storage, backend });
+
+        await harness.click("requestFlightLogs");
+
+        const stats = statRows(harness);
+        assert.match(stats[1].text, /^Total 1 \| /);
+        assert.ok(stats.some(r => r.text === "Peripheral entries (not counted above): 1"));
+        assert.equal(flightRows(harness).length, 2);   /* still listed as rows */
+        assert.ok(stats.some(r => r.text === "No errors recorded."));
+    });
+
+    it("shows no statistics when the drone has no logs", async () => {
+        const { backend } = flightBackend({ packets: [] });
+        const harness = await startFlightHarness({ responses: storage, backend });
+
+        await harness.click("requestFlightLogs");
+
+        assert.equal(statRows(harness).length, 0);
+    });
     it("explains that the commands are not hooked up yet", async () => {
         const harness = await startFlightHarness({ ready: false });
 

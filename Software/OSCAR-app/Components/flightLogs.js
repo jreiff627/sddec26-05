@@ -71,6 +71,9 @@ function flDecodeRecords(hex) {
       level: FL_LEVELS[level] ?? "INFO",
       timestamp: `${(ms / 1000).toFixed(3)}s`,
       message: `${subsystemName}: ${eventName} (value ${value})`,
+      subsystem: subsystemName,
+      event: eventName,
+      ms,
     });
   }
   return entries;
@@ -216,6 +219,79 @@ function flAppendEntries(entries) {
   if (wasAtBottom) list.scrollTop = list.scrollHeight;
 }
 
+/* Subsystems left out of the statistics (the periodic peripheral checks) */
+const FL_STATS_EXCLUDE = new Set(["PERIPHERAL"]);
+
+function flBuildSummary(entries, packets, elapsedMs) {
+  const counted = entries.filter((e) => !FL_STATS_EXCLUDE.has(e.subsystem));
+  const ignored = entries.length - counted.length;
+  const ofLevel = (level) => counted.filter((e) => e.level === level);
+  const errors = ofLevel("ERROR");
+  const warnings = ofLevel("WARNING");
+
+  const lines = [];
+  const add = (level, tag, text) => lines.push({ level, tag, text });
+  const tally = (list) => {
+    const map = new Map();
+    list.forEach((e) => {
+      const key = `${e.subsystem}: ${e.event}`;
+      map.set(key, (map.get(key) || 0) + 1);
+    });
+    return [...map.entries()];
+  };
+
+  add(errors.length ? "error" : "info", "SUMMARY",
+    `Total ${counted.length} | Info ${ofLevel("INFO").length} | Warnings ${warnings.length} | Errors ${errors.length} | Packets ${packets} | Retrieval time ${(elapsedMs / 1000).toFixed(1)} s`);
+  if (ignored) add("info", "SUMMARY", `Peripheral entries (not counted above): ${ignored}`);
+
+  if (counted.length) {
+    const times = counted.map((e) => e.ms);
+    add("info", "SUMMARY",
+      `Time span: ${(Math.min(...times) / 1000).toFixed(3)}s to ${(Math.max(...times) / 1000).toFixed(3)}s since the drone powered on`);
+
+    const subsystems = [...new Set(counted.map((e) => e.subsystem))];
+    subsystems.forEach((s) => {
+      const mine = counted.filter((e) => e.subsystem === s);
+      const w = mine.filter((e) => e.level === "WARNING").length;
+      const x = mine.filter((e) => e.level === "ERROR").length;
+      add(x ? "error" : "info", "SUMMARY", `${s}: ${mine.length} entries | ${w} warnings | ${x} errors`);
+    });
+
+    const top = tally(counted).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    add("info", "SUMMARY", `Most frequent: ${top.map(([k, n]) => `${k} x${n}`).join(" ; ")}`);
+  }
+
+  tally(errors).forEach(([k, n]) => add("error", "ERRORS", `${k} x${n}`));
+  tally(warnings).forEach(([k, n]) => add("warning", "WARNINGS", `${k} x${n}`));
+  if (!errors.length && counted.length) add("info", "SUMMARY", "No errors recorded.");
+
+  return lines;
+}
+
+/* Stat rows look like log rows but carry fl-stat so Save Flight Logs skips them */
+function flAppendStats(lines) {
+  const list = document.getElementById("flightLogList");
+  if (!list) return;
+
+  const stamp = new Date().toTimeString().slice(0, 8);
+  const addRow = (level, tag, text) => {
+    const row = document.createElement("div");
+    row.className = `log-entry fl-stat log-${level} src-fw`;
+    [["log-time", stamp], ["log-source", "FW"], ["log-level", tag], ["log-message", text]]
+      .forEach(([cls, value]) => {
+        const span = document.createElement("span");
+        span.className = cls;
+        span.textContent = value;
+        row.appendChild(span);
+      });
+    list.appendChild(row);
+  };
+
+  addRow("info", "SUMMARY", "----- Statistics -----");
+  lines.forEach((l) => addRow(l.level, l.tag, l.text));
+  list.scrollTop = list.scrollHeight;
+}
+
 async function flRequestLogs() {
   flEnsureReady();
   if (!window.backendAPI?.dumpFlightLogs || !window.backendAPI?.onFlightLogPacket) {
@@ -224,13 +300,28 @@ async function flRequestLogs() {
 
   const list = document.getElementById("flightLogList");
   list?.replaceChildren();
-  let shown = 0;
+  
 
   window.backendAPI.onFlightLogPacket((packet) => {
     const data = packet?.log?.data;
     if (!data) return;
     const entries = flDecodeRecords(data);
     shown += entries.length;
+    flAppendEntries(entries);
+  });
+
+  let shown = 0;
+  let packets = 0;
+  const received = [];
+  const startedAt = performance.now();
+
+  window.backendAPI.onFlightLogPacket((packet) => {
+    const data = packet?.log?.data;
+    if (!data) return;
+    const entries = flDecodeRecords(data);
+    packets++;
+    shown += entries.length;
+    received.push(...entries);
     flAppendEntries(entries);
   });
 
@@ -242,6 +333,7 @@ async function flRequestLogs() {
   }
 
   if (shown === 0) flRenderLogs([]);   // shows "The drone has no stored flight logs."
+  else flAppendStats(flBuildSummary(received, packets, performance.now() - startedAt));
 
   if (result?.error) {
     throw new Error(shown ? `${result.error} Showing the ${shown} entries received so far.` : result.error);
@@ -254,7 +346,7 @@ async function flRequestLogs() {
 
 /* Collects the rows on screen as text (same line format as the Debug Log file) */
 function flCollectLogFile() {
-  const rows = document.querySelectorAll("#flightLogList .log-entry");
+  const rows = document.querySelectorAll("#flightLogList .log-entry:not(.fl-stat)");
   if (rows.length === 0) {
     throw new Error("There are no flight logs to save. Request them from the drone first.");
   }
