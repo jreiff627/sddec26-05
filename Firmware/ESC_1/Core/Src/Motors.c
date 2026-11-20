@@ -73,26 +73,26 @@ volatile uint8_t  g_demag_waiting      = 0u;
 //This commutation table defines the 6 steps that are gone through for motor control
 //One phase is high, another low, and the third is floating
 //the BEMF common is compared with the floating phase
-//const s_CommutationStep COMMUTATION_TABLE[6] = {
-//
-//		{e_Phase_HIGH, e_Phase_LOW, e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 1},
-//		{e_Phase_HIGH, e_Phase_FLOAT, e_Phase_LOW, e_FLOAT_B, COMP2_SEL_BCOMP, 0},
-//		{e_Phase_FLOAT, e_Phase_HIGH, e_Phase_LOW, e_FLOAT_A, COMP2_SEL_ACOMP, 1},
-//		{e_Phase_LOW, e_Phase_HIGH, e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 0},
-//		{e_Phase_LOW, e_Phase_FLOAT, e_Phase_HIGH, e_FLOAT_B, COMP2_SEL_BCOMP, 1},
-//		{e_Phase_FLOAT, e_Phase_LOW, e_Phase_HIGH, e_FLOAT_A, COMP2_SEL_ACOMP, 0},
-//
-//};
+const s_CommutationStep COMMUTATION_TABLE[6] = {
+
+		{e_Phase_HIGH, e_Phase_LOW, e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 1},
+		{e_Phase_HIGH, e_Phase_FLOAT, e_Phase_LOW, e_FLOAT_B, COMP2_SEL_BCOMP, 0},
+		{e_Phase_FLOAT, e_Phase_HIGH, e_Phase_LOW, e_FLOAT_A, COMP2_SEL_ACOMP, 1},
+		{e_Phase_LOW, e_Phase_HIGH, e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 0},
+		{e_Phase_LOW, e_Phase_FLOAT, e_Phase_HIGH, e_FLOAT_B, COMP2_SEL_BCOMP, 1},
+		{e_Phase_FLOAT, e_Phase_LOW, e_Phase_HIGH, e_FLOAT_A, COMP2_SEL_ACOMP, 0},
+
+};
 
 //motor direction reversed table
-const s_CommutationStep COMMUTATION_TABLE[6] = {
-    {e_Phase_FLOAT, e_Phase_LOW,   e_Phase_HIGH,  e_FLOAT_A, COMP2_SEL_ACOMP, 1},
-    {e_Phase_LOW,   e_Phase_FLOAT, e_Phase_HIGH,  e_FLOAT_B, COMP2_SEL_BCOMP, 0},
-    {e_Phase_LOW,   e_Phase_HIGH,  e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 1},
-    {e_Phase_FLOAT, e_Phase_HIGH,  e_Phase_LOW,   e_FLOAT_A, COMP2_SEL_ACOMP, 0},
-    {e_Phase_HIGH,  e_Phase_FLOAT, e_Phase_LOW,   e_FLOAT_B, COMP2_SEL_BCOMP, 1},
-    {e_Phase_HIGH,  e_Phase_LOW,   e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 0},
-};
+//const s_CommutationStep COMMUTATION_TABLE[6] = {
+//    {e_Phase_FLOAT, e_Phase_LOW,   e_Phase_HIGH,  e_FLOAT_A, COMP2_SEL_ACOMP, 1},
+//    {e_Phase_LOW,   e_Phase_FLOAT, e_Phase_HIGH,  e_FLOAT_B, COMP2_SEL_BCOMP, 0},
+//    {e_Phase_LOW,   e_Phase_HIGH,  e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 1},
+//    {e_Phase_FLOAT, e_Phase_HIGH,  e_Phase_LOW,   e_FLOAT_A, COMP2_SEL_ACOMP, 0},
+//    {e_Phase_HIGH,  e_Phase_FLOAT, e_Phase_LOW,   e_FLOAT_B, COMP2_SEL_BCOMP, 1},
+//    {e_Phase_HIGH,  e_Phase_LOW,   e_Phase_FLOAT, e_FLOAT_C, COMP2_SEL_CCOMP, 0},
+//};
 
 //////////////////////////////////////////////////////////////
 /// Function: Motors_phase_A_set
