@@ -98,8 +98,8 @@ function computePackTelemetry(data) {
     return {
         PackConnected: `${connected} / ${PACK_BATTERY_COUNT}`,
         PackAvgVoltage: voltCount > 0 ? (voltSum / voltCount).toFixed(2) : "0.00",
-        PackmAhUsed: String(Math.round(mAhSum)),
-        PackCurrentDraw: String(Math.round(drawSum))
+        PackmAhUsed: mAhSum.toFixed(2),
+        PackCurrentDraw: drawSum.toFixed(2)
     };
 }
 
