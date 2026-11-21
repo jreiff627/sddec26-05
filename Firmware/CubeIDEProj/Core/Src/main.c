@@ -1606,11 +1606,11 @@ void EnterIdleMotors(void *argument)
 
     while (dshot_get_armed() && idle_any_enabled())
     {
-        uint16_t idle = dshot_get_idle_motor_value();
-        idle_post(0, dshot_get_idle_motor_one_enabled()   == IDLE_DISABLED ? 0 : idle);
-        idle_post(1, dshot_get_idle_motor_two_enabled()   == IDLE_DISABLED ? 0 : idle);
-        idle_post(2, dshot_get_idle_motor_three_enabled() == IDLE_DISABLED ? 0 : idle);
-        idle_post(3, dshot_get_idle_motor_four_enabled()  == IDLE_DISABLED ? 0 : idle);
+       // uint16_t idle = dshot_get_idle_motor_value();
+       // idle_post(0, dshot_get_idle_motor_one_enabled()   == IDLE_DISABLED ? 0 : idle);
+       // idle_post(1, dshot_get_idle_motor_two_enabled()   == IDLE_DISABLED ? 0 : idle);
+       // idle_post(2, dshot_get_idle_motor_three_enabled() == IDLE_DISABLED ? 0 : idle);
+       // idle_post(3, dshot_get_idle_motor_four_enabled()  == IDLE_DISABLED ? 0 : idle);
 
         uint8_t mask = 0;
         if (dshot_get_idle_motor_one_enabled()   == IDLE_ENABLED) mask |= 1U << 0;
@@ -1698,6 +1698,15 @@ void EnterDShotWrite_Task(void *argument)
 			{
 				for (int i = 0; i < 4; i++) values[i] = cmd.value;
 			}
+		}
+
+		if (dshot_get_armed())
+		{
+			uint16_t idle = dshot_get_idle_motor_value();
+			if (dshot_get_idle_motor_one_enabled()   == IDLE_ENABLED) values[0] = idle;
+			if (dshot_get_idle_motor_two_enabled()   == IDLE_ENABLED) values[1] = idle;
+			if (dshot_get_idle_motor_three_enabled() == IDLE_ENABLED) values[2] = idle;
+			if (dshot_get_idle_motor_four_enabled()  == IDLE_ENABLED) values[3] = idle;
 		}
 
 		bool idle_active = dshot_get_armed() && idle_any_enabled();
