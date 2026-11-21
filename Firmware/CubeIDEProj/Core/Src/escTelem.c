@@ -1,6 +1,6 @@
 #include "escTelem.h"
 
-//extern UART_HandleTypeDef huart1;
+extern UART_HandleTypeDef huart4;
 extern osSemaphoreId_t EscTelemSemHandle;
 
 __attribute__((section(".dma_buffer"), aligned(32)))
@@ -37,14 +37,14 @@ static uint8_t crc8(const uint8_t *buf, uint8_t len)
 // clear any leftover errors / stale byte, then start (or restart) the DMA receive
 static void start_rx(void)
 {
-//    __HAL_UART_CLEAR_FLAG(&huart1, UART_CLEAR_OREF | UART_CLEAR_NEF |
-//                                   UART_CLEAR_FEF  | UART_CLEAR_IDLEF);
-//    __HAL_UART_SEND_REQ(&huart1, UART_RXDATA_FLUSH_REQUEST);
-//
-//    if (HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rx_buf, ESC_RX_BUF_LEN) == HAL_OK)
-//    {
-//        __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
-//    }
+    __HAL_UART_CLEAR_FLAG(&huart4, UART_CLEAR_OREF | UART_CLEAR_NEF |
+                                   UART_CLEAR_FEF  | UART_CLEAR_IDLEF);
+    __HAL_UART_SEND_REQ(&huart4, UART_RXDATA_FLUSH_REQUEST);
+
+    if (HAL_UARTEx_ReceiveToIdle_DMA(&huart4, rx_buf, ESC_RX_BUF_LEN) == HAL_OK)
+    {
+        __HAL_DMA_DISABLE_IT(huart4.hdmarx, DMA_IT_HT);
+    }
 }
 
 // decode one 10-byte packet into the right slot
@@ -215,7 +215,7 @@ uint32_t esc_telem_get_bad_id_count(void)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
-    if (huart->Instance == USART1)
+    if (huart->Instance == UART4)
     {
         esc_telem_rx_event(Size);
     }
@@ -223,7 +223,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 
 //void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 //{
-//    if (huart->Instance == USART1)
+//    if (huart->Instance == UART4)
 //    {
 //        esc_telem_error();
 //    }

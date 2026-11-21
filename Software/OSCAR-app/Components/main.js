@@ -227,6 +227,85 @@ function runInStreamWorker(method, args) {
 
 //#endregion
 
+//#region Flight Log Dump
+
+/**
+ * Runs one complete flight log dump:
+ *   start the stream -> drain packets until the end packet -> stop the stream.
+ * Resolves to { packets, status } or { error }. It never throws, so the renderer
+ * gets a clean message instead of Electron's "Error invoking remote method..." text.
+ */
+let flightLogDumpActive = false;
+const FLIGHT_LOG_IDLE_TIMEOUT_MS = 15000;   // give up if no packet arrives for this long
+
+ipcMain.handle("dumpFlightLogs", async (event, startCommand) => {
+  if (flightLogDumpActive) {
+    return { count: 0, status: 0, error: "A flight log request is already in progress." };
+  }
+  if (streamPollInterval) {
+    return { count: 0, status: 0, error: "Another data stream is running. Stop it before requesting flight logs." };
+  }
+
+  flightLogDumpActive = true;
+  const sender = event.sender;
+  let streamStarted = false;
+  let count = 0;
+  let status = 0;
+  let failure = null;
+
+  try {
+    await runAddonInWorker("updateValue", ["StopReceiverStreamData", ""]);
+    await runAddonInWorker("updateValue", ["StopStreamingQuaternionData", ""]);
+
+    const started = await runAddonInWorker("startStreaming", [startCommand]);
+    console.log("[flightLogs] startStreaming returned:", started);
+    if (!started || started.ERROR) {
+      return { count: 0, status: 0, error: "Could not start the flight log stream. Check that the drone is connected." };
+    }
+    streamStarted = true;
+
+    const startedAt = Date.now();
+    let lastPacketAt = Date.now();
+
+    for (;;) {
+      if (Date.now() - startedAt > 60000) { failure = "The flight log dump did not finish within 60 seconds."; break; }
+
+      const raw = await runAddonInWorker("getNextStreamPacket", []);
+
+      if (!raw) {
+        if (Date.now() - lastPacketAt > FLIGHT_LOG_IDLE_TIMEOUT_MS) {
+          failure = "The drone stopped sending flight logs before the dump finished.";
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        continue;
+      }
+      lastPacketAt = Date.now();
+
+      // The worker may hand back a string or an already-parsed object
+      let packet = raw;
+      if (typeof raw === "string") {
+        try { packet = JSON.parse(raw); } catch { console.log("[flightLogs] bad JSON"); continue; }
+      }
+      console.log("[flightLogs] packet:", JSON.stringify(packet).slice(0, 120));
+
+      if (packet && packet.done === true) { status = Number(packet.status) || 0; break; }
+
+      count++;
+      if (!sender.isDestroyed()) sender.send("flightLogPacket", packet);   // show it right away
+    }
+  } catch (err) {
+    failure = err.message;
+  } finally {
+    if (streamStarted) await runAddonInWorker("stopStreaming", []);
+    flightLogDumpActive = false;
+  }
+
+  return { count, status, error: failure };
+});
+
+//#endregion
+
 //#region IPC Handlers
 
 const frontendConfiguration = {

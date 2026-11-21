@@ -111,6 +111,9 @@ typedef enum
 	e_StopReceiverStream  	=			0x8503u,
 	e_StartFlightLogStream 	=			0x8504u,
 	e_StopFlightLogStream  	=			0x8505u,
+	e_StartERPMStream		=			0x8506u,
+	e_StopERPMStream		=			0x8507u,
+
 
 	//Receiver Section - Receiver Page
 	e_GetReceiverPage =					0x8600u,
@@ -199,6 +202,8 @@ typedef enum
 	e_ResStopReceiverStream   	=		0x5503u,
 	e_ResStartFlightLogStream 	=		0x5504u,
 	e_ResStopFlightLogStream  	=		0x5505u,
+	e_ResStartERPMStream		=		0x5506u,
+	e_ResStopERPMStream			=		0x5507u,
 
 	//Receiver Section - Receiver Page
 	e_ResGetReceiverPage 		=		0x5600u,
@@ -223,6 +228,7 @@ typedef enum
 	e_QuaternionData 			=		0x4001u,
 	e_ReceiverData				=		0x4002u,
 	e_FlightLogs				=		0x4003u,
+	e_ERPMData 					=		0x4004u,
 
 } StreamingMessageType;
 
@@ -233,6 +239,7 @@ typedef enum
 	e_ResQuaternionData 		=		0x2001u,
 	e_ResReceiverData			=		0x2002u,
 	e_ResFlightLogs				=		0x2003u,
+	e_ResERPMData 				=		0x2004u,
 
 } StreamingResponseMessageType;
 
@@ -265,10 +272,12 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf);
 StreamState USBComms_GetQuatStreamingState();
 StreamState USBComms_GetCtrlrStreamingState();
 StreamState USBComms_GetFlightLogsStreamingState();
+StreamState USBComms_GetERPMStreamingState();
 void USBComms_SetFlightLogsStreamingState( StreamState state );
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON);
 BOOL USBComms_SendReceiverData(cJSON *ResponseJSON);
 BOOL USBComms_SendFlightLogs(cJSON *ResponseJSON);
+BOOL USBComms_SendERPM(cJSON *ResponseJSON);
 void SendStreamEnd(uint32_t total_packets, int status);
 
 

@@ -221,8 +221,8 @@ describe("Power and Battery page", () => {
 
         assert.equal(byTelemetry(harness, "PackConnected").textContent, "2 / 4");
         assert.equal(byTelemetry(harness, "PackAvgVoltage").textContent, "12.60");
-        assert.equal(byTelemetry(harness, "PackmAhUsed").textContent, "1002");
-        assert.equal(byTelemetry(harness, "PackCurrentDraw").textContent, "100");
+        assert.equal(byTelemetry(harness, "PackmAhUsed").textContent, "1001.60");
+        assert.equal(byTelemetry(harness, "PackCurrentDraw").textContent, "100.00");
     });
 
     it("handles all supported true values and zero connected batteries", () => {
@@ -243,8 +243,8 @@ describe("Power and Battery page", () => {
             {
                 PackConnected: "4 / 4",
                 PackAvgVoltage: "12.50",
-                PackmAhUsed: "0",
-                PackCurrentDraw: "0"
+                PackmAhUsed: "0.00",
+                PackCurrentDraw: "0.00"
             }
         );
         hooks.updateTelemetry({});

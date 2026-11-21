@@ -69,6 +69,7 @@ extern osSemaphoreId_t QuaternioSemHandle;
 extern osSemaphoreId_t ReceiverSemHandle;
 extern osSemaphoreId_t LogSemHandle;
 extern osSemaphoreId_t ClearSemHandle;
+extern osSemaphoreId_t ErpmSemHandle;
 
 extern osMessageQueueId_t DShotWrite_QueueHandle;
 
