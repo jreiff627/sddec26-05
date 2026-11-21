@@ -60,6 +60,15 @@ typedef struct {
     int32_t  temp_deci_c;          // temperature, 0.1 C
 } mmc_loss_stats_t;
 
+typedef struct {
+    float    x_uT;
+    float    y_uT;
+    float    z_uT;
+    float    heading;   // degrees, 0..360
+    uint32_t tick;      // HAL_GetTick() at last good read
+    uint8_t  valid;     // 0 until the first successful read
+} MagData_t;
+
 //Init Functions
 int MMC5983MA_init(void);
 int MMC5983MA_checkChipID(void);

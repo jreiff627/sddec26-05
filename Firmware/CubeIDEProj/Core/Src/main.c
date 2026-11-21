@@ -187,6 +187,13 @@ const osThreadAttr_t Stream_Erpm_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
+/* Definitions for MagTask */
+osThreadId_t MagTaskHandle;
+const osThreadAttr_t MagTask_attributes = {
+  .name = "MagTask",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal,
+};
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
 const osMessageQueueAttr_t DShotWrite_Queue_attributes = {
@@ -206,6 +213,11 @@ const osMutexAttr_t log_mutex_attributes = {
 osMutexId_t i2c3_mutexHandle;
 const osMutexAttr_t i2c3_mutex_attributes = {
   .name = "i2c3_mutex"
+};
+/* Definitions for i2c4_mutex */
+osMutexId_t i2c4_mutexHandle;
+const osMutexAttr_t i2c4_mutex_attributes = {
+  .name = "i2c4_mutex"
 };
 /* Definitions for IdleMotorsSem */
 osSemaphoreId_t IdleMotorsSemHandle;
@@ -255,6 +267,7 @@ const osSemaphoreAttr_t ErpmSem_attributes = {
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
 static volatile BaroData_t g_baro = {0};
+static volatile MagData_t g_mag = {0};
 
 /* USER CODE END PV */
 
@@ -292,6 +305,7 @@ void Start_Stream_Log(void *argument);
 void ClearEEPROMTask(void *argument);
 void StartPeripheralCheck(void *argument);
 void Start_Stream_Erpm(void *argument);
+void Start_MagTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 static bool idle_any_enabled(void)
@@ -373,9 +387,10 @@ int main(void)
   M24512_Init();
   // Initialize the drone's about me info
   init_drone_info();
-  MMC5983MA_init();
+  if ( MMC5983MA_init() != 0){
+	  //mag init failed
+  }
   if ( ICM40609_checkChipID() != 1 ){
-	 // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
   }
 
   if (ICM40609_Init() != 0){
@@ -450,6 +465,9 @@ int main(void)
 
   /* creation of i2c3_mutex */
   i2c3_mutexHandle = osMutexNew(&i2c3_mutex_attributes);
+
+  /* creation of i2c4_mutex */
+  i2c4_mutexHandle = osMutexNew(&i2c4_mutex_attributes);
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* creation of DShot Write Mutex */
@@ -574,6 +592,9 @@ int main(void)
 
   /* creation of Stream_Erpm */
   Stream_ErpmHandle = osThreadNew(Start_Stream_Erpm, NULL, &Stream_Erpm_attributes);
+
+  /* creation of MagTask */
+  MagTaskHandle = osThreadNew(Start_MagTask, NULL, &MagTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -1481,7 +1502,7 @@ void Start_StreamQuaternion(void *argument)
 
     float q[4] = {1.0f, 0.0f, 0.0f, 0.0f};
     float qSmoothed[4] = {1.0f, 0.0f, 0.0f, 0.0f};
-    float roll, pitch, yaw, temp, pressure;
+    float roll, pitch, yaw, temp, pressure, heading;
     uint32_t lastTick = HAL_GetTick();
     char buf[16];
 
@@ -1531,6 +1552,7 @@ void Start_StreamQuaternion(void *argument)
       osKernelLock();
       temp = g_baro.temp;
       pressure = g_baro.pressure;
+      heading  = g_mag.heading;
       osKernelUnlock();
 
       //limit output to only have 4 decimal places and be a float
@@ -1561,7 +1583,9 @@ void Start_StreamQuaternion(void *argument)
       snprintf(buf, sizeof(buf), "%.2f", pressure);
       cJSON* PressureValue = cJSON_CreateRaw(buf);
 
-      cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
+      //cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
+      snprintf(buf, sizeof(buf), "%.2f", heading);
+      cJSON* HeadingValue = cJSON_CreateRaw(buf);
 
       //Add each number with a name to the JSON that holds all the data
       cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
@@ -2122,7 +2146,11 @@ void StartPeripheralCheck(void *argument)
   int imu_now, mag_now, bar_now;
 
   imu_is_conn = ICM40609_checkChipID();
+
+  osMutexAcquire(i2c4_mutexHandle, osWaitForever);
   mag_is_conn = MMC5983MA_checkChipID();
+  osMutexRelease(i2c4_mutexHandle);
+
   bar_is_conn = ENS220_checkChipID();
 
   /* Infinite loop */
@@ -2130,7 +2158,11 @@ void StartPeripheralCheck(void *argument)
   {
     // One read per chip per pass
     imu_now = ICM40609_checkChipID();
+
+    osMutexAcquire(i2c4_mutexHandle, osWaitForever);
     mag_now = MMC5983MA_checkChipID();
+    osMutexRelease(i2c4_mutexHandle);
+
     bar_now = ENS220_checkChipID();
 
     // IMU
@@ -2254,6 +2286,45 @@ void Start_Stream_Erpm(void *argument)
     }
   }
   /* USER CODE END Start_Stream_Erpm */
+}
+
+/* USER CODE BEGIN Header_Start_MagTask */
+/**
+* @brief Function implementing the MagTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_MagTask */
+void Start_MagTask(void *argument)
+{
+  /* USER CODE BEGIN Start_MagTask */
+  /* Infinite loop */
+	float x, y, z;
+
+  for(;;)
+  {
+	  osMutexAcquire(i2c4_mutexHandle, osWaitForever);
+	  int ok = (MMC5983MA_ReadXYZ_uT(&x, &y, &z) == 0);
+	  osMutexRelease(i2c4_mutexHandle);
+
+	  if (ok)
+	  {
+		float heading = atan2f(y, x) * (180.0f / 3.14159265f);
+		if (heading < 0.0f) heading += 360.0f;
+
+		osKernelLock();
+		g_mag.x_uT    = x;
+		g_mag.y_uT    = y;
+		g_mag.z_uT    = z;
+		g_mag.heading = heading;
+		g_mag.tick    = HAL_GetTick();
+		g_mag.valid   = 1;
+		osKernelUnlock();
+	  }
+
+    osDelay(20);
+  }
+  /* USER CODE END Start_MagTask */
 }
 
  /* MPU Configuration */
