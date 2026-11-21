@@ -3,6 +3,11 @@
 extern UART_HandleTypeDef huart4;
 extern osSemaphoreId_t EscTelemSemHandle;
 
+// Number of series cells in the pack. Override in escTelem.h if needed.
+#ifndef BATT_CELL_COUNT
+#define BATT_CELL_COUNT 4u
+#endif
+
 __attribute__((section(".dma_buffer"), aligned(32)))
 static uint8_t rx_buf[ESC_RX_BUF_LEN];
 
@@ -16,9 +21,9 @@ volatile uint32_t dbg_rx_events  = 0;
 volatile uint32_t dbg_errors     = 0;
 volatile int32_t  dbg_rel_status = 99;
 
-uint16_t min_cell_voltage;
-uint16_t warning_cell_voltage;
-uint16_t battery_capacity;
+uint16_t min_cell_voltage;       // mV per cell
+uint16_t warning_cell_voltage;   // mV per cell
+uint16_t battery_capacity;       // mAh
 
 static uint8_t crc8(const uint8_t *buf, uint8_t len)
 {
@@ -32,6 +37,13 @@ static uint8_t crc8(const uint8_t *buf, uint8_t len)
         }
     }
     return crc;
+}
+
+// Scale a raw value down by 'div' (with rounding) and clamp to fit the 8-bit log payload.
+static uint8_t log_u8(uint32_t raw, uint32_t div)
+{
+    uint32_t v = (raw + div / 2u) / div;
+    return (v > 255u) ? 255u : (uint8_t)v;
 }
 
 // clear any leftover errors / stale byte, then start (or restart) the DMA receive
@@ -57,36 +69,47 @@ static void decode_packet(const uint8_t *p)
         bad_id_count++;
         if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
         {
-            log_write(LOG_ERROR, ESC, ESC_BAD_PACKET, (uint8_t) bad_count);
-        }        
+            log_write(LOG_ERROR, ESC, ESC_BAD_PACKET, log_u8(bad_id_count, 1u));
+        }
         return;
     }
 
+    // Raw fixed-point values straight from the packet
+    uint16_t volt_cV  = (uint16_t)((p[1] << 8) | p[2]);   // 0.01 V
+    uint16_t curr_cA  = (uint16_t)((p[3] << 8) | p[4]);   // 0.01 A
+    uint16_t used_mAh = (uint16_t)((p[5] << 8) | p[6]);   // mAh
+    uint32_t erpm     = (uint32_t)((p[7] << 8) | p[8]) * 100u;
+
     esc_telem_t *m = &motors[id - 1];
     m->motor_id       = id;
-    m->voltage        = (uint16_t)((p[1] << 8) | p[2]) / 100.0f;
-    m->current        = (uint16_t)((p[3] << 8) | p[4]) / 100.0f;
-    m->consumption    = (uint16_t)((p[5] << 8) | p[6]);
-    m->erpm           = (uint32_t)((p[7] << 8) | p[8]) * 100;
+    m->voltage        = volt_cV / 100.0f;   // V
+    m->current        = curr_cA / 100.0f;   // A
+    m->consumption    = used_mAh;
+    m->erpm           = erpm;
     m->last_update_ms = HAL_GetTick();
 
     if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
     {
-        if (m->voltage <= min_cell_voltage)
+        // Pack voltage (0.01 V) -> per-cell mV, same units as the thresholds
+        uint32_t cell_mV = ((uint32_t)volt_cV * 10u) / BATT_CELL_COUNT;
+
+        if (cell_mV <= min_cell_voltage)
         {
-            log_write(LOG_ERROR, ESC, ESC_MIN_CELL_VOLT, (uint8_t) m->voltage);
+            log_write(LOG_ERROR, ESC, ESC_MIN_CELL_VOLT, log_u8(cell_mV, 20u));    // 20 mV units
         }
-        else if (m->voltage <= warning_cell_voltage)
+        else if (cell_mV <= warning_cell_voltage)
         {
-            log_write(LOG_WARNING, ESC, ESC_WARN_CELL_VOLT, (uint8_t) m->voltage);
+            log_write(LOG_WARNING, ESC, ESC_WARN_CELL_VOLT, log_u8(cell_mV, 20u)); // 20 mV units
         }
 
-        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->motor_id);
-        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->voltage);
-        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->current);
-        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->consumption);
-        log_write(LOG_WARNING, ESC, ESC_ERPM, (uint8_t) m->erpm);
-    }    
+        // Periodic telemetry. Payload is 8 bits, so each field is sent in coarser units.
+        // TODO: give these their own log codes instead of all ESC_ERPM.
+        log_write(LOG_WARNING, ESC, ESC_ERPM, id);
+        log_write(LOG_WARNING, ESC, ESC_ERPM, log_u8(volt_cV, 10u));     // 0.1 V   (max 25.5 V)
+        log_write(LOG_WARNING, ESC, ESC_ERPM, log_u8(curr_cA, 10u));     // 0.1 A   (max 25.5 A)
+        log_write(LOG_WARNING, ESC, ESC_ERPM, log_u8(used_mAh, 10u));    // 10 mAh  (max 2550 mAh)
+        log_write(LOG_WARNING, ESC, ESC_ERPM, log_u8(erpm, 1000u));      // 1k eRPM (max 255k)
+    }
 }
 
 void esc_telem_init(void)
@@ -154,7 +177,7 @@ void esc_telem_process(void)
             bad_count++;
             if ( dshot_get_telemetry_enabled() == TELEM_ENABLE )
             {
-                log_write(LOG_ERROR, ESC, ESC_BAD_CRC, (uint8_t) bad_count);
+                log_write(LOG_ERROR, ESC, ESC_BAD_CRC, log_u8(bad_count, 1u));
             }
         }
     }
@@ -266,12 +289,12 @@ void set_warning_cell_volt( uint16_t mvolts )
     warning_cell_voltage = mvolts;
 }
 
-void set_batt_capacity( uint16_t mvolts )
+void set_batt_capacity( uint16_t mAh )
 {
-    if ( set_config_num(BATTERY_CAPACITY, mvolts) != 0 )
+    if ( set_config_num(BATTERY_CAPACITY, mAh) != 0 )
 	{
 		return;
 	}
 
-    battery_capacity = mvolts;
+    battery_capacity = mAh;
 }

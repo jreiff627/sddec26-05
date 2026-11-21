@@ -242,22 +242,22 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				//Motor 1
 				cJSON* M1VolatageJSONValue = cJSON_CreateNumber(t1.voltage);
 				cJSON* M1CurrConsJSONValue = cJSON_CreateNumber(t1.consumption);
-				cJSON* M1CurrDrawJSONValue = cJSON_CreateNumber(t1.current);
+				cJSON* M1CurrDrawJSONValue = cJSON_CreateNumber(lroundf(t1.current * 1000.0f));  // A -> mA for GUI
 
 				//Motor 2
 				cJSON* M2VolatageJSONValue = cJSON_CreateNumber(t2.voltage);
 				cJSON* M2CurrConsJSONValue = cJSON_CreateNumber(t2.consumption);
-				cJSON* M2CurrDrawJSONValue = cJSON_CreateNumber(t2.current);
+				cJSON* M2CurrDrawJSONValue = cJSON_CreateNumber(lroundf(t2.current * 1000.0f));  // A -> mA for GUI
 
 				//Motor 3
 				cJSON* M3VolatageJSONValue = cJSON_CreateNumber(t3.voltage);
 				cJSON* M3CurrConsJSONValue = cJSON_CreateNumber(t3.consumption);
-				cJSON* M3CurrDrawJSONValue = cJSON_CreateNumber(t3.current);
+				cJSON* M3CurrDrawJSONValue = cJSON_CreateNumber(lroundf(t3.current * 1000.0f));  // A -> mA for GUI
 
 				//Motor 4
 				cJSON* M4VolatageJSONValue = cJSON_CreateNumber(t4.voltage);
 				cJSON* M4CurrConsJSONValue = cJSON_CreateNumber(t4.consumption);
-				cJSON* M4CurrDrawJSONValue = cJSON_CreateNumber(t4.current);
+				cJSON* M4CurrDrawJSONValue = cJSON_CreateNumber(lroundf(t4.current * 1000.0f));  // A -> mA for GUI
 
 				//Add each number with a name to the JSON that holds all the data
 				//Motor 1
