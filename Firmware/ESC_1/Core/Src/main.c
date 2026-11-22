@@ -34,6 +34,7 @@
 #include <stdio.h>
 #include "Motors.h"
 #include "BLDC_Comm.h"
+#include "esc_id.h"
 
 /* USER CODE END Includes */
 
@@ -163,6 +164,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   HAL_HalfDuplex_EnableTransmitter(&huart1);
   Sense_Init();
+  EscId_Init();
 
   Motors_comparator2_init();
   HAL_TIM_IC_Start_DMA(&htim3, TIM_CHANNEL_1, (uint32_t *) DShotRxBuf, DSHOT_RX_LEN);
