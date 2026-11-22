@@ -1305,7 +1305,8 @@ int startStreaming(const char* command) {
 
     stream_block_on_full = (header == 0x8504);
     stream_stop_header = (header == 0x8504) ? 0x8505 :
-                     (header == 0x8502) ? 0x8503 : STREAM_STOP_COMMAND;
+                        (header == 0x8502) ? 0x8503 :
+                        (header == 0x8506) ? 0x8507 : STREAM_STOP_COMMAND;
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
@@ -1426,6 +1427,9 @@ int startStreaming(const char* command) {
 int stopStreaming() {
     if (!stream_running) { printf("Stream is not running\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Stream is not running"); return 1; }
 
+
+    log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Sending stop command 0x%04X", stream_stop_header);
+    
     char* result = write_to_port(verified_port, stream_stop_header, NULL, 0);
     if (is_error_result(result)) {
         printf("Warning: Failed to send stop streaming command\n");

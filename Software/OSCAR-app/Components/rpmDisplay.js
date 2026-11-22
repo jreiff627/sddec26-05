@@ -23,19 +23,34 @@
 //#region Firmware hook-up
 
 const RPM_CONFIG = {
-  ready: false,
-  startCommand: "StartMotorRPMStream",   /* PLACEHOLDER: use the real command name */
+  ready: true,
+  startCommand: "StartERPMStream",
   motorCount: 4,
   maxRows: 500,                          /* oldest rows are dropped past this */
 };
 
 /**
  * Turns one stream packet into a reading, or null to ignore the packet.
- *   return { rpm: [number, number, number, number] }   (one value per motor, in motor order)
- * TODO(firmware): fill this in once the packet format is known.
+ * Expected firmware JSON:
+ *   { "name": "ERPM Data",
+ *     "ERPM": { "Motor 1": { "erpm": 0 }, ..., "Motor 4": { "erpm": 0 } } }
  */
 function rpmParsePacket(packet) {
-  return null;
+  let data = packet;
+  if (typeof data === "string") {
+    try { data = JSON.parse(data); } catch { return null; }
+  }
+  if (!data || typeof data !== "object") return null;
+
+  /* The stream also delivers the start ack and other packets; ignore anything that isn't ERPM data */
+  const erpm = data.ERPM;
+  if (!erpm || typeof erpm !== "object") return null;
+
+  const rpm = [];
+  for (let i = 1; i <= RPM_CONFIG.motorCount; i++) {
+    rpm.push(Number(erpm[`Motor ${i}`]?.erpm));   /* NaN shows as "--" in the readout */
+  }
+  return { rpm };
 }
 
 function rpmEnsureReady() {

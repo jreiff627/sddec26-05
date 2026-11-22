@@ -301,17 +301,17 @@
 
   </div><!-- /motors-page -->
 
-   <!-- Live motor RPM (streamed from the firmware once the backend exists) -->
+  <!-- Live motor eRPM (streamed from the firmware) -->
   <div class="telemetry-panel">
     <div class="config-box">
-      <div class="config-header">Live Motor RPM</div>
+      <div class="config-header">Live Motor eRPM</div>
       <div class="config-content">
-        <p class="paragraph-home">Live RPM reported by the ESCs for each motor. Press Start to begin streaming from
-          the drone. Each reading is also added to the list below, and the list can be saved to a file.</p>
+        <p class="paragraph-home">Live electrical RPM (eRPM) reported by the ESCs for each motor. Press Start to begin
+          streaming from the drone. Each reading is also added to the list below, and the list can be saved to a file.</p>
 
         <div class="log-storage">
           <div class="log-storage-top">
-            <span class="log-storage-heading">Motor RPM</span>
+            <span class="log-storage-heading">Motor eRPM</span>
           </div>
           <div class="log-storage-readouts">
             <div class="log-storage-readout">
@@ -339,12 +339,12 @@
         </div>
 
         <div id="rpmList" class="log-list log-list-flight">
-          <p class="log-empty">No RPM data yet. Press Start RPM Stream.</p>
+          <p class="log-empty">No eRPM data yet. Press Start eRPM Stream.</p>
         </div>
 
         <div class="log-toolbar">
-          <button type="button" class="log-action-button" id="startRpmStream">Start RPM Stream</button>
-          <button type="button" class="log-action-button" id="saveRpmLog">Save RPM Log</button>
+          <button type="button" class="log-action-button" id="startRpmStream">Start eRPM Stream</button>
+          <button type="button" class="log-action-button" id="saveRpmLog">Save eRPM Log</button>
           <button type="button" class="log-action-button is-danger" id="clearRpmLog">Clear List</button>
         </div>
       </div>
