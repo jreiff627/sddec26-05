@@ -9,7 +9,8 @@
 #include "main.h"
 
 extern UART_HandleTypeDef huart3;
-extern volatile uint32_t gps_rx_count;
+extern volatile uint32_t gps_rx_count;    // bytes received on USART3
+
 // ---------------------------------------------------------------------------
 // Buffer sizes
 // ---------------------------------------------------------------------------
@@ -30,6 +31,12 @@ extern volatile uint8_t  gps_cap[GPS_CAP_SIZE];
 extern volatile uint16_t gps_cap_idx;
 #endif
 extern volatile uint32_t gps_err_count;   // UART overrun/noise/framing errors
+
+// Test log (see GPS_LOG_ENABLE in TeseoLIV3R.c): NMEA text kept in RAM,
+// exported from CubeIDE as a .txt file for gnss_plots.py
+extern char              gps_log[];
+extern volatile uint32_t gps_log_len;     // bytes written so far
+extern volatile uint8_t  gps_log_full;    // 1 when the buffer is full
 
 // ---------------------------------------------------------------------------
 // Fix quality values (GGA field 6)

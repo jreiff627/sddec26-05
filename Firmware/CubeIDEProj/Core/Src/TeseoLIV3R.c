@@ -21,6 +21,56 @@ volatile uint16_t gps_cap_idx = 0;
 #endif
 volatile uint32_t gps_err_count = 0;
 
+// ---------------------------------------------------------------------------
+// Test log: NMEA lines kept in RAM, exported from CubeIDE after the test.
+// Keeps every GGA and GSA, and the GSV set every GPS_LOG_GSV_EVERY seconds.
+// About 220 bytes/s, so 192 KB holds roughly 14 minutes.
+// ---------------------------------------------------------------------------
+#define GPS_LOG_ENABLE      1
+#define GPS_LOG_SIZE        (192u * 1024u)
+#define GPS_LOG_GSV_EVERY   10
+
+#if GPS_LOG_ENABLE
+char              gps_log[GPS_LOG_SIZE];
+volatile uint32_t gps_log_len  = 0;
+volatile uint8_t  gps_log_full = 0;
+
+static void GPS_LogLine(const char *s)
+{
+    static uint32_t gga_count = 0;
+    static uint8_t  keep_gsv  = 1;
+
+    if (gps_log_full || strlen(s) < 6)
+        return;
+
+    const char *type = s + 3;
+    if (strncmp(type, "GGA", 3) == 0)
+    {
+        keep_gsv = (gga_count++ % GPS_LOG_GSV_EVERY) == 0;
+    }
+    else if (strncmp(type, "GSV", 3) == 0)
+    {
+        if (!keep_gsv)
+            return;
+    }
+    else if (strncmp(type, "GSA", 3) != 0)
+    {
+        return;                                   // drop RMC, VTG, GLL, PSTM...
+    }
+
+    uint32_t n = (uint32_t)strlen(s);
+    if (gps_log_len + n + 2 > GPS_LOG_SIZE)
+    {
+        gps_log_full = 1;                         // stop cleanly when full
+        return;
+    }
+    memcpy(&gps_log[gps_log_len], s, n);
+    gps_log_len += n;
+    gps_log[gps_log_len++] = '\r';
+    gps_log[gps_log_len++] = '\n';
+}
+#endif
+
 // Internal helpers
 static int  GPS_SplitFields(char *buf, char *fields[], int max_fields);
 static void GPS_ParseTime(const char *str, GPS_Data_t *data);
@@ -155,7 +205,12 @@ void GPS_Process(void)
         return;
 
     if (nmea_line_snapshot[0] == '$')
+    {
+#if GPS_LOG_ENABLE
+        GPS_LogLine(nmea_line_snapshot);
+#endif
         GPS_ParseLine(nmea_line_snapshot);
+    }
 
     nmea_line_ready = 0;
 }

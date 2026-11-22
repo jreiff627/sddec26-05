@@ -365,11 +365,6 @@ int main(void)
 	  GPS_Poll();             // grab a byte if one is waiting
 	  GPS_Process();          // parse a finished sentence
 
-	    if (gps_cap_idx >= GPS_CAP_SIZE)
-	    {
-	        __NOP();
-	    }
-
 		if (GPS_GetData(&fix) == 0)
 		{
 			printf("%02u:%02u:%02u  lat %.6f  lon %.6f  alt %.1f m  sats %u\r\n",
