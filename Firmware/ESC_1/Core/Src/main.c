@@ -729,6 +729,7 @@ void Main_ProcessDshotFrame()
 				  else
 				  {
 					  g_throttle = Throttle;
+					  //g_test_throttle = Throttle; //setting this throttle does not move the motors!!
 				  }
 //				  if (Telemetry)
 //				  {

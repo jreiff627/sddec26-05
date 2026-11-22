@@ -92,6 +92,7 @@ extern volatile uint16_t  g_pwm_duty;
 extern volatile uint32_t  g_last_zc_us;
 extern volatile uint32_t  g_comm_delay_us;
 extern volatile uint16_t  g_throttle;
+extern volatile uint16_t  g_test_throttle;
 extern volatile e_MotorState  g_esc_state;
 extern volatile uint32_t g_ms;
 extern volatile uint32_t zc_count;
