@@ -257,8 +257,8 @@ int main(void)
 		last_led = millis();
 	  }
 
-	  //Sense_Update();
-	  //Telem_Service();
+	  Sense_Update();
+	  Telem_Service();
 
   }
   /* USER CODE END 3 */
@@ -724,11 +724,12 @@ void Main_ProcessDshotFrame()
 			  {
 				  if(Throttle <= 47)
 				  {
-
+					 g_throttle = 0;
 				  }
 				  else
 				  {
 					  g_throttle = Throttle;
+					  //g_test_throttle = Throttle; //setting this throttle does not move the motors!!
 				  }
 //				  if (Telemetry)
 //				  {
