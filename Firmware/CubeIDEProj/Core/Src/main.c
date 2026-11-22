@@ -47,6 +47,10 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+// TEMPORARY: send ESC telemetry in the quaternion stream's Roll/Pitch/Yaw
+// fields (Roll = mA, Pitch = V, Yaw = mAh). Set to 0 to restore attitude.
+#define TELEM_OVER_QUAT_HACK   1
+#define TELEM_OVER_QUAT_MOTOR  1   // ESC number, 1..4
 	size_t freeNow;
 	size_t lowest;
 /* USER CODE END PD */
@@ -1546,6 +1550,36 @@ void Start_StreamQuaternion(void *argument)
       snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[3]);
       cJSON* QuaternionZValue = cJSON_CreateRaw(buf);
 
+#if TELEM_OVER_QUAT_HACK
+      // TEMPORARY HACK: desktop can't change yet, so send ESC telemetry in
+      // the attitude fields.  Roll = current (mA), Pitch = voltage (V),
+      // Yaw = consumption (mAh).  Holds the last packet received.
+      {
+          esc_telem_t t;
+          // Ignore the "fresh" return value: the ESC only sends once per
+          // second, so data goes "stale" between packets. Hold the last
+          // value instead; zeros only until the first packet arrives.
+          (void)esc_telem_get_motor(TELEM_OVER_QUAT_MOTOR, &t);
+          if (t.last_update_ms != 0)
+          {
+              roll  = t.current * 1000.0f;
+              pitch = t.voltage;
+              yaw   = (float)t.consumption;
+          }
+          else
+          {
+              roll = pitch = yaw = 0.0f;
+          }
+      }
+      snprintf(buf, sizeof(buf), "%.0f", roll);
+      cJSON* RollValue = cJSON_CreateRaw(buf);
+
+      snprintf(buf, sizeof(buf), "%.2f", pitch);
+      cJSON* PitchValue = cJSON_CreateRaw(buf);
+
+      snprintf(buf, sizeof(buf), "%.0f", yaw);
+      cJSON* YawValue = cJSON_CreateRaw(buf);
+#else
       snprintf(buf, sizeof(buf), "%.2f", roll);
       cJSON* RollValue = cJSON_CreateRaw(buf);
 
@@ -1554,6 +1588,7 @@ void Start_StreamQuaternion(void *argument)
 
       snprintf(buf, sizeof(buf), "%.2f", yaw);
       cJSON* YawValue = cJSON_CreateRaw(buf);
+#endif
 
       snprintf(buf, sizeof(buf), "%.2f", temp);
       cJSON* TempValue = cJSON_CreateRaw(buf);
@@ -2196,12 +2231,12 @@ void StartPeripheralCheck(void *argument)
 void Start_Stream_Erpm(void *argument)
 {
   /* USER CODE BEGIN Start_Stream_Erpm */
-  uint8_t motor_1 = 0;
-  uint8_t motor_2 = 1;
-  uint8_t motor_3 = 2;
-  uint8_t motor_4 = 3;
+  uint8_t motor_1 = 1;   // esc_telem_get_motor() takes 1..4, not 0..3
+  uint8_t motor_2 = 2;
+  uint8_t motor_3 = 3;
+  uint8_t motor_4 = 4;
 
-  esc_telem_t motor_1_telem, motor_2_telem, motor_3_telem, motor_4_telem;
+  esc_telem_t motor_1_telem = {0}, motor_2_telem = {0}, motor_3_telem = {0}, motor_4_telem = {0};
   /* Infinite loop */
   for(;;)
   {
