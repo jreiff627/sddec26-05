@@ -446,7 +446,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON* MotorControlEnabled = cJSON_CreateNumber(dshot_get_armed());
 
 				cJSON_AddItemToObject(MotorControl, "Disabled is 0, Enabled is 1 (You cannot edit any other parts of the page until this is enabled)", MotorControlEnabled);
-				cJSON_AddItemToObject(ResponseJSON, "Motor Control Enable", MotorControl);
+				cJSON_AddItemToObject(ResponseJSON, "Motor Control Enable", 0); //MotorControl);
 
 				cJSON* MotorOutputs = cJSON_CreateObject();
 				cJSON* Motor1 = cJSON_CreateNumber(dshot_get_motor_one_throttle_value());

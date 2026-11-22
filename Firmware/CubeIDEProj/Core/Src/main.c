@@ -184,8 +184,8 @@ const osThreadAttr_t PeripheralCheck_attributes = {
 osThreadId_t Stream_ErpmHandle;
 const osThreadAttr_t Stream_Erpm_attributes = {
   .name = "Stream_Erpm",
-  .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityLow,
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
