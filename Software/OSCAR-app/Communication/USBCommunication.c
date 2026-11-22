@@ -417,20 +417,24 @@ unsigned short map_command(const char* command) {
     if (strcmp(command, "StartReceiverStreamData") == 0)      return 0x8502;
     if (strcmp(command, "StopReceiverStreamData") == 0)       return 0x8503;
 
+    /* Motors - erpm*/
+    if (strcmp(command, "StartERPMStream") == 0)              return 0x8506;
+    if (strcmp(command, "StopERMPStream") == 0)               return 0x8507;
+
     /* Receiver Page */
-    if (strcmp(command, "GetReceiverPage") == 0)                return 0x8600;
-    if (strcmp(command, "SetStickMin") == 0)                    return 0x8601;
-    if (strcmp(command, "SetStickCenter") == 0)                 return 0x8602;
-    if (strcmp(command, "SetStickMax") == 0)                    return 0x8603;
+    if (strcmp(command, "GetReceiverPage") == 0)               return 0x8600;
+    if (strcmp(command, "SetStickMin") == 0)                   return 0x8601;
+    if (strcmp(command, "SetStickCenter") == 0)                return 0x8602;
+    if (strcmp(command, "SetStickMax") == 0)                   return 0x8603;
     
     /* Firmware unit tests */
-    if (strcmp(command, "RunFirmwareTests") == 0)               return 0x8700;
+    if (strcmp(command, "RunFirmwareTests") == 0)              return 0x8700;
 
     /* Logging Page */
-    if (strcmp(command, "StartFlightLogStream") == 0)  return 0x8504;  /* e_StartFlightLogStream */
-    if (strcmp(command, "StopFlightLogStream") == 0)   return 0x8505;  /* e_StopFlightLogStream  */
-    if (strcmp(command, "GetFlightLogsSize") == 0)     return 0x8800;  /* e_GetFlightLogsSize    */
-    if (strcmp(command, "ClearFlightLogs") == 0)       return 0x8801;  /* e_ClearFlightLogs      */
+    if (strcmp(command, "StartFlightLogStream") == 0)          return 0x8504;  /* e_StartFlightLogStream */
+    if (strcmp(command, "StopFlightLogStream") == 0)           return 0x8505;  /* e_StopFlightLogStream  */
+    if (strcmp(command, "GetFlightLogsSize") == 0)             return 0x8800;  /* e_GetFlightLogsSize    */
+    if (strcmp(command, "ClearFlightLogs") == 0)               return 0x8801;  /* e_ClearFlightLogs      */
 
     return 0xFFFF;  /* Unknown command */
 }
@@ -1301,7 +1305,8 @@ int startStreaming(const char* command) {
 
     stream_block_on_full = (header == 0x8504);
     stream_stop_header = (header == 0x8504) ? 0x8505 :
-                     (header == 0x8502) ? 0x8503 : STREAM_STOP_COMMAND;
+                        (header == 0x8502) ? 0x8503 :
+                        (header == 0x8506) ? 0x8507 : STREAM_STOP_COMMAND;
 
     if (!port_verified) {
         if (!find_com_port(0x8000, 0x5000, verified_port, sizeof(verified_port), NULL)) {
@@ -1422,6 +1427,9 @@ int startStreaming(const char* command) {
 int stopStreaming() {
     if (!stream_running) { printf("Stream is not running\n"); log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Stream is not running"); return 1; }
 
+
+    log_event(LOG_SOURCE_SW, LOG_LEVEL_INFO, "Sending stop command 0x%04X", stream_stop_header);
+    
     char* result = write_to_port(verified_port, stream_stop_header, NULL, 0);
     if (is_error_result(result)) {
         printf("Warning: Failed to send stop streaming command\n");

@@ -1,17 +1,14 @@
 /**
- * rpmDisplay.js - Live Motor RPM card on the Motors page.
+ * rpmDisplay.js - Live Motor eRPM card on the Motors page.
  *
  * Handles:
- *   - Start / Stop of the RPM data stream
+ *   - Start / Stop of the eRPM data stream
  *   - the four live readouts and the scrolling list of readings
- *   - Save RPM Log and Clear List
+ *   - Save eRPM Log and Clear List
  *
- * HOOKING UP THE FIRMWARE (everything firmware-specific is in the first region):
- *   1. Add the stream start command to map_command() / the streaming code in the C backend.
- *   2. Put the real command name in RPM_CONFIG.startCommand.
- *   3. Make rpmParsePacket() turn one stream packet into { rpm: [m1, m2, m3, m4] }.
- *   4. Set RPM_CONFIG.ready = true.
- * Nothing else in this file needs to change.
+ * Firmware hook-up (all firmware-specific code is in the first region):
+ *   - RPM_CONFIG.startCommand is the command name mapped in map_command()
+ *   - rpmParsePacket() turns one stream packet into { rpm: [m1, m2, m3, m4] }
  *
  * Uses the same preload streaming API as the Setup and Receiver pages:
  * startStreaming / stopStreaming / onStreamData / offStreamData.
@@ -23,25 +20,40 @@
 //#region Firmware hook-up
 
 const RPM_CONFIG = {
-  ready: false,
-  startCommand: "StartMotorRPMStream",   /* PLACEHOLDER: use the real command name */
+  ready: true,
+  startCommand: "StartERPMStream",
   motorCount: 4,
   maxRows: 500,                          /* oldest rows are dropped past this */
 };
 
 /**
  * Turns one stream packet into a reading, or null to ignore the packet.
- *   return { rpm: [number, number, number, number] }   (one value per motor, in motor order)
- * TODO(firmware): fill this in once the packet format is known.
+ * Expected firmware JSON:
+ *   { "name": "ERPM Data",
+ *     "ERPM": { "Motor 1": { "erpm": 0 }, ..., "Motor 4": { "erpm": 0 } } }
  */
 function rpmParsePacket(packet) {
-  return null;
+  let data = packet;
+  if (typeof data === "string") {
+    try { data = JSON.parse(data); } catch { return null; }
+  }
+  if (!data || typeof data !== "object") return null;
+
+  /* The stream also delivers the start ack and other packets; ignore anything that isn't ERPM data */
+  const erpm = data.ERPM;
+  if (!erpm || typeof erpm !== "object") return null;
+
+  const rpm = [];
+  for (let i = 1; i <= RPM_CONFIG.motorCount; i++) {
+    rpm.push(Number(erpm[`Motor ${i}`]?.erpm));   /* NaN shows as "--" in the readout */
+  }
+  return { rpm };
 }
 
 function rpmEnsureReady() {
   if (!RPM_CONFIG.ready) {
     throw new Error(
-      "Live RPM is not hooked up yet. It will work once the firmware stream is added " +
+      "Live eRPM is not hooked up yet. It will work once the firmware stream is added " +
       "(see RPM_CONFIG in rpmDisplay.js).");
   }
 }
@@ -71,7 +83,7 @@ function rpmSetStatus(text) {
 
 function rpmSetStreamingUI(streaming) {
   const button = document.getElementById("startRpmStream");
-  if (button) button.textContent = streaming ? "Stop RPM Stream" : "Start RPM Stream";
+  if (button) button.textContent = streaming ? "Stop eRPM Stream" : "Start eRPM Stream";
 }
 
 function rpmSetReadouts(values) {
@@ -116,7 +128,7 @@ function rpmClearList() {
     list.replaceChildren();
     const empty = document.createElement("p");
     empty.className = "log-empty";
-    empty.textContent = "No RPM data yet. Press Start RPM Stream.";
+    empty.textContent = "No eRPM data yet. Press Start eRPM Stream.";
     list.appendChild(empty);
   }
   rpmState.report = [];
@@ -129,7 +141,7 @@ function rpmHandlePacket(packet) {
   if (!sample || !Array.isArray(sample.rpm)) return;
 
   rpmSetReadouts(sample.rpm);
-  rpmAddRow("info", "RPM", sample.rpm.map((v, i) => `M${i + 1} ${v}`).join(" | "));
+  rpmAddRow("info", "eRPM", sample.rpm.map((v, i) => `M${i + 1} ${v}`).join(" | "));
 }
 
 //#endregion
@@ -150,7 +162,7 @@ async function rpmStart() {
   const started = await api.startStreaming(RPM_CONFIG.startCommand);
   if (!started || started.ERROR) {
     api.offStreamData?.();
-    throw new Error("Could not start the RPM stream. Check that the drone is connected and no other stream is running.");
+    throw new Error("Could not start the eRPM stream. Check that the drone is connected and no other stream is running.");
   }
   rpmState.streaming = true;
   rpmSetStreamingUI(true);
@@ -189,13 +201,13 @@ async function rpmToggle() {
 
 async function rpmSave() {
   if (!rpmState.report.length) {
-    rpmReportError("There is no RPM data to save. Start the RPM stream first.");
+    rpmReportError("There is no eRPM data to save. Start the eRPM stream first.");
     return;
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   try {
     await window.backendAPI.saveLogFile({
-      defaultFileName: `oscar-rpm-log-${stamp}.txt`,
+      defaultFileName: `oscar-erpm-log-${stamp}.txt`,
       content: rpmState.report.join("\n") + "\n",
     });
   } catch (error) {
