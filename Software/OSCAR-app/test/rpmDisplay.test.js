@@ -38,6 +38,10 @@ class El {
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+/* Objects built inside the vm context have a different Object.prototype, which
+ * deepStrictEqual rejects. A JSON round trip gives a plain outer-realm copy. */
+const plain = value => JSON.parse(JSON.stringify(value));
+
 function createHarness({ ready = true, backend = {}, parse } = {}) {
     const calls = [];
     const elements = new Map();
@@ -50,7 +54,7 @@ function createHarness({ ready = true, backend = {}, parse } = {}) {
     const windowListeners = new Map();
 
     element("rpmStatus").textContent = "Not started";
-    element("startRpmStream").textContent = "Start RPM Stream";
+    element("startRpmStream").textContent = "Start eRPM Stream";
     for (let i = 1; i <= 4; i++) element(`rpmMotor${i}`).textContent = "--";
     const empty = new El("p");
     empty.className = "log-empty";
@@ -106,7 +110,7 @@ async function startHarness(options) {
 const SAMPLE = { rpm: [1000, 2000.4, 3000, 4000] };
 const sampleParser = () => SAMPLE;
 
-describe("Live motor RPM - starting and stopping", () => {
+describe("Live motor eRPM - starting and stopping", () => {
     it("explains that it is not hooked up and sends nothing", async () => {
         const harness = await startHarness({ ready: false });
 
@@ -122,9 +126,9 @@ describe("Live motor RPM - starting and stopping", () => {
 
         await harness.click("startRpmStream");
 
-        assert.deepEqual(harness.calls.find(c => c[0] === "startStreaming"), ["startStreaming", "StartMotorRPMStream"]);
+        assert.deepEqual(harness.calls.find(c => c[0] === "startStreaming"), ["startStreaming", "StartERPMStream"]);
         assert.ok(harness.state.listener);
-        assert.equal(harness.element("startRpmStream").textContent, "Stop RPM Stream");
+        assert.equal(harness.element("startRpmStream").textContent, "Stop eRPM Stream");
         assert.equal(harness.element("rpmStatus").textContent, "Streaming");
         assert.equal(harness.hooks.rpmState.streaming, true);
         assert.deepEqual(harness.errors(), []);
@@ -136,9 +140,9 @@ describe("Live motor RPM - starting and stopping", () => {
 
             await harness.click("startRpmStream");
 
-            assert.match(harness.errors()[0], /^Could not start the RPM stream/);
+            assert.match(harness.errors()[0], /^Could not start the eRPM stream/);
             assert.equal(harness.state.listener, null);
-            assert.equal(harness.element("startRpmStream").textContent, "Start RPM Stream");
+            assert.equal(harness.element("startRpmStream").textContent, "Start eRPM Stream");
             assert.equal(harness.hooks.rpmState.streaming, false);
         }
     });
@@ -161,7 +165,7 @@ describe("Live motor RPM - starting and stopping", () => {
 
         assert.equal(harness.count("stopStreaming"), 1);
         assert.equal(harness.state.listener, null);
-        assert.equal(harness.element("startRpmStream").textContent, "Start RPM Stream");
+        assert.equal(harness.element("startRpmStream").textContent, "Start eRPM Stream");
         assert.equal(harness.element("rpmStatus").textContent, "Stopped");
         assert.equal(harness.hooks.rpmState.streaming, false);
     });
@@ -174,7 +178,7 @@ describe("Live motor RPM - starting and stopping", () => {
 
         assert.deepEqual(harness.errors(), ["port gone"]);
         assert.equal(harness.hooks.rpmState.streaming, false);
-        assert.equal(harness.element("startRpmStream").textContent, "Start RPM Stream");
+        assert.equal(harness.element("startRpmStream").textContent, "Start eRPM Stream");
     });
 
     it("ignores repeat clicks while a start is in progress", async () => {
@@ -196,8 +200,8 @@ describe("Live motor RPM - starting and stopping", () => {
     });
 });
 
-describe("Live motor RPM - packets", () => {
-    it("ignores every packet until the parser is filled in", async () => {
+describe("Live motor eRPM - packets", () => {
+    it("ignores packets that are not eRPM data", async () => {
         const harness = await startHarness();
         await harness.click("startRpmStream");
 
@@ -206,6 +210,38 @@ describe("Live motor RPM - packets", () => {
         assert.equal(harness.rows().length, 0);
         assert.deepEqual(harness.readouts(), ["--", "--", "--", "--"]);
         assert.ok(harness.element("rpmList").querySelector(".log-empty"));
+    });
+
+    it("parses the firmware ERPM packet, as an object or a JSON string", async () => {
+        const harness = await startHarness();
+        const packet = {
+            name: "ERPM Data",
+            ERPM: {
+                "Motor 1": { erpm: 100 }, "Motor 2": { erpm: 200 },
+                "Motor 3": { erpm: 300 }, "Motor 4": { erpm: 400 }
+            }
+        };
+
+        assert.deepEqual(plain(harness.context.rpmParsePacket(packet)), { rpm: [100, 200, 300, 400] });
+        assert.deepEqual(plain(harness.context.rpmParsePacket(JSON.stringify(packet))), { rpm: [100, 200, 300, 400] });
+    });
+
+    it("returns NaN for a motor that is missing from the packet", async () => {
+        const harness = await startHarness();
+        const packet = { name: "ERPM Data", ERPM: { "Motor 1": { erpm: 100 } } };
+
+        const { rpm } = harness.context.rpmParsePacket(packet);
+
+        assert.equal(rpm[0], 100);
+        assert.ok([1, 2, 3].every(i => Number.isNaN(rpm[i])));
+    });
+
+    it("ignores packets that are not ERPM data when parsing", async () => {
+        const harness = await startHarness();
+
+        assert.equal(harness.context.rpmParsePacket({ Started: "True" }), null);
+        assert.equal(harness.context.rpmParsePacket("not json"), null);
+        assert.equal(harness.context.rpmParsePacket(null), null);
     });
 
     it("shows the readouts and adds a row for each reading", async () => {
@@ -219,7 +255,7 @@ describe("Live motor RPM - packets", () => {
         assert.equal(harness.rows().length, 1);
         assert.equal(row.className, "log-entry log-info src-fw");
         assert.deepEqual(row.children.map(c => c.textContent).slice(1),
-            ["FW", "RPM", "M1 1000 | M2 2000.4 | M3 3000 | M4 4000"]);
+            ["FW", "eRPM", "M1 1000 | M2 2000.4 | M3 3000 | M4 4000"]);
         assert.match(row.children[0].textContent, /^\d\d:\d\d:\d\d\.\d{3}$/);
         assert.equal(harness.element("rpmList").querySelector(".log-empty"), null);
     });
@@ -258,13 +294,13 @@ describe("Live motor RPM - packets", () => {
     });
 });
 
-describe("Live motor RPM - saving and clearing", () => {
+describe("Live motor eRPM - saving and clearing", () => {
     it("shows an error and saves nothing when there is no data", async () => {
         const harness = await startHarness();
 
         await harness.click("saveRpmLog");
 
-        assert.deepEqual(harness.errors(), ["There is no RPM data to save. Start the RPM stream first."]);
+        assert.deepEqual(harness.errors(), ["There is no eRPM data to save. Start the eRPM stream first."]);
         assert.equal(harness.count("saveLogFile"), 0);
     });
 
@@ -277,10 +313,10 @@ describe("Live motor RPM - saving and clearing", () => {
         await harness.click("saveRpmLog");
 
         const [, file] = harness.calls.find(c => c[0] === "saveLogFile");
-        assert.match(file.defaultFileName, /^oscar-rpm-log-.*\.txt$/);
+        assert.match(file.defaultFileName, /^oscar-erpm-log-.*\.txt$/);
         const lines = file.content.trim().split("\n");
         assert.equal(lines.length, 2);
-        assert.match(lines[0], /^\[\d\d:\d\d:\d\d\.\d{3}\] \[FW\] \[RPM\] M1 1000 \| M2 2000\.4 \| M3 3000 \| M4 4000$/);
+        assert.match(lines[0], /^\[\d\d:\d\d:\d\d\.\d{3}\] \[FW\] \[eRPM\] M1 1000 \| M2 2000\.4 \| M3 3000 \| M4 4000$/);
         assert.deepEqual(harness.errors(), []);
     });
 
@@ -305,14 +341,14 @@ describe("Live motor RPM - saving and clearing", () => {
         await harness.click("clearRpmLog");
 
         assert.equal(harness.rows().length, 0);
-        assert.equal(harness.element("rpmList").children[0].textContent, "No RPM data yet. Press Start RPM Stream.");
+        assert.equal(harness.element("rpmList").children[0].textContent, "No eRPM data yet. Press Start eRPM Stream.");
         assert.deepEqual(harness.readouts(), ["--", "--", "--", "--"]);
         await harness.click("saveRpmLog");
         assert.equal(harness.count("saveLogFile"), 0);
     });
 });
 
-describe("Live motor RPM - page close", () => {
+describe("Live motor eRPM - page close", () => {
     it("stops the stream when the page is hidden while streaming", async () => {
         const harness = await startHarness();
         await harness.click("startRpmStream");
