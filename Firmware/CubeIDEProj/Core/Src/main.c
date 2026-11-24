@@ -202,10 +202,10 @@ osMutexId_t log_mutexHandle;
 const osMutexAttr_t log_mutex_attributes = {
   .name = "log_mutex"
 };
-/* Definitions for i2c3_mutex */
-osMutexId_t i2c3_mutexHandle;
-const osMutexAttr_t i2c3_mutex_attributes = {
-  .name = "i2c3_mutex"
+/* Definitions for i2c4_mutex */
+osMutexId_t i2c4_mutexHandle;
+const osMutexAttr_t i2c4_mutex_attributes = {
+  .name = "i2c4_mutex"
 };
 /* Definitions for IdleMotorsSem */
 osSemaphoreId_t IdleMotorsSemHandle;
@@ -448,8 +448,8 @@ int main(void)
   /* creation of log_mutex */
   log_mutexHandle = osMutexNew(&log_mutex_attributes);
 
-  /* creation of i2c3_mutex */
-  i2c3_mutexHandle = osMutexNew(&i2c3_mutex_attributes);
+  /* creation of i2c4_mutex */
+  i2c4_mutexHandle = osMutexNew(&i2c4_mutex_attributes);
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* creation of DShot Write Mutex */

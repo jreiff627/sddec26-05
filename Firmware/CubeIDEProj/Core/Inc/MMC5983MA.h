@@ -5,7 +5,7 @@
 #include "main.h"
 #include <stdint.h>
 #include <math.h>
-extern I2C_HandleTypeDef hi2c4;
+extern I2C_HandleTypeDef hi2c1;
 
 #define MMC5983MA_I2C_ADDR  0x30
 
