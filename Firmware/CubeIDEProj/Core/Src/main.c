@@ -2196,12 +2196,12 @@ void StartPeripheralCheck(void *argument)
 void Start_Stream_Erpm(void *argument)
 {
   /* USER CODE BEGIN Start_Stream_Erpm */
-  uint8_t motor_1 = 0;
-  uint8_t motor_2 = 1;
-  uint8_t motor_3 = 2;
-  uint8_t motor_4 = 3;
+  uint8_t motor_1 = 1;
+  uint8_t motor_2 = 2;
+  uint8_t motor_3 = 3;
+  uint8_t motor_4 = 4;
 
-  esc_telem_t motor_1_telem, motor_2_telem, motor_3_telem, motor_4_telem;
+  esc_telem_t motor_1_telem = {0}, motor_2_telem = {0}, motor_3_telem = {0}, motor_4_telem = {0};
   /* Infinite loop */
   for(;;)
   {
