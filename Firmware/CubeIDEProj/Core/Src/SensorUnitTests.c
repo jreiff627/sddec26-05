@@ -74,6 +74,65 @@ static cJSON *test_imu(const char *name)
 }
 
 // Barometer - ENS220
+//static cJSON *test_baro(const char *name)
+//{
+//    ens220_loss_stats_t st;
+//    const char *fail = NULL;
+//    memset(&st, 0, sizeof(st));
+//
+//    if (ENS220_LossTest_Run(1000, 5000, &st) != 0)
+//    {
+//        fail = "test could not run (I2C error)";
+//    }
+//    else if (st.received == 0)
+//    {
+//    	fail = "no data received";
+//    }
+//    else if (st.bus_errors)
+//    {
+//    	fail = "I2C bus errors";
+//    }
+//    else if (st.partid_fail)
+//    {
+//    	fail = "part ID check failed";
+//    }
+//    else if (st.overflow_events)
+//    {
+//    	fail = "FIFO overflow (samples lost)";
+//    }
+//    else if (st.empty_reads)
+//    {
+//    	fail = "empty FIFO reads";
+//    }
+//    else if (st.out_of_range || st.temp_out_of_range)
+//    {
+//    	fail = "reading out of range";
+//    }
+//    else if (st.rate_hz < ENS220_TEST_NOMINAL_HZ * 3u / 4u || st.rate_hz > ENS220_TEST_NOMINAL_HZ * 5u / 4u)
+//    {
+//        fail = "sample rate off nominal";
+//    }
+//
+//    cJSON *t = make_result("BAR", name, st.duration_ms, fail);
+//
+//    cJSON *d = cJSON_CreateObject();
+//    cJSON_AddNumberToObject(d, "Received",      st.received);
+//    cJSON_AddNumberToObject(d, "RateHz",        st.rate_hz);
+//    cJSON_AddNumberToObject(d, "FIFOOverflows", st.overflow_events);
+//    cJSON_AddNumberToObject(d, "FIFOFullSeen",  st.fifo_full_seen);
+//    cJSON_AddNumberToObject(d, "PeakFIFOFill",  st.peak_fill);
+//    cJSON_AddNumberToObject(d, "BusErrors",     st.bus_errors);
+//    cJSON_AddNumberToObject(d, "EmptyReads",    st.empty_reads);
+//    cJSON_AddNumberToObject(d, "OutOfRange",    st.out_of_range + st.temp_out_of_range);
+//    cJSON_AddNumberToObject(d, "TempReads",     st.temp_reads);
+//    cJSON_AddNumberToObject(d, "PressurePa",    st.last_pressure_pa);
+//    cJSON_AddNumberToObject(d, "TempC",         st.last_temp_centi_c / 100.0);
+//    cJSON_AddItemToObject(t, "Details", d);
+//    return t;
+//}
+
+
+// Barometer - ENS220
 static cJSON *test_baro(const char *name)
 {
     ens220_loss_stats_t st;

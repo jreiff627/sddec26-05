@@ -37,6 +37,7 @@
 #include "droneInfo.h"
 #include "escTelem.h"
 #include "ENS220.h"
+#include "DPS368.h"
 
 /* USER CODE END Includes */
 
@@ -382,7 +383,8 @@ int main(void)
 	// HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
   }
   
-  ENS220_init();
+  //ENS220_init();
+  DPS368_init();
 
   //MX_USB_OTG_FS_PCD_Init();
 //  //-------Fixme checking connections---------
@@ -2013,8 +2015,10 @@ void Start_BaroTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-	float t = ENS220_readTemp_poll();
-	float p = ENS220_readPressure_poll();
+//	float t = ENS220_readTemp_poll();
+//	float p = ENS220_readPressure_poll();
+	float t = DPS368_readTemp_poll();
+	float p = DPS368_readPressure_poll();
 
 	osKernelLock();
 	g_baro.temp = t;
@@ -2132,7 +2136,8 @@ void StartPeripheralCheck(void *argument)
 
   imu_is_conn = ICM40609_checkChipID();
   mag_is_conn = MMC5983MA_checkChipID();
-  bar_is_conn = ENS220_checkChipID();
+  bar_is_conn = DPS368_checkChipID();
+  //bar_is_conn = ENS220_checkChipID(); //REVA
 
   /* Infinite loop */
   for(;;)
@@ -2140,7 +2145,8 @@ void StartPeripheralCheck(void *argument)
     // One read per chip per pass
     imu_now = ICM40609_checkChipID();
     mag_now = MMC5983MA_checkChipID();
-    bar_now = ENS220_checkChipID();
+    bar_now = DPS368_checkChipID();
+    //bar_now = ENS220_checkChipID();  //REVA
 
     // IMU
     if (imu_now != imu_is_conn)

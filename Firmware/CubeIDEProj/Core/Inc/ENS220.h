@@ -10,6 +10,7 @@
 
 #include <stdint.h>
 #include "stm32h7xx_hal.h"
+#include "DPS368.h"
 extern I2C_HandleTypeDef hi2c2;
 
 #define ENS220_TEST_I2C        hi2c2
@@ -73,11 +74,11 @@ typedef struct {
 } ens220_loss_stats_t;
 
 
-typedef struct {
-    float temp;
-    float pressure;
-    uint32_t tick;
-} BaroData_t;
+//typedef struct {
+//    float temp;
+//    float pressure;
+//    uint32_t tick;
+//} ENSBaroData_t;
 
 int ENS220_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);
 int ENS220_WriteBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size);

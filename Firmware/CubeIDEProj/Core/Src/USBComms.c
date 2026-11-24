@@ -751,11 +751,29 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char angle_mode[10] = "";
 
 				//Check Barometer chip
-				switch ( ENS220_checkChipID() )
+//				switch ( ENS220_checkChipID() )
+//				{
+//					case 1:
+//					{
+//						strcat(i2cStr, "BAR - ENS220, ");
+//						break;
+//					}
+//					case -1:
+//					{
+//						strcat(i2cStr, "BAR - Unknown chip ID, ");
+//						break;
+//					}
+//					default:
+//					{
+//						strcat(i2cStr, "BAR - Disconnected, ");
+//						break;
+//					}
+//				}
+				switch ( DPS368_checkChipID() )
 				{
-					case 1: 
+					case 1:
 					{
-						strcat(i2cStr, "BAR - ENS220, ");
+						strcat(i2cStr, "BAR - DPS368, ");
 						break;
 					}
 					case -1:
