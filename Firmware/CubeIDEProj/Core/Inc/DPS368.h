@@ -2,7 +2,7 @@
  * DPS368.h
  *
  *  Infineon DPS368 barometric pressure / temperature sensor (board revB).
- *  Replaces ENS220.h. Register map and behavior from the DPS368 datasheet v1.1.
+ *  Replaces ENS220.h. Register map and behaviour from the DPS368 datasheet v1.1.
  */
 
 #ifndef INC_DPS368_H_
@@ -101,7 +101,17 @@ extern I2C_HandleTypeDef hi2c2;
 
 /* Timing (sec 3.6) */
 #define DPS368_STARTUP_TIMEOUT_MS 100u   /* COEF_RDY max 40 ms after reset */
-#define DPS368_POLL_TIMEOUT_MS    1200u  /* > one period at the slowest (1 Hz) rate */
+/* Must be longer than one measurement period at the configured rate:
+ * 16 Hz = 62.5 ms, so 250 ms = 4 periods. Raise it if you lower DPS368_P_RATE/T_RATE. */
+#define DPS368_POLL_TIMEOUT_MS    250u
+
+/* Bus mutex: max wait for another task's operation to finish. The loss test holds
+ * the bus for its whole duration (~1 s + re-init), so keep this comfortably above that. */
+#define DPS368_LOCK_TIMEOUT_MS          2000u
+
+/* Self-recovery in DPS368_readAll() */
+#define DPS368_MAX_FAILS                3u     /* consecutive bad readAll() calls before recovering */
+#define DPS368_RECOVER_MIN_INTERVAL_MS  1000u  /* don't retry recovery more often than this */
 
 /* ---------------- Loss test ---------------- */
 #define DPS368_FIFO_DEPTH         32u
@@ -118,7 +128,8 @@ typedef struct {
     uint32_t expected;           // pressure samples the sensor should have produced (nominal rate)
     uint32_t overflow_events;    // drains that found FIFO_FULL: sensor stopped recording, samples lost
     uint32_t bus_errors;         // HAL I2C error / NACK / timeout / busy
-    uint32_t empty_reads;        // FIFO_STS said not empty but first read returned 0x800000
+    uint32_t empty_reads;        // FIFO_STS said not empty but the read returned 0x800000
+    uint32_t corrupt_reads;      // FIFO word with MSB 0x80 (torn read), discarded
     uint32_t out_of_range;       // pressure outside 300..1200 hPa
     uint32_t temp_reads;         // temperature samples read from the FIFO
     uint32_t temp_out_of_range;  // temperature outside -40..85 C
@@ -128,7 +139,19 @@ typedef struct {
     uint32_t max_service_us;     // longest single drain
     uint32_t last_pressure_pa;   // last good reading, Pa
     int32_t  last_temp_centi_c;  // last good reading, 0.01 C
+
+    /* Diagnostics */
+    uint32_t settle_bad;         // out-of-range entries in the first DPS368_TEST_SETTLE_ENTRIES (not counted as failures)
+    uint32_t bad_first_idx;      // FIFO entry number (0 = first after start) of first out-of-range reading, 0xFFFFFFFF = none
+    uint32_t bad_last_idx;       // entry number of the last out-of-range reading
+    uint32_t bad_first_raw;      // its raw 24-bit word
+    uint8_t  bad_first_is_temp;  // 1 = temperature entry, 0 = pressure
+    int32_t  bad_first_value;    // its compensated value: Pa, or 0.01 C
 } dps368_loss_stats_t;
+
+/* Entries at the start of the loss test whose range errors are logged but not
+ * counted as failures (start-up transient after the mode change). 16 entries = 8 P + 8 T, ~62 ms. */
+#define DPS368_TEST_SETTLE_ENTRIES 16u
 
 typedef struct {
     float temp;
@@ -152,7 +175,8 @@ float DPS368_readPressure_poll(void);
 int DPS368_startOneShot(uint8_t mode);   // DPS368_MODE_CMD_TMP or DPS368_MODE_CMD_PRS
 int DPS368_checkChipID(void);
 
-void DPS368_readAll(BaroData_t *out);
+int  DPS368_readAll(BaroData_t *out);    // 0 = good reading; out may be NULL. Self-recovers after repeated failures.
+int  DPS368_recover(void);               // reset I2C peripheral + full sensor re-init
 
 int DPS368_LossTest_Run(uint32_t duration_ms, uint32_t service_period_us, dps368_loss_stats_t *out);
 

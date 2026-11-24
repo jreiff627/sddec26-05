@@ -1,6 +1,6 @@
 #include "SensorUnitTests.h"
 #include "ICM40609.h"
-#include "ENS220.h"
+#include "DPS368.h"
 #include "MMC5983MA.h"
 #include <stdio.h>
 #include <string.h>
@@ -132,14 +132,14 @@ static cJSON *test_imu(const char *name)
 //}
 
 
-// Barometer - ENS220
+// Barometer - DPS368
 static cJSON *test_baro(const char *name)
 {
-    ens220_loss_stats_t st;
+    dps368_loss_stats_t st;
     const char *fail = NULL;
     memset(&st, 0, sizeof(st));
 
-    if (ENS220_LossTest_Run(1000, 5000, &st) != 0)
+    if (DPS368_LossTest_Run(1000, 5000, &st) != 0)
     {
         fail = "test could not run (I2C error)";
     }
@@ -157,17 +157,26 @@ static cJSON *test_baro(const char *name)
     }
     else if (st.overflow_events)
     {
-    	fail = "FIFO overflow (samples lost)";
+    	// DPS368 stops recording when the FIFO is full, so "full" already means lost samples
+    	fail = "FIFO full (samples lost)";
     }
     else if (st.empty_reads)
     {
     	fail = "empty FIFO reads";
     }
+    else if (st.corrupt_reads)
+    {
+    	fail = "corrupt FIFO reads";
+    }
+    else if (st.temp_reads == 0)
+    {
+    	fail = "no temperature data";      // pressure can't be compensated without it
+    }
     else if (st.out_of_range || st.temp_out_of_range)
     {
     	fail = "reading out of range";
     }
-    else if (st.rate_hz < ENS220_TEST_NOMINAL_HZ * 3u / 4u || st.rate_hz > ENS220_TEST_NOMINAL_HZ * 5u / 4u)
+    else if (st.rate_hz < DPS368_TEST_NOMINAL_HZ * 3u / 4u || st.rate_hz > DPS368_TEST_NOMINAL_HZ * 5u / 4u)
     {
         fail = "sample rate off nominal";
     }
@@ -176,16 +185,32 @@ static cJSON *test_baro(const char *name)
 
     cJSON *d = cJSON_CreateObject();
     cJSON_AddNumberToObject(d, "Received",      st.received);
+    cJSON_AddNumberToObject(d, "Expected",      st.expected);
     cJSON_AddNumberToObject(d, "RateHz",        st.rate_hz);
     cJSON_AddNumberToObject(d, "FIFOOverflows", st.overflow_events);
-    cJSON_AddNumberToObject(d, "FIFOFullSeen",  st.fifo_full_seen);
     cJSON_AddNumberToObject(d, "PeakFIFOFill",  st.peak_fill);
+    cJSON_AddNumberToObject(d, "MaxServiceUs",  st.max_service_us);
+    cJSON_AddNumberToObject(d, "PartIDFails",   st.partid_fail);
     cJSON_AddNumberToObject(d, "BusErrors",     st.bus_errors);
     cJSON_AddNumberToObject(d, "EmptyReads",    st.empty_reads);
-    cJSON_AddNumberToObject(d, "OutOfRange",    st.out_of_range + st.temp_out_of_range);
+    cJSON_AddNumberToObject(d, "CorruptReads",  st.corrupt_reads);
+    cJSON_AddNumberToObject(d, "POutOfRange",   st.out_of_range);
+    cJSON_AddNumberToObject(d, "TOutOfRange",   st.temp_out_of_range);
+    cJSON_AddNumberToObject(d, "SettleBad",     st.settle_bad);
     cJSON_AddNumberToObject(d, "TempReads",     st.temp_reads);
     cJSON_AddNumberToObject(d, "PressurePa",    st.last_pressure_pa);
     cJSON_AddNumberToObject(d, "TempC",         st.last_temp_centi_c / 100.0);
+    if (st.bad_first_idx != 0xFFFFFFFFu)
+    {
+        char raw[9];
+        snprintf(raw, sizeof(raw), "%06lX", (unsigned long)st.bad_first_raw);
+        cJSON_AddNumberToObject(d, "BadFirstIdx",  st.bad_first_idx);
+        cJSON_AddNumberToObject(d, "BadLastIdx",   st.bad_last_idx);
+        cJSON_AddStringToObject(d, "BadFirstType", st.bad_first_is_temp ? "T" : "P");
+        cJSON_AddStringToObject(d, "BadFirstRaw",  raw);
+        cJSON_AddNumberToObject(d, "BadFirstVal",  st.bad_first_is_temp ? st.bad_first_value / 100.0
+                                                                       : (double)st.bad_first_value);
+    }
     cJSON_AddItemToObject(t, "Details", d);
     return t;
 }

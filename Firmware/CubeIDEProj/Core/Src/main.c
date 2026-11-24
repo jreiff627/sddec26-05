@@ -2013,17 +2013,21 @@ void Start_BaroTask(void *argument)
 {
   /* USER CODE BEGIN Start_BaroTask */
   /* Infinite loop */
+	BaroData_t b;
+
   for(;;)
   {
 //	float t = ENS220_readTemp_poll();
 //	float p = ENS220_readPressure_poll();
-	float t = DPS368_readTemp_poll();
-	float p = DPS368_readPressure_poll();
+	 DPS368_readAll(&b);
 
 	osKernelLock();
-	g_baro.temp = t;
-	g_baro.pressure = p;
-	g_baro.tick = HAL_GetTick();
+//	g_baro.temp = t;
+//	g_baro.pressure = p;
+//	g_baro.tick = HAL_GetTick();
+    g_baro.temp     = b.temp;
+    g_baro.pressure = b.pressure;
+    g_baro.tick     = b.tick;
 	osKernelUnlock();
 
 	osDelay(500);
