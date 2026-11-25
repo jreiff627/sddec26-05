@@ -1,0 +1,263 @@
+(footprint "NCP1117LPST33T3G"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -0.02 -4.21 0)
+		(layer "F.SilkS")
+		(uuid "10e84880-8a8c-4952-8712-6120f57aba8c")
+		(effects
+			(font
+				(face "Century Gothic")
+				(size 1.293992 1.293992)
+				(thickness 0.15)
+			)
+		)
+		(render_cache "REF**" 0
+			(polygon
+				(pts
+					(xy -1.63851 -4.966999) (xy -1.544221 -4.954884) (xy -1.471089 -4.930022) (xy -1.408915 -4.892212)
+					(xy -1.356014 -4.84087) (xy -1.316218 -4.779216) (xy -1.291938 -4.708368) (xy -1.283481 -4.625878)
+					(xy -1.289275 -4.55636) (xy -1.306037 -4.494454) (xy -1.333417 -4.438778) (xy -1.371128 -4.389742)
+					(xy -1.418301 -4.34927) (xy -1.476191 -4.316862) (xy -1.539593 -4.29541) (xy -1.623442 -4.280668)
+					(xy -1.732586 -4.274748) (xy -1.264913 -3.672993) (xy -1.425861 -3.672993) (xy -1.892585 -4.274748)
+					(xy -1.966777 -4.274748) (xy -1.966777 -3.672993) (xy -2.096752 -3.672993) (xy -2.096752 -4.401168)
+					(xy -1.966777 -4.401168) (xy -1.743173 -4.399429) (xy -1.621877 -4.406784) (xy -1.550937 -4.424318)
+					(xy -1.495241 -4.456885) (xy -1.453673 -4.503962) (xy -1.427569 -4.56163) (xy -1.41875 -4.626352)
+					(xy -1.427649 -4.689396) (xy -1.454147 -4.746055) (xy -1.495219 -4.792383) (xy -1.546907 -4.823013)
+					(xy -1.613997 -4.839159) (xy -1.737879 -4.846164) (xy -1.966777 -4.846164) (xy -1.966777 -4.401168)
+					(xy -2.096752 -4.401168) (xy -2.096752 -4.972583) (xy -1.837751 -4.972583)
+				)
+			)
+			(polygon
+				(pts
+					(xy -1.004331 -4.972583) (xy -0.259168 -4.972583) (xy -0.259168 -4.846164) (xy -0.874435 -4.846164)
+					(xy -0.874435 -4.436565) (xy -0.264462 -4.436565) (xy -0.264462 -4.310146) (xy -0.874435 -4.310146)
+					(xy -0.874435 -3.799412) (xy -0.264462 -3.799412) (xy -0.264462 -3.672993) (xy -1.004331 -3.672993)
+				)
+			)
+			(polygon
+				(pts
+					(xy -0.0343 -4.972583) (xy 0.617153 -4.972583) (xy 0.617153 -4.846164) (xy 0.094726 -4.846164)
+					(xy 0.094726 -4.436565) (xy 0.617153 -4.436565) (xy 0.617153 -4.310146) (xy 0.094726 -4.310146)
+					(xy 0.094726 -3.672993) (xy -0.0343 -3.672993)
+				)
+			)
+			(polygon
+				(pts
+					(xy 1.01095 -5.00798) (xy 1.125912 -5.00798) (xy 1.100233 -4.747873) (xy 1.317674 -4.902025) (xy 1.376064 -4.803892)
+					(xy 1.131206 -4.694461) (xy 1.376064 -4.587004) (xy 1.317674 -4.488397) (xy 1.100233 -4.640337)
+					(xy 1.125912 -4.380941) (xy 1.01095 -4.380941) (xy 1.038367 -4.640337) (xy 0.820926 -4.488397)
+					(xy 0.762615 -4.587004) (xy 1.01095 -4.694461) (xy 0.762615 -4.803892) (xy 0.820926 -4.902025)
+					(xy 1.038367 -4.746451)
+				)
+			)
+			(polygon
+				(pts
+					(xy 1.779579 -5.00798) (xy 1.894542 -5.00798) (xy 1.868863 -4.747873) (xy 2.086304 -4.902025) (xy 2.144694 -4.803892)
+					(xy 1.899835 -4.694461) (xy 2.144694 -4.587004) (xy 2.086304 -4.488397) (xy 1.868863 -4.640337)
+					(xy 1.894542 -4.380941) (xy 1.779579 -4.380941) (xy 1.806996 -4.640337) (xy 1.589555 -4.488397)
+					(xy 1.531244 -4.587004) (xy 1.779579 -4.694461) (xy 1.531244 -4.803892) (xy 1.589555 -4.902025)
+					(xy 1.806996 -4.746451)
+				)
+			)
+		)
+	)
+	(property "Value" "NCP1117LPST33T3G"
+		(at 10.43039 5.42278 0)
+		(layer "F.Fab")
+		(uuid "8c36116f-33d0-4305-8b10-ef133dd8e9af")
+		(effects
+			(font
+				(size 1.286488 1.286488)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "428f629e-a945-4a9c-99f2-58253de8ddc8")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "bccb96e6-c11e-43fb-8952-9439fc805a51")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -1.784 -3.274)
+		(end -1.767 3.25)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3ecddd39-6add-44e8-ba7b-4e552d142d3d")
+	)
+	(fp_line
+		(start -1.767 3.25)
+		(end 1.767 3.25)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "cca1cdbf-07bd-4bc0-94fe-b850149c4d51")
+	)
+	(fp_line
+		(start 1.75 -3.274)
+		(end -1.784 -3.274)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e3cfeb33-9ed4-4c70-9876-a1d00f14e5e3")
+	)
+	(fp_line
+		(start 1.767 3.25)
+		(end 1.75 -3.274)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "1d41ec0b-871c-4982-917b-c206b7d7f097")
+	)
+	(fp_line
+		(start -4.37 -3.5)
+		(end 4.36 -3.51)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "2387f240-8a24-4be7-aa28-e7babb3df063")
+	)
+	(fp_line
+		(start -4.37 3.5)
+		(end -4.37 -3.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "2e8a4e63-1b02-4594-a42b-15d457c9e578")
+	)
+	(fp_line
+		(start 4.36 -3.51)
+		(end 4.36 3.49)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "bbcb8360-57cc-4016-8e5c-147ceaa445ec")
+	)
+	(fp_line
+		(start 4.36 3.5)
+		(end -4.37 3.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "235dc8ff-9cfa-470b-8df7-de1923abb0c1")
+	)
+	(fp_line
+		(start -1.75 -3.25)
+		(end 1.75 -3.25)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "dbbf66dd-faa9-4794-aed5-672a04d7cfd4")
+	)
+	(fp_line
+		(start -1.75 3.25)
+		(end -1.75 -3.25)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "3ae063ea-cbd2-49f2-b5fc-1a3392a3a409")
+	)
+	(fp_line
+		(start 1.75 -3.25)
+		(end 1.75 3.25)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a8a1f8dd-b3a5-4128-9d60-2fef88225685")
+	)
+	(fp_line
+		(start 1.75 3.25)
+		(end -1.75 3.25)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "51058270-7c10-4d85-bfca-0613bef5e3d9")
+	)
+	(pad "1" smd rect
+		(at -3.15 -2.3)
+		(size 2 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.102)
+		(uuid "c4b71089-03ee-40a6-9755-4553716e4d5a")
+	)
+	(pad "2" smd rect
+		(at -3.15 0)
+		(size 2 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.102)
+		(uuid "7541ffc4-a502-453a-9b61-1f562859055e")
+	)
+	(pad "3" smd rect
+		(at -3.15 2.3)
+		(size 2 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.102)
+		(uuid "97f17d0f-2623-451f-9151-425f82fa8fd6")
+	)
+	(pad "4" smd rect
+		(at 3.15 0)
+		(size 2 3.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.102)
+		(uuid "6459fe4a-f8bc-4be1-92e1-b5938bb9a7e6")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/3d_models/SOT-223_DIO.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -0 -0 90)
+		)
+	)
+)
