@@ -1,0 +1,514 @@
+/* ERROR LOGGING PAGE */
+
+.log-list {
+    /* Log colors */
+    --logError: #FF6B6B;
+    --logWarning: #F5C542;
+    --logInfo: #5DADFF;
+    --logTiming: #FF7AC6;
+    --logFW: #3DDC97;
+    --logSW: #B78CFF;
+
+    height: 65vh;
+    overflow-y: auto;
+    padding: 6px 0;
+
+    background-color: var(--backgroundNavBar);
+    border: 1px solid var(--pageOutline);
+    border-radius: 6px;
+
+    font-family: Consolas, "Courier New", ui-monospace, monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* One row = timestamp | source | level | message, in fixed columns so the
+   message text always lines up no matter how long the level name is. */
+.log-entry {
+    display: grid;
+    grid-template-columns: 19ch 3ch 8ch 1fr;
+    column-gap: 14px;
+    align-items: baseline;
+
+    padding: 3px 12px;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.log-entry:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.log-time {
+    color: var(--fontGrey);
+    white-space: nowrap;
+}
+
+.log-source,
+.log-level {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.log-message {
+    color: var(--fontWhite);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Source colors */
+.src-sw .log-source {
+    color: var(--logSW);
+}
+
+.src-fw .log-source {
+    color: var(--logFW);
+}
+
+/* Level colors (label + left border; warnings and errors also get a row tint) */
+.log-info {
+    border-left-color: var(--logInfo);
+}
+
+.log-info .log-level {
+    color: var(--logInfo);
+}
+
+.log-warning {
+    border-left-color: var(--logWarning);
+    background-color: rgba(245, 197, 66, 0.06);
+}
+
+.log-warning .log-level {
+    color: var(--logWarning);
+}
+
+.log-error {
+    border-left-color: var(--logError);
+    background-color: rgba(255, 107, 107, 0.09);
+}
+
+.log-error .log-level {
+    color: var(--logError);
+}
+
+.log-timing {
+    border-left-color: var(--logTiming);
+    background-color: rgba(255, 107, 107, 0.09);
+}
+
+.log-timing .log-level {
+    color: var(--logTiming);
+}
+
+/* Narrow windows: put the timestamp on its own line above the rest */
+@media (max-width: 700px) {
+    .log-entry {
+        grid-template-columns: 3ch 8ch 1fr;
+    }
+
+    .log-time {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Flight log card is a one-time read, so it doesn't need as much height */
+.log-list.log-list-flight {
+    height: 40vh;
+}
+
+/* Placeholder text shown when a log list has no entries yet */
+.log-empty {
+    padding: 12px;
+    color: var(--fontGrey);
+    font-style: italic;
+}
+
+/* ---------- Action buttons (same look as the Load & Save buttons) ---------- */
+.log-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.log-action-button {
+  min-width: 190px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 5px;
+  background-color: var(--accentCoral);
+  color: var(--fontBlack);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.log-action-button:hover {
+  background-color: #e08a52;
+  transform: translateY(-1px);
+}
+
+/* Destructive action (Clear Flight Logs) */
+.log-action-button.is-danger {
+  background-color: #FF6B6B;
+}
+
+.log-action-button.is-danger:hover {
+  background-color: #e65a5a;
+}
+
+/* Buttons are locked while a request is in progress */
+.log-action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* ---------- Ground Station log filter ---------- */
+.log-filter-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 30px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background-color: var(--backgroundMain);
+  border: 1px solid var(--pageOutline);
+  border-radius: 6px;
+}
+
+.log-filter-heading {
+  flex-basis: 100%;
+  color: var(--fontWhite);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.log-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.log-filter-title {
+  color: var(--fontGrey);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.log-filter-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fontWhite);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.log-filter-group input[type="checkbox"] {
+  accent-color: var(--accentGreen);
+  cursor: pointer;
+}
+
+.log-filter-reset {
+  margin-left: auto;
+  padding: 5px 12px;
+  background-color: transparent;
+  color: var(--fontGrey);
+  border: 1px solid var(--pageOutline);
+}
+
+.log-filter-reset:hover {
+  color: var(--fontWhite);
+  border-color: var(--fontGrey);
+}
+
+/* Rows hidden by the filter */
+.log-entry.log-filtered-out {
+  display: none !important;
+}
+
+
+/* ---------- Flight log storage display ---------- */
+.log-storage {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background-color: var(--backgroundMain);
+  border: 1px solid var(--pageOutline);
+  border-radius: 6px;
+}
+
+.log-storage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 10px;
+}
+
+.log-storage-heading {
+  color: var(--fontWhite);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.log-storage-view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.log-storage-view label {
+  color: var(--fontGrey);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.log-storage-view select {
+  padding: 5px 8px;
+  background-color: var(--backgroundNavBar);
+  color: var(--fontWhite);
+  border: 1px solid var(--pageOutline);
+  border-radius: 4px;
+  outline: none;
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.log-storage-view select:focus {
+  border-color: var(--accentBlue);
+  box-shadow: 0 0 4px var(--accentBlue);
+}
+
+.log-storage-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
+  margin-bottom: 10px;
+}
+
+.log-storage-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.log-storage-label {
+  color: var(--fontGrey);
+  font-size: 0.8rem;
+}
+
+.log-storage-value {
+  color: var(--fontWhite);
+  font-family: Consolas, "Courier New", ui-monospace, monospace;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* The Display dropdown sets data-view on the panel: bytes | percent | both */
+.log-storage[data-view="bytes"] .log-storage-percent,
+.log-storage[data-view="percent"] .log-storage-bytes {
+  display: none;
+}
+
+.log-storage-bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border: none;
+  border-radius: 5px;
+  overflow: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--backgroundNavBar);
+}
+
+.log-storage-bar::-webkit-progress-bar {
+  background-color: var(--backgroundNavBar);
+  border-radius: 5px;
+}
+
+.log-storage-bar::-webkit-progress-value {
+  background-color: var(--accentGreen);
+  border-radius: 5px;
+}
+
+.log-storage-bar::-moz-progress-bar {
+  background-color: var(--accentGreen);
+  border-radius: 5px;
+}
+
+
+/* =========================================================
+   Warning popups
+   Same look as the Load & Save popups (copied from loadAndSave.css).
+   If you would rather keep one copy, move this block into mainStyles.css
+   and delete it from both log.css and loadAndSave.css.
+   ========================================================= */
+
+.configuration-review-dialog {
+    width: min(760px, calc(100% - 32px));
+    max-width: 760px;
+    max-height: min(calc(100vh - 32px), 820px);
+    padding: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    color: var(--fontWhite);
+    background: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-radius: 12px;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.65);
+}
+
+.configuration-review-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.configuration-review-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.76);
+    backdrop-filter: blur(3px);
+}
+
+.configuration-review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 26px;
+    background: #263a35;
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+.configuration-review-eyebrow {
+    margin: 0 0 5px;
+    color: var(--accentGreen);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.configuration-review-header h2 {
+    margin: 0;
+    color: var(--fontWhite);
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+}
+
+.configuration-review-close {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    color: var(--fontWhite);
+    background: transparent;
+    border: 1px solid var(--pageOutline);
+    border-radius: 6px;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.configuration-review-close:hover,
+.configuration-review-cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.configuration-review-body {
+    min-height: 0;
+    padding: 20px 26px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.configuration-review-summary {
+    margin: 0 0 18px;
+    color: var(--fontGrey);
+    line-height: 1.5;
+}
+
+.configuration-review-warning {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 18px;
+    padding: 13px 15px;
+    color: var(--fontWhite);
+    background: rgba(255, 107, 107, 0.1);
+    border-left: 4px solid #ff6b6b;
+    border-radius: 4px;
+    line-height: 1.45;
+}
+
+.configuration-review-warning strong {
+    color: #ff8b8b;
+}
+
+.configuration-review-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 15px 26px;
+    background: rgba(0, 0, 0, 0.14);
+    border-top: 1px solid var(--pageOutline);
+}
+
+.configuration-review-footer button {
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.configuration-review-cancel {
+    color: var(--fontWhite);
+    background: transparent;
+    border: 1px solid var(--pageOutline);
+}
+
+.configuration-review-apply {
+    color: var(--fontBlack);
+    background: var(--accentGreen);
+    border: 1px solid var(--accentGreen);
+}
+
+.configuration-review-apply:hover {
+    filter: brightness(1.08);
+}
+
+/* Destructive confirm button (Clear logs). Remove this rule to use the green button. */
+.configuration-review-apply.is-danger {
+    background: #ff6b6b;
+    border-color: #ff6b6b;
+}
+
+.configuration-review-dialog button:focus-visible {
+    outline: 3px solid var(--fontWhite);
+    outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+    .configuration-review-dialog {
+        width: calc(100% - 20px);
+        max-height: calc(100vh - 20px);
+    }
+
+    .configuration-review-header,
+    .configuration-review-body {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+
+    .configuration-review-footer {
+        padding: 12px 18px;
+    }
+
+    .configuration-review-footer button {
+        flex: 1;
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+}

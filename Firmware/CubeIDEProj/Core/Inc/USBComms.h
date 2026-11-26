@@ -23,7 +23,15 @@
 #include "ICM40609.h"
 #include "BNO055.h"
 #include "ENS220.h"
-
+#include "MMC5983MA.h"
+#include "droneInfo.h"
+#include "Revision.h"
+#include "CRSF_Comm.h"
+#include "quaternionHelpers.h"
+#include "CRSF_Comm.h"
+#include "escTelem.h"
+#include "SensorUnitTests.h"
+#include "logging.h"
 
 //Variables/////////////
 extern volatile uint8_t resetQuatFlag;
@@ -56,16 +64,13 @@ typedef enum
 	e_GetPowerStatemAhUsed =  			0x800Cu,
 	e_GetPowerStateCurrentDraw =		0x800Du,
 
-	//Setup and  Port Page
+	//Setup and Ports Page
 	e_GetSetupPortPageData = 			0x8100u,
 	e_SetAccelCal = 					0x8101u,
 	e_SetGyroCal = 						0x8102u,
 	e_SetMagCal = 						0x8103u,
 	e_SetResetCalToDefault = 			0x8104u,
-
-
-	//Configuration Section - System Configuration
-	e_GetMaxPIDLoopUpdateFreq =			0x8202u,
+	e_SetAngleMode = 					0x8105u,
 
 	//Motor Section - Motor Page
 	e_GetMotorPage = 					0x8400u,
@@ -93,23 +98,35 @@ typedef enum
 	e_SetMotorControlEnable =			0x840Cu,
 	e_SetMotorControlDisable =			0x840Du,
 
-	// Configuration Stuff  – Configuration Page 0x82xx series
-	e_GetConfigPageData= 		0x8200u,
-	e_SetGyroUpdateFreq= 		0x8201u,  //included on get page data
-	e_SetAccelEnable= 			0x8203u,  //included on get page data
-	e_SetBarometerEnable=		0x8204u,  //included on get page data
-	e_SetMagEnable=				0x8205u,  //included on get page data
-	e_SetRollDeg	=			0x8206u,  //included on get page data
-	e_SetPitchDeg=				0x8207u,  //included on get page data
-	e_SetYawDeg	=				0x8208u,  //included on get page data
-	e_SetMagAlign=				0x8209u,  //included on get page data
-	e_SetPilotName = 			0x820Au,  //included on get page data
-	e_SetDroneName = 			0x820Bu,  //included on get page data
-	e_SetGPSEnabled= 			0x820Cu,  //included on get page data
+	//Personalization Section - Home Page	
+	e_GetHomePageData =					0x8200u,
+	e_GetFirmwareVersion =				0x8201u,
+	e_SetPilotName = 					0x8202u,
+	e_SetDroneName = 					0x8203u,
 
 	//Second COM port streaming
 	e_StartQuaternionStream	=			0x8500u,
 	e_StopQuaternionStream	=			0x8501u,
+	e_StartReceiverStream 	=			0x8502u,
+	e_StopReceiverStream  	=			0x8503u,
+	e_StartFlightLogStream 	=			0x8504u,
+	e_StopFlightLogStream  	=			0x8505u,
+	e_StartERPMStream		=			0x8506u,
+	e_StopERPMStream		=			0x8507u,
+
+
+	//Receiver Section - Receiver Page
+	e_GetReceiverPage =					0x8600u,
+	e_SetStickMin =						0x8601u,
+	e_SetStickCenter =					0x8602u,
+	e_SetStickMax =						0x8603u,
+
+	//Flight Logs Section
+	e_GetFlightLogsSize		=			0x8800u,
+	e_ClearFlightLogs		=			0x8801u,
+
+	//Firmware Unit Testing 0x87xx series
+	e_GetUnitTests = 					0x8700u,
 
 } RecieveMessageType;
 
@@ -138,26 +155,19 @@ typedef enum
 	e_ResGetPowerStatemAhUsed =  		0x500Cu,
 	e_ResGetPowerStateCurrentDraw =		0x500Du,
 
+	//Ports Section - Setup and Ports Page
 	e_ResGetSetupPortPageData = 		0x5100u,
 	e_ResSetAccelCal = 					0x5101u,
 	e_ResSetGyroCal = 					0x5102u,
 	e_ResSetMagCal = 					0x5103u,
 	e_ResSetResetCalToDefault = 		0x5104u,
+	e_ResSetAngleMode = 				0x5105u,
 
-	// Configuration Stuff  – Configuration Page 0x52xx series
-	e_ResGetConfigPageData= 		0x5200u,
-	e_ResSetGyroUpdateFreq= 		0x5201u,  //included on get page data
-	e_ResSetMaxPIDLoopUpdateFreq =	0x5202u,  //included on get page data
-	e_ResSetAccelEnable= 			0x5203u,  //included on get page data
-	e_ResSetBarometerEnable=		0x5204u,  //included on get page data
-	e_ResSetMagEnable=				0x5205u,  //included on get page data
-	e_ResSetRollDeg	=				0x5206u,  //included on get page data
-	e_ResSetPitchDeg=				0x5207u,  //included on get page data
-	e_ResSetYawDeg	=				0x5208u,  //included on get page data
-	e_ResSetMagAlign=				0x5209u,  //included on get page data
-	e_ResSetPilotName = 			0x520Au,  //included on get page data
-	e_ResSetDroneName = 			0x520Bu,  //included on get page data
-	e_ResSetGPSEnabled= 			0x520Cu,  //included on get page data
+	//Personalization Section - Home Page	
+	e_ResGetHomePageData =				0x5200u,
+	e_ResGetFirmwareVersion =			0x5201u,
+	e_ResSetPilotName = 				0x5202u,
+	e_ResSetDroneName = 				0x5203u,
 
 	//Motor Section - Motor Page
 	e_ResGetMotorPage = 				0x5400u,
@@ -188,6 +198,26 @@ typedef enum
 	//Second COM port streaming
 	e_ResStartQuaternionStream	=		0x5500u,
 	e_ResStopQuaternionStream	=		0x5501u,
+	e_ResStartReceiverStream  	=		0x5502u,
+	e_ResStopReceiverStream   	=		0x5503u,
+	e_ResStartFlightLogStream 	=		0x5504u,
+	e_ResStopFlightLogStream  	=		0x5505u,
+	e_ResStartERPMStream		=		0x5506u,
+	e_ResStopERPMStream			=		0x5507u,
+
+	//Receiver Section - Receiver Page
+	e_ResGetReceiverPage 		=		0x5600u,
+	e_ResSetStickMin 			=		0x5601u,
+	e_ResSetStickCenter 		=		0x5602u,
+	e_ResSetStickMax 			=		0x5603u,
+
+	//Flight Logs Section
+	e_ResGetFlightLogsSize		=		0x5800u,
+	e_ResClearFlightLogs		=		0x5801u,
+
+	//Firmware Unit Testing 0x57xx series
+	e_ResGetUnitTests = 				0x5700u,
+
 
 } ResponseMessageType;
 
@@ -195,15 +225,21 @@ typedef enum
 {
 	//handshake command
 	e_GetStreamingConnection	=		0x4000u,
-	e_QuaternionData =					0x4001u,
+	e_QuaternionData 			=		0x4001u,
+	e_ReceiverData				=		0x4002u,
+	e_FlightLogs				=		0x4003u,
+	e_ERPMData 					=		0x4004u,
 
 } StreamingMessageType;
 
 typedef enum
 {
 	//handshake command
-	e_ResGetStreamingConnection	=		    0x2000u,
-	e_ResQuaternionData =					0x2001u,
+	e_ResGetStreamingConnection	=	    0x2000u,
+	e_ResQuaternionData 		=		0x2001u,
+	e_ResReceiverData			=		0x2002u,
+	e_ResFlightLogs				=		0x2003u,
+	e_ResERPMData 				=		0x2004u,
 
 } StreamingResponseMessageType;
 
@@ -227,14 +263,22 @@ typedef enum
 {
 	e_Streaming,
 	e_NotStreaming,
-} QuaternionStreamState;
+} StreamState;
 
 //prototypes///////////////
 
 BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf);
 BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf);
-QuaternionStreamState USBComms_GetStreamingState();
+StreamState USBComms_GetQuatStreamingState();
+StreamState USBComms_GetCtrlrStreamingState();
+StreamState USBComms_GetFlightLogsStreamingState();
+StreamState USBComms_GetERPMStreamingState();
+void USBComms_SetFlightLogsStreamingState( StreamState state );
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON);
+BOOL USBComms_SendReceiverData(cJSON *ResponseJSON);
+BOOL USBComms_SendFlightLogs(cJSON *ResponseJSON);
+BOOL USBComms_SendERPM(cJSON *ResponseJSON);
+void SendStreamEnd(uint32_t total_packets, int status);
 
 
 #endif /* USBCOMMS_H_ */

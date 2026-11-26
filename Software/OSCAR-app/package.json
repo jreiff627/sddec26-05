@@ -1,7 +1,7 @@
 {
   "name": "oscarapp",
   "productName": "OSCAR Ground Station",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "description": "Desktop Application for Oscar",
   "license": "ISC",
   "author": "sddec26-05",
@@ -9,7 +9,10 @@
   "main": "Components/main.js",
   "scripts": {
     "start": "electron-forge start",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
+    "test:ui-coverage": "c8 --all --include=Components/**/*.js --exclude=Components/**/*.test.js --exclude=Components/main.js --exclude=Components/preload.js --exclude=Components/addonWorker.js --reporter=text --reporter=cobertura --check-coverage --lines=1.8 node --test",
+    "test:application-coverage": "c8 --all --include=Components/**/*.js --exclude=Components/**/*.test.js --reporter=text --reporter=cobertura --reports-dir=coverage/application node --test",
+    "test:process-coverage": "c8 --all --include=Components/main.js --include=Components/preload.js --include=Components/addonWorker.js --reporter=text --reporter=cobertura --reports-dir=coverage/process-boundaries node --test test/processBoundaries.test.js",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish"
@@ -20,6 +23,7 @@
     "@electron-forge/maker-rpm": "^7.11.1",
     "@electron-forge/maker-squirrel": "^7.11.1",
     "@electron-forge/maker-zip": "^7.11.1",
+    "c8": "^12.0.0",
     "electron": "^40.1.0",
     "electron-rebuild": "^3.2.9"
   },
@@ -36,8 +40,9 @@
           "unpack": "**/*.{node,dll}"
         },
         "icon": "./images/oscarLogoRounded",
-        "extraResources": [
-          "./images"
+        "extraResource": [
+          "./images",
+          "./resources/DISCLAIMER.md"
         ]
       },
       "makers": [

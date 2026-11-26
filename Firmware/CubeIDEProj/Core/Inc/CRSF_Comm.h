@@ -5,14 +5,19 @@
 #include <stdint.h>
 #include <string.h>
 #include "stm32h7xx_hal.h"
+#include "escTelem.h"
+#include "logging.h"
 
-
-
-#define CRSF_SYNC_BYTE 0xC8
+#define CRSF_SYNC_BYTE      0xC8
 #define CRSF_MIN_PACKET_LEN 4
 #define CRSF_MAX_PACKET_LEN 64
 #define PACKED __attribute__((packed))
 
+#define STICK_MIN_VAL       -100
+#define STICK_MAX_VAL       100
+#define STICK_CENTER_VAL    0 
+#define STICK_US_CENTER     1500
+#define STICK_US_PER_PCT    5
 
 typedef enum
 {
@@ -115,5 +120,25 @@ uint16_t crsf_to_us(uint16_t raw);
 void crsf_process_link_stats(const uint8_t *payload, uint8_t payload_len);
 void crsf_process_battery(const uint8_t *payload, uint8_t payload_len);
 void crsf_uart_init(void);
-void crsf_poll_test(void);
+int crsf_check_chip(void);
+void update_attitude( uint16_t new_throttle, uint16_t new_roll, uint16_t new_pitch, uint16_t new_yaw );
+
+//USB functions
+int get_link_quality(void);
+int get_RSSI(void);
+int get_SNR(void);
+int get_TX_Power(void);
+
+int get_stick_min(void);
+int get_stick_max(void);
+int get_stick_center(void);
+int stick_pct_to_us(int pct); 
+void set_stick_min(int data);
+void set_stick_max(int data);
+void set_stick_center(int data);
+
+uint16_t get_throttle(void);
+uint16_t get_roll(void);
+uint16_t get_pitch(void);
+uint16_t get_yaw(void);
 #endif

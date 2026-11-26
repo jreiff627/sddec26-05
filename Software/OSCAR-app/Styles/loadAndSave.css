@@ -1,0 +1,480 @@
+/* =========================================================
+   Load & Save Page
+   ========================================================= */
+
+/* Container just stacks rows top to bottom. Each row is either a
+   full-width .config-box, or a .config-row that explicitly declares
+   its own column count (2 or 3) — explicit columns instead of
+   auto-fit, so rows don't silently collapse to fewer columns
+   whenever the viewport isn't quite wide enough. */
+.configuration-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding: 30px;
+}
+
+.config-row {
+    display: grid;
+    gap: 25px;
+}
+
+.config-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.config-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+
+/* =========================================================
+   Configuration File Actions
+   ========================================================= */
+
+.configuration-description {
+    margin-top: 0;
+    margin-bottom: 25px;
+    color: var(--fontGrey);
+}
+
+.configuration-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+.configuration-action:first-child {
+    padding-top: 0;
+}
+
+.configuration-action:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.configuration-action-text {
+    flex: 1;
+}
+
+.configuration-action h3 {
+    margin: 0 0 6px 0;
+    color: var(--fontWhite);
+}
+
+.configuration-action p {
+    margin: 0;
+    color: var(--fontGrey);
+    font-size: 0.9rem;
+}
+
+.configuration-action button {
+    min-width: 190px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    background-color: var(--accentCoral);
+    color: var(--fontBlack);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.configuration-action button:hover {
+    background-color: #e08a52;
+    transform: translateY(-1px);
+}
+
+.configuration-review-dialog {
+    width: min(760px, calc(100% - 32px));
+    max-width: 760px;
+    max-height: min(calc(100vh - 32px), 820px);
+    padding: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    color: var(--fontWhite);
+    background: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-radius: 12px;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.65);
+}
+
+.configuration-review-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.configuration-review-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.76);
+    backdrop-filter: blur(3px);
+}
+
+.configuration-review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 26px;
+    background: #263a35;
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+.configuration-review-eyebrow {
+    margin: 0 0 5px;
+    color: var(--accentGreen);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.configuration-review-header h2 {
+    margin: 0;
+    color: var(--fontWhite);
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+}
+
+.configuration-review-close {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    color: var(--fontWhite);
+    background: transparent;
+    border: 1px solid var(--pageOutline);
+    border-radius: 6px;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.configuration-review-close:hover,
+.configuration-review-cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.configuration-review-body {
+    min-height: 0;
+    padding: 20px 26px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.configuration-review-summary {
+    margin: 0 0 18px;
+    color: var(--fontGrey);
+    line-height: 1.5;
+}
+
+.configuration-review-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.configuration-review-group {
+    min-width: 0;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid var(--pageOutline);
+    border-radius: 8px;
+}
+
+.configuration-review-group h3,
+.configuration-review-skipped h3 {
+    margin: 0 0 10px;
+    color: var(--accentGreen);
+    font-size: 0.98rem;
+}
+
+.configuration-review-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 9px 14px;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.configuration-review-list dt {
+    color: var(--fontGrey);
+    overflow-wrap: anywhere;
+}
+
+.configuration-review-list dd {
+    margin: 0;
+    color: var(--fontWhite);
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.configuration-review-skipped {
+    margin-top: 16px;
+    padding: 15px;
+    background: rgba(224, 138, 82, 0.08);
+    border: 1px solid rgba(224, 138, 82, 0.45);
+    border-radius: 8px;
+}
+
+.configuration-review-skipped h3 {
+    color: #f0a36f;
+}
+
+.configuration-review-skipped p {
+    margin: 0 0 10px;
+    color: var(--fontGrey);
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.configuration-review-skipped ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.configuration-review-skipped li {
+    padding-left: 3px;
+    color: var(--fontWhite);
+}
+
+.configuration-review-skipped li strong,
+.configuration-review-skipped li span {
+    display: block;
+}
+
+.configuration-review-skipped li span {
+    margin-top: 2px;
+    color: var(--fontGrey);
+    font-size: 0.86rem;
+    line-height: 1.4;
+}
+
+.configuration-review-warning {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 18px;
+    padding: 13px 15px;
+    color: var(--fontWhite);
+    background: rgba(255, 107, 107, 0.1);
+    border-left: 4px solid #ff6b6b;
+    border-radius: 4px;
+    line-height: 1.45;
+}
+
+.configuration-review-warning strong {
+    color: #ff8b8b;
+}
+
+.configuration-review-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 15px 26px;
+    background: rgba(0, 0, 0, 0.14);
+    border-top: 1px solid var(--pageOutline);
+}
+
+.configuration-review-footer button {
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.configuration-review-cancel {
+    color: var(--fontWhite);
+    background: transparent;
+    border: 1px solid var(--pageOutline);
+}
+
+.configuration-review-apply {
+    color: var(--fontBlack);
+    background: var(--accentGreen);
+    border: 1px solid var(--accentGreen);
+}
+
+.configuration-review-apply:hover {
+    filter: brightness(1.08);
+}
+
+.configuration-review-dialog button:focus-visible {
+    outline: 3px solid var(--fontWhite);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   Read-Only Configuration Settings
+   ========================================================= */
+
+.configuration-setting {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+.configuration-setting:last-child {
+    border-bottom: none;
+}
+
+.configuration-setting-name {
+    flex: 1;
+    font-weight: 500;
+    color: var(--fontGrey);
+}
+
+.configuration-setting-value {
+    min-width: 180px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--fontWhite);
+}
+
+.configuration-setting-value.is-unset {
+    color: #ff6b6b;
+}
+
+.configuration-setting-unit {
+    min-width: 50px;
+    margin-left: 8px;
+    color: var(--fontGrey);
+}
+
+
+/* =========================================================
+   Full-height / full-width cards
+   ========================================================= */
+
+.configuration-container .config-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.configuration-container .config-box .config-content {
+    flex: 1;
+}
+
+
+/* =========================================================
+   Battery Configuration: Motor 1 / Motor 2 cards
+   Matches the Motor 1 / Motor 2 card styling on the
+   Power & Battery page (see powerBattery.css).
+   ========================================================= */
+
+.motor-group {
+    background-color: var(--unselectedTab);
+    border: 1px solid var(--pageOutline);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+
+.motor-group-header {
+    background-color: var(--accentGreenSoft);
+    padding: 14px 18px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--fontBlack);
+    border-bottom: 1px solid var(--pageOutline);
+}
+
+/* Inner Battery header gets the darker style instead.
+   Scoped to motor-group-content only — does not touch .config-header
+   anywhere else on this page. */
+.motor-group-content .config-header {
+    background-color: #4A4A4A;
+    color: #EDEDED;
+    border-bottom: 2px solid var(--accentGreen);
+}
+
+.motor-group-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 18px;
+}
+
+.motor-group-content .config-box {
+    flex: 1 1 320px;
+}
+
+
+/* =========================================================
+   Responsive Layout
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .configuration-container {
+        padding: 20px 16px 40px;
+    }
+
+    .config-row-2,
+    .config-row-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .motor-group-content {
+        padding: 14px;
+    }
+
+    .configuration-action {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .configuration-action button {
+        width: 100%;
+    }
+
+    .configuration-review-dialog {
+        width: calc(100% - 20px);
+        max-height: calc(100vh - 20px);
+    }
+
+    .configuration-review-header,
+    .configuration-review-body {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+
+    .configuration-review-settings {
+        grid-template-columns: 1fr;
+    }
+
+    .configuration-review-footer {
+        padding: 12px 18px;
+    }
+
+    .configuration-review-footer button {
+        flex: 1;
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+
+    .configuration-setting {
+        flex-wrap: wrap;
+    }
+
+    .configuration-setting-name {
+        flex-basis: 60%;
+    }
+
+    .configuration-setting-value {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .configuration-setting-unit {
+        min-width: 35px;
+    }
+}

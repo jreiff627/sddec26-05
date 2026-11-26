@@ -31,6 +31,11 @@ static idle_enabled_e idle_motor_one_enabled;
 static idle_enabled_e idle_motor_two_enabled;
 static idle_enabled_e idle_motor_three_enabled;
 static idle_enabled_e idle_motor_four_enabled;
+static USB_motor_enabled_e usb_motor_one_enabled;
+static USB_motor_enabled_e usb_motor_two_enabled;
+static USB_motor_enabled_e usb_motor_three_enabled;
+static USB_motor_enabled_e usb_motor_four_enabled;
+static controller_motor_enabled_e controller_motors_enabled;
 
 /* Static functions */
 // dshot init
@@ -55,6 +60,7 @@ static void dshot_enable_dma_request_motor_one();
 static void dshot_enable_dma_request_motor_two();
 static void dshot_enable_dma_request_motor_three();
 static void dshot_enable_dma_request_motor_four();
+static void dshot_wait_dma(DMA_HandleTypeDef *h);
 
 // dshot special functions
 static void beep_one();
@@ -64,9 +70,29 @@ static void beep_three();
 // Setter Functions
 void dshot_init(dshot_type_e dshot_type)
 {
+	uint16_t val;
+
+	//initialize EEPROM values
+	if ( get_config_num(ESC_PROTOCOL, &val) == 0 )
+	{
+		dshot_set_timer(dshot_type);
+	}
+	else
+	{
+		dshot_set_timer(dshot_type);
+	}
+
+	if ( get_config_num(MOTOR_DIR, &val) == 0 )
+	{
+		motor_direction = (motor_direction_e) val;
+	}
+	else
+	{
+		motor_direction = DEFAULT_DIRECTION;
+	}
+
 	//initialize all state variables
 	telemetry_enabled = TELEM_DISABLE;
-	motor_direction = DEFAULT_DIRECTION;
 	motor_stop_enabled = MTRSTP_DISABLED;
 	idle_throttle_value = DSHOT_STATIC_IDLE_THROTTLE_VALUE;
 	master_throttle_value = DSHOT_MIN_THROTTLE;
@@ -78,21 +104,30 @@ void dshot_init(dshot_type_e dshot_type)
 	idle_motor_two_enabled = IDLE_DISABLED;
 	idle_motor_three_enabled = IDLE_DISABLED;
 	idle_motor_four_enabled = IDLE_DISABLED;
+	usb_motor_one_enabled = USB_MTR_DISABLED;
+	usb_motor_two_enabled = USB_MTR_DISABLED;
+	usb_motor_three_enabled = USB_MTR_DISABLED;
+	usb_motor_four_enabled = USB_MTR_DISABLED;
+	controller_motors_enabled = CNTRLR_MTR_DISABLED;
 	is_armed = false;
 
-	dshot_set_timer(dshot_type);
 	dshot_put_tc_callback_function();
 	dshot_start_pwm();
 }
 
 void dshot_set_type(dshot_type_e dshot_type)
 {
+	if ( set_config_num(ESC_PROTOCOL, (int) dshot_type) != 0 )
+	{
+		return;
+	}
+
 	dshot_set_timer(dshot_type);
 }
 
 void dshot_write(uint16_t* motor_value)
 {
-	master_throttle_value = motor_value[0];
+	master_throttle_value = motor_value[4];
 	motor_one_throttle_value = motor_value[0];
 	motor_two_throttle_value = motor_value[1];
 	motor_three_throttle_value = motor_value[2];
@@ -207,11 +242,10 @@ void arm()
 	// if motor stop is disabled after arming, idle the motors
 	if (motor_stop_enabled == MTRSTP_DISABLED)
 	{
-		osSemaphoreRelease(IdleMotor1SemHandle);
-		osSemaphoreRelease(IdleMotor2SemHandle);
-		osSemaphoreRelease(IdleMotor3SemHandle);
-		osSemaphoreRelease(IdleMotor4SemHandle);
+		dshot_switch_idle_motors(IDLE_ENABLED);
 	}
+
+	log_write(LOG_INFO, DSHOT, DSHOT_ARM, (uint8_t) is_armed);
 }
 
 void zero_throttle()
@@ -223,12 +257,14 @@ void zero_throttle()
 void enable_UART_telemetry()
 {
 	telemetry_enabled = TELEM_ENABLE;
+	log_write(LOG_INFO, DSHOT, DSHOT_ENABLE_TELEM, (uint8_t) telemetry_enabled);
 }
 
 
 void disable_UART_telemetry()
 {
 	telemetry_enabled = TELEM_DISABLE;
+	log_write(LOG_INFO, DSHOT, DSHOT_ENABLE_TELEM, (uint8_t) telemetry_enabled);
 }
 
 void switch_motor_direction()
@@ -237,6 +273,11 @@ void switch_motor_direction()
 	{
 		case(REVERSED_DIRECTION):
 		{
+			if ( set_config_num(MOTOR_DIR, (int) DEFAULT_DIRECTION) != 0 )
+			{
+				return;
+			}
+
 			motor_direction = DEFAULT_DIRECTION;
 			uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1, DSHOT_CMD_SPIN_DIRECTION_1};
 			dshot_write(motor_values);
@@ -246,6 +287,11 @@ void switch_motor_direction()
 		default:
 		case(DEFAULT_DIRECTION):
 		{
+			if ( set_config_num(MOTOR_DIR, (int) REVERSED_DIRECTION) != 0 )
+			{
+				return;
+			}
+
 			motor_direction = REVERSED_DIRECTION;
 			uint16_t motor_values[] = {DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2, DSHOT_CMD_SPIN_DIRECTION_2};
 			dshot_write(motor_values);
@@ -253,6 +299,7 @@ void switch_motor_direction()
 		}
 	}
 
+	log_write(LOG_INFO, DSHOT, DSHOT_SWITCH_MTR_DIR, (uint8_t) motor_direction);
 }
 
 void dshot_set_idle_motor_value(float idle_percentage)
@@ -300,29 +347,33 @@ void dshot_idle_motor_four()
 
 void dshot_switch_idle_motors(idle_enabled_e enabled)
 {
+	log_write(LOG_INFO, DSHOT, DSHOT_MTR_IDLE, (uint8_t) enabled);
+	
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true)
 	{
+		// make sure the USB nor the controller aren't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motors(USB_MTR_DISABLED);
+		dshot_switch_controller_motors(CNTRLR_MTR_DISABLED);
+
 		if (idle_motor_one_enabled == IDLE_DISABLED)
 		{
 			idle_motor_one_enabled = enabled;
-			osSemaphoreRelease(IdleMotor1SemHandle);
 		}
 		if (idle_motor_two_enabled == IDLE_DISABLED)
 		{
 			idle_motor_two_enabled = enabled;
-			osSemaphoreRelease(IdleMotor2SemHandle);
 		}
 		if (idle_motor_three_enabled == IDLE_DISABLED)
 		{
 			idle_motor_three_enabled = enabled;
-			osSemaphoreRelease(IdleMotor3SemHandle);
 		}
 		if (idle_motor_four_enabled == IDLE_DISABLED)
 		{
 			idle_motor_four_enabled = enabled;
-			osSemaphoreRelease(IdleMotor4SemHandle);
 		}
+
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
@@ -338,8 +389,10 @@ void dshot_switch_idle_motor_one(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_one_enabled == IDLE_DISABLED)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motor_one(USB_MTR_DISABLED);
 		idle_motor_one_enabled = enabled;
-		osSemaphoreRelease(IdleMotor1SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
@@ -352,8 +405,10 @@ void dshot_switch_idle_motor_two(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_two_enabled == IDLE_DISABLED)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motor_two(USB_MTR_DISABLED);
 		idle_motor_two_enabled = enabled;
-		osSemaphoreRelease(IdleMotor2SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
@@ -366,8 +421,10 @@ void dshot_switch_idle_motor_three(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_three_enabled == IDLE_DISABLED)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motor_three(USB_MTR_DISABLED);
 		idle_motor_three_enabled = enabled;
-		osSemaphoreRelease(IdleMotor3SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
@@ -380,13 +437,51 @@ void dshot_switch_idle_motor_four(idle_enabled_e enabled)
 	// set off the semaphores if enabling idle motors, the drone is armed, and the semaphores aren't already released
 	if (enabled == IDLE_ENABLED && is_armed == true && idle_motor_four_enabled == IDLE_DISABLED)
 	{
+		// make sure the USB isn't driving the motors, and if it is, turn it off
+		dshot_switch_usb_motor_four(USB_MTR_DISABLED);
 		idle_motor_four_enabled = enabled;
-		osSemaphoreRelease(IdleMotor4SemHandle);
+		osSemaphoreRelease(IdleMotorsSemHandle);
 	}
 	else
 	{
 		idle_motor_four_enabled = enabled;
 	}
+}
+
+void dshot_switch_usb_motors(USB_motor_enabled_e enabled)
+{
+	usb_motor_one_enabled = enabled;
+	usb_motor_two_enabled = enabled;
+	usb_motor_three_enabled = enabled;
+	usb_motor_four_enabled = enabled;
+	
+	log_write(LOG_INFO, DSHOT, DSHOT_APP, (uint8_t) enabled);
+}
+
+void dshot_switch_usb_motor_one(USB_motor_enabled_e enabled)
+{
+	usb_motor_one_enabled = enabled;
+}
+
+void dshot_switch_usb_motor_two(USB_motor_enabled_e enabled)
+{
+	usb_motor_two_enabled = enabled;
+}
+
+void dshot_switch_usb_motor_three(USB_motor_enabled_e enabled)
+{
+	usb_motor_three_enabled = enabled;
+}
+
+void dshot_switch_usb_motor_four(USB_motor_enabled_e enabled)
+{
+	usb_motor_four_enabled = enabled;
+}
+
+void dshot_switch_controller_motors(controller_motor_enabled_e enabled)
+{
+	controller_motors_enabled = enabled;
+	log_write(LOG_INFO, DSHOT, DSHOT_CONTROLER, (uint8_t) enabled);
 }
 
 void switch_motor_stop_enabled(motor_stop_enabled_e enabled)
@@ -404,6 +499,7 @@ void switch_motor_stop_enabled(motor_stop_enabled_e enabled)
 	}
 
 	motor_stop_enabled = enabled;
+	log_write(LOG_INFO, DSHOT, DSHOT_MTR_STP, (uint8_t) enabled);
 }
 
 // Getter Functions
@@ -425,6 +521,11 @@ uint32_t dshot_get_motor_direction()
 uint32_t dshot_get_motor_stop()
 {
 	return motor_stop_enabled;
+}
+
+uint32_t dshot_get_telemetry_enabled()
+{
+	return telemetry_enabled;
 }
 
 uint16_t dshot_get_master_throttle_value()
@@ -494,6 +595,43 @@ idle_enabled_e dshot_get_idle_motor_four_enabled()
 	return idle_motor_four_enabled;
 }
 
+
+USB_motor_enabled_e dshot_get_usb_motors_enabled()
+{
+	if ((usb_motor_one_enabled && usb_motor_two_enabled && usb_motor_three_enabled && usb_motor_four_enabled) == USB_MTR_DISABLED)
+	{
+		return USB_MTR_DISABLED;
+	}
+	else
+	{
+		return USB_MTR_ENABLED;
+	}
+}
+
+USB_motor_enabled_e dshot_get_usb_motor_one_enabled()
+{
+	return usb_motor_one_enabled;
+}
+
+USB_motor_enabled_e dshot_get_usb_motor_two_enabled()
+{
+	return usb_motor_two_enabled;
+}
+
+USB_motor_enabled_e dshot_get_usb_motor_three_enabled()
+{
+	return usb_motor_three_enabled;
+}
+
+USB_motor_enabled_e dshot_get_usb_motor_four_enabled()
+{
+	return usb_motor_four_enabled;
+}
+
+controller_motor_enabled_e dshot_get_controller_motors_enabled()
+{
+	return controller_motors_enabled;
+}
 
 // Static functions
 static uint32_t dshot_choose_type(dshot_type_e dshot_type)
@@ -654,19 +792,22 @@ static void dshot_prepare_dmabuffer_all(uint16_t* motor_value)
 
 static void dshot_dma_start()
 {
-
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC1]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 	    Error_Handler();
 	  }
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC2]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC2], (uint32_t)motor2_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR2, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
 	  }
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC3]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC3], (uint32_t)motor3_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR3, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
 	  }
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC4]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC4], (uint32_t)motor4_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR4, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -675,6 +816,7 @@ static void dshot_dma_start()
 
 static void dshot_dma_start_motor_one()
 {
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC1]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC1], (uint32_t)motor1_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR1, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -683,6 +825,7 @@ static void dshot_dma_start_motor_one()
 
 static void dshot_dma_start_motor_two()
 {
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC2]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC2], (uint32_t)motor2_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR2, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -691,6 +834,7 @@ static void dshot_dma_start_motor_two()
 
 static void dshot_dma_start_motor_three()
 {
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC3]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC3], (uint32_t)motor3_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR3, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -699,6 +843,7 @@ static void dshot_dma_start_motor_three()
 
 static void dshot_dma_start_motor_four()
 {
+	dshot_wait_dma(MOTOR_TIM->hdma[TIM_DMA_ID_CC4]);
 	if (HAL_DMA_Start_IT(MOTOR_TIM->hdma[TIM_DMA_ID_CC4], (uint32_t)motor4_dmabuffer, (uint32_t)&MOTOR_TIM->Instance->CCR4, DSHOT_DMA_BUFFER_SIZE) != HAL_OK)
 	  {
 		Error_Handler();
@@ -749,4 +894,10 @@ static void beep_three()
 {
 	uint16_t motor_values[] = {DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3, DSHOT_CMD_BEEP3};
 	dshot_write(motor_values);
+}
+
+static void dshot_wait_dma(DMA_HandleTypeDef *h)
+{
+    uint32_t t0 = HAL_GetTick();
+    while (HAL_DMA_GetState(h) != HAL_DMA_STATE_READY && (HAL_GetTick() - t0) < 2) {}
 }

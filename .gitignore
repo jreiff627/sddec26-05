@@ -119,6 +119,7 @@ codegen/
 #Electron 
 # Dependencies
 node_modules/
+Software/OSCAR-app/coverage/
 jspm_packages/
 
 # Electron/Build Output
@@ -156,3 +157,8 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+
+#Regression Scripts
+RegressionScripts/*.exe
+RegressionScripts/*.txt

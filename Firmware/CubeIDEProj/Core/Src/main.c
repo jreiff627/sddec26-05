@@ -34,6 +34,9 @@
 #include "BNO055.h"
 #include "quaternionHelpers.h"
 #include "ICM40609.h"
+#include "droneInfo.h"
+#include "escTelem.h"
+#include "ENS220.h"
 
 /* USER CODE END Includes */
 
@@ -44,7 +47,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+	size_t freeNow;
+	size_t lowest;
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -70,8 +74,10 @@ DMA_HandleTypeDef hdma_tim3_ch2;
 DMA_HandleTypeDef hdma_tim3_ch3;
 DMA_HandleTypeDef hdma_tim3_ch4;
 
+UART_HandleTypeDef huart4;
 UART_HandleTypeDef huart8;
 UART_HandleTypeDef huart2;
+DMA_HandleTypeDef hdma_uart4_rx;
 DMA_HandleTypeDef hdma_usart2_rx;
 
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
@@ -87,149 +93,124 @@ const osThreadAttr_t LEDTask1_attributes = {
 osThreadId_t SendCommsHandle;
 const osThreadAttr_t SendComms_attributes = {
   .name = "SendComms",
-  .stack_size = 1024 * 4,
+  .stack_size = 1536 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for StreamQuaternio */
 osThreadId_t StreamQuaternioHandle;
 const osThreadAttr_t StreamQuaternio_attributes = {
   .name = "StreamQuaternio",
-  .stack_size = 512 * 4,
-  .priority = (osPriority_t) osPriorityNormal1,
-};
-/* Definitions for IdleMotor1 */
-osThreadId_t IdleMotor1Handle;
-const osThreadAttr_t IdleMotor1_attributes = {
-  .name = "IdleMotor1",
-  .stack_size = 128 * 4,
+  .stack_size = 1024 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-/* Definitions for IdleMotor2 */
-osThreadId_t IdleMotor2Handle;
-const osThreadAttr_t IdleMotor2_attributes = {
-  .name = "IdleMotor2",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for IdleMotor3 */
-osThreadId_t IdleMotor3Handle;
-const osThreadAttr_t IdleMotor3_attributes = {
-  .name = "IdleMotor3",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityBelowNormal,
-};
-/* Definitions for IdleMotor4 */
-osThreadId_t IdleMotor4Handle;
-const osThreadAttr_t IdleMotor4_attributes = {
-  .name = "IdleMotor4",
-  .stack_size = 128 * 4,
+/* Definitions for IdleMotors */
+osThreadId_t IdleMotorsHandle;
+const osThreadAttr_t IdleMotors_attributes = {
+  .name = "IdleMotors",
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for Arm_Task */
 osThreadId_t Arm_TaskHandle;
 const osThreadAttr_t Arm_Task_attributes = {
   .name = "Arm_Task",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for ZeroThrottle */
 osThreadId_t ZeroThrottleHandle;
 const osThreadAttr_t ZeroThrottle_attributes = {
   .name = "ZeroThrottle",
-  .stack_size = 128 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for DShotWrite_Task */
 osThreadId_t DShotWrite_TaskHandle;
 const osThreadAttr_t DShotWrite_Task_attributes = {
   .name = "DShotWrite_Task",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for DSWriteMotor1 */
-osThreadId_t DSWriteMotor1Handle;
-const osThreadAttr_t DSWriteMotor1_attributes = {
-  .name = "DSWriteMotor1",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for DSWriteMotor2 */
-osThreadId_t DSWriteMotor2Handle;
-const osThreadAttr_t DSWriteMotor2_attributes = {
-  .name = "DSWriteMotor2",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for DSWriteMotor3 */
-osThreadId_t DSWriteMotor3Handle;
-const osThreadAttr_t DSWriteMotor3_attributes = {
-  .name = "DSWriteMotor3",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
-/* Definitions for DSWriteMotor4 */
-osThreadId_t DSWriteMotor4Handle;
-const osThreadAttr_t DSWriteMotor4_attributes = {
-  .name = "DSWriteMotor4",
-  .stack_size = 128 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for ELRS_Comms_Task */
 osThreadId_t ELRS_Comms_TaskHandle;
 const osThreadAttr_t ELRS_Comms_Task_attributes = {
   .name = "ELRS_Comms_Task",
-  .stack_size = 128 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
+};
+/* Definitions for Start_StreamRec */
+osThreadId_t Start_StreamRecHandle;
+const osThreadAttr_t Start_StreamRec_attributes = {
+  .name = "Start_StreamRec",
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for ESCTelemTask */
+osThreadId_t ESCTelemTaskHandle;
+const osThreadAttr_t ESCTelemTask_attributes = {
+  .name = "ESCTelemTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
+/* Definitions for BaroTask */
+osThreadId_t BaroTaskHandle;
+const osThreadAttr_t BaroTask_attributes = {
+  .name = "BaroTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal,
+};
+/* Definitions for Stream_Log */
+osThreadId_t Stream_LogHandle;
+const osThreadAttr_t Stream_Log_attributes = {
+  .name = "Stream_Log",
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for ClearEEPROM */
+osThreadId_t ClearEEPROMHandle;
+const osThreadAttr_t ClearEEPROM_attributes = {
+  .name = "ClearEEPROM",
+  .stack_size = 384 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for PeripheralCheck */
+osThreadId_t PeripheralCheckHandle;
+const osThreadAttr_t PeripheralCheck_attributes = {
+  .name = "PeripheralCheck",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal7,
+};
+/* Definitions for Stream_Erpm */
+osThreadId_t Stream_ErpmHandle;
+const osThreadAttr_t Stream_Erpm_attributes = {
+  .name = "Stream_Erpm",
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for DShotWrite_Queue */
 osMessageQueueId_t DShotWrite_QueueHandle;
 const osMessageQueueAttr_t DShotWrite_Queue_attributes = {
   .name = "DShotWrite_Queue"
 };
-/* Definitions for DShotMotor1_Queue */
-osMessageQueueId_t DShotMotor1_QueueHandle;
-const osMessageQueueAttr_t DShotMotor1_Queue_attributes = {
-  .name = "DShotMotor1_Queue"
-};
-/* Definitions for DShotMotor2_Queue */
-osMessageQueueId_t DShotMotor2_QueueHandle;
-const osMessageQueueAttr_t DShotMotor2_Queue_attributes = {
-  .name = "DShotMotor2_Queue"
-};
-/* Definitions for DShotMotor3_Queue */
-osMessageQueueId_t DShotMotor3_QueueHandle;
-const osMessageQueueAttr_t DShotMotor3_Queue_attributes = {
-  .name = "DShotMotor3_Queue"
-};
-/* Definitions for DShotMotor4_Queue */
-osMessageQueueId_t DShotMotor4_QueueHandle;
-const osMessageQueueAttr_t DShotMotor4_Queue_attributes = {
-  .name = "DShotMotor4_Queue"
-};
 /* Definitions for DShotWrite_Mutex */
 osMutexId_t DShotWrite_MutexHandle;
 const osMutexAttr_t DShotWrite_Mutex_attributes = {
   .name = "DShotWrite_Mutex"
 };
-/* Definitions for IdleMotor1Sem */
-osSemaphoreId_t IdleMotor1SemHandle;
-const osSemaphoreAttr_t IdleMotor1Sem_attributes = {
-  .name = "IdleMotor1Sem"
+/* Definitions for log_mutex */
+osMutexId_t log_mutexHandle;
+const osMutexAttr_t log_mutex_attributes = {
+  .name = "log_mutex"
 };
-/* Definitions for IdleMotor2Sem */
-osSemaphoreId_t IdleMotor2SemHandle;
-const osSemaphoreAttr_t IdleMotor2Sem_attributes = {
-  .name = "IdleMotor2Sem"
+/* Definitions for i2c3_mutex */
+osMutexId_t i2c3_mutexHandle;
+const osMutexAttr_t i2c3_mutex_attributes = {
+  .name = "i2c3_mutex"
 };
-/* Definitions for IdleMotor3Sem */
-osSemaphoreId_t IdleMotor3SemHandle;
-const osSemaphoreAttr_t IdleMotor3Sem_attributes = {
-  .name = "IdleMotor3Sem"
-};
-/* Definitions for IdleMotor4Sem */
-osSemaphoreId_t IdleMotor4SemHandle;
-const osSemaphoreAttr_t IdleMotor4Sem_attributes = {
-  .name = "IdleMotor4Sem"
+/* Definitions for IdleMotorsSem */
+osSemaphoreId_t IdleMotorsSemHandle;
+const osSemaphoreAttr_t IdleMotorsSem_attributes = {
+  .name = "IdleMotorsSem"
 };
 /* Definitions for ArmSem */
 osSemaphoreId_t ArmSemHandle;
@@ -246,8 +227,34 @@ osSemaphoreId_t QuaternioSemHandle;
 const osSemaphoreAttr_t QuaternioSem_attributes = {
   .name = "QuaternioSem"
 };
+/* Definitions for ReceiverSem */
+osSemaphoreId_t ReceiverSemHandle;
+const osSemaphoreAttr_t ReceiverSem_attributes = {
+  .name = "ReceiverSem"
+};
+/* Definitions for EscTelemSem */
+osSemaphoreId_t EscTelemSemHandle;
+const osSemaphoreAttr_t EscTelemSem_attributes = {
+  .name = "EscTelemSem"
+};
+/* Definitions for LogSem */
+osSemaphoreId_t LogSemHandle;
+const osSemaphoreAttr_t LogSem_attributes = {
+  .name = "LogSem"
+};
+/* Definitions for ClearSem */
+osSemaphoreId_t ClearSemHandle;
+const osSemaphoreAttr_t ClearSem_attributes = {
+  .name = "ClearSem"
+};
+/* Definitions for ErpmSem */
+osSemaphoreId_t ErpmSemHandle;
+const osSemaphoreAttr_t ErpmSem_attributes = {
+  .name = "ErpmSem"
+};
 /* USER CODE BEGIN PV */
 volatile uint8_t resetQuatFlag = 0;
+static volatile BaroData_t g_baro = {0};
 
 /* USER CODE END PV */
 
@@ -267,26 +274,39 @@ static void MX_SPI1_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_I2C4_Init(void);
-static void MX_USART2_UART_Init(void);
 static void MX_SPI4_Init(void);
+static void MX_USART2_UART_Init(void);
+static void MX_UART4_Init(void);
 void StartLEDTask(void *argument);
 void Start_Send_Comms(void *argument);
 void Start_StreamQuaternion(void *argument);
-void EnterIdleMotor1(void *argument);
-void EnterIdleMotor2(void *argument);
-void EnterIdleMotor3(void *argument);
-void EnterIdleMotor4(void *argument);
+void EnterIdleMotors(void *argument);
 void EnterArmTask(void *argument);
 void EnterZeroThrottle(void *argument);
 void EnterDShotWrite_Task(void *argument);
-void EnterWriteMotor1(void *argument);
-void EnterWriteMotor2(void *argument);
-void EnterWriteMotor3(void *argument);
-void EnterWriteMotor4(void *argument);
 void Start_ELRS_Task(void *argument);
+void Start_StreamReceiver(void *argument);
+void Start_EscTelemTask(void *argument);
+void Start_BaroTask(void *argument);
+void Start_Stream_Log(void *argument);
+void ClearEEPROMTask(void *argument);
+void StartPeripheralCheck(void *argument);
+void Start_Stream_Erpm(void *argument);
 
 /* USER CODE BEGIN PFP */
+static bool idle_any_enabled(void)
+{
+    return dshot_get_idle_motor_one_enabled()   != IDLE_DISABLED ||
+           dshot_get_idle_motor_two_enabled()   != IDLE_DISABLED ||
+           dshot_get_idle_motor_three_enabled() != IDLE_DISABLED ||
+           dshot_get_idle_motor_four_enabled()  != IDLE_DISABLED;
+}
 
+static void idle_post(uint8_t idx, uint16_t value)
+{
+    MotorCmd_t m = { .idx = idx, .value = value };
+    osMessageQueuePut(DShotWrite_QueueHandle, &m, 0, 0);
+}
 
 
 /* USER CODE END PFP */
@@ -343,9 +363,27 @@ int main(void)
   MX_TIM3_Init();
   MX_USB_OTG_FS_PCD_Init();
   MX_I2C4_Init();
-  MX_USART2_UART_Init();
   MX_SPI4_Init();
+  MX_USART2_UART_Init();
+  MX_UART4_Init();
   /* USER CODE BEGIN 2 */
+  // esc_telem_init();
+  // Initialize the EEPROM
+  // THIS HAS TO BE FIRST, MANY THINGS WILL FAIL IF IT IS NOT
+  M24512_Init();
+  // Initialize the drone's about me info
+  init_drone_info();
+  MMC5983MA_init();
+  if ( ICM40609_checkChipID() != 1 ){
+	 // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+  }
+
+  if (ICM40609_Init() != 0){
+	// HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
+  }
+  
+  ENS220_init();
+
   //MX_USB_OTG_FS_PCD_Init();
 //  //-------Fixme checking connections---------
 //  uint8_t tx_data = 0xAB;
@@ -361,12 +399,6 @@ int main(void)
 //  }
   //------------------------------------------
 
-
-
-//  while(1)
-//  {
-//	    crsf_poll_test();
-//  }
 
  // MX_I2C4_Init();
  // MX_SPI4_Init();
@@ -399,17 +431,11 @@ int main(void)
  // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
  // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_SET);
 
-
-  if (ICM40609_checkChipID() != 0){
-	 // HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-  }
-
-  if (ICM40609_Init() != 0){
-	// HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-  }
-
   HAL_Delay(100);
 
+//  imu_loss_stats_t st;
+//  IMU_LossTest_Run(1000, 10000, 1000, &st);  // 1 kHz data rate, 10 s, drain FIFO every 1 ms
+//  IMU_LossTest_Print(&st);
 
   /* USER CODE END 2 */
 
@@ -419,23 +445,20 @@ int main(void)
   /* creation of DShotWrite_Mutex */
   DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
 
+  /* creation of log_mutex */
+  log_mutexHandle = osMutexNew(&log_mutex_attributes);
+
+  /* creation of i2c3_mutex */
+  i2c3_mutexHandle = osMutexNew(&i2c3_mutex_attributes);
+
   /* USER CODE BEGIN RTOS_MUTEX */
   /* creation of DShot Write Mutex */
  // DShotWrite_MutexHandle = osMutexNew(&DShotWrite_Mutex_attributes);
   /* USER CODE END RTOS_MUTEX */
 
   /* Create the semaphores(s) */
-  /* creation of IdleMotor1Sem */
-  IdleMotor1SemHandle = osSemaphoreNew(1, 0, &IdleMotor1Sem_attributes);
-
-  /* creation of IdleMotor2Sem */
-  IdleMotor2SemHandle = osSemaphoreNew(1, 0, &IdleMotor2Sem_attributes);
-
-  /* creation of IdleMotor3Sem */
-  IdleMotor3SemHandle = osSemaphoreNew(1, 0, &IdleMotor3Sem_attributes);
-
-  /* creation of IdleMotor4Sem */
-  IdleMotor4SemHandle = osSemaphoreNew(1, 0, &IdleMotor4Sem_attributes);
+  /* creation of IdleMotorsSem */
+  IdleMotorsSemHandle = osSemaphoreNew(1, 0, &IdleMotorsSem_attributes);
 
   /* creation of ArmSem */
   ArmSemHandle = osSemaphoreNew(1, 0, &ArmSem_attributes);
@@ -445,6 +468,21 @@ int main(void)
 
   /* creation of QuaternioSem */
   QuaternioSemHandle = osSemaphoreNew(1, 0, &QuaternioSem_attributes);
+
+  /* creation of ReceiverSem */
+  ReceiverSemHandle = osSemaphoreNew(1, 0, &ReceiverSem_attributes);
+
+  /* creation of EscTelemSem */
+  EscTelemSemHandle = osSemaphoreNew(1, 0, &EscTelemSem_attributes);
+
+  /* creation of LogSem */
+  LogSemHandle = osSemaphoreNew(1, 0, &LogSem_attributes);
+
+  /* creation of ClearSem */
+  ClearSemHandle = osSemaphoreNew(1, 0, &ClearSem_attributes);
+
+  /* creation of ErpmSem */
+  ErpmSemHandle = osSemaphoreNew(1, 0, &ErpmSem_attributes);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* creation of Idle Motor 1 Sem */
@@ -472,19 +510,7 @@ int main(void)
 
   /* Create the queue(s) */
   /* creation of DShotWrite_Queue */
-  DShotWrite_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotWrite_Queue_attributes);
-
-  /* creation of DShotMotor1_Queue */
-  DShotMotor1_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor1_Queue_attributes);
-
-  /* creation of DShotMotor2_Queue */
-  DShotMotor2_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor2_Queue_attributes);
-
-  /* creation of DShotMotor3_Queue */
-  DShotMotor3_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor3_Queue_attributes);
-
-  /* creation of DShotMotor4_Queue */
-  DShotMotor4_QueueHandle = osMessageQueueNew (16, sizeof(uint16_t), &DShotMotor4_Queue_attributes);
+  DShotWrite_QueueHandle = osMessageQueueNew (16, sizeof(MotorCmd_t), &DShotWrite_Queue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* creation of DShot Write Queue */
@@ -513,17 +539,8 @@ int main(void)
   /* creation of StreamQuaternio */
   StreamQuaternioHandle = osThreadNew(Start_StreamQuaternion, NULL, &StreamQuaternio_attributes);
 
-  /* creation of IdleMotor1 */
-  IdleMotor1Handle = osThreadNew(EnterIdleMotor1, NULL, &IdleMotor1_attributes);
-
-  /* creation of IdleMotor2 */
-  IdleMotor2Handle = osThreadNew(EnterIdleMotor2, NULL, &IdleMotor2_attributes);
-
-  /* creation of IdleMotor3 */
-  IdleMotor3Handle = osThreadNew(EnterIdleMotor3, NULL, &IdleMotor3_attributes);
-
-  /* creation of IdleMotor4 */
-  IdleMotor4Handle = osThreadNew(EnterIdleMotor4, NULL, &IdleMotor4_attributes);
+  /* creation of IdleMotors */
+  IdleMotorsHandle = osThreadNew(EnterIdleMotors, NULL, &IdleMotors_attributes);
 
   /* creation of Arm_Task */
   Arm_TaskHandle = osThreadNew(EnterArmTask, NULL, &Arm_Task_attributes);
@@ -534,23 +551,33 @@ int main(void)
   /* creation of DShotWrite_Task */
   DShotWrite_TaskHandle = osThreadNew(EnterDShotWrite_Task, NULL, &DShotWrite_Task_attributes);
 
-  /* creation of DSWriteMotor1 */
-  DSWriteMotor1Handle = osThreadNew(EnterWriteMotor1, NULL, &DSWriteMotor1_attributes);
-
-  /* creation of DSWriteMotor2 */
-  DSWriteMotor2Handle = osThreadNew(EnterWriteMotor2, NULL, &DSWriteMotor2_attributes);
-
-  /* creation of DSWriteMotor3 */
-  DSWriteMotor3Handle = osThreadNew(EnterWriteMotor3, NULL, &DSWriteMotor3_attributes);
-
-  /* creation of DSWriteMotor4 */
-  DSWriteMotor4Handle = osThreadNew(EnterWriteMotor4, NULL, &DSWriteMotor4_attributes);
-
   /* creation of ELRS_Comms_Task */
   ELRS_Comms_TaskHandle = osThreadNew(Start_ELRS_Task, NULL, &ELRS_Comms_Task_attributes);
 
+  /* creation of Start_StreamRec */
+  Start_StreamRecHandle = osThreadNew(Start_StreamReceiver, NULL, &Start_StreamRec_attributes);
+
+  /* creation of ESCTelemTask */
+  ESCTelemTaskHandle = osThreadNew(Start_EscTelemTask, NULL, &ESCTelemTask_attributes);
+
+  /* creation of BaroTask */
+  BaroTaskHandle = osThreadNew(Start_BaroTask, NULL, &BaroTask_attributes);
+
+  /* creation of Stream_Log */
+  Stream_LogHandle = osThreadNew(Start_Stream_Log, NULL, &Stream_Log_attributes);
+
+  /* creation of ClearEEPROM */
+  ClearEEPROMHandle = osThreadNew(ClearEEPROMTask, NULL, &ClearEEPROM_attributes);
+
+  /* creation of PeripheralCheck */
+  PeripheralCheckHandle = osThreadNew(StartPeripheralCheck, NULL, &PeripheralCheck_attributes);
+
+  /* creation of Stream_Erpm */
+  Stream_ErpmHandle = osThreadNew(Start_Stream_Erpm, NULL, &Stream_Erpm_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+  osThreadSetPriority(DShotWrite_TaskHandle, osPriorityNormal1);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -1117,6 +1144,54 @@ static void MX_TIM12_Init(void)
 }
 
 /**
+  * @brief UART4 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_UART4_Init(void)
+{
+
+  /* USER CODE BEGIN UART4_Init 0 */
+
+  /* USER CODE END UART4_Init 0 */
+
+  /* USER CODE BEGIN UART4_Init 1 */
+
+  /* USER CODE END UART4_Init 1 */
+  huart4.Instance = UART4;
+  huart4.Init.BaudRate = 115200;
+  huart4.Init.WordLength = UART_WORDLENGTH_8B;
+  huart4.Init.StopBits = UART_STOPBITS_1;
+  huart4.Init.Parity = UART_PARITY_NONE;
+  huart4.Init.Mode = UART_MODE_TX_RX;
+  huart4.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart4.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart4.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart4.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  huart4.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  if (HAL_UART_Init(&huart4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&huart4, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&huart4, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&huart4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN UART4_Init 2 */
+
+  /* USER CODE END UART4_Init 2 */
+
+}
+
+/**
   * @brief UART8 Initialization Function
   * @param None
   * @retval None
@@ -1142,7 +1217,7 @@ static void MX_UART8_Init(void)
   huart8.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
   huart8.Init.ClockPrescaler = UART_PRESCALER_DIV1;
   huart8.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
-  if (HAL_UART_Init(&huart8) != HAL_OK)
+  if (HAL_RS485Ex_Init(&huart8, UART_DE_POLARITY_HIGH, 0, 0) != HAL_OK)
   {
     Error_Handler();
   }
@@ -1173,7 +1248,6 @@ static void MX_USART2_UART_Init(void)
 {
 
   /* USER CODE BEGIN USART2_Init 0 */
-	__HAL_RCC_USART2_CLK_ENABLE();
 
   /* USER CODE END USART2_Init 0 */
 
@@ -1257,7 +1331,6 @@ static void MX_DMA_Init(void)
 
   /* DMA controller clock enable */
   __HAL_RCC_DMA1_CLK_ENABLE();
-  __HAL_RCC_DMA2_CLK_ENABLE();
 
   /* DMA interrupt init */
   /* DMA1_Stream0_IRQn interrupt configuration */
@@ -1272,9 +1345,12 @@ static void MX_DMA_Init(void)
   /* DMA1_Stream3_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
-  /* DMA2_Stream0_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 5, 0);
-  HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn);
+  /* DMA1_Stream4_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Stream4_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(DMA1_Stream4_IRQn);
+  /* DMA1_Stream5_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Stream5_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(DMA1_Stream5_IRQn);
 
 }
 
@@ -1346,6 +1422,8 @@ void StartLEDTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
   /* Infinite loop */
+	 freeNow = xPortGetFreeHeapSize();
+	 lowest  = xPortGetMinimumEverFreeHeapSize();
 
   for(;;)
   {
@@ -1403,7 +1481,7 @@ void Start_StreamQuaternion(void *argument)
 
     float q[4] = {1.0f, 0.0f, 0.0f, 0.0f};
     float qSmoothed[4] = {1.0f, 0.0f, 0.0f, 0.0f};
-    float roll, pitch, yaw;
+    float roll, pitch, yaw, temp, pressure;
     uint32_t lastTick = HAL_GetTick();
     char buf[16];
 
@@ -1418,232 +1496,139 @@ void Start_StreamQuaternion(void *argument)
 
     while(1)
     {
-
     	//If the streaming state is set to not stream stop the stream
-    	if(USBComms_GetStreamingState() == e_NotStreaming)
+    	if(USBComms_GetQuatStreamingState() == e_NotStreaming)
     	{
     		break;
     	}
 
-        //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_SET);
-
     	//Create the overall JSON object
     	ResponseJSON = cJSON_CreateObject();
 
-		cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
+      cJSON_AddStringToObject(ResponseJSON, "name", "QuaternionValues");
 
-		//create the JSON object that will hold all the data
-		cJSON* QuaternionJSON = cJSON_CreateObject();
+      //create the JSON object that will hold all the data
+      cJSON* QuaternionJSON = cJSON_CreateObject();
 
-		//Create a JSON object for all the numbers to be used
-        int16_t raw[7] = {0};
-        float imuData[7] = {0};
+      uint32_t now = HAL_GetTick();
+      float dt = (now - lastTick) / 1000.0f;
+      if (dt <= 0.0f) dt = 0.001f;
+      lastTick = now;
 
-        uint32_t now = HAL_GetTick();
-        float dt = (now - lastTick) / 1000.0f;
-        if (dt <= 0.0f) dt = 0.001f;
-        lastTick = now;
+      if (resetQuatFlag)
+      {
+          HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+          alignQuaternionToGravity(q);
+          alignQuaternionToGravity(qSmoothed);
+          lastTick = HAL_GetTick();
+          resetQuatFlag = 0;
+      }
 
-        if (resetQuatFlag)
-        {
-            HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-            alignQuaternionToGravity(q);
-            alignQuaternionToGravity(qSmoothed);
-            lastTick = HAL_GetTick();
-            resetQuatFlag = 0;
-        }
+      getSmoothedQuaternion(qSmoothed, q, dt);
+      getRollPitchYaw(qSmoothed, &roll, &pitch, &yaw);
 
-        IMU_ReadDataDirect(raw);
-        IMU_ScaleData(raw, imuData);
+      //bar values
+      osKernelLock();
+      temp = g_baro.temp;
+      pressure = g_baro.pressure;
+      osKernelUnlock();
 
-        float gx_rad = imuData[3] * (M_PI / 180.0f);
-        float gy_rad = imuData[4] * (M_PI / 180.0f);
-        float gz_rad = imuData[5] * (M_PI / 180.0f);
+      //limit output to only have 4 decimal places and be a float
+      snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[0]);
+      cJSON* QuaternionWValue = cJSON_CreateRaw(buf);
 
-		madgwickUpdateIMU(q, gx_rad , gy_rad, gz_rad, imuData[0], imuData[1], imuData[2], 0.25f, dt);
-		slerpQuaternion(qSmoothed, q, 0.3f, qSmoothed);
+      snprintf(buf, sizeof(buf), "%.4f", qSmoothed[1]);
+      cJSON* QuaternionXValue = cJSON_CreateRaw(buf);
 
-		quatToEuler(qSmoothed, &roll,  &pitch,  &yaw);
+      snprintf(buf, sizeof(buf), "%.4f", qSmoothed[2]);
+      cJSON* QuaternionYValue = cJSON_CreateRaw(buf);
 
-		float roll_deg  = roll  * (180.0f / M_PI);
-		float pitch_deg = pitch * (180.0f / M_PI);
-		float yaw_deg   = yaw   * (180.0f / M_PI);
+      snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[3]);
+      cJSON* QuaternionZValue = cJSON_CreateRaw(buf);
 
-		//limit output to only have 4 decimal places and be a float
-		snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[0]);
-		cJSON* QuaternionWValue = cJSON_CreateRaw(buf);
+      snprintf(buf, sizeof(buf), "%.2f", roll);
+      cJSON* RollValue = cJSON_CreateRaw(buf);
 
-		snprintf(buf, sizeof(buf), "%.4f", qSmoothed[1]);
-		cJSON* QuaternionXValue = cJSON_CreateRaw(buf);
+      snprintf(buf, sizeof(buf), "%.2f", pitch);
+      cJSON* PitchValue = cJSON_CreateRaw(buf);
 
-		snprintf(buf, sizeof(buf), "%.4f", qSmoothed[2]);
-		cJSON* QuaternionYValue = cJSON_CreateRaw(buf);
+      snprintf(buf, sizeof(buf), "%.2f", yaw);
+      cJSON* YawValue = cJSON_CreateRaw(buf);
 
-		snprintf(buf, sizeof(buf), "%.4f", -qSmoothed[3]);
-		cJSON* QuaternionZValue = cJSON_CreateRaw(buf);
+      snprintf(buf, sizeof(buf), "%.2f", temp);
+      cJSON* TempValue = cJSON_CreateRaw(buf);
 
+      snprintf(buf, sizeof(buf), "%.2f", pressure);
+      cJSON* PressureValue = cJSON_CreateRaw(buf);
 
-		snprintf(buf, sizeof(buf), "%.2f", roll_deg);
-		cJSON* RollValue = cJSON_CreateRaw(buf);
+      cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
 
-		snprintf(buf, sizeof(buf), "%.2f", pitch_deg);
-		cJSON* PitchValue = cJSON_CreateRaw(buf);
+      //Add each number with a name to the JSON that holds all the data
+      cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
+      cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionXValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionYValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionZValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Roll", RollValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Pitch", PitchValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Yaw", YawValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Heading", HeadingValue);
+      //NEW for barometer
+      cJSON_AddItemToObject(QuaternionJSON, "Temp", TempValue);
+      cJSON_AddItemToObject(QuaternionJSON, "Pressure", PressureValue);
 
-		snprintf(buf, sizeof(buf), "%.2f", yaw_deg);
-		cJSON* YawValue = cJSON_CreateRaw(buf);
+      cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
 
-		cJSON* HeadingValue = cJSON_CreateNumber(10.05);//  FIXME MAG STUFF
-
-		//Add each number with a name to the JSON that holds all the data
-		cJSON_AddItemToObject(QuaternionJSON, "W", QuaternionWValue);
-		cJSON_AddItemToObject(QuaternionJSON, "X", QuaternionXValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Y", QuaternionYValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Z", QuaternionZValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Roll", RollValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Pitch", PitchValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Yaw", YawValue);
-		cJSON_AddItemToObject(QuaternionJSON, "Heading", HeadingValue);
-		cJSON_AddItemToObject(ResponseJSON, "Quaternions", QuaternionJSON);
-
-		//Send the Quaternion values over COM port 2
-		USBComms_SendQuaterions(ResponseJSON);
-        //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
-		osDelay(60); //can not be less than 20 (found in testing)
+      //Send the Quaternion values over COM port 2
+      USBComms_SendQuaterions(ResponseJSON);
+          //HAL_GPIO_WritePin(GPIOE, GPIO_PIN_2, GPIO_PIN_RESET);
+      osDelay(60); //can not be less than 20 (found in testing)
     }
   }
   /* USER CODE END Start_StreamQuaternion */
 }
 
-/* USER CODE BEGIN Header_EnterIdleMotor1 */
+/* USER CODE BEGIN Header_EnterIdleMotors */
 /**
-* @brief Function implementing the IdleMotor1 thread.
+* @brief Function implementing the IdleMotors thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_EnterIdleMotor1 */
-void EnterIdleMotor1(void *argument)
+/* USER CODE END Header_EnterIdleMotors */
+void EnterIdleMotors(void *argument)
 {
-  /* USER CODE BEGIN EnterIdleMotor1 */
-  /* Infinite loop */
+  /* USER CODE BEGIN EnterIdleMotors */
+  uint8_t idle_logged_mask = 0;
 
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor1SemHandle, osWaitForever);
-
-	  	  while(1)
-	  	  {
-	  		  // if idle disabled, don't idle the motors
-	  		  // if the drone isn't armed, don't idle the motors
-	  		  if(dshot_get_idle_motor_one_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
-	  		  {
-	  			  break;
-	  		  }
-
-	  		  dshot_idle_motor_one();
-	  		  osDelay(60);
-	  	  }
-
-  }
-  /* USER CODE END EnterIdleMotor1 */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor2 */
-/**
-* @brief Function implementing the IdleMotor2 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor2 */
-void EnterIdleMotor2(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor2 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor2SemHandle, osWaitForever);
-
-		  while(1)
-		  {
-			  // if idle disabled, don't idle the motors
-			  // if the drone isn't armed, don't idle the motors
-			  if(dshot_get_idle_motor_two_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
-			  {
-				  break;
-			  }
-
-			  dshot_idle_motor_two();
-			  osDelay(60);
-		  }
-
-  }
-  /* USER CODE END EnterIdleMotor2 */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor3 */
-/**
-* @brief Function implementing the IdleMotor3 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor3 */
-void EnterIdleMotor3(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor3 */
   /* Infinite loop */
   for(;;)
   {
-	  osSemaphoreAcquire(IdleMotor3SemHandle, osWaitForever);
+    osSemaphoreAcquire(IdleMotorsSemHandle, osWaitForever);
 
-	  while(1)
-	  {
-		  // if idle disabled, don't idle the motors
-		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_three_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
-		  {
-			  break;
-		  }
+    while (dshot_get_armed() && idle_any_enabled())
+    {
+       // uint16_t idle = dshot_get_idle_motor_value();
+       // idle_post(0, dshot_get_idle_motor_one_enabled()   == IDLE_DISABLED ? 0 : idle);
+       // idle_post(1, dshot_get_idle_motor_two_enabled()   == IDLE_DISABLED ? 0 : idle);
+       // idle_post(2, dshot_get_idle_motor_three_enabled() == IDLE_DISABLED ? 0 : idle);
+       // idle_post(3, dshot_get_idle_motor_four_enabled()  == IDLE_DISABLED ? 0 : idle);
 
-		  dshot_idle_motor_three();
-		  osDelay(60);
-	  }
+        uint8_t mask = 0;
+        if (dshot_get_idle_motor_one_enabled()   == IDLE_ENABLED) mask |= 1U << 0;
+        if (dshot_get_idle_motor_two_enabled()   == IDLE_ENABLED) mask |= 1U << 1;
+        if (dshot_get_idle_motor_three_enabled() == IDLE_ENABLED) mask |= 1U << 2;
+        if (dshot_get_idle_motor_four_enabled()  == IDLE_ENABLED) mask |= 1U << 3;
 
+        uint8_t entered = mask & (uint8_t)~idle_logged_mask;
+        for (uint8_t m = 0; m < 4; m++)
+            if (entered & (1U << m))
+                log_write(LOG_INFO, DSHOT, DSHOT_MTR_IDLE, (uint8_t)(m + 1U));
+        idle_logged_mask = mask;
 
+        osDelay(10);
+    }
+    idle_logged_mask = 0;
   }
-  /* USER CODE END EnterIdleMotor3 */
-}
-
-/* USER CODE BEGIN Header_EnterIdleMotor4 */
-/**
-* @brief Function implementing the IdleMotor4 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterIdleMotor4 */
-void EnterIdleMotor4(void *argument)
-{
-  /* USER CODE BEGIN EnterIdleMotor4 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  osSemaphoreAcquire(IdleMotor4SemHandle, osWaitForever);
-
-	  while(1)
-	  {
-		  // if idle disabled, don't idle the motors
-		  // if the drone isn't armed, don't idle the motors
-		  if(dshot_get_idle_motor_four_enabled() == IDLE_DISABLED && dshot_get_armed() == true)
-		  {
-			  break;
-		  }
-
-		  dshot_idle_motor_four();
-		  osDelay(60);
-	  }
-
-  }
-  /* USER CODE END EnterIdleMotor4 */
+  /* USER CODE END EnterIdleMotors */
 }
 
 /* USER CODE BEGIN Header_EnterArmTask */
@@ -1697,110 +1682,64 @@ void EnterDShotWrite_Task(void *argument)
 {
   /* USER CODE BEGIN EnterDShotWrite_Task */
   /* Infinite loop */
+	uint16_t values[4] = {0};
+	MotorCmd_t cmd;
 
-  for(;;)
-  {
-	  // write to the motors
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotWrite_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  uint16_t throttle[] = {throttle_value, throttle_value, throttle_value, throttle_value};
-	  dshot_write(throttle);
-	  osDelay(10); //temporary
+	for(;;)
+	{
+		// Apply all pending updates without blocking
+		while (osMessageQueueGet(DShotWrite_QueueHandle, &cmd, NULL, 0) == osOK)
+		{
+			if (cmd.idx < 4)
+			{
+				values[cmd.idx] = cmd.value;
+			}
+			else if (cmd.idx == MOTOR_IDX_ALL)
+			{
+				for (int i = 0; i < 4; i++) values[i] = cmd.value;
+			}
+		}
 
-  }
+		if (dshot_get_armed())
+		{
+			uint16_t idle = dshot_get_idle_motor_value();
+			if (dshot_get_idle_motor_one_enabled()   == IDLE_ENABLED) values[0] = idle;
+			if (dshot_get_idle_motor_two_enabled()   == IDLE_ENABLED) values[1] = idle;
+			if (dshot_get_idle_motor_three_enabled() == IDLE_ENABLED) values[2] = idle;
+			if (dshot_get_idle_motor_four_enabled()  == IDLE_ENABLED) values[3] = idle;
+		}
+
+		bool idle_active = dshot_get_armed() && idle_any_enabled();
+		bool ctrl_active = dshot_get_armed() && dshot_get_controller_motors_enabled() == CNTRLR_MTR_ENABLED;
+		bool usbc_active = dshot_get_armed() && dshot_get_usb_motors_enabled() == USB_MTR_ENABLED;
+
+		// Write whichever motors are enabled
+		if (usbc_active || idle_active || ctrl_active)
+		{
+			dshot_write(values);
+		}
+		else
+		{
+			if (dshot_get_usb_motor_one_enabled())
+			{
+				dshot_write_motor_one(values[0]);
+			}
+			if (dshot_get_usb_motor_two_enabled())
+			{
+				dshot_write_motor_two(values[1]);
+			}
+			if (dshot_get_usb_motor_three_enabled())
+			{
+				dshot_write_motor_three(values[2]);
+			}
+			if (dshot_get_usb_motor_four_enabled())
+			{
+				dshot_write_motor_four(values[3]);
+			}
+		}
+		osDelay(10);
+	}
   /* USER CODE END EnterDShotWrite_Task */
-}
-
-/* USER CODE BEGIN Header_EnterWriteMotor1 */
-/**
-* @brief Function implementing the DSWriteMotor1 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterWriteMotor1 */
-void EnterWriteMotor1(void *argument)
-{
-  /* USER CODE BEGIN EnterWriteMotor1 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  // write to the motor 1
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotMotor1_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_one(throttle_value);
-
-  }
-  /* USER CODE END EnterWriteMotor1 */
-}
-
-/* USER CODE BEGIN Header_EnterWriteMotor2 */
-/**
-* @brief Function implementing the DSWriteMotor2 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterWriteMotor2 */
-void EnterWriteMotor2(void *argument)
-{
-  /* USER CODE BEGIN EnterWriteMotor2 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  // write to the motor 2
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotMotor2_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_two(throttle_value);
-
-  }
-  /* USER CODE END EnterWriteMotor2 */
-}
-
-/* USER CODE BEGIN Header_EnterWriteMotor3 */
-/**
-* @brief Function implementing the DSWriteMotor3 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterWriteMotor3 */
-void EnterWriteMotor3(void *argument)
-{
-  /* USER CODE BEGIN EnterWriteMotor3 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  // write to the motor 3
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotMotor3_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_three(throttle_value);
-
-  }
-  /* USER CODE END EnterWriteMotor3 */
-}
-
-/* USER CODE BEGIN Header_EnterWriteMotor4 */
-/**
-* @brief Function implementing the DSWriteMotor4 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_EnterWriteMotor4 */
-void EnterWriteMotor4(void *argument)
-{
-  /* USER CODE BEGIN EnterWriteMotor4 */
-  /* Infinite loop */
-
-  for(;;)
-  {
-	  // write to the motor 4
-	  uint16_t throttle_value;
-	  osMessageQueueGet(DShotMotor4_QueueHandle, &throttle_value, NULL, osWaitForever);
-	  dshot_write_motor_four(throttle_value);
-
-  }
-  /* USER CODE END EnterWriteMotor4 */
 }
 
 /* USER CODE BEGIN Header_Start_ELRS_Task */
@@ -1814,35 +1753,516 @@ void Start_ELRS_Task(void *argument)
 {
   /* USER CODE BEGIN Start_ELRS_Task */
   /* Infinite loop */
-	crsf_uart_init(); //DO NOT UNCOMMENT THIS LINE NO MATTER WHAT IT SAYS
+	crsf_uart_init();
 	extern crsf_channels_t crsf_channels;
-	uint8_t byte;
 	uint16_t throttle = 0, roll = 0, pitch = 0, yaw = 0;
+	static uint8_t link_was_up = 0;
 
 	for(;;)
 	{
 		HAL_GPIO_TogglePin(GPIOE, GPIO_PIN_3);
-		if (HAL_UART_Receive_DMA(&huart2, &byte, 1) == HAL_OK)
+
+
+//		if (huart2.RxState == HAL_UART_STATE_READY)
+//		{
+//			HAL_UART_Receive_IT(&huart2, &byte, 1);
+//		}
+		if (crsf_check_chip())
 		{
-			crsf_parse_byte(byte);
+			if (link_was_up == 0)
+			{
+				log_write(LOG_INFO, ELRS, ELRS_LINK, (uint8_t) 1U);
+				arm();
+			}
+
+			link_was_up = 1;
+
+			if (crsf_channels.updated)
+			{
+				crsf_channels.updated = 0;
+
+				throttle = crsf_channels.ch[2];
+				roll     = crsf_channels.ch[0];
+				pitch    = crsf_channels.ch[1];
+				yaw      = crsf_channels.ch[3];
+
+				// limit values
+				int lim_min = stick_pct_to_us(get_stick_min());
+				int lim_max = stick_pct_to_us(get_stick_max());
+				int idle_val = dshot_get_idle_motor_value();
+
+				if (lim_min >= lim_max)
+				{
+					lim_min = 1000;
+					lim_max = 2000;
+				}
+				if (throttle > lim_max)
+				{
+					throttle = lim_max;
+				}
+				else if (throttle < lim_min)
+				{
+					throttle = lim_min;
+				}
+
+				if (roll > lim_max)
+				{
+					roll = lim_max;
+				}
+				else if (roll < lim_min)
+				{
+					roll = lim_min;
+				}
+
+				if (pitch > lim_max)
+				{
+					pitch = lim_max;
+				}
+				else if (pitch < lim_min)
+				{
+					pitch = lim_min;
+				}
+
+				if (yaw > lim_max)
+				{
+					yaw = lim_max;
+				}
+				else if (yaw < lim_min)
+				{
+					yaw = lim_min;
+				}
+
+				// update values before modifying throttle value
+				update_attitude(throttle, roll, pitch, yaw);
+
+				// map stick range to DShot range, clamped so it can't wrap
+				int32_t t = 2 * (int32_t)throttle - 1952;
+				if (t < DSHOT_MIN_THROTTLE) t = DSHOT_MIN_THROTTLE;
+				if (t > DSHOT_MAX_THROTTLE) t = DSHOT_MAX_THROTTLE;
+
+				// Set the state to Controller run, not USB run
+				if (dshot_get_armed())
+				{
+					if (t <= idle_val)
+					{
+						if (!idle_any_enabled())
+						{
+							dshot_switch_idle_motors(IDLE_ENABLED);
+						}
+					}
+					else
+					{
+						// enable controller BEFORE disabling idle so there is no gap in frames
+						if ( dshot_get_controller_motors_enabled() == CNTRLR_MTR_DISABLED )
+						{
+							dshot_switch_controller_motors(CNTRLR_MTR_ENABLED);
+						}
+
+						if ( idle_any_enabled() )
+						{
+							dshot_switch_idle_motors(IDLE_DISABLED);
+						}
+
+						if ( dshot_get_usb_motors_enabled() == USB_MTR_ENABLED )
+						{
+							dshot_switch_usb_motors(USB_MTR_DISABLED);
+						}
+
+						MotorCmd_t queue_throttle = { .idx = MOTOR_IDX_ALL, .value = (uint16_t)t };
+						osMessageQueuePut(DShotWrite_QueueHandle, &queue_throttle, 0, 0);
+					}
+				}
+			}
+		}
+		else if (link_was_up)
+		{
+			link_was_up = 0;
+			log_write(LOG_INFO, ELRS, ELRS_LINK, (uint8_t) 0U);
+
+			if (dshot_get_controller_motors_enabled() == CNTRLR_MTR_ENABLED)
+			{
+				dshot_switch_controller_motors(CNTRLR_MTR_DISABLED);
+			}
+
+			dshot_switch_idle_motors(IDLE_ENABLED);
 		}
 
-		if (crsf_channels.updated)
-		{
-			crsf_channels.updated = 0;
-
-			throttle = crsf_channels.ch[2];
-			roll     = crsf_channels.ch[0];
-			pitch    = crsf_channels.ch[1];
-			yaw      = crsf_channels.ch[3];
-
-			throttle = 2 * throttle - 1952;
-			dshot_switch_idle_motors(IDLE_DISABLED);
-			osMessageQueuePut(DShotWrite_QueueHandle, &throttle, 0, 0);
-		}
-			osDelay(10);
+		osDelay(10);
 	}
   /* USER CODE END Start_ELRS_Task */
+}
+
+/* USER CODE BEGIN Header_Start_StreamReceiver */
+/**
+* @brief Function implementing the Start_StreamRec thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_StreamReceiver */
+void Start_StreamReceiver(void *argument)
+{
+  /* USER CODE BEGIN Start_StreamReceiver */
+  /* Infinite loop */
+  float throttle, roll, pitch, yaw;
+  int linkQuality, rssi, snr, txPower;
+  char buf[16];
+
+	//create the object for the response
+	cJSON *ResponseJSON;
+
+	/* Infinite loop */
+	for(;;)
+	{
+		//wait on semaphore
+		osSemaphoreAcquire(ReceiverSemHandle, osWaitForever);
+
+		while(1)
+		{
+			//If the streaming state is set to not stream stop the stream
+			if(USBComms_GetCtrlrStreamingState() == e_NotStreaming)
+			{
+				break;
+			}
+
+			//Create the overall JSON object
+			ResponseJSON = cJSON_CreateObject();
+
+		  cJSON_AddStringToObject(ResponseJSON, "name", "ReceiverValues");
+
+		  //create the JSON object that will hold all the data
+		  cJSON* ReceiverJSON = cJSON_CreateObject();
+
+		  linkQuality = get_link_quality();
+		  rssi = get_RSSI();
+		  snr = get_SNR();
+		  txPower = get_TX_Power();
+
+		  throttle = get_throttle();
+		  roll = get_roll();
+		  pitch = get_pitch();
+		  yaw = get_yaw();
+
+		  //limit output to only have 2 decimal places
+		  snprintf(buf, sizeof(buf), "%.2f", throttle);
+		  cJSON* ThrottleValue = cJSON_CreateRaw(buf);
+
+		  snprintf(buf, sizeof(buf), "%.2f", roll);
+		  cJSON* RollValue = cJSON_CreateRaw(buf);
+
+		  snprintf(buf, sizeof(buf), "%.2f", pitch);
+		  cJSON* PitchValue = cJSON_CreateRaw(buf);
+
+		  snprintf(buf, sizeof(buf), "%.2f", yaw);
+		  cJSON* YawValue = cJSON_CreateRaw(buf);
+
+		  //Add each number with a name to the JSON that holds all the data
+		  cJSON_AddNumberToObject(ReceiverJSON, "Link Quality", linkQuality);
+		  cJSON_AddNumberToObject(ReceiverJSON, "RSSI",         rssi);
+		  cJSON_AddNumberToObject(ReceiverJSON, "SNR",          snr);
+		  cJSON_AddNumberToObject(ReceiverJSON, "TX Power",     txPower);
+		  cJSON_AddItemToObject(ReceiverJSON,   "Throttle",     ThrottleValue);
+		  cJSON_AddItemToObject(ReceiverJSON,   "Roll",         RollValue);
+		  cJSON_AddItemToObject(ReceiverJSON,   "Pitch",        PitchValue);
+		  cJSON_AddItemToObject(ReceiverJSON,   "Yaw",          YawValue);
+		  cJSON_AddItemToObject(ResponseJSON,   "ReceiverData", ReceiverJSON);
+
+		  //Send the Receiver values over COM port 2
+		  USBComms_SendReceiverData(ResponseJSON);
+
+		  osDelay(60); //can not be less than 20 (found in testing)
+		}
+	}
+  /* USER CODE END Start_StreamReceiver */
+}
+
+/* USER CODE BEGIN Header_Start_EscTelemTask */
+/**
+* @brief Function implementing the ESCTelemTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_EscTelemTask */
+void Start_EscTelemTask(void *argument)
+{
+  /* USER CODE BEGIN Start_EscTelemTask */
+  /* Infinite loop */
+
+	esc_telem_init();
+
+  for(;;)
+  {
+	if (osSemaphoreAcquire(EscTelemSemHandle, 2500) == osOK)
+	{
+		esc_telem_process();
+	}
+    osDelay(1);
+  }
+  /* USER CODE END Start_EscTelemTask */
+}
+
+/* USER CODE BEGIN Header_Start_BaroTask */
+/**
+* @brief Function implementing the BaroTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_BaroTask */
+void Start_BaroTask(void *argument)
+{
+  /* USER CODE BEGIN Start_BaroTask */
+  /* Infinite loop */
+  for(;;)
+  {
+	float t = ENS220_readTemp_poll();
+	float p = ENS220_readPressure_poll();
+
+	osKernelLock();
+	g_baro.temp = t;
+	g_baro.pressure = p;
+	g_baro.tick = HAL_GetTick();
+	osKernelUnlock();
+
+	osDelay(500);
+  }
+  /* USER CODE END Start_BaroTask */
+}
+
+/* USER CODE BEGIN Header_Start_Stream_Log */
+/**
+* @brief Function implementing the Stream_Log thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_Stream_Log */
+void Start_Stream_Log(void *argument)
+{
+  /* USER CODE BEGIN Start_Stream_Log */
+  static char hex_buf[LOG_PACKET_RAW_BYTES * 2U + 1U];
+  /* Infinite loop */
+  for(;;)
+  {
+	 osSemaphoreAcquire(LogSemHandle, osWaitForever);
+
+    // reset for every new stream
+    uint32_t packet = 0;
+    int status = 0;
+    uint32_t total_packets = log_get_packet_count();
+
+	  while (1)
+	  {
+		  // If the streaming state is set to not stream stop the stream
+		  if(USBComms_GetFlightLogsStreamingState() == e_NotStreaming)
+		  {
+			  break;
+		  }
+
+      // If all the packets have been read, end stream
+      if (packet >= total_packets)
+      {
+        break;
+      }
+
+      uint16_t records = 0;
+      status = log_read_packet(packet, hex_buf, sizeof(hex_buf), &records);
+
+      // if status doesn't return 0, send error to software and end stream
+      if (status != 0)
+      {
+        break;
+      }
+
+      //Create the overall JSON object
+      cJSON *ResponseJSON = cJSON_CreateObject();
+      cJSON *FlightLogJSON = cJSON_CreateObject();
+
+      cJSON_AddStringToObject(ResponseJSON, "name", "Flight Log Dump");
+      cJSON_AddNumberToObject(FlightLogJSON, "packet",  packet);
+      cJSON_AddNumberToObject(FlightLogJSON, "total",   total_packets);
+      cJSON_AddNumberToObject(FlightLogJSON, "records", records);
+      cJSON_AddStringToObject(FlightLogJSON, "data",    hex_buf);
+
+      cJSON_AddItemToObject(ResponseJSON, "log", FlightLogJSON);
+      USBComms_SendFlightLogs(ResponseJSON);
+
+      packet++;
+      osDelay(1);
+	  }
+
+    SendStreamEnd(total_packets, status);
+    USBComms_SetFlightLogsStreamingState(e_NotStreaming);
+  }
+  /* USER CODE END Start_Stream_Log */
+}
+
+/* USER CODE BEGIN Header_ClearEEPROMTask */
+/**
+* @brief Function implementing the ClearEEPROM thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_ClearEEPROMTask */
+void ClearEEPROMTask(void *argument)
+{
+  /* USER CODE BEGIN ClearEEPROMTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osSemaphoreAcquire(ClearSemHandle, osWaitForever);
+    osMutexAcquire(log_mutexHandle, osWaitForever);
+    clear_logs();
+    log_init();
+    osMutexRelease(log_mutexHandle);
+    osDelay(1);
+  }
+  /* USER CODE END ClearEEPROMTask */
+}
+
+/* USER CODE BEGIN Header_StartPeripheralCheck */
+/**
+* @brief Function implementing the PeripheralCheck thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartPeripheralCheck */
+void StartPeripheralCheck(void *argument)
+{
+  /* USER CODE BEGIN StartPeripheralCheck */
+  int imu_is_conn, mag_is_conn, bar_is_conn;
+  int imu_now, mag_now, bar_now;
+
+  imu_is_conn = ICM40609_checkChipID();
+  mag_is_conn = MMC5983MA_checkChipID();
+  bar_is_conn = ENS220_checkChipID();
+
+  /* Infinite loop */
+  for(;;)
+  {
+    // One read per chip per pass
+    imu_now = ICM40609_checkChipID();
+    mag_now = MMC5983MA_checkChipID();
+    bar_now = ENS220_checkChipID();
+
+    // IMU
+    if (imu_now != imu_is_conn)
+    {
+      imu_is_conn = imu_now;
+
+      switch( imu_is_conn )
+      {
+        case(0):  log_write(LOG_INFO,    PERIPHERAL, PERIPH_IMU_CONN, (uint8_t) 0);  break;
+        case(1):  log_write(LOG_WARNING, PERIPHERAL, PERIPH_IMU_CONN, (uint8_t) 1);  break;
+        case(-1): log_write(LOG_ERROR,   PERIPHERAL, PERIPH_IMU_CONN, (uint8_t) -1); break;
+      }
+    }
+
+    // Magnetometer
+    if (mag_now != mag_is_conn)
+    {
+      mag_is_conn = mag_now;
+
+      switch( mag_is_conn )
+      {
+        case(0):  log_write(LOG_INFO,    PERIPHERAL, PERIPH_MAG_CONN, (uint8_t) 0);  break;
+        case(1):  log_write(LOG_WARNING, PERIPHERAL, PERIPH_MAG_CONN, (uint8_t) 1);  break;
+        case(-1): log_write(LOG_ERROR,   PERIPHERAL, PERIPH_MAG_CONN, (uint8_t) -1); break;
+      }
+    }
+
+    // Barometer
+    if (bar_now != bar_is_conn)
+    {
+      bar_is_conn = bar_now;
+
+      switch( bar_is_conn )
+      {
+        case(0):  log_write(LOG_INFO,    PERIPHERAL, PERIPH_BAR_CONN, (uint8_t) 0);  break;
+        case(1):  log_write(LOG_WARNING, PERIPHERAL, PERIPH_BAR_CONN, (uint8_t) 1);  break;
+        case(-1): log_write(LOG_ERROR,   PERIPHERAL, PERIPH_BAR_CONN, (uint8_t) -1); break;
+      }
+    }
+
+    osDelay(100);
+  }
+  /* USER CODE END StartPeripheralCheck */
+}
+
+/* USER CODE BEGIN Header_Start_Stream_Erpm */
+/**
+* @brief Function implementing the Stream_Erpm thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_Stream_Erpm */
+void Start_Stream_Erpm(void *argument)
+{
+  /* USER CODE BEGIN Start_Stream_Erpm */
+  uint8_t motor_1 = 1;
+  uint8_t motor_2 = 2;
+  uint8_t motor_3 = 3;
+  uint8_t motor_4 = 4;
+
+  esc_telem_t motor_1_telem = {0}, motor_2_telem = {0}, motor_3_telem = {0}, motor_4_telem = {0};
+  /* Infinite loop */
+  for(;;)
+  {
+    osSemaphoreAcquire(ErpmSemHandle, osWaitForever);
+
+    while (1)
+	  {
+		  // If the streaming state is set to not stream stop the stream
+		  if(USBComms_GetERPMStreamingState() == e_NotStreaming)
+		  {
+			  break;
+		  }
+
+      //Get the telem for each motor
+      esc_telem_get_motor(motor_1, &motor_1_telem);
+      esc_telem_get_motor(motor_2, &motor_2_telem);
+      esc_telem_get_motor(motor_3, &motor_3_telem);
+      esc_telem_get_motor(motor_4, &motor_4_telem);
+
+      //Create the overall JSON objects
+      cJSON *ResponseJSON = cJSON_CreateObject();
+      cJSON *ERPMJSON = cJSON_CreateObject();
+      cJSON *MotorOneJSON = cJSON_CreateObject();
+      cJSON *MotorTwoJSON = cJSON_CreateObject();
+      cJSON *MotorThreeJSON = cJSON_CreateObject();
+      cJSON *MotorFourJSON = cJSON_CreateObject();
+
+      cJSON_AddStringToObject(ResponseJSON, "name", "ERPM Data");
+
+//      cJSON_AddNumberToObject(MotorOneJSON, "voltage",  motor_1_telem.voltage);
+//      cJSON_AddNumberToObject(MotorOneJSON, "current",   motor_1_telem.current);
+//      cJSON_AddNumberToObject(MotorOneJSON, "consumption", motor_1_telem.consumption);
+      cJSON_AddNumberToObject(MotorOneJSON, "erpm",    motor_1_telem.erpm);
+
+//      cJSON_AddNumberToObject(MotorTwoJSON, "voltage",  motor_2_telem.voltage);
+//      cJSON_AddNumberToObject(MotorTwoJSON, "current",   motor_2_telem.current);
+//      cJSON_AddNumberToObject(MotorTwoJSON, "consumption", motor_2_telem.consumption);
+      cJSON_AddNumberToObject(MotorTwoJSON, "erpm",    motor_2_telem.erpm);
+
+//      cJSON_AddNumberToObject(MotorThreeJSON, "voltage",  motor_3_telem.voltage);
+//      cJSON_AddNumberToObject(MotorThreeJSON, "current",   motor_3_telem.current);
+//      cJSON_AddNumberToObject(MotorThreeJSON, "consumption", motor_3_telem.consumption);
+      cJSON_AddNumberToObject(MotorThreeJSON, "erpm",    motor_3_telem.erpm);
+
+//      cJSON_AddNumberToObject(MotorFourJSON, "voltage",  motor_4_telem.voltage);
+//      cJSON_AddNumberToObject(MotorFourJSON, "current",   motor_4_telem.current);
+//      cJSON_AddNumberToObject(MotorFourJSON, "consumption", motor_4_telem.consumption);
+      cJSON_AddNumberToObject(MotorFourJSON, "erpm",    motor_4_telem.erpm);
+
+      cJSON_AddItemToObject(ERPMJSON, "Motor 1", MotorOneJSON);
+      cJSON_AddItemToObject(ERPMJSON, "Motor 2", MotorTwoJSON);
+      cJSON_AddItemToObject(ERPMJSON, "Motor 3", MotorThreeJSON);
+      cJSON_AddItemToObject(ERPMJSON, "Motor 4", MotorFourJSON);
+
+      cJSON_AddItemToObject(ResponseJSON, "ERPM", ERPMJSON);
+      USBComms_SendERPM(ResponseJSON);
+
+      osDelay(60);
+    }
+  }
+  /* USER CODE END Start_Stream_Erpm */
 }
 
  /* MPU Configuration */

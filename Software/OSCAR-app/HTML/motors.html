@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
   <title>Motors Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <link rel="stylesheet" href="../Styles/log.css">
+  <script src="../Components/disclaimerGate.js"></script>
+  <script src="../Components/inputLimits.js"></script>
   <link rel="stylesheet" href="../Styles/motor.css">
 </head>
 
@@ -34,12 +37,14 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="setupAndPort.html">Setup &amp; Ports</a>
-        <a href="configuration.html">Configuration</a>
+        <!-- <a href="configuration.html">Configuration</a> -->
         <a href="powerBattery.html">Power &amp; Battery</a>
         <a href="motors.html" class="active">Motors</a>
-        <a href="pidTuning.html">PID Tuning</a>
+        <!-- <a href="pidTuning.html">PID Tuning</a> -->
         <a href="receiver.html">Receiver</a>
-        <a href="gps.html">GPS</a>
+        <!-- <a href="gps.html">GPS</a> -->
+        <a href="loadAndSave.html">Load &amp; Save</a>
+        <a href="log.html">Error Logging</a>
       </nav>
     </div>
     <h1>Motors</h1>
@@ -57,7 +62,7 @@
         <div class="config-content mixer-layout">
 
           <!-- Quad diagram -->
-          <div class="quad-diagram">
+          <div class="quad-diagram" id="quadDiagram">
             <svg viewBox="0 0 160 160" width="160" height="160" xmlns="http://www.w3.org/2000/svg">
 
               <!-- Arms -->
@@ -69,45 +74,44 @@
               <!-- Centre hub -->
               <circle cx="80" cy="80" r="10" fill="#2e2e2e" stroke="#A1A1AA" stroke-width="2" />
 
-              <!-- Forward arrow (coral) pointing up-left = nose direction -->
-              <line x1="80" y1="80" x2="63" y2="63" stroke="#FF9F68" stroke-width="3" stroke-linecap="round" />
-              <polygon points="54,54 68,58 58,68" fill="#FF9F68" />
+              <!-- Nose arrow: default (up-left) -->
+              <g class="dir-default">
+                <line x1="80" y1="80" x2="63" y2="63" stroke="#FF9F68" stroke-width="3" stroke-linecap="round" />
+                <polygon points="54,54 68,58 58,68" fill="#FF9F68" />
+              </g>
+              <!-- Nose arrow: reversed (up-right) -->
+              <g class="dir-reversed">
+                <line x1="80" y1="80" x2="97" y2="63" stroke="#FF9F68" stroke-width="3" stroke-linecap="round" />
+                <polygon points="106,54 92,58 102,68" fill="#FF9F68" />
+              </g>
 
-              <!-- M4: top-left (CCW) -->
+              <!-- Motors -->
               <circle cx="28" cy="28" r="16" fill="#2e2e2e" stroke="#3DDC97" stroke-width="2" />
               <text x="28" y="33" text-anchor="middle" fill="#F5F5F5" font-size="13" font-weight="bold">4</text>
-              <path d="M 28 44 A 16 16 0 1 1 44 28" fill="none" stroke="#3DDC97" stroke-width="2"
-                marker-end="url(#arr-a)" />
-
-              <!-- M2: top-right (CW) -->
               <circle cx="132" cy="28" r="16" fill="#2e2e2e" stroke="#3DDC97" stroke-width="2" />
               <text x="132" y="33" text-anchor="middle" fill="#F5F5F5" font-size="13" font-weight="bold">2</text>
-              <path d="M 132 44 A 16 16 0 1 0 116 28" fill="none" stroke="#3DDC97" stroke-width="2"
-                marker-end="url(#arr-b)" />
-
-              <!-- M3: bottom-left (CW) -->
               <circle cx="28" cy="132" r="16" fill="#2e2e2e" stroke="#3DDC97" stroke-width="2" />
               <text x="28" y="137" text-anchor="middle" fill="#F5F5F5" font-size="13" font-weight="bold">3</text>
-              <path d="M 28 116 A 16 16 0 1 1 12 132" fill="none" stroke="#3DDC97" stroke-width="2"
-                marker-end="url(#arr-c)" />
-
-              <!-- M1: bottom-right (CCW) -->
               <circle cx="132" cy="132" r="16" fill="#2e2e2e" stroke="#3DDC97" stroke-width="2" />
               <text x="132" y="137" text-anchor="middle" fill="#F5F5F5" font-size="13" font-weight="bold">1</text>
-              <path d="M 132 116 A 16 16 0 1 0 148 132" fill="none" stroke="#3DDC97" stroke-width="2"
-                marker-end="url(#arr-d)" />
+
+              <!-- Spin arrows: default (4 CW, 2 CCW, 3 CCW, 1 CW) -->
+              <g class="dir-default" fill="none" stroke="#3DDC97" stroke-width="2">
+                <path d="M 28 44 A 16 16 0 1 1 44 28"    marker-end="url(#arr)" />
+                <path d="M 132 44 A 16 16 0 1 0 116 28"  marker-end="url(#arr)" />
+                <path d="M 28 116 A 16 16 0 1 0 44 132"  marker-end="url(#arr)" />
+                <path d="M 132 116 A 16 16 0 1 1 116 132" marker-end="url(#arr)" />
+              </g>
+              <!-- Spin arrows: reversed (all flipped) -->
+              <g class="dir-reversed" fill="none" stroke="#3DDC97" stroke-width="2">
+                <path d="M 28 44 A 16 16 0 1 0 12 28"    marker-end="url(#arr)" />
+                <path d="M 132 44 A 16 16 0 1 1 148 28"  marker-end="url(#arr)" />
+                <path d="M 28 116 A 16 16 0 1 1 12 132"  marker-end="url(#arr)" />
+                <path d="M 132 116 A 16 16 0 1 0 148 132" marker-end="url(#arr)" />
+              </g>
 
               <defs>
-                <marker id="arr-a" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
-                  <path d="M0,0 L5,2.5 L0,5 Z" fill="#3DDC97" />
-                </marker>
-                <marker id="arr-b" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
-                  <path d="M0,0 L5,2.5 L0,5 Z" fill="#3DDC97" />
-                </marker>
-                <marker id="arr-c" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
-                  <path d="M0,0 L5,2.5 L0,5 Z" fill="#3DDC97" />
-                </marker>
-                <marker id="arr-d" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
+                <marker id="arr" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
                   <path d="M0,0 L5,2.5 L0,5 Z" fill="#3DDC97" />
                 </marker>
               </defs>
@@ -116,18 +120,19 @@
 
           <!-- Mixer type -->
           <div class="mixer-controls">
-            <div class="form-row">
+            <!-- <div class="form-row">
               <label>Mixer Type</label>
-              <select id="mixerType">
+              <select id="mixerType" data-setting="mixerType" data-group="motors" data-cache-only>
                 <option>QUAD X</option>
                 <option>QUAD +</option>
               </select>
-            </div>
+            </div> -->
 
             <div class="toggle-wrapper toggle-no-padding">
               <span>Reverse Motor Direction</span>
               <label class="toggle">
-                <input type="checkbox" id="SetMotorsRevered" data-setting="motorDirection"
+                <input type="checkbox" id="SetMotorsRevered" data-setting="motorDirection" data-group="motors"
+                  data-display-on="Reversed" data-display-off="Default"
                   data-cmd-on="SetMotorsRevered" data-cmd-off="SetMotorsDefault">
                 <span class="slider"></span>
               </label>
@@ -143,44 +148,48 @@
         <div class="config-content">
 
           <div class="form-row">
-            <label>ESC Protocol</label>
-            <select data-setting="escProtocol" id="GetDShotSpeed">
+            <!-- <label>ESC Protocol</label>
+            <select data-setting="escProtocol" data-group="motors" id="escProtocol"
+              data-cmd="GetDShotSpeed">
               <option value="0">DShot150</option>
               <option value="1">DShot300</option>
               <option value="2">DShot600</option>
-            </select>
+            </select> -->
           </div>
 
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>MOTOR_STOP</span>
-            <label class="toggle"><input type="checkbox" data-setting="motorStop" data-cmd-on="SetMotorStop"
-                data-cmd-off="ReleaseMotorStop"><span class="slider"></span></label>
+            <label class="toggle"><input type="checkbox" data-setting="motorStop" data-group="motors"
+                data-display-on="Enabled" data-display-off="Disabled" data-cmd-on="SetMotorStop"
+                data-cmd-off="ReleaseMotorStop" data-config-loadable="false"><span class="slider"></span></label>
             <span class="desc-text">Don't spin motors when armed</span>
           </div>
 
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
             <span>ESC_SENSOR</span>
-            <label class="toggle"><input type="checkbox" data-setting="escSensor"
-                data-cmd-on="SetUARTTelemetryLineEnabled" data-cmd-off="SetUARTTelemetryLineDisabled"><span
+            <label class="toggle"><input type="checkbox" data-setting="escSensor" data-group="motors"
+                data-display-on="Enabled" data-display-off="Disabled"
+                data-cmd-on="SetUARTTelemetryLineEnabled" data-cmd-off="SetUARTTelemetryLineDisabled"
+                data-config-loadable="false"><span
                 class="slider"></span></label>
             <span class="desc-text">Use ESC telemetry over a separate wire</span>
           </div>
 
           <div class="toggle-wrapper toggle-no-padding toggle-mb">
-            <span>Bidirectional DShot Only</span>
+            <span>Unidirectional DShot Only</span>
             <!-- <label class="toggle"><input type="checkbox" data-setting="biDirectionalDshot"><span class="slider"></span></label>
             <span class="desc-text">Requires supported ESC firmware</span> -->
           </div>
 
-          <div class="form-row">
+          <!-- <div class="form-row">
             <label>Motor Poles</label>
             <span data-setting="motorPoles">--</span>
-          </div>
+          </div> -->
 
-          <div class="form-row">
+          <!-- <div class="form-row">
             <label>Motor Idle (%, static)</label>
             <input type="number" value="0" min="0" max="30" data-setting="motorIdle" id="SetMotorIdle">
-          </div>
+          </div> -->
 
         </div>
       </div>
@@ -198,6 +207,12 @@
         Remove all propellers before proceeding.
       </div>
 
+      <div class="arming-notice">
+        <strong>Using a controller:</strong>
+        If you are controlling the motors with a controller and it gets disconnected, the motors will not
+        pick back up on their own. Resend a command from the desktop app to re-trigger it.
+      </div>
+
       <!-- Motor Control enable -->
       <div class="config-box">
         <div class="config-header">Motor Control</div>
@@ -206,7 +221,7 @@
           <div class="toggle-wrapper toggle-no-padding ">
             <span>Enable Motor Control</span>
             <label class="toggle">
-              <input type="checkbox" id="SetMotorControlEnable" data-setting="SetMotorControlEnable"
+              <input type="checkbox" id="SetMotorControlEnable" data-setting="SetMotorControlEnable" data-custom-send
                 data-cmd-on="SetMotorControlEnable" data-cmd-off="SetMotorControlDisable">
               <span class="slider"></span>
             </label>
@@ -224,7 +239,7 @@
             <div class="motor-col-label">1</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorOneThrottle"
-                data-setting="motor1">
+                data-setting="motor1" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val1">48</span>
@@ -236,7 +251,7 @@
             <div class="motor-col-label">2</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorTwoThrottle"
-                data-setting="motor2">
+                data-setting="motor2" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val2">48</span>
@@ -248,7 +263,7 @@
             <div class="motor-col-label">3</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorThreeThrottle"
-                data-setting="motor3">
+                data-setting="motor3" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val3">48</span>
@@ -260,7 +275,7 @@
             <div class="motor-col-label">4</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="SetMotorFourThrottle"
-                data-setting="motor4">
+                data-setting="motor4" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="val4">48</span>
@@ -272,7 +287,7 @@
             <div class="motor-col-label">Master</div>
             <div class="motor-slider-wrap">
               <input type="range" class="vertical" min="48" max="2048" value="48" id="masterMotor"
-                data-setting="masterMotor" data-cmd="SetMotorThrottleMaster">
+                data-setting="masterMotor" data-cmd="SetMotorThrottleMaster" data-type="uint16">
             </div>
             <div class="motor-stats">
               <span class="val" id="valMaster">48</span>
@@ -286,45 +301,60 @@
 
   </div><!-- /motors-page -->
 
-  <!-- ── Telemetry Graph – full width ── -->
-  <!-- <div class="telemetry-panel">
+  <!-- Live motor eRPM (streamed from the firmware) -->
+  <div class="telemetry-panel">
     <div class="config-box">
-      <div class="config-header telemetry-header">
-        <span>Motor Telemetry</span>
-        <div class="telemetry-controls">
-          <select id="telemetryMetric">
-            <option value="rpm">RPM</option>
-            <option value="current">Current (A)</option>
-            <option value="temp">Temperature (°C)</option>
-          </select>
-          <button id="telemetryResetBtn">Reset</button>
-          <div class="live-indicator" id="liveIndicator">
-            <span class="live-dot"></span>
-            <span class="live-label">NO DATA</span>
+      <div class="config-header">Live Motor eRPM</div>
+      <div class="config-content">
+        <p class="paragraph-home">Live electrical RPM (eRPM) reported by the ESCs for each motor. Press Start to begin
+          streaming from the drone. Each reading is also added to the list below, and the list can be saved to a file.</p>
+
+        <div class="log-storage">
+          <div class="log-storage-top">
+            <span class="log-storage-heading">Motor eRPM</span>
+          </div>
+          <div class="log-storage-readouts">
+            <div class="log-storage-readout">
+              <span class="log-storage-label">Motor 1</span>
+              <span class="log-storage-value" id="rpmMotor1">--</span>
+            </div>
+            <div class="log-storage-readout">
+              <span class="log-storage-label">Motor 2</span>
+              <span class="log-storage-value" id="rpmMotor2">--</span>
+            </div>
+            <div class="log-storage-readout">
+              <span class="log-storage-label">Motor 3</span>
+              <span class="log-storage-value" id="rpmMotor3">--</span>
+            </div>
+            <div class="log-storage-readout">
+              <span class="log-storage-label">Motor 4</span>
+              <span class="log-storage-value" id="rpmMotor4">--</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="config-content telemetry-content">
-        <div class="telemetry-legend">
-          <span class="legend-item"><span class="legend-swatch swatch-m1"></span>Motor 1</span>
-          <span class="legend-item"><span class="legend-swatch swatch-m2"></span>Motor 2</span>
-          <span class="legend-item"><span class="legend-swatch swatch-m3"></span>Motor 3</span>
-          <span class="legend-item"><span class="legend-swatch swatch-m4"></span>Motor 4</span>
+        <div class="status-row">
+          <span>Status:</span>
+          <span id="rpmStatus">Not started</span>
         </div>
-        <div class="telemetry-canvas-wrap">
-          <div class="telemetry-y-axis" id="yAxis"></div>
-          <canvas id="telemetryCanvas"></canvas>
+
+        <div id="rpmList" class="log-list log-list-flight">
+          <p class="log-empty">No eRPM data yet. Press Start eRPM Stream.</p>
         </div>
-        <div class="telemetry-overlay" id="telemetryOverlay">
-          Waiting for telemetry data…
+
+        <div class="log-toolbar">
+          <button type="button" class="log-action-button" id="startRpmStream">Start eRPM Stream</button>
+          <button type="button" class="log-action-button" id="saveRpmLog">Save eRPM Log</button>
+          <button type="button" class="log-action-button is-danger" id="clearRpmLog">Clear List</button>
         </div>
       </div>
     </div>
-  </div> -->
+  </div>
 
   <script src="../Components/errorHandler.js"></script>
+  <script src="../Components/configurationState.js"></script>
   <script src="../Components/motors.js"></script>
+  <script src="../Components/rpmDisplay.js"></script>
 </body>
 
 </html>

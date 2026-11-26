@@ -1,0 +1,27 @@
+/* ============================================================
+   Power & Battery page-specific styles
+   Scoped to this page only — does not touch mainStyles.css
+   ============================================================ */
+
+.pb-page {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding: 30px;
+}
+
+/* Single card: settings left, telemetry right */
+.pb-card-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 40px;
+    padding: 18px;
+}
+
+.pb-card-content .pb-col {
+    flex: 1 1 320px;
+}
+
+.pb-card .status-row {
+    margin-bottom: 18px;
+}

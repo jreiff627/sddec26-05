@@ -1,0 +1,44 @@
+stages:
+  - test
+
+oscar-application-coverage:
+  stage: test
+  image: node:22
+  script:
+    - cd Software/OSCAR-app
+    - npm ci --ignore-scripts
+    - |
+      set -o pipefail
+      npm run test:application-coverage 2>&1 | tee application-coverage.log
+      application_coverage=$(awk -F '|' '/^All files/ { gsub(/[[:space:]]/, "", $5); print $5 }' application-coverage.log)
+      if [ -z "$application_coverage" ]; then
+        echo "Could not find the OSCAR application coverage percentage in the test output." >&2
+        exit 1
+      fi
+      echo "OSCAR application JavaScript line coverage: ${application_coverage}%"
+
+      npm run test:ui-coverage 2>&1 | tee ui-coverage.log
+      ui_coverage=$(awk -F '|' '/^All files/ { gsub(/[[:space:]]/, "", $5); print $5 }' ui-coverage.log)
+      if [ -z "$ui_coverage" ]; then
+        echo "Could not find the OSCAR UI coverage percentage in the test output." >&2
+        exit 1
+      fi
+      echo "OSCAR UI JavaScript line coverage: ${ui_coverage}%"
+
+      npm run test:process-coverage 2>&1 | tee process-coverage.log
+      process_coverage=$(awk -F '|' '/^All files/ { gsub(/[[:space:]]/, "", $5); print $5 }' process-coverage.log)
+      if [ -z "$process_coverage" ]; then
+        echo "Could not find the OSCAR process-boundary coverage percentage in the test output." >&2
+        exit 1
+      fi
+      echo "OSCAR Electron process-boundary line coverage: ${process_coverage}%"
+  coverage: '/OSCAR application JavaScript line coverage: +([0-9.]+)%/'
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: Software/OSCAR-app/coverage/application/cobertura-coverage.xml
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
