@@ -37,6 +37,7 @@
 #include "droneInfo.h"
 #include "escTelem.h"
 #include "ENS220.h"
+#include "TeseoLIV3R.h"
 
 /* USER CODE END Includes */
 
@@ -398,6 +399,21 @@ int main(void)
 //	  rx_data = 0xAB;
 //  }
   //------------------------------------------
+  GPS_Init();
+   GPS_Data_t fix = {0};
+
+   while (1)
+   {
+ 	  GPS_Poll();             // grab a byte if one is waiting
+ 	  GPS_Process();          // parse a finished sentence
+
+ 		if (GPS_GetData(&fix) == 0)
+ 		{
+ 			printf("%02u:%02u:%02u  lat %.6f  lon %.6f  alt %.1f m  sats %u\r\n",
+ 				   fix.hours, fix.minutes, fix.seconds,
+ 				   fix.latitude, fix.longitude, fix.altitude, fix.satellites);
+ 		}
+   }
 
 
  // MX_I2C4_Init();
