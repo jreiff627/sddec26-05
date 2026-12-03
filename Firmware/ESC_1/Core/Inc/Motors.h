@@ -189,6 +189,18 @@ extern volatile uint32_t g_dbg_isr_load_max;   // highest load seen while in CLO
 
 #define ZC_MIN_PERIOD_US        30u
 
+#define MIN_RUN_DUTY        OPEN_LOOP_DUTY  // duty at throttle 48; tune down later
+#define HANDOFF_HOLD_ZC     100u            // crossings before duty may drop below OPEN_LOOP_DUTY
+#define DUTY_FILT_SHIFT     3u              // close 1/8 of the remaining gap per ms
+#define DUTY_SLEW_K         2400u           // max counts/ms = K / step period
+#define DUTY_SLEW_MAX       48u
+#define MOTOR_KV            1860u
+#define MOTOR_POLE_PAIRS    7u
+// (duty counts x step period us) that just cancels BEMF, times Vbat in mV
+#define DUTY_BEMF_NUM       ((uint32_t)((60000000ULL * 1000ULL * PWM_ARR) / (6ULL * MOTOR_POLE_PAIRS * MOTOR_KV)))
+#define DUTY_BEMF_K         (DUTY_BEMF_NUM / 14000u)   // fallback when there's no valid voltage reading
+#define DUTY_HEADROOM       250u
+
 //prototypes///////////////
 
 
