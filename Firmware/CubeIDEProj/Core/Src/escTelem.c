@@ -215,7 +215,7 @@ uint32_t esc_telem_get_bad_id_count(void)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
-    if (huart->Instance == UART4)
+    if (huart->Instance == USART1)
     {
         esc_telem_rx_event(Size);
     }

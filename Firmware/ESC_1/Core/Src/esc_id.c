@@ -18,10 +18,10 @@ typedef struct
 static const esc_map_t k_esc_map[] =
 {
     /*   UID word 0     UID word 1     UID word 2   motor */
-    { 0x00440080u,   0x52325008u,   0x2034394Eu,   1u },
+    { 0x00440082u,   0x52325008u,   0x2034394Eu,   1u },
     { 0x00440091u,   0x52325008u,   0x2034394Eu,   2u },
-    { 0x0044008Cu,   0x52325008u,   0x2034394Eu,   3u },
-    { 0x00440076u,   0x52325008u,   0x2034394Eu,   4u },
+    { 0x00440080u,   0x52325008u,   0x2034394Eu,   3u },
+    { 0x0044008Cu,   0x52325008u,   0x2034394Eu,   4u },
 };
 
 #define ESC_MAP_COUNT  (sizeof(k_esc_map) / sizeof(k_esc_map[0]))
