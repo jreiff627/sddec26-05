@@ -22,7 +22,8 @@ Where you start depends on what interests you! We have three main avenues to beg
 hardware design, firmware development, and software development. We recommend beginning by taking a look 
 at [OSCAR Docs](https://gracefinger.github.io/OSCAR_Documentation.github.io/),
 our in-depth documentation website. There, you will find detailed documentation explaining our 
-design decisions, tutorials, and external resources for further research. 
+design decisions, tutorials, and external resources for further research. Our final design document also 
+includes information on how to get started in the Appendix Section (10.1).
 
 ## Resources
 
@@ -31,11 +32,17 @@ design decisions, tutorials, and external resources for further research.
 3. Final Design Document - IN PROGRESS
 
 ## Licensing
-Our project is a multi-disciplinary project, containing hardware and software designs. We are an open-source project
-protected under the licenses below. Navigate to the links below, or the respective directories to read the license content.
 
-**Software, Firmware, and Regression Scripts**: [MIT License](https://mit-license.org/)
+This is a multi-disciplinary open-source project covering hardware, firmware, software, and documentation.
+Different parts are released under different licenses, as listed below. Each directory contains its own
+license file with the full text.
 
-**Hardware**: [CERN-OHL-P-2.0](https://gitlab.com/ohwr/project/cernohl/-/wikis/uploads/98ff9662c7ce4252ec91104118c2af8e/cern_ohl_p_v2.pdf)
+| Component | Directory | License | SPDX ID |
+|---|---|---|---|
+| Software, Firmware, and Regression Scripts | [/Software](./Software/OSCAR-app/LICENSE.md), [/Firmware](./Firmware/LICENSE.md), [/RegressionScripts](./RegressionScripts/LICENSE.md) | [MIT](https://mit-license.org/) | `MIT` |
+| Hardware designs (schematics, PCB, CAD) | [/Hardware](./Hardware/CERN-OHL-P-2.0.txt) | [CERN-OHL-P v2](https://gitlab.com/ohwr/project/cernohl/-/wikis/uploads/98ff9662c7ce4252ec91104118c2af8e/cern_ohl_p_v2.pdf) | `CERN-OHL-P-2.0` |
+| OSCAR Docs | [OSCAR Docs website](https://github.com/gracefinger/OSCAR_Documentation.github.io/blob/main/LICENSE.md) | [CC BY 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) | `CC-BY-4.0` |
 
-**OSCAR Docs**: [CC BY 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)
+## Responsible Use Statement:
+
+See [DISCLAIMER.md](./DISCLAIMER.md) for our detailed disclaimer statement. By using this open-source platform, you assume agreement to the disclaimer!
