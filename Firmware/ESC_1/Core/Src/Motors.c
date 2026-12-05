@@ -303,12 +303,24 @@ uint16_t Motors_throttle_to_duty(uint16_t throttle)
 {
 
 
-	uint32_t duty = ((uint32_t)(throttle - 48U) * PWM_ARR) / (2047U - 48U);
-	if (duty > MAX_DUTY)
-	{
-		duty = MAX_DUTY;
-	}
-	return (uint16_t)duty;
+//	uint32_t duty = ((uint32_t)(throttle - 48U) * PWM_ARR) / (2047U - 48U);
+//	if (duty > MAX_DUTY)
+//	{
+//		duty = MAX_DUTY;
+//	}
+//	return (uint16_t)duty;
+
+	if (throttle < 48u)
+		{
+			return 0u;              // stop/disarm; old version underflowed to MAX_DUTY here
+		}
+		if (throttle > 2047u)
+		{
+			throttle = 2047u;
+		}
+		return (uint16_t)(MIN_RUN_DUTY
+			 + (((uint32_t)(throttle - 48u) * (MAX_DUTY - MIN_RUN_DUTY)) / (2047u - 48u)));
+
 }
 
 
