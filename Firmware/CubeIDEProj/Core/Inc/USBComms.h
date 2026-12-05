@@ -23,6 +23,7 @@
 #include "ICM40609.h"
 #include "BNO055.h"
 #include "ENS220.h"
+#include "DPS368.h"
 #include "MMC5983MA.h"
 #include "droneInfo.h"
 #include "Revision.h"
