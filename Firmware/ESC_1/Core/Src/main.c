@@ -226,10 +226,10 @@ int main(void)
 
   //test throttle
   //g_throttle = 300u;
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
-  HAL_Delay(100);
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+//  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+//  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
+//  HAL_Delay(100);
+//  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
 
 
   //start all the PWM channels
@@ -349,24 +349,72 @@ void Main_ESCUpdate(void)
 	}
 
 
+//	static uint32_t duty_ramp_ms = 0u;
+//	uint16_t duty_target = Motors_throttle_to_duty(g_throttle);
+//
+//	if (g_esc_state != e_MotorCLOSEDLOOP)
+//	{
+//	    g_pwm_duty = duty_target;
+//	}
+//	else if ((now_ms - duty_ramp_ms) >= 1u)
+//	{
+//	    duty_ramp_ms = now_ms;
+//	    if ((g_pwm_duty + DUTY_RAMP_STEP) < duty_target)
+//	    {
+//	    	g_pwm_duty += DUTY_RAMP_STEP;
+//	    }
+//	    else
+//	    {
+//	    	g_pwm_duty  = duty_target;
+//	    }
+//	}
+
 	static uint32_t duty_ramp_ms = 0u;
-	uint16_t duty_target = Motors_throttle_to_duty(g_throttle);
+	const uint16_t thr = g_throttle;        // one snapshot per pass
+	uint16_t target = Motors_throttle_to_duty(thr);
 
 	if (g_esc_state != e_MotorCLOSEDLOOP)
 	{
-	    g_pwm_duty = duty_target;
+		g_pwm_duty = target;
 	}
-	else if ((now_ms - duty_ramp_ms) >= 1u)
+	else
 	{
-	    duty_ramp_ms = now_ms;
-	    if ((g_pwm_duty + DUTY_RAMP_STEP) < duty_target)
-	    {
-	    	g_pwm_duty += DUTY_RAMP_STEP;
-	    }
-	    else
-	    {
-	    	g_pwm_duty  = duty_target;
-	    }
+		uint32_t dt = now_ms - duty_ramp_ms;
+		if (dt > 0u)
+		{
+			duty_ramp_ms = now_ms;
+			if (dt > 5u) { dt = 5u; }
+
+			if ((zc_count < HANDOFF_HOLD_ZC) && (target < OPEN_LOOP_DUTY))
+			{
+				target = OPEN_LOOP_DUTY;
+			}
+
+			const uint32_t per = g_period_filt;
+			if (per >= ZC_MIN_PERIOD_US)
+			{
+				const uint32_t d_bemf  = DUTY_BEMF_K / per;
+				// proportional margin absorbs KV error and load current that grows with speed;
+				// the fixed headroom is what still limits a punch from low RPM
+				const uint32_t hi = d_bemf + (d_bemf >> 2) + DUTY_HEADROOM;
+				const uint32_t lo = (d_bemf > DUTY_HEADROOM) ? (d_bemf - DUTY_HEADROOM) : 0u;
+				if (target > hi) { target = (uint16_t)hi; }
+				if (target < lo) { target = (uint16_t)lo; }
+			}
+
+			uint32_t slew = (per > 0u) ? (DUTY_SLEW_K / per) : 1u;
+			if (slew < 1u)            { slew = 1u; }
+			if (slew > DUTY_SLEW_MAX) { slew = DUTY_SLEW_MAX; }
+			slew *= dt;
+
+			const int32_t d   = g_pwm_duty;
+			const int32_t gap = (int32_t)target - d;
+			int32_t step = (gap * (int32_t)dt) / (1 << DUTY_FILT_SHIFT);
+			if ((step == 0) && (gap != 0)) { step = (gap > 0) ? 1 : -1; }
+			if (step >  (int32_t)slew)     { step =  (int32_t)slew; }
+			if (step < -(int32_t)slew)     { step = -(int32_t)slew; }
+			g_pwm_duty = (uint16_t)(d + step);
+		}
 	}
 
 	switch (g_esc_state)
@@ -382,7 +430,7 @@ void Main_ESCUpdate(void)
 			settle_count  = 0u;
 			ol_fail_steps = 0u;
 
-			if (g_throttle < 48u)
+			if (thr < 48u)
 			{
 				// throttle back at idle
 				ol_attempts = 0u;
@@ -402,7 +450,7 @@ void Main_ESCUpdate(void)
 
 		case (e_MotorALIGN):
 		{
-			if (g_throttle < 48u)
+			if (thr < 48u)
 			{
 				g_esc_state = e_MotorIDLE;
 				break;
@@ -421,7 +469,7 @@ void Main_ESCUpdate(void)
 
 		case (e_MotorOPENLOOP):
 		{
-			if (g_throttle < 48u)
+			if (thr < 48u)
 			{
 				g_esc_state = e_MotorIDLE;
 				break;
@@ -571,7 +619,7 @@ void Main_ESCUpdate(void)
 				ol_attempts = 0u;
 			}
 
-			if (g_throttle < 48u)
+			if (thr < 48u)
 			{
 				Motors_coast();
 				g_esc_state    = e_MotorIDLE;
@@ -652,6 +700,8 @@ void Main_ESCUpdate(void)
 
 void Main_ProcessDshotFrame()
 {
+
+	HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
 
 	//looping variables
 	int i = 0u;
