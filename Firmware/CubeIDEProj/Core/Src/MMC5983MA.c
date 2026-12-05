@@ -4,7 +4,7 @@
 #include "main.h"
 #include "stm32h7xx_hal_i2c.h"
 
-#define MMC_TEST_I2C           hi2c4
+#define MMC_TEST_I2C           hi2c1
 extern I2C_HandleTypeDef MMC_TEST_I2C;
 #define MMC_TEST_RESTORE()     ((void)MMC5983MA_init())
 #define MMC_I2C_ADDR           (0x30u << 1)
@@ -181,7 +181,7 @@ float MMC5983MA_getHeading( void )
 
 int MMC5983MA_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size)
 {
-    if (HAL_I2C_Mem_Read(&hi2c4, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT,
+    if (HAL_I2C_Mem_Read(&hi2c1, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT,
                          pData, size, HAL_3S_DELAY) == HAL_OK)
         return 0;
     return -1;
@@ -189,7 +189,7 @@ int MMC5983MA_ReadBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16
 
 int MMC5983MA_WriteBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *pData, uint16_t size)
 {
-    if (HAL_I2C_Mem_Write(&hi2c4, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT,
+    if (HAL_I2C_Mem_Write(&hi2c1, devAddr << 1, regAddr, I2C_MEMADD_SIZE_8BIT,
                           pData, size, HAL_MAX_DELAY) == HAL_OK)
         return 0;
     return -1;

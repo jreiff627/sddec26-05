@@ -6,7 +6,7 @@
 #include "cmsis_os.h"
 #include "main.h"
 
-extern I2C_HandleTypeDef hi2c3;
+extern I2C_HandleTypeDef hi2c4;
 
 // ---- Device parameters (M24512-RMN6TP, 512Kbit = 64KB, 128-byte pages) ----
 #define M24512_I2C_ADDR         0x50    // 7-bit base address

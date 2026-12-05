@@ -399,7 +399,7 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
         HAL_UART_Receive_IT(huart, &rx_byte, 1);
     }
 
-	if (huart->Instance == UART4)
+	if (huart->Instance == USART1)
 	{
 		esc_telem_error();
 	}
