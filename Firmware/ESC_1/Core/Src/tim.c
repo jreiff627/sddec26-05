@@ -198,7 +198,12 @@ void MX_TIM3_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM3_Init 2 */
-
+  /* PATCH: digital input filter on the DShot input, IC1F = 0011 (fCK_INT, N = 8).
+   * A level must hold for 8 timer clocks (125 ns at 64 MHz) to count as an edge,
+   * which rejects ringing and spikes coupled from the motor switching. Both edges
+   * are delayed equally, so pulse widths are unchanged (shortest DShot600 level is
+   * ~420 ns). Same as setting "Input Filter" = 3 for TIM3 CH1 in CubeMX. */
+  TIM3->CCMR1 = (TIM3->CCMR1 & ~TIM_CCMR1_IC1F) | (3u << TIM_CCMR1_IC1F_Pos);
   /* USER CODE END TIM3_Init 2 */
 
 }
@@ -383,7 +388,17 @@ void HAL_TIM_IC_MspInit(TIM_HandleTypeDef* tim_icHandle)
     HAL_NVIC_SetPriority(TIM3_IRQn, 0, 0);
     HAL_NVIC_EnableIRQ(TIM3_IRQn);
   /* USER CODE BEGIN TIM3_MspInit 1 */
-
+    /* PATCH: hold the DShot input low while nothing drives it (flight controller
+     * still booting, connector unplugged or intermittent). With NOPULL the pin
+     * floats and picks up edges from the switching nodes. DShot idles low; the
+     * ~40 k internal pulldown is no load for the FC's push-pull output.
+     * (Remove this if you move to bidirectional DShot, which idles high.) */
+    GPIO_InitStruct.Pin = GPIO_PIN_4;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF1_TIM3;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
   /* USER CODE END TIM3_MspInit 1 */
   }
 }

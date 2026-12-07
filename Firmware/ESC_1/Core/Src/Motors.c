@@ -59,6 +59,7 @@ volatile uint32_t g_arm_offset_us   = 0u;
 volatile uint32_t g_dbg_confirm_us_max = 0u;
 volatile uint32_t g_dbg_demag_max_us   = 0u;
 volatile uint8_t  g_demag_waiting      = 0u;
+volatile uint8_t g_duty = 0u;
 
 #if BEMF_COMP_HIGHSPEED
   #define COMP2_PWRMODE_BITS  0u                    /* 00 = high speed */
@@ -303,23 +304,32 @@ uint16_t Motors_throttle_to_duty(uint16_t throttle)
 {
 
 
-//	uint32_t duty = ((uint32_t)(throttle - 48U) * PWM_ARR) / (2047U - 48U);
-//	if (duty > MAX_DUTY)
-//	{
-//		duty = MAX_DUTY;
-//	}
-//	return (uint16_t)duty;
+//	if (throttle < 48u)
+//		{
+//			return 0u;              // stop/disarm; old version underflowed to MAX_DUTY here
+//		}
+//		if (throttle > 2047u)
+//		{
+//			throttle = 2047u;
+//		}
+//		return (uint16_t)(MIN_RUN_DUTY
+//			 + (((uint32_t)(throttle - 48u) * (MAX_DUTY - MIN_RUN_DUTY)) / (2047u - 48u)));
 
-	if (throttle < 48u)
+		if (throttle < 48u)
 		{
-			return 0u;              // stop/disarm; old version underflowed to MAX_DUTY here
+			return 0u;
 		}
 		if (throttle > 2047u)
 		{
 			throttle = 2047u;
 		}
-		return (uint16_t)(MIN_RUN_DUTY
-			 + (((uint32_t)(throttle - 48u) * (MAX_DUTY - MIN_RUN_DUTY)) / (2047u - 48u)));
+		uint32_t duty = ((uint32_t)(throttle - 48u) * MAX_DUTY) / (2047u - 48u);
+		if (duty < MIN_RUN_DUTY)
+		{
+			duty = MIN_RUN_DUTY;   // floor only bites below ~8% throttle (DShot ~216)
+		}
+		g_duty = duty;
+		return (uint16_t)duty;
 
 }
 

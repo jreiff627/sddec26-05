@@ -11,7 +11,7 @@
 extern TIM_HandleTypeDef htim3;
 
 
-// 120 MHz
+// 240 MHz
 #define TIMER_CLOCK												240000000
 
 // The motors all share one timer, timer 3
@@ -26,7 +26,7 @@ extern TIM_HandleTypeDef htim3;
 // Motor 3 (PC8) - TIM3 Channel 3, DMA1 Stream 2
 #define MOTOR_3_TIM_CHANNEL										TIM_CHANNEL_3
 
-// Motor 4 (PB1) - TIM3 Channel 4, DMA1 Stream 3
+// Motor 4 (PC9) - TIM3 Channel 4, DMA1 Stream 3
 #define MOTOR_4_TIM_CHANNEL										TIM_CHANNEL_4
 
 //#define KHZ_TO_HZ(x)											((x) * 1000)
