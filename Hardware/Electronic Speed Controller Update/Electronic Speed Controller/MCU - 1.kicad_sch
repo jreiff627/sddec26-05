@@ -1202,32 +1202,9 @@
 		)
 		(uuid "524c500e-48b2-4d74-9c30-5c34bf6c2558")
 	)
-	(text_box "DESIGN NOTE:\nblabla"
+	(text_box "LAYOUT NOTE:\nPlace capacitors as close to MCU as possible"
 		(exclude_from_sim no)
-		(at 124.46 116.84 0)
-		(size 21.59 15.24)
-		(margins 1.3525 1.3525 1.3525 1.3525)
-		(stroke
-			(width 0.8)
-			(type solid)
-			(color 255 165 0 1)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(color 0 0 0 1)
-			)
-			(justify left top)
-		)
-		(uuid "7118d66d-27ed-4a42-9d0f-29873dd1133d")
-	)
-	(text_box "LAYOUT NOTE:\nblabla"
-		(exclude_from_sim no)
-		(at 148.59 116.84 0)
+		(at 67.31 134.62 0)
 		(size 26.67 15.24)
 		(margins 1.4525 1.4525 1.4525 1.4525)
 		(stroke
@@ -1250,14 +1227,14 @@
 		)
 		(uuid "789bb8df-08ec-4683-a441-f4ff02e08c1e")
 	)
-	(text_box "Block Description"
+	(text_box "STM32G07 MCU"
 		(exclude_from_sim no)
 		(at 93.98 132.715 0)
 		(size 114.3 9.525)
 		(margins 1.9049 1.9049 1.9049 1.9049)
 		(stroke
 			(width -0.0001)
-			(type default)
+			(type solid)
 		)
 		(fill
 			(type none)
@@ -1273,29 +1250,6 @@
 			(justify bottom)
 		)
 		(uuid "904a8349-50c0-42c2-9fb8-b365e5e4dae5")
-	)
-	(text_box "DESIGN NOTE:\nblabla"
-		(exclude_from_sim no)
-		(at 100.33 116.84 0)
-		(size 21.59 15.24)
-		(margins 1.3525 1.3525 1.3525 1.3525)
-		(stroke
-			(width 0.8)
-			(type solid)
-			(color 200 200 200 1)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(color 0 0 0 1)
-			)
-			(justify left top)
-		)
-		(uuid "b30fc753-248d-41ea-b0ab-815ff2704544")
 	)
 	(junction
 		(at 209.55 54.61)
@@ -1388,6 +1342,24 @@
 		(uuid "f3b8454c-847e-4c70-9442-b5983cf2a9c3")
 	)
 	(bus_entry
+		(at 106.68 80.01)
+		(size -2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "030c371b-35a8-4474-a78e-3b448381fc9e")
+	)
+	(bus_entry
+		(at 106.68 82.55)
+		(size -2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0aad99d1-b05a-46bc-a93a-ce51f5498b15")
+	)
+	(bus_entry
 		(at 106.68 69.85)
 		(size -2.54 -2.54)
 		(stroke
@@ -1395,6 +1367,15 @@
 			(type default)
 		)
 		(uuid "1325424d-5cd2-4707-9caa-fdeeca8f7b9f")
+	)
+	(bus_entry
+		(at 106.68 74.93)
+		(size -2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39689824-bfc3-48d1-bdd6-e1228dd92e08")
 	)
 	(bus_entry
 		(at 208.28 128.27)
@@ -1431,6 +1412,15 @@
 			(type default)
 		)
 		(uuid "baf93693-2d31-40bf-9258-99c066fc2cba")
+	)
+	(bus_entry
+		(at 106.68 77.47)
+		(size -2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c8704b39-e5a7-443f-b88d-bff7849e9cdd")
 	)
 	(bus_entry
 		(at 106.68 67.31)
@@ -1849,6 +1839,16 @@
 		)
 		(uuid "cf9f3a59-9510-4a5d-8cc2-c95b38e7edf7")
 	)
+	(bus
+		(pts
+			(xy 104.14 77.47) (xy 104.14 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d137fe17-753e-46f8-8c69-5145fb7d57f7")
+	)
 	(wire
 		(pts
 			(xy 176.53 83.82) (xy 160.02 83.82)
@@ -1869,6 +1869,26 @@
 		)
 		(uuid "d507edcf-3249-4d42-90d5-d1f1bb76296a")
 	)
+	(bus
+		(pts
+			(xy 104.14 71.12) (xy 104.14 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d9dec41c-415f-4f8c-b62f-c5a03cd0c3a4")
+	)
+	(bus
+		(pts
+			(xy 104.14 72.39) (xy 104.14 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "de5aaac6-04e1-4b8c-9be9-07acd2bc66b6")
+	)
 	(wire
 		(pts
 			(xy 224.79 105.41) (xy 209.55 105.41)
@@ -1878,6 +1898,16 @@
 			(type default)
 		)
 		(uuid "de8fd646-b180-4704-bd17-67a1c8edcc16")
+	)
+	(bus
+		(pts
+			(xy 104.14 74.93) (xy 104.14 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e7cc6a38-d097-4398-b6ca-e93e990941f3")
 	)
 	(wire
 		(pts
@@ -1908,6 +1938,26 @@
 			(type default)
 		)
 		(uuid "ec72b78f-57d7-4845-836f-a7cc4b6c678f")
+	)
+	(bus
+		(pts
+			(xy 95.25 68.58) (xy 101.6 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef0d5510-17f1-4e20-a388-ce5693ad3521")
+	)
+	(bus
+		(pts
+			(xy 101.6 68.58) (xy 104.14 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1ecebcb-ffd9-41e6-bb02-ebc045605535")
 	)
 	(wire
 		(pts
@@ -2019,7 +2069,7 @@
 		)
 		(uuid "319f283e-1e8b-4edd-a256-ef4fd8875719")
 	)
-	(label "TELEM_TX"
+	(label "USART_TX"
 		(at 184.15 63.5 0)
 		(effects
 			(font
@@ -2169,17 +2219,6 @@
 		)
 		(uuid "fc0ef144-8477-4273-8b71-34ea0b661d22")
 	)
-	(hierarchical_label "A_Comp"
-		(shape input)
-		(at 106.68 74.93 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "170b9c72-623a-4551-a228-040179883767")
-	)
 	(hierarchical_label "{IN_L_1}"
 		(shape output)
 		(at 95.25 58.42 180)
@@ -2227,16 +2266,17 @@
 		)
 		(uuid "215d15b3-ed90-4d36-a0ea-19e8d182067a")
 	)
-	(hierarchical_label "Common"
-		(shape passive)
-		(at 106.68 80.01 180)
+	(hierarchical_label "{BACK_EMF_1}"
+		(shape input)
+		(at 95.25 68.58 180)
 		(effects
 			(font
 				(size 1.27 1.27)
+				(bold yes)
 			)
 			(justify right)
 		)
-		(uuid "2f9afb48-9bda-4823-99fe-71eb81409ac8")
+		(uuid "2328fa07-f2f5-4076-aee7-63f6afe34475")
 	)
 	(hierarchical_label "DSHOT-1"
 		(shape output)
@@ -2260,18 +2300,7 @@
 		)
 		(uuid "94b1a18f-f68b-492b-82c0-081c0a947b27")
 	)
-	(hierarchical_label "B_Comp"
-		(shape input)
-		(at 106.68 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "9ac6c536-ec67-4565-bfb1-d89913c64cd3")
-	)
-	(hierarchical_label "USART_TX"
+	(hierarchical_label "TELEM_TX"
 		(shape output)
 		(at 195.58 63.5 0)
 		(effects
@@ -2282,16 +2311,16 @@
 		)
 		(uuid "bbeccd8c-7fd9-49d4-a8c0-df774b9d610b")
 	)
-	(hierarchical_label "C_Comp"
-		(shape input)
-		(at 106.68 82.55 180)
+	(hierarchical_label "LED_1"
+		(shape output)
+		(at 176.53 83.82 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
-		(uuid "f72c98a5-e6fb-4b23-bc41-faee751549ac")
+		(uuid "f5e03627-4ee4-452f-851a-533101ba59f6")
 	)
 	(symbol
 		(lib_name "R_Small_1")
@@ -2304,7 +2333,7 @@
 		(dnp no)
 		(uuid "11d71e05-c776-4ef0-a162-80db9827c4b5")
 		(property "Reference" "R7"
-			(at 166.37 55.88 90)
+			(at 166.37 59.182 90)
 			(effects
 				(font
 					(size 1.016 1.016)
@@ -2312,7 +2341,7 @@
 			)
 		)
 		(property "Value" "220Ω ±1%, 0.25 W"
-			(at 166.37 58.42 90)
+			(at 172.72 62.738 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2392,10 +2421,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "dedeca04-7dc8-4284-ab7a-737666c78eac")
+			(uuid "a018f934-e0e5-43f6-8c22-8870c80cd6fb")
 		)
 		(pin "2"
-			(uuid "c85e9010-60d8-4cee-ba13-9c958e25a351")
+			(uuid "4afa7585-411a-45a9-b9f2-1c01d4f11584")
 		)
 		(instances
 			(project "Electronic Speed Controller"
@@ -2462,106 +2491,106 @@
 			)
 		)
 		(pin "5"
-			(uuid "6400fd8a-cff2-43f3-8b57-3505e6bfaa8b")
+			(uuid "f4c43fa9-fbc3-4848-949d-ae2aca31ba87")
 		)
 		(pin "21"
-			(uuid "85c061e2-762b-4541-93f7-fec7a3bc0003")
+			(uuid "7f6c04a7-23ec-4589-92b2-c84e54dbc8ae")
 		)
 		(pin "18"
-			(uuid "7c76a674-abe9-4e5f-b911-dc50de027172")
+			(uuid "700f9375-80bb-4f65-a64b-4b83e5d93ffd")
 		)
 		(pin "23"
-			(uuid "df348d24-29a1-4501-aa77-abd39e54c1e0")
+			(uuid "75eeace8-9f73-4244-974f-857f9af79788")
 		)
 		(pin "29"
-			(uuid "cc729737-f016-425b-9ba2-dc4f8150eb6f")
+			(uuid "0bb3b6f5-7cc7-452f-9a76-33c92d3256e6")
 		)
 		(pin "32"
-			(uuid "35c86bcf-f2f6-48bd-ad72-c2d4e8faf578")
+			(uuid "440c9bc0-161e-442b-8e1d-cb62067098d8")
 		)
 		(pin "22"
-			(uuid "82a59ed7-79b3-4603-a2dd-825c8edad385")
+			(uuid "5c5cd3c6-67a4-45df-9dbb-b0eb79e311e1")
 		)
 		(pin "26"
-			(uuid "b9ff1db7-30d3-41ee-9f92-e22fb871899b")
+			(uuid "48bc411c-d451-472e-9c17-c25fe67b0fe3")
 		)
 		(pin "11"
-			(uuid "587122e1-5478-403d-b12e-f3c0efd36c98")
+			(uuid "2cb6a70f-73a8-437f-827e-ca732d67ec9c")
 		)
 		(pin "20"
-			(uuid "5d81a39c-3e40-4637-812d-33a558ce20d9")
+			(uuid "35b2b2dc-bc3e-4bb5-8c0d-efac8dc919f9")
 		)
 		(pin "1"
-			(uuid "e40481a3-f38a-4a40-a7e4-9d61aa6fcd0b")
+			(uuid "31608774-1785-4521-83f7-eecb5569ff00")
 		)
 		(pin "8"
-			(uuid "d128bc5a-8615-4333-8d21-a49f0673ddb4")
+			(uuid "b25eecb5-bd98-4610-bdbc-14e445d855e9")
 		)
 		(pin "17"
-			(uuid "d3e7a404-00bb-4c17-8cb3-43594ff31837")
+			(uuid "d2969c26-6991-4249-a8e1-89e5017c2bb7")
 		)
 		(pin "4"
-			(uuid "64902bbc-e336-4183-b838-9a4cd2e4ec06")
+			(uuid "6019be55-12b2-4de7-bde2-ade3329ad65c")
 		)
 		(pin "24"
-			(uuid "f851d261-ba74-4bdd-b510-0a01194256f9")
+			(uuid "7cd3e166-4cc5-48d2-9fd9-9b6b9ccdc24a")
 		)
 		(pin "13"
-			(uuid "ceb0f58d-417e-4300-8d9c-6c8087b03fe6")
+			(uuid "3916ba1d-91d8-4d31-a9d5-2f790ce53caf")
 		)
 		(pin "30"
-			(uuid "0b072e9b-a874-43bc-bbe7-7ec0fe1d83f4")
+			(uuid "c09e51be-5dce-4470-80f4-962f28f141a3")
 		)
 		(pin "28"
-			(uuid "43c254c1-551c-448d-92e4-0d0062d05843")
+			(uuid "bc6fe54e-945f-443b-964c-67398406d3d3")
 		)
 		(pin "25"
-			(uuid "26f27173-972d-4b80-b7a3-55c82637848b")
+			(uuid "b34d5360-540b-4ae7-87ec-5cbbdf447301")
 		)
 		(pin "12"
-			(uuid "8c8af02e-0bd9-4662-88c7-1b7f4d951d1b")
+			(uuid "d46c9d37-64a6-4652-9c4b-4a4054efc67a")
 		)
 		(pin "7"
-			(uuid "3c523a58-6f25-4fae-aea8-7e8fe624764a")
+			(uuid "f8849cc3-c2d5-453f-a96e-ab875271a2b1")
 		)
 		(pin "6"
-			(uuid "4046e08d-95ed-4052-8946-576797b0a0f7")
+			(uuid "e8d0e597-fdf7-4d4a-926f-ae1ab83ac0dc")
 		)
 		(pin "33"
-			(uuid "c665d67c-9912-4e0a-9bd4-a394ea5c9bf4")
+			(uuid "90242ab4-77ab-446a-8a7a-9f13fe84d4b6")
 		)
 		(pin "19"
-			(uuid "b60c0a25-1d54-42a2-8d90-e491fbfbbd46")
+			(uuid "0fb184d6-add9-4022-b107-8c410530ba36")
 		)
 		(pin "10"
-			(uuid "30e3e5c5-6360-4ae0-ad44-db6123e8aaa6")
+			(uuid "031618ad-f656-421e-bf21-f038d68a09b1")
 		)
 		(pin "2"
-			(uuid "6784479f-1b25-4102-9aa6-8f3840fa6d91")
+			(uuid "d31b711a-bbf7-4615-a825-4b4b58b61095")
 		)
 		(pin "27"
-			(uuid "d2087416-e0ae-4c88-a228-380931c5dc98")
+			(uuid "fe8b5a01-f698-434e-b3ca-2e01d4f0e9a1")
 		)
 		(pin "16"
-			(uuid "e01f77da-c0f0-4531-bf7c-fa39b03969cd")
+			(uuid "2750da9a-d7f8-4c72-a59d-7fed720f912c")
 		)
 		(pin "14"
-			(uuid "fbc5e757-1e24-4de1-999a-aa73d136a8b5")
+			(uuid "83220333-bbac-428d-b4f4-b70efc9d15ea")
 		)
 		(pin "31"
-			(uuid "1a4c9de0-0bae-4ddd-85aa-684bb1d514d4")
+			(uuid "d80c46bc-dba0-4904-b2b1-2cd754f13bf7")
 		)
 		(pin "9"
-			(uuid "06497140-1369-442d-a918-ec230511770a")
+			(uuid "ef6b788e-4468-4f25-ba48-933590111fb8")
 		)
 		(pin "3"
-			(uuid "91175cf0-34d2-41f1-b5db-ac2cb2b09f5c")
+			(uuid "9a5de87c-fb86-43b1-bbce-7d602cf2c0d0")
 		)
 		(pin "15"
-			(uuid "1b404044-e1bc-4454-9788-5cdd7d6e8c55")
+			(uuid "6f033206-6125-41f9-a81f-17ff29a524b8")
 		)
 		(instances
-			(project ""
+			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/8701902b-ea4d-42de-ac32-1cdc4d83ad4b"
 					(reference "U2")
 					(unit 1)
@@ -2580,7 +2609,7 @@
 		(dnp no)
 		(uuid "6a5fd73f-4307-46fa-8a0e-0e29f7070367")
 		(property "Reference" "R8"
-			(at 178.308 55.372 0)
+			(at 178.308 55.626 0)
 			(effects
 				(font
 					(size 1.016 1.016)
@@ -2588,7 +2617,7 @@
 			)
 		)
 		(property "Value" "2.2kΩ ±1%, 0.25 W"
-			(at 184.404 57.658 0)
+			(at 186.182 57.658 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2668,10 +2697,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "17367abf-f7fd-4aae-a3c5-b77aa585be08")
+			(uuid "e65b5a6a-c53d-4a76-91f4-2950dc965a49")
 		)
 		(pin "2"
-			(uuid "43b87eae-f21b-4a32-9c8a-4a1b0a8294c6")
+			(uuid "04a0c76c-fffc-4f02-9f22-b17dd934a7bc")
 		)
 		(instances
 			(project "Electronic Speed Controller"
@@ -2737,10 +2766,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "372ba7aa-45ab-44b7-a5cb-75a18b4d6901")
+			(uuid "733d2603-fefe-4fa5-b9b7-baf646939726")
 		)
 		(instances
-			(project ""
+			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/8701902b-ea4d-42de-ac32-1cdc4d83ad4b"
 					(reference "#PWR018")
 					(unit 1)
@@ -2804,10 +2833,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f38ae227-0288-4b3c-8564-2d9525981bbf")
+			(uuid "206b87eb-84b2-4f23-86c2-3343be4f9d42")
 		)
 		(instances
-			(project ""
+			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/8701902b-ea4d-42de-ac32-1cdc4d83ad4b"
 					(reference "#PWR016")
 					(unit 1)
@@ -2907,10 +2936,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "85fafde4-8ff6-485e-9d74-191f800f5f77")
+			(uuid "5e63a3a0-6561-4145-80f3-fac46d68e110")
 		)
 		(pin "2"
-			(uuid "0ce6633e-8746-4b63-bc15-018a5066b7c0")
+			(uuid "9363719d-1131-4129-bc0b-086e9229903e")
 		)
 		(instances
 			(project "Electronic Speed Controller"
@@ -3013,10 +3042,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "456a86ea-d367-4f18-aac3-cc13f3d6fcce")
+			(uuid "279b1cb1-494a-4473-b0eb-669dc4794621")
 		)
 		(pin "2"
-			(uuid "83aa3191-046e-411f-ad53-decd00f394b1")
+			(uuid "68cc7af2-56ee-4bef-acc4-f42ab0caf5a0")
 		)
 		(instances
 			(project "Electronic Speed Controller"

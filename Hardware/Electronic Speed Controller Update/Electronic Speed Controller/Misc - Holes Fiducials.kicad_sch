@@ -221,7 +221,7 @@
 	)
 	(rectangle
 		(start 59.69 46.99)
-		(end 261.62 135.89)
+		(end 242.57 135.89)
 		(stroke
 			(width 1)
 			(type default)
@@ -255,32 +255,9 @@
 		)
 		(uuid "2481210d-1287-4685-aeb4-5062cfcae9cd")
 	)
-	(text_box "DESIGN NOTE:\nOptional RC filter for chassis grounding. Capacitors offer multi-point low-impedance connections at high-frequencies."
-		(exclude_from_sim no)
-		(at 93.98 109.22 0)
-		(size 33.02 12.7)
-		(margins 1.3525 1.3525 1.3525 1.3525)
-		(stroke
-			(width 0.8)
-			(type solid)
-			(color 255 165 0 1)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(color 0 0 0 1)
-			)
-			(justify left top)
-		)
-		(uuid "707665c4-7dd3-48e3-9a40-e53a38019498")
-	)
 	(text_box "Mounting Holes and Chassis Connection"
 		(exclude_from_sim no)
-		(at 60.96 124.46 0)
+		(at 82.55 123.19 0)
 		(size 132.08 8.89)
 		(margins 1.9049 1.9049 1.9049 1.9049)
 		(stroke
@@ -302,29 +279,6 @@
 		)
 		(uuid "acb99df3-eb77-4393-9a47-6415db1686ab")
 	)
-	(text_box "DESIGN NOTE:\n0-Ohm resistor provides low-impedance bond between chassis and signal GND. Be aware of ground loops through cable shield."
-		(exclude_from_sim no)
-		(at 129.54 109.22 0)
-		(size 34.29 12.7)
-		(margins 1.3525 1.3525 1.3525 1.3525)
-		(stroke
-			(width 0.8)
-			(type solid)
-			(color 250 236 0 1)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(color 0 0 0 1)
-			)
-			(justify left top)
-		)
-		(uuid "da276bc8-5552-4de4-b7d4-1bb0fe4c98ac")
-	)
 	(wire
 		(pts
 			(xy 81.28 82.55) (xy 81.28 80.01)
@@ -334,6 +288,16 @@
 			(type default)
 		)
 		(uuid "51c04042-e30e-4b34-9c29-003e1ac93bca")
+	)
+	(wire
+		(pts
+			(xy 201.93 80.01) (xy 201.93 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "72f289e3-22bc-42fe-a3ab-4f5cd1cc08af")
 	)
 	(wire
 		(pts
@@ -549,6 +513,72 @@
 			(project ""
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7a45f2ed-323e-489f-a364-90ee91cde60a"
 					(reference "#PWR04")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 201.93 81.28 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a4e0d873-52a1-4bf1-8d6a-08b5228d3d03")
+		(property "Reference" "#PWR010"
+			(at 201.93 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 201.93 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 201.93 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 201.93 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 201.93 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "53b3c332-12f7-4b38-bc22-db1d136bab50")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7a45f2ed-323e-489f-a364-90ee91cde60a"
+					(reference "#PWR010")
 					(unit 1)
 				)
 			)

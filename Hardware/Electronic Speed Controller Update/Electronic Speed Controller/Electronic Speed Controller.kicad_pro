@@ -69,16 +69,19 @@
         "copper_edge_clearance": "error",
         "copper_sliver": "warning",
         "courtyards_overlap": "error",
+        "creepage": "error",
         "diff_pair_gap_out_of_range": "error",
         "diff_pair_uncoupled_length_too_long": "error",
         "drill_out_of_range": "error",
         "duplicate_footprints": "warning",
         "extra_footprint": "warning",
         "footprint": "error",
+        "footprint_filters_mismatch": "ignore",
         "footprint_symbol_mismatch": "warning",
         "footprint_type_mismatch": "ignore",
         "hole_clearance": "error",
         "hole_near_hole": "error",
+        "hole_to_hole": "error",
         "holes_co_located": "warning",
         "invalid_outline": "error",
         "isolated_copper": "warning",
@@ -89,9 +92,11 @@
         "lib_footprint_mismatch": "warning",
         "malformed_courtyard": "error",
         "microvia_drill_out_of_range": "error",
+        "mirrored_text_on_front_layer": "warning",
         "missing_courtyard": "ignore",
         "missing_footprint": "warning",
         "net_conflict": "warning",
+        "nonmirrored_text_on_back_layer": "warning",
         "npth_inside_courtyard": "ignore",
         "padstack": "warning",
         "pth_inside_courtyard": "ignore",
@@ -103,10 +108,13 @@
         "solder_mask_bridge": "warning",
         "starved_thermal": "error",
         "text_height": "ignore",
+        "text_on_edge_cuts": "error",
         "text_thickness": "ignore",
         "through_hole_pad_without_hole": "error",
         "too_many_vias": "error",
+        "track_angle": "error",
         "track_dangling": "warning",
+        "track_segment_length": "error",
         "track_width": "error",
         "tracks_crossing": "error",
         "unconnected_items": "error",
@@ -119,6 +127,7 @@
         "min_clearance": 0.2,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 0.25,
+        "min_groove_width": 0.0,
         "min_hole_clearance": 0.254,
         "min_hole_to_hole": 0.254,
         "min_microvia_diameter": 0.2,
@@ -138,16 +147,17 @@
       },
       "teardrop_options": [
         {
-          "td_onpadsmd": true,
+          "td_onpthpad": true,
           "td_onroundshapesonly": false,
+          "td_onsmdpad": true,
           "td_ontrackend": false,
-          "td_onviapad": true
+          "td_onvia": true
         }
       ],
       "teardrop_parameters": [
         {
           "td_allow_use_two_tracks": true,
-          "td_curve_segcount": 5,
+          "td_curve_segcount": 1,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -158,7 +168,7 @@
         },
         {
           "td_allow_use_two_tracks": true,
-          "td_curve_segcount": 5,
+          "td_curve_segcount": 1,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -169,7 +179,7 @@
         },
         {
           "td_allow_use_two_tracks": true,
-          "td_curve_segcount": 5,
+          "td_curve_segcount": 1,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -470,6 +480,7 @@
       "single_global_label": "ignore",
       "unannotated": "error",
       "unconnected_wire_endpoint": "warning",
+      "undefined_netclass": "error",
       "unit_value_mismatch": "error",
       "unresolved_variable": "error",
       "wire_dangling": "error"
@@ -513,7 +524,7 @@
         "microvia_drill": 0.1,
         "name": "GND",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 3,
+        "priority": 4,
         "schematic_color": "rgb(0, 0, 0)",
         "track_width": 0.2,
         "via_diameter": 0.55,
@@ -525,8 +536,17 @@
         "line_style": 0,
         "name": "High Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
+        "priority": 1,
         "schematic_color": "rgb(177, 11, 198)",
+        "wire_width": 24
+      },
+      {
+        "bus_width": 12,
+        "line_style": 0,
+        "name": "Motor Power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgb(0, 0, 255)",
         "wire_width": 24
       },
       {
@@ -534,8 +554,8 @@
         "line_style": 0,
         "name": "Power 10V",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 1,
-        "schematic_color": "rgb(212, 0, 32)",
+        "priority": 2,
+        "schematic_color": "rgb(204, 102, 0)",
         "wire_width": 24
       },
       {
@@ -543,8 +563,8 @@
         "line_style": 0,
         "name": "Power 3V3",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2,
-        "schematic_color": "rgb(220, 142, 0)",
+        "priority": 3,
+        "schematic_color": "rgb(194, 0, 0)",
         "wire_width": 24
       }
     ],
@@ -552,14 +572,7 @@
       "version": 4
     },
     "net_colors": null,
-    "netclass_assignments": {
-      "+VBAT": [
-        "High Power"
-      ],
-      "/Project Architecture/Power - Connectors/+VBAT": [
-        "High Power"
-      ]
-    },
+    "netclass_assignments": null,
     "netclass_patterns": [
       {
         "netclass": "GND",
@@ -568,6 +581,18 @@
       {
         "netclass": "High Power",
         "pattern": "+VBAT"
+      },
+      {
+        "netclass": "Motor Power",
+        "pattern": "*V_MOTOR_1"
+      },
+      {
+        "netclass": "Motor Power",
+        "pattern": "*V_MOTOR_2"
+      },
+      {
+        "netclass": "Power 3V3",
+        "pattern": "+3V3"
       }
     ]
   },
@@ -692,10 +717,6 @@
       "Root"
     ],
     [
-      "de68a101-7eef-4ba8-abb4-14d03adb087f",
-      "Block Diagram"
-    ],
-    [
       "fede4c36-00cc-4d3d-b71c-5243ba232202",
       "Project Architecture"
     ],
@@ -708,32 +729,48 @@
       "Power - Generation"
     ],
     [
-      "13eb0b07-00a1-4d61-8da3-582545eb29a8",
-      "Power - Sequencing"
-    ],
-    [
-      "e7c91631-be85-488a-af7a-f2a810f3fbfe",
-      "Revision History"
-    ],
-    [
       "34311e7f-3bce-4942-b00d-2e132299eae1",
       "Sensing - Battery"
     ],
     [
-      "3e3d3e97-6fed-43cf-aaf7-1aab624e2840",
-      "Interface - Interconnects"
+      "7eae3491-7e9f-4230-b351-09bc956c4e83",
+      "Motor Control - Gate Drivers M1"
+    ],
+    [
+      "13eb0b07-00a1-4d61-8da3-582545eb29a8",
+      "Power - Sequencing"
     ],
     [
       "8701902b-ea4d-42de-ac32-1cdc4d83ad4b",
       "MCU - 1"
     ],
     [
-      "7eae3491-7e9f-4230-b351-09bc956c4e83",
-      "Motor Control - Gate Drivers"
+      "e7c91631-be85-488a-af7a-f2a810f3fbfe",
+      "Revision History"
+    ],
+    [
+      "2c030a0c-aebf-4b32-9d94-c862eeed4013",
+      "Motor Control - Gate Drivers M2"
+    ],
+    [
+      "40c3b807-4047-4604-b525-4fd7735d3f9f",
+      "MCU - 2"
+    ],
+    [
+      "3e3d3e97-6fed-43cf-aaf7-1aab624e2840",
+      "Interface - Interconnects"
+    ],
+    [
+      "c81826db-c2cc-4661-a9d5-3943ed645838",
+      "Misc - LED Indicators"
     ],
     [
       "7a45f2ed-323e-489f-a364-90ee91cde60a",
       "Misc - Holes, Fiducials"
+    ],
+    [
+      "de68a101-7eef-4ba8-abb4-14d03adb087f",
+      "Block Diagram"
     ]
   ],
   "text_variables": {

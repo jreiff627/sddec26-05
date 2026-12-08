@@ -215,25 +215,18 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "0_diode:SMBJ51CD-M3/H"
+		(symbol "Device:D"
 			(pin_numbers
 				(hide yes)
 			)
 			(pin_names
+				(offset 1.016)
 				(hide yes)
 			)
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "D"
-				(at 0 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SMBJ51CD-M3/H"
 				(at 0 2.54 0)
 				(effects
 					(font
@@ -241,139 +234,8 @@
 					)
 				)
 			)
-			(property "Footprint" "Diode_SMD:D_SMB"
-				(at 0 -3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://www.vishay.com/docs/87606/smbj5cdthrusmbj120cd.pdf"
-				(at 1.27 -6.35 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "ESD Suppressors / TVS Diodes 51V 600W Bidir TransZorb 3.5% Tol"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "TVS Diode"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "SMBJ51CD-M3/H_0_1"
-				(polyline
-					(pts
-						(xy -2.54 1.27) (xy -2.54 -1.27) (xy 2.54 1.27) (xy 2.54 -1.27) (xy -2.54 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.508 1.27) (xy 0 1.27) (xy 0 -1.27) (xy -0.508 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0) (xy -1.27 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SMBJ51CD-M3/H_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "A1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "0_power_symbols:CHASSIS"
-			(power)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "#PWR"
-				(at 0 -5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Value" "CHASSIS"
-				(at 0 -3.302 0)
+			(property "Value" "D"
+				(at 0 -2.54 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -381,24 +243,6 @@
 				)
 			)
 			(property "Footprint" ""
-				(at 0 -1.27 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 -1.27 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"CHASSIS\" , global ground"
 				(at 0 0 0)
 				(effects
 					(font
@@ -407,7 +251,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_keywords" "chassis ground"
+			(property "Datasheet" "~"
 				(at 0 0 0)
 				(effects
 					(font
@@ -416,160 +260,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "CHASSIS_0_1"
-				(polyline
-					(pts
-						(xy -1.016 -1.27) (xy -1.27 -2.032) (xy -1.27 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.508 -1.27) (xy -0.762 -2.032) (xy -0.762 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy 0 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy -0.254 -2.032) (xy -0.254 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.508 -1.27) (xy 0.254 -2.032) (xy 0.254 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -1.27) (xy -1.016 -1.27) (xy -1.016 -1.27)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -1.27) (xy 0.762 -2.032) (xy 0.762 -2.032) (xy 0.762 -2.032)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "CHASSIS_1_1"
-				(pin power_in line
-					(at 0 0 270)
-					(length 0)
-					(hide yes)
-					(name "CHASSIS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "SMBJ51CD-M3/H_1"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "D"
-				(at 0 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SMBJ51CD-M3/H"
-				(at 0 2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Diode_SMD:D_SMB"
-				(at 0 -3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://www.vishay.com/docs/87606/smbj5cdthrusmbj120cd.pdf"
-				(at 1.27 -6.35 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "ESD Suppressors / TVS Diodes 51V 600W Bidir TransZorb 3.5% Tol"
+			(property "Description" "Diode"
 				(at 0 0 0)
 				(effects
 					(font
@@ -578,7 +269,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_keywords" "TVS Diode"
+			(property "Sim.Device" "D"
 				(at 0 0 0)
 				(effects
 					(font
@@ -587,10 +278,37 @@
 					(hide yes)
 				)
 			)
-			(symbol "SMBJ51CD-M3/H_1_0_1"
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "D_0_1"
 				(polyline
 					(pts
-						(xy -2.54 1.27) (xy -2.54 -1.27) (xy 2.54 1.27) (xy 2.54 -1.27) (xy -2.54 1.27)
+						(xy -1.27 1.27) (xy -1.27 -1.27)
 					)
 					(stroke
 						(width 0.254)
@@ -602,7 +320,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0.508 1.27) (xy 0 1.27) (xy 0 -1.27) (xy -0.508 -1.27)
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
 					)
 					(stroke
 						(width 0.254)
@@ -625,11 +343,11 @@
 					)
 				)
 			)
-			(symbol "SMBJ51CD-M3/H_1_1_1"
+			(symbol "D_1_1"
 				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
-					(name "A1"
+					(name "K"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -647,7 +365,7 @@
 				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
-					(name "A2"
+					(name "A"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -777,19 +495,6 @@
 		)
 		(uuid 4931f9f0-9e47-4cbb-861d-a779afbddef1)
 	)
-	(rectangle
-		(start 135.89 66.04)
-		(end 180.34 74.93)
-		(stroke
-			(width 0)
-			(type dot)
-			(color 255 0 0 1)
-		)
-		(fill
-			(type none)
-		)
-		(uuid f575ba17-60dd-4c3e-97d8-cf241426f412)
-	)
 	(text "J. Pieper ADC investigation"
 		(exclude_from_sim no)
 		(at 142.24 170.18 0)
@@ -857,31 +562,6 @@
 		)
 		(uuid "143e16ed-20b2-4b0e-bd02-84e7e22bc031")
 	)
-	(text_box "DESIGN NOTE:\nDo not exceed absolute maximum ratings! Maximum input voltage is 44V (10S)."
-		(exclude_from_sim no)
-		(at 105.41 97.79 0)
-		(size 30.48 12.7)
-		(margins 1.4525 1.4525 1.4525 1.4525)
-		(stroke
-			(width 1)
-			(type solid)
-			(color 255 0 0 1)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(thickness 0.4)
-				(bold yes)
-				(color 255 0 0 1)
-			)
-			(justify left top)
-		)
-		(uuid "2aee380b-96fa-4fef-b430-7dc2eaeed5b0")
-	)
 	(text_box "Power Connector, TVS Diodes"
 		(exclude_from_sim no)
 		(at 83.82 114.3 0)
@@ -906,32 +586,9 @@
 		)
 		(uuid "7e2e07ef-7176-4375-ad3d-e35c5c8209b4")
 	)
-	(text_box "DESIGN NOTE:\nIt's best to power the controller through the male connector to always have a female connector at the end of the chain.\n"
-		(exclude_from_sim no)
-		(at 177.8 97.79 0)
-		(size 35.56 12.7)
-		(margins 1.3525 1.3525 1.3525 1.3525)
-		(stroke
-			(width 0.8)
-			(type solid)
-			(color 200 200 200 1)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(color 0 0 0 1)
-			)
-			(justify left top)
-		)
-		(uuid "8d12792b-3839-4930-b3e4-3860660df12b")
-	)
 	(text_box "LAYOUT NOTE:\nPlace TVS diodes near input power connectors."
 		(exclude_from_sim no)
-		(at 143.51 86.36 0)
+		(at 111.76 97.79 0)
 		(size 26.67 8.89)
 		(margins 1.4525 1.4525 1.4525 1.4525)
 		(stroke
@@ -977,30 +634,11 @@
 		)
 		(uuid "b2c13488-4f2f-433b-bdc6-d210d1646aca")
 	)
-	(text_box "DESIGN NOTE:\nDo not hot-plug when powered!"
-		(exclude_from_sim no)
-		(at 86.36 97.79 0)
-		(size 16.51 12.7)
-		(margins 1.4525 1.4525 1.4525 1.4525)
-		(stroke
-			(width 1)
-			(type solid)
-			(color 255 0 0 1)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-				(thickness 0.4)
-				(bold yes)
-				(color 255 0 0 1)
-			)
-			(justify left top)
-		)
-		(uuid "e01be211-fc20-4af7-b6a4-8857690fd8c4")
+	(junction
+		(at 144.78 60.96)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "305bfca9-f1ed-4465-958e-aeab73534a7b")
 	)
 	(junction
 		(at 124.46 80.01)
@@ -1008,23 +646,9 @@
 		(color 0 0 0 0)
 		(uuid "8712d3c3-2c1c-47e0-8808-ed9dd35c9a38")
 	)
-	(junction
-		(at 139.7 80.01)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "969c92b1-f9c9-4a90-bf22-03bdeae1a4e3")
-	)
-	(junction
-		(at 139.7 60.96)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c42f0247-653a-4fb6-9320-0212b1dc2ead")
-	)
-	(junction
-		(at 162.56 60.96)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c927cca8-c218-43a1-b0d0-4382470207c3")
+	(no_connect
+		(at 118.11 54.61)
+		(uuid "c89834a3-04a2-4d2d-bf35-6644ef64af7d")
 	)
 	(no_connect
 		(at 118.11 69.85)
@@ -1032,33 +656,23 @@
 	)
 	(wire
 		(pts
-			(xy 162.56 60.96) (xy 172.72 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "211d4802-ac6c-4612-9578-bcd274539c03")
-	)
-	(wire
-		(pts
-			(xy 162.56 60.96) (xy 162.56 67.31)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2ffdeb8c-a9e9-4ea8-b1ba-f4cc28b151b3")
-	)
-	(wire
-		(pts
-			(xy 124.46 60.96) (xy 139.7 60.96)
+			(xy 124.46 60.96) (xy 144.78 60.96)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "3791f9dc-47bb-47ef-a00d-d784b07cd933")
+	)
+	(wire
+		(pts
+			(xy 144.78 60.96) (xy 144.78 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3955c8de-1ce5-4b6b-9451-d9cbf4d40bf7")
 	)
 	(wire
 		(pts
@@ -1072,37 +686,7 @@
 	)
 	(wire
 		(pts
-			(xy 139.7 60.96) (xy 162.56 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8095625e-dc84-41d8-b7a8-dbd19fa8203d")
-	)
-	(wire
-		(pts
-			(xy 162.56 80.01) (xy 162.56 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "83bcd109-0975-418e-b7ae-88db176e1b4c")
-	)
-	(wire
-		(pts
-			(xy 118.11 50.8) (xy 118.11 54.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "86efd3cb-ed35-421c-ac27-c1e903cff1e4")
-	)
-	(wire
-		(pts
-			(xy 139.7 80.01) (xy 162.56 80.01)
+			(xy 124.46 80.01) (xy 144.78 80.01)
 		)
 		(stroke
 			(width 0)
@@ -1112,34 +696,13 @@
 	)
 	(wire
 		(pts
-			(xy 124.46 80.01) (xy 139.7 80.01)
+			(xy 144.78 60.96) (xy 172.72 60.96)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a7011e14-77de-4888-92aa-77e38d853ebe")
-	)
-	(polyline
-		(pts
-			(xy 172.72 74.93) (xy 166.37 86.36)
-		)
-		(stroke
-			(width 0)
-			(type dot)
-			(color 255 0 0 1)
-		)
-		(uuid "b23d8467-3a13-447d-a40f-1bdd99593dee")
-	)
-	(wire
-		(pts
-			(xy 110.49 52.07) (xy 110.49 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c31fa6e2-b8e2-4165-98f1-de7c25640db4")
+		(uuid "b54c1fc0-225f-4e09-935f-dd0c194a0112")
 	)
 	(wire
 		(pts
@@ -1153,33 +716,13 @@
 	)
 	(wire
 		(pts
-			(xy 139.7 80.01) (xy 139.7 74.93)
+			(xy 144.78 80.01) (xy 144.78 73.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f02fbd32-7873-4901-bc05-ae5c8fc18540")
-	)
-	(wire
-		(pts
-			(xy 139.7 60.96) (xy 139.7 67.31)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f5d44d3f-03c3-465a-815c-97d5b558e053")
-	)
-	(wire
-		(pts
-			(xy 110.49 50.8) (xy 118.11 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f963b5ec-96ca-4d25-bbda-20d116008250")
+		(uuid "f21e625b-9219-4bc9-b2a5-beba78163f39")
 	)
 	(image
 		(at 96.52 71.12)
@@ -4205,96 +3748,6 @@
 		)
 		(uuid "26a9970b-d803-4a7a-bf57-dfe009a099a3")
 	)
-	(netclass_flag ""
-		(length 2.54)
-		(shape round)
-		(at 149.86 60.96 0)
-		(effects
-			(font
-				(face "Arial")
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f36005ab-2ec9-4602-8a4e-190cd407f040")
-		(property "Netclass" "High Power"
-			(at 149.86 55.88 0)
-			(show_name yes)
-			(effects
-				(font
-					(face "Arial")
-					(size 1.27 1.27)
-					(italic yes)
-					(color 162 22 34 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "0_power_symbols:CHASSIS")
-		(at 110.49 52.07 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "0b2ec2b6-1223-4de8-82e8-32d96d7b944c")
-		(property "Reference" "#PWR097"
-			(at 110.49 57.15 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "CHASSIS"
-			(at 110.363 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 110.49 53.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 110.49 53.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 110.49 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2b10c580-b1de-4924-ba0e-000748738739")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "#PWR097")
-					(unit 1)
-				)
-			)
-		)
-	)
 	(symbol
 		(lib_id "power:GND")
 		(at 124.46 82.55 0)
@@ -4356,219 +3809,6 @@
 			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
 					(reference "#PWR024")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "SMBJ51CD-M3/H_1")
-		(lib_id "0_diode:SMBJ51CD-M3/H")
-		(at 139.7 71.12 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "67e45989-15eb-48c1-b245-83d03f80b556")
-		(property "Reference" "D1"
-			(at 142.24 69.85 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SMBJ51CD-M3/H"
-			(at 142.24 72.39 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "0_diode_smd:DIOM4336X24N"
-			(at 143.51 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.vishay.com/docs/87606/smbj5cdthrusmbj120cd.pdf"
-			(at 146.05 69.85 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Surface-Mount TRANSZORB® Transient Voltage Suppressors"
-			(at 139.7 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Vishay"
-			(at 139.7 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" "SMBJ51CD-M3/H"
-			(at 139.7 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 139.7 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" "SMBJ51CD-M3/HGICT-ND"
-			(at 139.7 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "cb7f739b-8cc2-4190-a26c-05b71cfbc6f5")
-		)
-		(pin "2"
-			(uuid "01842b42-9279-4954-b631-7e5e1acb492b")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "D1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "0_diode:SMBJ51CD-M3/H")
-		(at 162.56 71.12 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "7c4aac40-3189-4812-9594-9c74389d6048")
-		(property "Reference" "D2"
-			(at 165.1 69.85 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SMBJ51CD-M3/H"
-			(at 165.1 72.39 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "0_diode_smd:DIOM4336X24N"
-			(at 166.37 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.vishay.com/docs/87606/smbj5cdthrusmbj120cd.pdf"
-			(at 168.91 69.85 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Surface-Mount TRANSZORB® Transient Voltage Suppressors"
-			(at 162.56 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Vishay"
-			(at 162.56 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer Part Number" "SMBJ51CD-M3/H"
-			(at 162.56 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier 1" "Digikey"
-			(at 162.56 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Supplier Part Number 1" "SMBJ51CD-M3/HGICT-ND"
-			(at 162.56 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "7e91f72f-a41c-4d73-925e-f50c861858a7")
-		)
-		(pin "2"
-			(uuid "7e80f00c-8159-49f1-9b92-9f5614866b28")
-		)
-		(instances
-			(project "Electronic Speed Controller"
-				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
-					(reference "D2")
 					(unit 1)
 				)
 			)
@@ -4680,6 +3920,94 @@
 			(project "Electronic Speed Controller"
 				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
 					(reference "J1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D")
+		(at 144.78 69.85 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "aa77af83-5008-40c0-a08f-2239a5429d36")
+		(property "Reference" "D1"
+			(at 147.32 68.5799 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "D"
+			(at 147.32 71.1199 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SMC_Handsoldering"
+			(at 144.78 69.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.digikey.com/en/products/detail/littelfuse-inc/SMDJ20A/1835317"
+			(at 144.78 69.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Diode"
+			(at 144.78 69.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Device" "D"
+			(at 144.78 69.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 144.78 69.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "e075a0e7-1326-44cc-ba0b-a20eba4ba7ef")
+		)
+		(pin "1"
+			(uuid "7b207601-9d73-4f4c-96de-caa0c7e16ee2")
+		)
+		(instances
+			(project "Electronic Speed Controller"
+				(path "/0650c7a8-acba-429c-9f8e-eec0baf0bc1c/fede4c36-00cc-4d3d-b71c-5243ba232202/7d5a1283-086b-46b0-8df7-a9850521fb5e"
+					(reference "D1")
 					(unit 1)
 				)
 			)
