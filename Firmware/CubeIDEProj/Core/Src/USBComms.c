@@ -1,6 +1,6 @@
 ////////////////////////////////////////
 // USB communication implementation
-// Handles message recieving and
+// Handles message receiving and
 // and responses
 //
 //
@@ -10,6 +10,8 @@
 
 
 #include "USBComms.h"
+#include <math.h>
+
 
 //defines/////////////
 #define SIZE_OF_COMMAND_IN_BYTES 2
@@ -22,9 +24,16 @@
 
 //variables////////////
 uint8_t TxBuf[APP_TX_DATA_SIZE];
+uint8_t StreamTxBuf[APP_TX_DATA_SIZE];
 uint8_t QuaternionTxBuf[APP_TX_DATA_SIZE];
+uint8_t ReceiverTxBuf[APP_TX_DATA_SIZE];
+uint8_t FlightLogsTxBuf[APP_TX_DATA_SIZE];
+uint8_t ERPMTxBuf[APP_TX_DATA_SIZE];
 uint8_t RxBuf[APP_RX_DATA_SIZE];
-QuaternionStreamState CurrentState = e_NotStreaming;
+StreamState QuatCurrentState = e_NotStreaming;
+StreamState CtrlrCurrentState = e_NotStreaming;
+StreamState FlightLogsCurrentState = e_NotStreaming;
+StreamState ERPMCurrentState = e_NotStreaming;
 //extern osSemaphoreId_t QuaternionSemHandle;
 
 
@@ -44,8 +53,8 @@ QuaternionStreamState CurrentState = e_NotStreaming;
 ///////////////////////////////////////////////////////////////
 void tud_cdc_rx_cb(uint8_t itf)
 {
-	//read in the data that was received
-	tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
+    //read in the data that was received
+    tud_cdc_n_read(itf, RxBuf, sizeof(RxBuf));
 
 	//Go to the COM port specific message handler
 	if(itf == COM_PORT_1)
@@ -78,19 +87,26 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
-	uint32_t Len = ((uint32_t)Buf[2] >> 8) | Buf[3];
-	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
+	uint32_t Len = ((uint32_t)Buf[2] << 24) |
+				   ((uint32_t)Buf[3] << 16) |
+               	   ((uint32_t)Buf[4] << 8)  |
+				   (uint32_t)Buf[5];
 	Len += 6;
-
+	if (Len < 8 || Len > sizeof(RxBuf))
+	{
+	    return e_FALSE;
+	}
 
 	//Receiving and Storing Data Helpers
 	uint32_t payloadLen = Len - 6 - 2; // remove header (6) and CRC (2)
 
-	char payload[payloadLen]; //FIXME init the payload receive
-	for(int i = 0; i < payloadLen; i++){
-
-		payload[i] = RxBuf[6 + i];
+	char payload[payloadLen + 1];
+	for(int i = 0; i < payloadLen; i++)
+	{
+		payload[i] = Buf[6 + i];
 	}
+	//Add a null terminator to received payload
+	payload[payloadLen] = '\0';
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
@@ -104,8 +120,12 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
 				ResponseCmd = e_ResGetConnection;
+	
+      			log_write(LOG_INFO, USBC, COMM_CONN, (uint8_t) 1U);
 				break;
 			}
+			
+			//-------------------------------- POWER PAGE CASES -------------------------------------
 
 			case (e_SetVoltMeterSource):
 			{
@@ -130,7 +150,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case (e_SetMinCellVoltage):
 			{
 				//Process Data
-
+				uint16_t data = (uint16_t) atoi(payload);
+				set_min_cell_volt(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetMinCellVoltage", "Done");
@@ -141,7 +162,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 			case (e_SetWarningCellVoltage):
 			{
 				//Process Data
-
+				uint16_t data = (uint16_t) atoi(payload);
+				set_warning_cell_volt(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetWarningCellVoltage", "Done");
@@ -152,8 +174,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_SetBatteryCapacity):
 			{
-
 				//Process Data
+				uint16_t data = (uint16_t) atoi(payload);
+				set_batt_capacity(data);
 
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetBatteryCapacity", "Done");
@@ -196,6 +219,12 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_GetInitalValuesVolt):
 			{
+				esc_telem_t t1, t2, t3, t4;
+				bool connected1 = esc_telem_get_motor(1, &t1);
+				bool connected2 = esc_telem_get_motor(2, &t2);
+				bool connected3 = esc_telem_get_motor(3, &t3);
+				bool connected4 = esc_telem_get_motor(4, &t4);
+
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "name", "Initial Values");
@@ -206,28 +235,63 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddStringToObject(VoltageJSON, "CurrentMeterSource", "Onboard ADC");
 
 				//Create a JSON object for all the numbers to be used
-				cJSON* JSONValue = cJSON_CreateNumber(5.65);
-				cJSON* JSONValue2 = cJSON_CreateNumber(15.5);
-				cJSON* JSONValue3 = cJSON_CreateNumber(16);
-				cJSON* JSONValue4 = cJSON_CreateNumber(3.457);
-				cJSON* JSONValue5 = cJSON_CreateNumber(1.23);
-				cJSON* JSONValue6 = cJSON_CreateNumber(0.67);
+				//Motor 1
+				cJSON* JSONValue  = cJSON_CreateNumber(get_min_cell_volt());
+				cJSON* JSONValue2 = cJSON_CreateNumber(get_warning_cell_volt());
+				cJSON* JSONValue3 = cJSON_CreateNumber(get_batt_capacity());
 
-				cJSON* JSONValue7 = cJSON_CreateNumber(8.8);
-				cJSON* JSONValue8 = cJSON_CreateNumber(54.3);
-				cJSON* JSONValue9 = cJSON_CreateNumber(12.1);
+				//Motor 1
+				cJSON* M1VolatageJSONValue = cJSON_CreateNumber(t1.voltage);
+				cJSON* M1CurrConsJSONValue = cJSON_CreateNumber(t1.consumption);
+				cJSON* M1CurrDrawJSONValue = cJSON_CreateNumber(lroundf(t1.current * 1000.0f));  // A -> mA for GUI
+
+				//Motor 2
+				cJSON* M2VolatageJSONValue = cJSON_CreateNumber(t2.voltage);
+				cJSON* M2CurrConsJSONValue = cJSON_CreateNumber(t2.consumption);
+				cJSON* M2CurrDrawJSONValue = cJSON_CreateNumber(lroundf(t2.current * 1000.0f));  // A -> mA for GUI
+
+				//Motor 3
+				cJSON* M3VolatageJSONValue = cJSON_CreateNumber(t3.voltage);
+				cJSON* M3CurrConsJSONValue = cJSON_CreateNumber(t3.consumption);
+				cJSON* M3CurrDrawJSONValue = cJSON_CreateNumber(lroundf(t3.current * 1000.0f));  // A -> mA for GUI
+
+				//Motor 4
+				cJSON* M4VolatageJSONValue = cJSON_CreateNumber(t4.voltage);
+				cJSON* M4CurrConsJSONValue = cJSON_CreateNumber(t4.consumption);
+				cJSON* M4CurrDrawJSONValue = cJSON_CreateNumber(lroundf(t4.current * 1000.0f));  // A -> mA for GUI
 
 				//Add each number with a name to the JSON that holds all the data
-				cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage", JSONValue);
-				cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage", JSONValue2);
-				cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity", JSONValue3);
-				cJSON_AddItemToObject(VoltageJSON, "VoltageCalibrationOffset", JSONValue4);
-				cJSON_AddItemToObject(VoltageJSON, "CurrentScale", JSONValue5);
-				cJSON_AddItemToObject(VoltageJSON, "CurrentOffset", JSONValue6);
-				cJSON_AddStringToObject(VoltageJSON, "PowerStateConnected", "True");
-				cJSON_AddItemToObject(VoltageJSON, "PowerStateBatteryVoltage", JSONValue7);
-				cJSON_AddItemToObject(VoltageJSON, "PowerStatemAHUsed", JSONValue8);
-				cJSON_AddItemToObject(VoltageJSON, "PowerStateCurrentDraw", JSONValue9);
+				//Motor 1
+				//Battery Side
+				cJSON_AddItemToObject(VoltageJSON, "MinCellVoltage1", JSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "WarningCellVoltage1", JSONValue2);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryCapacity1", JSONValue3);
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected1",   connected1);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt1", M1VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed1",    M1CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw1", M1CurrDrawJSONValue);
+
+				//Motor 2
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected2",   connected2);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt2", M2VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed2",    M2CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw2", M2CurrDrawJSONValue);
+
+				//Motor 3
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected3",   connected3);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt3", M3VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed3",    M3CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw3", M3CurrDrawJSONValue);
+
+				//Motor 4
+				//Power State Side
+				cJSON_AddBoolToObject  (VoltageJSON, "Connected4",   connected4);
+				cJSON_AddItemToObject(VoltageJSON, "BatteryVolt4", M4VolatageJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "mAhUsed4",    M4CurrConsJSONValue);
+				cJSON_AddItemToObject(VoltageJSON, "CurrentDraw4", M4CurrDrawJSONValue);
 
 
 				//Add the data JSON to the over-arching JSON
@@ -282,153 +346,50 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON_AddItemToObject(ResponseJSON, "Power State Current Draw", CurrentDrawJSON);
 				ResponseCmd = e_ResGetPowerStateCurrentDraw;
 				break;
-			}
+			}			
+			//--------------------------------- END POWER PAGES -------------------------------------
 
-			//------------------------------- CONFIGURATION PAGE CASES -------------------------------
-			case(e_GetConfigPageData):
+			//--------------------------------- HOME PAGE CASES -------------------------------------
+			case(e_GetHomePageData):
 			{
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "ConfigurationPage", "Initial Values");
+				cJSON_AddStringToObject(ResponseJSON, "HomePage", "Initial Values");
 
 				//create the JSON object that will hold all the data
-				cJSON* ConfigurationJSON = cJSON_CreateObject();
+				cJSON* HomeJSON = cJSON_CreateObject();
 
-				//create Num Data
-				cJSON* GyroUpFreqJSONValue = cJSON_CreateNumber(2000);  //FIXME DUMMY DATA
-				cJSON* PIDLoopFreqJSONValue = cJSON_CreateNumber(8000);  //FIXME DUMMY DATA
-				cJSON* AccelEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* BarEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* MagEnabledJSONValue = cJSON_CreateNumber(1);  //FIXME DUMMY DATA
-				cJSON* RollDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* PitchDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* YawDegCalJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
-				cJSON* GPSEnabledJSONValue = cJSON_CreateNumber(0);  //FIXME DUMMY DATA
+				//get the initial pilot and drone names
+				char * pilotName = get_pilot_name();
+				char * droneName = get_drone_name();
 
-				cJSON_AddItemToObject(ConfigurationJSON, "GyroUpFreq", GyroUpFreqJSONValue); 	//GyroUpFreq
-				cJSON_AddItemToObject(ConfigurationJSON, "PIDLoopFreq", PIDLoopFreqJSONValue); 	//PIDLoopFreq
-				cJSON_AddItemToObject(ConfigurationJSON, "AccelEnabled", AccelEnabledJSONValue); //AccelEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "BarEnabled", BarEnabledJSONValue); //BarEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "MagEnabled", MagEnabledJSONValue); //MagEnabled
-				cJSON_AddItemToObject(ConfigurationJSON, "RollDegCal", RollDegCalJSONValue); 	//RollDegCal
-				cJSON_AddItemToObject(ConfigurationJSON, "PitchDegCal", PitchDegCalJSONValue); 	//PitchDegCal
-				cJSON_AddItemToObject(ConfigurationJSON, "YawDegCal", YawDegCalJSONValue); 	//YawDegCal
-				cJSON_AddStringToObject(ConfigurationJSON, "MagAlign", "default"); //MagAlign
-				cJSON_AddStringToObject(ConfigurationJSON, "PilotName", "PilotyMcPilotFace"); //PilotName
-				cJSON_AddStringToObject(ConfigurationJSON, "DroneName", "DronyMcDroneFace"); //DroneName
-				cJSON_AddItemToObject(ConfigurationJSON, "GPSEnabled", GPSEnabledJSONValue); 	//GPSEnabled
+				cJSON_AddNumberToObject(HomeJSON, "FirmwareVersion", REVISION);		//FirmwareVersion
+				cJSON_AddStringToObject(HomeJSON, "PilotName", pilotName); 			//PilotName
+				cJSON_AddStringToObject(HomeJSON, "DroneName", droneName); 			//DroneName
 
 				//add to over-arching JSON object
-				cJSON_AddItemToObject(ResponseJSON, "ConfigurationPageValues", ConfigurationJSON);
-				ResponseCmd = e_ResGetConfigPageData;
+				cJSON_AddItemToObject(ResponseJSON, "HomePageValues", HomeJSON);
+				ResponseCmd = e_ResGetHomePageData;
 				break;
 			}
 
-			case (e_SetGyroUpdateFreq):
+			case(e_GetFirmwareVersion):
 			{
-				//FIXME Process Data
+				char buf[4];
 				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "GyroUpFreq", "Done");
-				ResponseCmd = e_ResSetGyroUpdateFreq;
-				break;
-			}
-
-
-			case (e_SetAccelEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "AccelDisabled", "Done");
-				}
-
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "AccelEnabled", "Done");
-				}
-				else{
-					cJSON_AddStringToObject(ResponseJSON, "DidNotReceiveProperly", "Done");
-				}
-
-				ResponseCmd = e_ResSetAccelEnable;
-				break;
-			}
-
-			case (e_SetBarometerEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "BarDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "BarEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetBarometerEnable;
-				break;
-			}
-
-			case (e_SetMagEnable):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "MagDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "MagEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetMagEnable;
-				break;
-			}
-
-			case (e_SetRollDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "RollDegCal", "Done");
-				ResponseCmd = e_ResSetRollDeg;
-				break;
-			}
-
-			case (e_SetPitchDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "PitchDegCal", "Done");
-				ResponseCmd = e_ResSetPitchDeg;
-				break;
-			}
-
-			case (e_SetYawDeg):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "YawDegCal", "Done");
-				ResponseCmd = e_ResSetYawDeg;
-				break;
-			}
-
-			case (e_SetMagAlign):
-			{
-				//FIXME Process Data
-				ResponseJSON = cJSON_CreateObject();
-				cJSON_AddStringToObject(ResponseJSON, "MagAlign", "Done");
-				ResponseCmd = e_ResSetMagAlign;
+				cJSON_AddStringToObject(ResponseJSON, "Firmware", "Version");
+				snprintf(buf, sizeof(buf), "%.1f", REVISION);
+				cJSON* JSONValue = cJSON_CreateRaw(buf);
+				cJSON_AddItemToObject(ResponseJSON, "VersionNumber", JSONValue);
+				ResponseCmd = e_ResGetFirmwareVersion;
 				break;
 			}
 
 			case (e_SetPilotName):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
+				set_pilot_name(payload, payloadLen);
+
 				cJSON_AddStringToObject(ResponseJSON, "PilotName", "Done");
 				ResponseCmd = e_ResSetPilotName;
 				break;
@@ -436,31 +397,14 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 			case (e_SetDroneName):
 			{
-				//FIXME Process Data
 				ResponseJSON = cJSON_CreateObject();
+				set_drone_name(payload, payloadLen);
+
 				cJSON_AddStringToObject(ResponseJSON, "DroneName", "Done");
 				ResponseCmd = e_ResSetDroneName;
 				break;
 			}
-
-			case (e_SetGPSEnabled):
-			{
-				ResponseJSON = cJSON_CreateObject();
-
-				int value = atoi(payload);
-				if(value == 0){
-					cJSON_AddStringToObject(ResponseJSON, "GPSDisabled", "Done");
-				}
-				else if(value == 1){
-					cJSON_AddStringToObject(ResponseJSON, "GPSEnabled", "Done");
-				}
-
-				ResponseCmd = e_ResSetGPSEnabled;
-				break;
-			}
-
-
-			//------------------------------- END CONFIGURATION PAGES -------------------------------
+			//--------------------------------- END HOME PAGES --------------------------------------
 
 			//------------------------------- START MOTOR PAGES -------------------------------------
 			case(e_GetMotorPage):
@@ -474,34 +418,22 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 				cJSON* ESCMotorFeatures = cJSON_CreateObject();
 				cJSON* ESCProtocol = cJSON_CreateObject();
-				cJSON* Protocol = cJSON_CreateNumber(dshot_get_type());
+				uint32_t Protocol = dshot_get_type();
 
-				cJSON_AddItemToObject(ESCProtocol, "DShot150 is 0, DShot300 is 1, DShot600 is 2", Protocol);
+				cJSON_AddNumberToObject(ESCProtocol, "DShot150 is 0, DShot300 is 1, DShot600 is 2", Protocol);
 				cJSON_AddItemToObject(ESCMotorFeatures, "ESC Protocol", ESCProtocol);
 
 				cJSON* MotorStop = cJSON_CreateObject();
-				cJSON* MotorStopEnabled = cJSON_CreateNumber(dshot_get_motor_stop());
+				uint32_t MotorStopEnabled = dshot_get_motor_stop();
 
-				cJSON_AddItemToObject(MotorStop, "Disabled is 0, Enabled is 1", MotorStopEnabled);
+				cJSON_AddNumberToObject(MotorStop, "Disabled is 0, Enabled is 1", MotorStopEnabled);
 				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Stop", MotorStop);
 
 				cJSON* USARTTelemetry = cJSON_CreateObject();
-				cJSON* USARTTelemetryEnabled = cJSON_CreateNumber(0);
+				int USARTTelemetryEnabled = dshot_get_telemetry_enabled();
 
-				cJSON_AddItemToObject(USARTTelemetry, "Disabled is 0, Enabled is 1", USARTTelemetryEnabled);
+				cJSON_AddNumberToObject(USARTTelemetry, "Disabled is 0, Enabled is 1", USARTTelemetryEnabled);
 				cJSON_AddItemToObject(ESCMotorFeatures, "Separate Telemetry Wire", USARTTelemetry);
-
-				cJSON* BidirectionalDShot = cJSON_CreateObject();
-				cJSON* BidirectionalDShotEnabled = cJSON_CreateNumber(0);
-
-				cJSON_AddItemToObject(BidirectionalDShot, "Disabled is 0, Enabled is 1", BidirectionalDShotEnabled);
-				cJSON_AddItemToObject(ESCMotorFeatures, "Bidirectional DShot", BidirectionalDShot);
-
-				cJSON* MotorPoles = cJSON_CreateObject();
-				cJSON* PoleNumber = cJSON_CreateNumber(14);
-
-				cJSON_AddItemToObject(MotorPoles, "This is a completely fake number with no bearing in reality", PoleNumber);
-				cJSON_AddItemToObject(ESCMotorFeatures, "Motor Poles", MotorPoles);
 
 				cJSON* MotorIdle = cJSON_CreateNumber(dshot_get_idle_percentage());
 
@@ -514,7 +446,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				cJSON* MotorControlEnabled = cJSON_CreateNumber(dshot_get_armed());
 
 				cJSON_AddItemToObject(MotorControl, "Disabled is 0, Enabled is 1 (You cannot edit any other parts of the page until this is enabled)", MotorControlEnabled);
-				cJSON_AddItemToObject(ResponseJSON, "Motor Control Enable", MotorControl);
+				cJSON_AddItemToObject(ResponseJSON, "Motor Control Enable", 0); //MotorControl);
 
 				cJSON* MotorOutputs = cJSON_CreateObject();
 				cJSON* Motor1 = cJSON_CreateNumber(dshot_get_motor_one_throttle_value());
@@ -625,8 +557,9 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motor one
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = 0, .value = motor_value };
 
-				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
+				// if the throttle value is less than or equal to the idle throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
 				{
 					dshot_switch_idle_motor_one(IDLE_ENABLED);
@@ -643,7 +576,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motor_one(IDLE_DISABLED);
 					dshot_switch_usb_motor_one(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -657,6 +590,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motor two
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = 1, .value = motor_value };
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -675,7 +609,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motor_two(IDLE_DISABLED);
 					dshot_switch_usb_motor_two(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -689,6 +623,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motor three
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = 2, .value = motor_value };
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -707,7 +642,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motor_three(IDLE_DISABLED);
 					dshot_switch_usb_motor_three(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -721,6 +656,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motor four
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = 3, .value = motor_value };
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -739,7 +675,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motor_four(IDLE_DISABLED);
 					dshot_switch_usb_motor_four(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -753,6 +689,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				// Get the throttle value sent from software from the buffer, and write it to motors
 				int data = atoi(payload);
 				uint16_t motor_value = (uint16_t)data;
+				MotorCmd_t queue_motor_value = { .idx = MOTOR_IDX_ALL, .value = motor_value };
 
 				// if the throttle value is less than or equal to the throttle value, which is the lowest it can go, set the motor 1 to idle
 				if(motor_value <= dshot_get_idle_motor_value())
@@ -771,7 +708,7 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 					dshot_switch_idle_motors(IDLE_DISABLED);
 					dshot_switch_usb_motors(USB_MTR_ENABLED);
-					osMessageQueuePut(DShotWrite_QueueHandle, &motor_value, 0, 0);
+					osMessageQueuePut(DShotWrite_QueueHandle, &queue_motor_value, 0, 0);
 				}
 
 				ResponseJSON = cJSON_CreateObject();
@@ -811,23 +748,101 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				char i2cStr[128] = "";
 				char spiStr[64] = "";
 				char uartStr[64] = "";
+				char angle_mode[10] = "";
 
-				int first = 1;
-//				if (BNO055_checkChipID() == 0) {
-//				    strcat(i2cStr, "BNO055");
-//				    first = 0;
+				//Check Barometer chip
+//				switch ( ENS220_checkChipID() )
+//				{
+//					case 1:
+//					{
+//						strcat(i2cStr, "BAR - ENS220, ");
+//						break;
+//					}
+//					case -1:
+//					{
+//						strcat(i2cStr, "BAR - Unknown chip ID, ");
+//						break;
+//					}
+//					default:
+//					{
+//						strcat(i2cStr, "BAR - Disconnected, ");
+//						break;
+//					}
 //				}
-				if (ENS220_checkChipID() == 0) {
-				    if (!first) strcat(i2cStr, ", ");
-					strcat(i2cStr, "ENS220");
-				}
-				if (ICM40609_checkChipID() == 0) {
-				    strcat(spiStr, "ICM40609");
-				}
-				if (ICM40609_checkChipID() == 0) {
-				    strcat(uartStr, "EP1 (420000)");
+				switch ( DPS368_checkChipID() )
+				{
+					case 1:
+					{
+						strcat(i2cStr, "BAR - DPS368, ");
+						break;
+					}
+					case -1:
+					{
+						strcat(i2cStr, "BAR - Unknown chip ID, ");
+						break;
+					}
+					default:
+					{
+						strcat(i2cStr, "BAR - Disconnected, ");
+						break;
+					}
 				}
 
+				//Check IMU chip
+				switch ( ICM40609_checkChipID() )
+				{
+					case 1: 
+					{						
+				    	strcat(spiStr, "IMU - ICM40609");
+						break;
+					}
+					case -1:
+					{
+						strcat(spiStr, "IMU - Unknown chip ID");
+						break;
+					}
+					default:
+					{
+						strcat(spiStr, "IMU - Disconnected");
+						break;
+					}
+				}
+
+				//Check ExpressLRS chip
+				switch ( crsf_check_chip() )
+				{
+					case 1: 
+					{						
+				    	strcat(uartStr, "ELRS - ESP8285");
+						break;
+					}
+					default:
+					{
+						strcat(uartStr, "ELRS - Disconnected");
+						break;
+					}
+				}
+
+				//Check Magnetometer chip
+				switch ( MMC5983MA_checkChipID() )
+				{
+					case 1: 
+					{
+						strcat(i2cStr, "MAG - MMC5983MA");
+						break;
+					}
+					case -1:
+					{
+						strcat(i2cStr, "MAG - Unknown chip ID");
+						break;
+					}
+					default:
+					{
+						strcat(i2cStr, "MAG - Disconnected");
+						break;
+					}
+				}
+					
 				//create the over-arching JSON object
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "SetupPortPageValues", "Initial Values");
@@ -835,15 +850,18 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				//create the JSON object that will hold all the data
 				cJSON* SetupPortnJSON = cJSON_CreateObject();
 
-//				cJSON* JSONValue = cJSON_CreateNumber(3.3);
-//				cJSON* JSONValue2 = cJSON_CreateNumber(10);
+				//get FC Info
+				float heading = MMC5983MA_getHeading();
+				getAngleMode(angle_mode);
 
 				cJSON_AddStringToObject(SetupPortnJSON, "I2CPorts", i2cStr);
 				cJSON_AddStringToObject(SetupPortnJSON, "SPIPorts", spiStr);
-				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr); // FIXME DUMMY DATA
+				cJSON_AddStringToObject(SetupPortnJSON, "UARTPorts", uartStr);
+				cJSON_AddNumberToObject(SetupPortnJSON, "Heading", heading);
+				cJSON_AddStringToObject(SetupPortnJSON, "Angle Mode", angle_mode);
 				//cJSON_AddItemToObject(SetupPortnJSON, "BattVolt", JSONValue); // FIXME DUMMY DATA
 				//cJSON_AddItemToObject(SetupPortnJSON, "CurrDrawn", JSONValue2); // FIXME DUMMY DATA
-				cJSON_AddStringToObject(SetupPortnJSON, "FirmwareVersion", "1.0"); // FIXME DUMMY DATA
+				cJSON_AddNumberToObject(SetupPortnJSON, "FirmwareVersion", REVISION);
 
 				//add to over-arching JSON object
 				cJSON_AddItemToObject(ResponseJSON, "SetupPortPageValues", SetupPortnJSON);
@@ -851,11 +869,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 
 			}
+
+
 			case(e_SetAccelCal):
 			{
-				ICM40609_Init();
-				 HAL_Delay(10);
-
 			    resetQuatFlag = 1;
 
 				ResponseJSON = cJSON_CreateObject();
@@ -863,10 +880,10 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResSetResetCalToDefault;
 				break;
 			}
+
+
 			case(e_SetGyroCal):
 			{
-				ICM40609_Init();
-				 HAL_Delay(10);
 			    resetQuatFlag = 1;
 
 				ResponseJSON = cJSON_CreateObject();
@@ -874,6 +891,8 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ResSetResetCalToDefault;
 				break;
 			}
+
+
 			case(e_SetMagCal):
 			{
 			    resetQuatFlag = 1;
@@ -895,42 +914,245 @@ BOOL USBComms_COM1_MessageHandler(uint8_t* Buf, uint8_t itf)
 				break;
 			}
 
+			case(e_SetAngleMode):
+			{
+				// Get the angle mode sent from software from the buffer, 
+				// and set the quaternions to either radians or degrees
+				int type = atoi(payload);
+				setAngleMode(type);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetAngleMode", "Done");
+				ResponseCmd = e_ResSetAngleMode;
+				break;
+			}
+
 			// -------------------------------- SETUP AND PORT PAGE END --------------------------------
 
 
 			case(e_StartQuaternionStream):
 			{
-				CurrentState = e_Streaming;
+				QuatCurrentState = e_Streaming;
 				osSemaphoreRelease(QuaternioSemHandle);
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
 				ResponseCmd = e_ResStartQuaternionStream;
 				tud_cdc_n_write_flush(1);
+
+				log_write(LOG_INFO, QUATERNION, QUAT_STREAM, (uint8_t) 1U);
 				break;
 			}
 
 			case(e_StopQuaternionStream):
 			{
-				CurrentState = e_NotStreaming;
+				QuatCurrentState = e_NotStreaming;
 				tud_cdc_n_write_flush(1);
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
 				ResponseCmd = e_ResStopQuaternionStream;
+
+				log_write(LOG_INFO, QUATERNION, QUAT_STREAM, (uint8_t) 0U);
 				break;
 			}
 
+			case(e_StartReceiverStream):
+			{
+				CtrlrCurrentState = e_Streaming;
+				osSemaphoreRelease(ReceiverSemHandle);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
+				ResponseCmd = e_ResStartReceiverStream;
+				tud_cdc_n_write_flush(1);
+
+				log_write(LOG_INFO, ELRS, ELRS_STREAM, (uint8_t) 1U);
+				break;
+			}
+
+			case(e_StopReceiverStream):
+			{
+				CtrlrCurrentState = e_NotStreaming;
+				tud_cdc_n_write_flush(1);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
+				ResponseCmd = e_ResStopReceiverStream;
+
+				log_write(LOG_INFO, ELRS, ELRS_STREAM, (uint8_t) 0U);
+				break;
+			}
+
+			case(e_StartFlightLogStream):
+			{
+				FlightLogsCurrentState = e_Streaming;
+				osSemaphoreRelease(LogSemHandle);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
+				ResponseCmd = e_ResStartFlightLogStream;
+				tud_cdc_n_write_flush(1);
+				break;
+			}
+
+			case(e_StopFlightLogStream):
+			{
+				FlightLogsCurrentState = e_NotStreaming;
+				tud_cdc_n_write_flush(1);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
+				ResponseCmd = e_ResStopFlightLogStream;
+				break;
+			}
+
+			case(e_StartERPMStream):
+			{
+				ERPMCurrentState = e_Streaming;
+				osSemaphoreRelease(ErpmSemHandle); 
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Started", "True");
+				ResponseCmd = e_ResStartERPMStream;
+				tud_cdc_n_write_flush(1);
+				break;
+			}
+
+			case(e_StopERPMStream):
+			{
+				ERPMCurrentState = e_NotStreaming;
+				tud_cdc_n_write_flush(1);
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Stopped", "True");
+				ResponseCmd = e_ResStopERPMStream;
+				break;
+			}
+
+			// ----------------------------------- RECEIVER PAGE START -----------------------------------
+
+			case(e_GetReceiverPage):
+			{					
+				//create the over-arching JSON object
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "ReceiverPageValues", "Initial Values");
+
+				//create the JSON object that will hold all the data
+				cJSON* ReceiverJSON = cJSON_CreateObject();
+
+				char uartStr[64] = "";
+
+				//Check ExpressLRS chip
+				switch ( crsf_check_chip() )
+				{
+					case 1: 
+					{						
+				    	strcat(uartStr, "Connected");
+						break;
+					}
+					default:
+					{
+						strcat(uartStr, "Disconnected");
+						break;
+					}
+				}
+
+				int stickMin = get_stick_min();
+				int stickMax = get_stick_max();
+				int stickCenter = get_stick_center();
+
+				cJSON_AddStringToObject(ReceiverJSON, "Receiver Status", uartStr);
+				cJSON_AddStringToObject(ReceiverJSON, "Receiver Protocol", "ExpressLRS");
+
+				cJSON_AddStringToObject(ReceiverJSON, "Receiver Protocol", "ExpressLRS");
+				cJSON_AddStringToObject(ReceiverJSON, "Serial Receiver Protocol", "CRSF");
+				cJSON_AddNumberToObject(ReceiverJSON, "Stick Min", stickMin);
+				cJSON_AddNumberToObject(ReceiverJSON, "Stick Center", stickCenter);
+				cJSON_AddNumberToObject(ReceiverJSON, "Stick Max", stickMax);
+
+				//add to over-arching JSON object
+				cJSON_AddItemToObject(ResponseJSON, "ReceiverValues", ReceiverJSON);
+				ResponseCmd = e_ResGetReceiverPage;
+				break;
+			}
+
+			case(e_SetStickMin):
+			{
+				int data = atoi(payload);
+				set_stick_min(data);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetStickMin", "Done");
+				ResponseCmd = e_ResSetStickMin;
+				break;
+			}
+
+			case(e_SetStickCenter):
+			{
+				int data = atoi(payload);
+				set_stick_center(data);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetStickCenter", "Done");
+				ResponseCmd = e_ResSetStickCenter;
+				break;
+			}
+
+			case(e_SetStickMax):
+			{
+				int data = atoi(payload);
+				set_stick_max(data);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "SetStickMax", "Done");
+				ResponseCmd = e_ResSetStickMax;
+				break;
+			}
+
+			// ----------------------------------- RECEIVER PAGE END -----------------------------------
+
+			// ----------------------------------- FLIGHT LOGS START -----------------------------------
+
+			case(e_GetFlightLogsSize):
+			{
+				uint32_t current_usage = get_log_usage();
+				uint32_t total_size = get_total_log_size();
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddNumberToObject(ResponseJSON, "Current Usage (in bytes)", current_usage);
+				cJSON_AddNumberToObject(ResponseJSON, "Total (in bytes)", total_size);
+				ResponseCmd = e_ResGetFlightLogsSize;
+				break;
+			}
+
+			case(e_ClearFlightLogs):
+			{
+				osSemaphoreRelease(ClearSemHandle);
+
+				ResponseJSON = cJSON_CreateObject();
+				cJSON_AddStringToObject(ResponseJSON, "Clear Flight Logs", "Done");
+				ResponseCmd = e_ResClearFlightLogs;
+				break;
+			}
+
+			//--------------------------------- Firmware Unit test Cases -------------------------------------
+			case(e_GetUnitTests):
+			{
+				ResponseJSON = SensorUnitTests_RunAll(payloadLen ? payload : "Sensor unit test");
+				ResponseCmd = e_ResGetUnitTests;
+				break;
+
+				break;
+			}
 
 			default:
 			{
 				ResponseCmd = e_ErrorUknownCommand;
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
+				log_write(LOG_INFO, USBC, COMM_INVALID_PKT_COM_1, (uint8_t) e_ErrorUknownCommand);
 			}
 		}
 	}
 	else
 	{
 		ResponseCmd = e_CRCFailure;
+		ResponseJSON = cJSON_CreateObject();
+    	cJSON_AddStringToObject(ResponseJSON, "Error", "CRC Failure");
+		log_write(LOG_INFO, USBC, COMM_INVALID_CRC_COM_1, (uint8_t) e_CRCFailure);
 	}
 
 	//clear the transmit buffer before filling
@@ -997,9 +1219,13 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	uint16_t CRC_Calculation = 0u;
 	uint16_t CRC_Check = 0u;
 	uint32_t TransmissionLength = 0u;
-	uint32_t Len = ((uint32_t)Buf[2] >> 8) | Buf[3];
-	Len |= ((uint32_t)Buf[4] << 8) | Buf[5];
+	uint32_t Len = ((uint32_t)Buf[2] << 24) | ((uint32_t)Buf[3] << 16) |
+    ((uint32_t)Buf[4] << 8)  |  (uint32_t)Buf[5];
 	Len += 6;
+	if (Len < 8 || Len > sizeof(RxBuf))
+	{
+		return e_FALSE;
+	}
 
 	CRC_Check = CRC_crc16_ccitt(Buf, Len - 2);
 
@@ -1010,8 +1236,6 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 		{
 			case(e_GetStreamingConnection):
 			{
-
-
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Connected", "True");
 				ResponseCmd = e_ResGetStreamingConnection;
@@ -1024,6 +1248,7 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 				ResponseCmd = e_ErrorUknownCommand;
 				ResponseJSON = cJSON_CreateObject();
 				cJSON_AddStringToObject(ResponseJSON, "Error", "Unknown CMD");
+				log_write(LOG_INFO, USBC, COMM_INVALID_PKT_COM_2, (uint8_t) e_ErrorUknownCommand);
 			}
 
 		}
@@ -1031,15 +1256,18 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 	}
 	else
 	{
-		ResponseCmd = e_CRCFailure;
+	    ResponseCmd = e_CRCFailure;
+	    ResponseJSON = cJSON_CreateObject();
+	    cJSON_AddStringToObject(ResponseJSON, "Error", "CRC Failure");
+		log_write(LOG_INFO, USBC, COMM_INVALID_CRC_COM_2, (uint8_t) e_CRCFailure);
 	}
 
 	//clear the transmit buffer before filling
-	memset(QuaternionTxBuf, 0, sizeof(TxBuf));
+	memset(StreamTxBuf, 0, sizeof(StreamTxBuf));
 
 	//Load the command header for the response
-	QuaternionTxBuf[0] = (uint8_t)(ResponseCmd >> 8);
-	QuaternionTxBuf[1] = (uint8_t)(ResponseCmd & 0xFF);
+	StreamTxBuf[0] = (uint8_t)(ResponseCmd >> 8);
+	StreamTxBuf[1] = (uint8_t)(ResponseCmd & 0xFF);
 
 	//turn the JSON into a string that we can send
 	JSONAsString = cJSON_Print(ResponseJSON);
@@ -1047,21 +1275,21 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 
 	//Add the transmission size of the packet minus the header and this length data
 	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
-	QuaternionTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
-	QuaternionTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
-	QuaternionTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
-	QuaternionTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+	StreamTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	StreamTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	StreamTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	StreamTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
 
 	//Copy over the JSON to the buffer
 
-	memcpy(&QuaternionTxBuf[6], JSONAsString, JSONLen);
+	memcpy(&StreamTxBuf[6], JSONAsString, JSONLen);
 
-	CRC_Calculation = CRC_crc16_ccitt(QuaternionTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
-	QuaternionTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
-	QuaternionTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+	CRC_Calculation = CRC_crc16_ccitt(StreamTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	StreamTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	StreamTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
 
 	//transmit the response
-	tud_cdc_n_write(COM_PORT_2, QuaternionTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+	tud_cdc_n_write(COM_PORT_2, StreamTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
 
 
 	//Clean up memory
@@ -1089,7 +1317,6 @@ BOOL USBComms_COM2_MessageHandler(uint8_t* Buf, uint8_t itf)
 ///////////////////////////////////////////////////////////////
 BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 {
-
 	StreamingResponseMessageType QuaternionCmd = e_ResQuaternionData;
 	char *JSONAsString;
 	size_t JSONLen;
@@ -1137,9 +1364,195 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 	return e_TRUE;
 }
 
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_SendReceiverData
+///
+/// Description:Function to load the receiver buffer to be sent out
+///
+///
+/// Inputs: cJSON* ResponseJSON
+///
+///
+/// Outputs: Boolean
+///
+///
+///////////////////////////////////////////////////////////////
+BOOL USBComms_SendReceiverData(cJSON *ResponseJSON)
+{
+	StreamingResponseMessageType ReceiverCmd = e_ResReceiverData;
+	char *JSONAsString;
+	size_t JSONLen;
+	uint16_t CRC_Calculation = 0u;
+	uint32_t TransmissionLength = 0u;
+
+	//clear the transmit buffer before filling
+	memset(ReceiverTxBuf, 0, sizeof(ReceiverTxBuf));
+
+	//Load the command header for the response
+	ReceiverTxBuf[0] = (uint8_t)(ReceiverCmd >> 8);
+	ReceiverTxBuf[1] = (uint8_t)(ReceiverCmd & 0xFF);
+
+	//turn the JSON into a string that we can send
+	JSONAsString = cJSON_Print(ResponseJSON);
+	JSONLen = strlen(JSONAsString);
+
+	//Add the transmission size of the packet minus the header and this length data
+	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
+	ReceiverTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	ReceiverTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	ReceiverTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	ReceiverTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+
+	//Copy over the JSON to the buffer
+
+	memcpy(&ReceiverTxBuf[6], JSONAsString, JSONLen);
+
+	CRC_Calculation = CRC_crc16_ccitt(ReceiverTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	ReceiverTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	ReceiverTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+
+
+	tud_cdc_n_write(COM_PORT_2, ReceiverTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+
+
+	//Clean up memory
+	cJSON_Delete(ResponseJSON);
+	free(JSONAsString);
+
+
+	tud_cdc_n_write_flush(COM_PORT_2);
+
+
+	return e_TRUE;
+}
 
 //////////////////////////////////////////////////////////////
-/// Function: USBComms_GetStreamingState
+/// Function: USBComms_SendFlightLogs
+///
+/// Description:Function to load the flight log buffer to be 
+/// sent out
+///
+/// Inputs: cJSON* ResponseJSON
+///
+///
+/// Outputs: Boolean
+///
+///
+///////////////////////////////////////////////////////////////
+BOOL USBComms_SendFlightLogs(cJSON *ResponseJSON)
+{
+	StreamingResponseMessageType FlightLogsCmd = e_ResFlightLogs;
+	char *JSONAsString;
+	size_t JSONLen;
+	uint16_t CRC_Calculation = 0u;
+	uint32_t TransmissionLength = 0u;
+
+	//clear the transmit buffer before filling
+	memset(FlightLogsTxBuf, 0, sizeof(FlightLogsTxBuf));
+
+	//Load the command header for the response
+	FlightLogsTxBuf[0] = (uint8_t)(FlightLogsCmd >> 8);
+	FlightLogsTxBuf[1] = (uint8_t)(FlightLogsCmd & 0xFF);
+
+	//turn the JSON into a string that we can send
+	JSONAsString = cJSON_Print(ResponseJSON);
+	JSONLen = strlen(JSONAsString);
+
+	//Add the transmission size of the packet minus the header and this length data
+	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
+	FlightLogsTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	FlightLogsTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	FlightLogsTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	FlightLogsTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+
+	//Copy over the JSON to the buffer
+
+	memcpy(&FlightLogsTxBuf[6], JSONAsString, JSONLen);
+
+	CRC_Calculation = CRC_crc16_ccitt(FlightLogsTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	FlightLogsTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	FlightLogsTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+
+
+	tud_cdc_n_write(COM_PORT_2, FlightLogsTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+
+
+	//Clean up memory
+	cJSON_Delete(ResponseJSON);
+	free(JSONAsString);
+
+
+	tud_cdc_n_write_flush(COM_PORT_2);
+
+
+	return e_TRUE;
+}
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_SendERPM
+///
+/// Description:Function to load the ERPM buffer to be sent
+/// out
+///
+/// Inputs: cJSON* ResponseJSON
+///
+///
+/// Outputs: Boolean
+///
+///
+///////////////////////////////////////////////////////////////
+BOOL USBComms_SendERPM(cJSON *ResponseJSON)
+{
+	StreamingResponseMessageType ERPMCmd = e_ResERPMData;
+	char *JSONAsString;
+	size_t JSONLen;
+	uint16_t CRC_Calculation = 0u;
+	uint32_t TransmissionLength = 0u;
+
+	//clear the transmit buffer before filling
+	memset(ERPMTxBuf, 0, sizeof(ERPMTxBuf));
+
+	//Load the command header for the response
+	ERPMTxBuf[0] = (uint8_t)(ERPMCmd >> 8);
+	ERPMTxBuf[1] = (uint8_t)(ERPMCmd & 0xFF);
+
+	//turn the JSON into a string that we can send
+	JSONAsString = cJSON_Print(ResponseJSON);
+	JSONLen = strlen(JSONAsString);
+
+	//Add the transmission size of the packet minus the header and this length data
+	TransmissionLength = JSONLen + SIZE_OF_CRC_IN_BYTES;
+	ERPMTxBuf[2] = (uint8_t)((TransmissionLength >> 24) & 0xFF);
+	ERPMTxBuf[3] = (uint8_t)((TransmissionLength >> 16) & 0xFF);
+	ERPMTxBuf[4] = (uint8_t)((TransmissionLength >> 8) & 0xFF);
+	ERPMTxBuf[5] = (uint8_t)(TransmissionLength & 0xFF);
+
+	//Copy over the JSON to the buffer
+
+	memcpy(&ERPMTxBuf[6], JSONAsString, JSONLen);
+
+	CRC_Calculation = CRC_crc16_ccitt(ERPMTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES);
+	ERPMTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES] = (uint8_t)((CRC_Calculation >> 8) & 0xFF); //upper byte
+	ERPMTxBuf[JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 1] = (CRC_Calculation & 0xFF); //lower byte
+
+
+	tud_cdc_n_write(COM_PORT_2, ERPMTxBuf, JSONLen + SIZE_OF_COMMAND_IN_BYTES + SIZE_OF_LEN_DATA_IN_BYTES + 2);
+
+
+	//Clean up memory
+	cJSON_Delete(ResponseJSON);
+	free(JSONAsString);
+
+
+	tud_cdc_n_write_flush(COM_PORT_2);
+
+
+	return e_TRUE;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_GetQuatStreamingState
 ///
 /// Description: Retrieves the current streaming state
 ///
@@ -1147,11 +1560,113 @@ BOOL USBComms_SendQuaterions(cJSON *ResponseJSON)
 /// Inputs: None
 ///
 ///
-/// Outputs: QuaternionStreamState
+/// Outputs: StreamState
 ///
 ///
 ///////////////////////////////////////////////////////////////
-QuaternionStreamState USBComms_GetStreamingState()
+StreamState USBComms_GetQuatStreamingState()
 {
-	return CurrentState;
+	return QuatCurrentState;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_GetCtrlrStreamingState
+///
+/// Description: Retrieves the current streaming state
+///
+///
+/// Inputs: None
+///
+///
+/// Outputs: StreamState
+///
+///
+///////////////////////////////////////////////////////////////
+StreamState USBComms_GetCtrlrStreamingState()
+{
+	return CtrlrCurrentState;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_GetFlightLogsStreamingState
+///
+/// Description: Retrieves the current streaming state
+///
+///
+/// Inputs: None
+///
+///
+/// Outputs: StreamState
+///
+///
+///////////////////////////////////////////////////////////////
+StreamState USBComms_GetFlightLogsStreamingState()
+{
+	return FlightLogsCurrentState;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_GetERPMStreamingState
+///
+/// Description: Retrieves the current streaming state
+///
+///
+/// Inputs: None
+///
+///
+/// Outputs: StreamState
+///
+///
+///////////////////////////////////////////////////////////////
+StreamState USBComms_GetERPMStreamingState()
+{
+	return ERPMCurrentState;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: USBComms_SetFlightLogsStreamingState
+///
+/// Description: Sets the current streaming state
+///
+///
+/// Inputs: StreamState
+///
+///
+/// Outputs: None
+///
+///
+///////////////////////////////////////////////////////////////
+void USBComms_SetFlightLogsStreamingState( StreamState state )
+{
+	FlightLogsCurrentState = state;
+}
+
+
+//////////////////////////////////////////////////////////////
+/// Function: SendStreamEnd
+///
+/// Description: Sends the end of the stream
+///
+///
+/// Inputs: total number of packets & status
+///
+///
+/// Outputs: None
+///
+///
+///////////////////////////////////////////////////////////////
+void SendStreamEnd(uint32_t total_packets, int status)
+{
+    cJSON *end = cJSON_CreateObject();
+    cJSON_AddStringToObject(end, "name",   "Flight Log Dump");
+    cJSON_AddBoolToObject  (end, "done",   cJSON_True);
+    cJSON_AddNumberToObject(end, "total",  total_packets);
+	// 0 means exited as expected
+	// negative number means the was a read packet error
+    cJSON_AddNumberToObject(end, "status", status);
+    USBComms_SendFlightLogs(end);
 }

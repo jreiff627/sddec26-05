@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <title>Setup Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
 </head>
 
 <body>
@@ -30,41 +31,42 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="setupAndPort.html" class="active">Setup &amp; Ports</a>
-        <a href="loadAndSave.html">Load &amp; Save</a>
         <!-- <a href="configuration.html">Configuration</a> -->
         <a href="powerBattery.html">Power &amp; Battery</a>
         <a href="motors.html">Motors</a>
         <!-- <a href="pidTuning.html">PID Tuning</a> -->
         <a href="receiver.html">Receiver</a>
         <!-- <a href="gps.html">GPS</a> -->
+        <a href="loadAndSave.html">Load &amp; Save</a>
+        <a href="log.html">Error Logging</a>
       </nav>
     </div>
     <h1>Setup & Ports</h1>
   </div>
 
-  <!-- Callibration Buttons -->
+  <!-- Calibration Buttons -->
   <div class="pb-container">
     <div class="config-box">
-      <div class="config-header">Callibration</div>
-      <div class="callibration-buttons">
+      <div class="config-header">Calibration</div>
+      <div class="calibration-buttons">
         <button data-action="GetGyroCal" id="CallGyroCalibration">Calibrate Gyroscope</button>
-        <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Gyroscope, and ensure platform
-          does not move until callibration is complete.</p>
+        <p class="paragraph-setup">Place board on a flat, level surface. Press Calibrate Gyroscope, and ensure board
+          does not move until calibration is complete. (Wait for about 30 seconds.)</p>
       </div>
-      <div class="callibration-buttons">
+      <div class="calibration-buttons">
         <button data-action="GetAccelCal" id="CallAccelCalibration">Calibrate Accelerometer</button>
-        <p class="paragraph-setup">Place board on a flat, level surface, press Callibrate Accelerometer, and ensure
-          platform
-          does not move until callibration is complete.</p>
+        <p class="paragraph-setup">Place board on a flat, level surface. Press Calibrate Accelerometer, and ensure
+          board does not move until calibration is complete. (Wait for about 30 seconds.)</p>
       </div>
-      <div class="callibration-buttons">
+      <div class="calibration-buttons">
         <button data-action="GetMagCal" id="CallMagCalibration">Calibrate Magnetometer</button>
-        <p class="paragraph-setup">Move multirotor at least 360 degrees on all axes of rotation. Complete this within 30
-          seconds.</p>
+        <p class="paragraph-setup">Place board on a flat, level surface. Press Calibrate Magnetometer, and ensure
+          board does not move until calibration is complete. (Wait for about 30 seconds.)</p>
       </div>
-      <div class="callibration-buttons">
+      <div class="calibration-buttons">
         <button data-action="GetResetCalToDefault" id="resetToDefault">Reset to Default</button>
-        <p class="paragraph-setup">Reset all settings to their default values.</p>
+        <p class="paragraph-setup">Calibrates all three sensors. (Wait for about 30 seconds to ensure all calibrations
+          succeed.)</p>
       </div>
     </div>
   </div>
@@ -80,9 +82,9 @@
 
         <div class="form-row">
           <label for="SelectViewAngle">Select Viewing Angle</label>
-          <select id="SetCurrentView">
-            <option id="viewYAxis">Front (Y Axis) View</option>
-            <option id="viewAngled">Angled View</option>
+          <select id="SetCurrentView" data-session-key="currentView">
+            <option id="viewYAxis" value="Front (Y Axis) View">Front (Y Axis) View</option>
+            <option id="viewAngled" value="Angled View">Angled View</option>
           </select>
         </div>
 
@@ -102,12 +104,12 @@
 
           <div class="status-row">
             <span>Heading:</span>
-            <span class="status-indicator" data-telemetry="Heading">--</span>
+            <span class="staturos-indicator" data-telemetry="Heading">--</span>
           </div>
 
           <div class="form-row">
             <label for="SelectAngleMode">Angle Mode:</label>
-            <select id="SelectAngleMode">
+            <select id="SelectAngleMode" data-session-key="angleMode">
               <option id="degrees">Degrees</option>
               <option id="radians">Radians</option>
             </select>
@@ -128,7 +130,7 @@
             <span class="status-indicator" data-telemetry="Yaw">--</span>
           </div>
 
-          <div class="status-row">
+          <!-- <div class="status-row">
             <span>Battery Voltage:</span>
             <span class="status-indicator" data-telemetry="BatteryVoltage">--</span>
           </div>
@@ -136,6 +138,16 @@
           <div class="status-row">
             <span>Current Drawn:</span>
             <span class="status-indicator" data-telemetry="CurrentDrawn">--</span>
+          </div> -->
+
+          <div class="status-row">
+            <span>Barometer Temperature:</span>
+            <span class="status-indicator" data-telemetry="Temp">--</span>
+          </div>
+
+          <div class="status-row">
+            <span>Barometer Pressure:</span>
+            <span class="status-indicator" data-telemetry="Pressure">--</span>
           </div>
 
           <div class="status-row">
@@ -217,6 +229,7 @@
   }
 </script>
 
+<script src="../Components/configurationState.js"></script>
 <script type="module" src="../Components/setupAndPort.js"></script>
 <script type="module" src="../Components/errorHandler.js"></script>
 

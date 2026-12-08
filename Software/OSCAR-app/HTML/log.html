@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+
+<html lang="en" class="disclaimer-pending">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Logging</title>
+
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+
+    <link rel="stylesheet" href="../Styles/log.css">
+    <link rel="stylesheet" href="../Styles/mainStyles.css">
+    <script src="../Components/disclaimerGate.js"></script>
+</head>
+
+<body>
+
+    <!-- Header section and Navigation bar -->
+    <div id="header">
+        <div id="nav-bar">
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="setupAndPort.html">Setup &amp; Ports</a>
+                <a href="powerBattery.html">Power &amp; Battery</a>
+                <a href="motors.html">Motors</a>
+                <a href="receiver.html">Receiver</a>
+                <a href="loadAndSave.html">Load &amp; Save</a>
+                <a href="log.html" class="active">Error Logging</a>
+            </nav>
+        </div>
+        <h1>Error Logging</h1>
+    </div>
+
+    <!-- Logging Content -->
+    <main class="configuration-container">
+
+        <!-- About -->
+        <div class="pb-container">
+            <div class="config-box">
+                <div class="config-header">About Logs & Testing</div>
+                <div class="config-content">
+                    <p class="paragraph-home">This page collects the logs and tests you need to debug OSCAR. There are
+                        two kinds of logs and two kinds of tests, covering both the desktop app and the drone.</p>
+                    <p class="paragraph-home"><strong>Onboard Flight Logs</strong> shows events that the drone recorded in its own
+                        EEPROM, such as stream starts and stops, communication errors, and sensor or receiver connection changes.
+                        This includes times when it was not connected to OSCAR Ground Station. The logs are read from the drone
+                        when you request them, and entries appear in the list as they arrive. The card also shows how much of the
+                        log storage is in use, and lets you save the logs to a file or clear them from the drone. Clearing cannot
+                        be undone, so save the logs first if you want to keep them. After a clear, the drone can take about a
+                        minute to finish erasing, so the storage readout may take that long to update.</p>
+                    <p class="paragraph-home"><strong>OSCAR Ground Station Debug Log</strong> shows live messages from
+                        OSCAR Ground Station itself, including debug output, warnings, and errors from the communication
+                        layer between the desktop app and the drone. It updates in real time while the app is running and
+                        can be filtered by source and level. An FW tag in this log means the app noticed a problem with
+                        what the firmware sent. It is not a flight log.</p>
+                    <p class="paragraph-home"><strong>Integration &amp; Regression Tests</strong> run the available
+                        commands against a connected drone to check that the firmware and OSCAR Ground Station
+                        communicate correctly from end to end. Run them after adding commands or changing the firmware
+                        or software to catch anything that has stopped working.</p>
+                    <p class="paragraph-home"><strong>Onboard Firmware Unit Tests</strong> trigger the tests built into
+                        the firmware. They run on the drone, and the results are listed here once they have all
+                        finished. These check the firmware's own internal logic rather than its communication with the
+                        desktop app.</p>
+                    <p class="paragraph-home">Use these logs and tests to track down problems and to guide development
+                        when implementing new features in the hardware, firmware, or software.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flight Logs (stored in the drone's EEPROM, read when requested) -->
+        <div class="pb-container">
+            <div class="config-box">
+                <div class="config-header">Onboard Flight Logs</div>
+                <div class="config-content">
+
+                    <!-- Log storage on the drone's EEPROM (values come from the firmware, in bytes) -->
+                    <div class="log-storage" id="flightLogStorage" data-view="bytes">
+                        <div class="log-storage-top">
+                            <span class="log-storage-heading">Log Storage (EEPROM)</span>
+                            <div class="log-storage-view">
+                                <label for="flightLogStorageView">Display</label>
+                                <select id="flightLogStorageView" data-session-key="flightLogStorageView">
+                                    <option value="bytes">Bytes (used / total)</option>
+                                    <option value="percent">Percentage used</option>
+                                    <option value="both">Both</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="log-storage-readouts">
+                            <div class="log-storage-readout log-storage-bytes">
+                                <span class="log-storage-label">Used / Total</span>
+                                <span class="log-storage-value" id="flightLogStorageBytes">-- / -- bytes</span>
+                            </div>
+                            <div class="log-storage-readout log-storage-percent">
+                                <span class="log-storage-label">Used</span>
+                                <span class="log-storage-value" id="flightLogStoragePercent">--%</span>
+                            </div>
+                        </div>
+
+                        <progress class="log-storage-bar" id="flightLogStorageBar" max="100" value="0"></progress>
+                    </div>
+
+                    <p class="paragraph-home">Events that the drone recorded in its own EEPROM, including times when it was not
+                        connected to OSCAR Ground Station. Each entry shows the subsystem, what happened, and the time it was
+                        recorded, counted from when the drone powered on. Logs are not loaded automatically. Use Request Flight
+                        Logs to read them from the drone, and entries will appear below as they arrive.</p>
+                    <p class="paragraph-home"><strong>Note:</strong> After you clear the flight logs, the drone can take about a
+                        minute to finish erasing its EEPROM. The storage readout shows "Clearing…" until the drone reports that
+                        the space is free, and the buttons stay disabled in the meantime. Keep the drone powered until it finishes.</p>
+
+                    <div id="flightLogList" class="log-list log-list-flight">
+                        <p class="log-empty">No flight logs have been loaded from the drone yet.</p>
+                    </div>
+
+                    <div class="log-toolbar">
+                        <button type="button" class="log-action-button" id="requestFlightLogs">
+                            Request Flight Logs
+                        </button>
+                        <button type="button" class="log-action-button" id="saveFlightLogs">
+                            Save Flight Logs
+                        </button>
+                        <button type="button" class="log-action-button is-danger" id="clearFlightLogs">
+                            Clear Flight Logs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ground Station Debug Log (live entries from the desktop app) -->
+        <div class="pb-container">
+            <div class="config-box">
+                <div class="config-header">Ground Station Debug Log</div>
+                <div class="config-content">
+                    <p class="paragraph-home">Live messages from OSCAR Ground Station, including debug output,
+                        warnings, and errors from the communication layer between the desktop app and the drone.
+                        Use the filtering options to narrow down what is shown.</p>
+
+                    <!-- Filtering options (always visible) -->
+                    <div class="log-filter-panel" id="logFilterPanel">
+                        <span class="log-filter-heading">Filtering Options</span>
+                        <div class="log-filter-group">
+                            <span class="log-filter-title">Source</span>
+                            <label><input type="checkbox" data-filter="source" value="SW" checked> SW</label>
+                            <label><input type="checkbox" data-filter="source" value="FW" checked> FW</label>
+                        </div>
+                        <div class="log-filter-group">
+                            <span class="log-filter-title">Level</span>
+                            <label><input type="checkbox" data-filter="level" value="INFO" checked> INFO</label>
+                            <label><input type="checkbox" data-filter="level" value="TIMING" checked> TIMING</label>
+                            <label><input type="checkbox" data-filter="level" value="WARNING" checked> WARNING</label>
+                            <label><input type="checkbox" data-filter="level" value="ERROR" checked> ERROR</label>
+                        </div>
+                        <button type="button" class="log-filter-reset" id="logFilterReset">Reset</button>
+                    </div>
+
+                    <div id="logList" class="log-list"></div>
+
+                    <div class="log-toolbar">
+                        <button type="button" class="log-action-button" id="saveGroundStationLogs">
+                            Save Debug Log
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration & Regression Testing -->
+        <div class="pb-container">
+            <div class="config-box">
+                <div class="config-header">Integration & Regression Tests</div>
+                <div class="config-content">
+                    <p class="paragraph-home">Runs through the available commands and requests to check that
+                        communication between the firmware and OSCAR Ground Station is working end to end. These tests can
+                        be used for Integration and Regression Testing in relation to the Software and Firmware parts of the 
+                        OSCAR Platform. If changes in relation to adding new commands or changing JSON values it is recommended
+                        that these tests be updated as they will no longer be completely accurate and may produce incorrect results.</p>
+
+                    <p class="paragraph-home"><strong>Note:</strong> The EEPROM flight log commands, such as starting
+                        the flight log stream and clearing the logs, are triggers that are not included in these tests.
+                        Use the Onboard Flight Logs card above to check them.</p>
+
+
+                    <div class="log-filter-panel" id="integrationOptions">
+                        <span class="log-filter-heading">Test Groups</span>
+                        <div class="log-filter-group">
+                            <label><input type="checkbox" checked disabled> Read commands</label>
+                            <label><input type="checkbox" data-test-group="settings" checked> Settings (write back current value)</label>
+                            <label><input type="checkbox" data-test-group="streaming" checked> Streaming</label>
+                        </div>
+                        <div class="log-filter-group">
+                            <label><input type="checkbox" data-test-group="calibration"> Calibration &amp; reset ⚠</label>
+                            <label><input type="checkbox" data-test-group="motors"> Motors ⚠ (props OFF)</label>
+                        </div>
+                    </div> 
+                    <div class="status-row">
+                        <span>Status:</span>
+                        <span id="integrationTestStatus">Not run</span>
+                    </div>
+
+                    <div id="integrationTestResults" class="log-list log-list-flight">
+                        <p class="log-empty">No integration tests have been run yet.</p>
+                    </div>
+
+                    <div class="log-toolbar">
+                        <button type="button" class="log-action-button" id="runIntegrationTests">
+                            Run Integration Tests
+                        </button>
+                        <button type="button" class="log-action-button" id="saveIntegrationResults">
+                            Save Test Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Firmware Unit Tests (run inside the firmware; results are sent back when they finish) -->
+        <div class="pb-container">
+            <div class="config-box">
+                <div class="config-header">Onboard Firmware Unit Tests</div>
+                <div class="config-content">
+                    <p class="paragraph-home">Runs the unit tests built into the firmware. OSCAR Ground Station sends a
+                        command to start them, the firmware runs every test on the drone, and the results are listed here
+                        once they have all finished. The Integration &amp; Regression Testing card above checks the
+                        communication between the firmware and OSCAR Ground Station. These tests check the firmware's own
+                        internal logic.</p>
+
+                    <!-- Filtering options (same look as the Ground Station Debug Log) -->
+                    <div class="log-filter-panel" id="firmwareFilterPanel">
+                        <span class="log-filter-heading">Filtering Options</span>
+                        <div class="log-filter-group">
+                            <span class="log-filter-title">Sensor</span>
+                            <label><input type="checkbox" data-fwt-filter="sensor" value="IMU" checked> IMU</label>
+                            <label><input type="checkbox" data-fwt-filter="sensor" value="BAR" checked> BAR</label>
+                            <label><input type="checkbox" data-fwt-filter="sensor" value="MAG" checked> MAG</label>
+                        </div>
+                        <div class="log-filter-group">
+                            <span class="log-filter-title">Result</span>
+                            <label><input type="checkbox" data-fwt-filter="result" value="PASS" checked> PASS</label>
+                            <label><input type="checkbox" data-fwt-filter="result" value="FAIL" checked> FAIL</label>
+                            <label><input type="checkbox" data-fwt-filter="result" value="SKIP" checked> SKIP</label>
+                        </div>
+                        <button type="button" class="log-filter-reset" id="firmwareFilterReset">Reset</button>
+                    </div>
+
+                    <div class="status-row">
+                        <span>Status:</span>
+                        <span id="firmwareTestStatus">Not run</span>
+                    </div>
+
+                    <div id="firmwareTestResults" class="log-list log-list-flight">
+                        <p class="log-empty">No firmware unit tests have been run yet.</p>
+                    </div>
+
+                    <div class="log-toolbar">
+                        <button type="button" class="log-action-button" id="runFirmwareTests">
+                            Run Firmware Tests
+                        </button>
+                        <button type="button" class="log-action-button" id="saveFirmwareTestResults">
+                            Save Test Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <span>Error</span>
+                <span class="close">&times;</span>
+            </div>
+
+            <div class="modal-body">
+                <p id="errorMessage"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Warning popups. Same markup and styling as the Load & Save popups.
+         Buttons marked data-dialog-confirm / data-dialog-cancel are wired by openLogDialog() in logShared.js. -->
+    <dialog id="clearFlightLogsDialog" class="configuration-review-dialog"
+        aria-labelledby="clearFlightLogsTitle">
+        <div class="configuration-review-header">
+            <div>
+                <p class="configuration-review-eyebrow">CLEAR FLIGHT LOGS</p>
+                <h2 id="clearFlightLogsTitle">Permanently erase the flight logs?</h2>
+            </div>
+            <button class="configuration-review-close" type="button"
+                aria-label="Cancel clearing flight logs" data-dialog-cancel>&times;</button>
+        </div>
+
+        <div class="configuration-review-body">
+            <aside class="configuration-review-warning">
+                <strong>This cannot be undone</strong>
+                <span>The logs stored on the drone will be lost forever unless you save them to a log file first.</span>
+            </aside>
+
+            <p id="clearFlightLogsSummary" class="configuration-review-summary"></p>
+        </div>
+
+        <div class="configuration-review-footer">
+            <button class="configuration-review-cancel" type="button" data-dialog-cancel>Cancel</button>
+            <button class="configuration-review-apply is-danger" type="button" data-dialog-confirm>Clear logs</button>
+        </div>
+    </dialog>
+
+    <dialog id="integrationConfirmDialog" class="configuration-review-dialog"
+        aria-labelledby="integrationConfirmTitle">
+        <div class="configuration-review-header">
+            <div>
+                <p class="configuration-review-eyebrow">INTEGRATION TESTING</p>
+                <h2 id="integrationConfirmTitle">Run tests that can change the drone?</h2>
+            </div>
+            <button class="configuration-review-close" type="button"
+                aria-label="Cancel running the integration tests" data-dialog-cancel>&times;</button>
+        </div>
+
+        <div class="configuration-review-body">
+            <aside class="configuration-review-warning">
+                <strong>Before running</strong>
+                <span>Remove all propellers first. These commands can change motor settings or overwrite calibration
+                    data.</span>
+            </aside>
+
+            <p id="integrationConfirmSummary" class="configuration-review-summary"></p>
+        </div>
+
+        <div class="configuration-review-footer">
+            <button class="configuration-review-cancel" type="button" data-dialog-cancel>Cancel</button>
+            <button class="configuration-review-apply" type="button" data-dialog-confirm>Run tests</button>
+        </div>
+    </dialog>
+
+
+    <script src="../Components/configurationState.js"></script>
+    <script src="../Components/log.js"></script>
+    <script src="../Components/logShared.js"></script>
+    <script src="../Components/integrationTests.js"></script>
+    <script src="../Components/flightLogs.js"></script>
+    <script src="../Components/firmwareTests.js"></script>
+    <script src="../Components/errorHandler.js"></script>
+
+</body>
+
+</html>

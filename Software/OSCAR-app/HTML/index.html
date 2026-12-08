@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html class="disclaimer-pending">
 
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
   <title>Home Page</title>
   <link rel="stylesheet" href="../Styles/mainStyles.css">
+  <script src="../Components/disclaimerGate.js"></script>
+  <script src="../Components/inputLimits.js"></script>
 </head>
 
 <body>
@@ -16,39 +18,61 @@
       <nav>
         <a href="index.html" class="active">Home</a>
         <a href="setupAndPort.html">Setup &amp; Ports</a>
-        <a href="loadAndSave.html">Load &amp; Save</a>
         <!-- <a href="configuration.html">Configuration</a> -->
         <a href="powerBattery.html">Power & Battery</a>
         <a href="motors.html">Motors</a>
         <!-- <a href="pidTuning.html">PID Tuning</a> -->
         <a href="receiver.html">Receiver</a>
         <!-- <a href="gps.html">GPS</a> -->
+        <a href="loadAndSave.html">Load &amp; Save</a>
+        <a href="log.html">Error Logging</a>
 
       </nav>
     </div>
+
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        Connection Error
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="errorMessage"></p>
+      </div>
+
+    </div>
+  </div>
+
+
     <h1>OSCAR Ground Station</h1>
     <h2>OSCAR - Open Source Copter for Academic Research</h2>
-    <div class="cta-buttons">
-      <a href="https://gracefinger.github.io/OSCAR_Documentation.github.io/" class="btn btn-primary"
-        target="_blank">OSCAR Documentation</a>
-      <a href="https://sddec26-05.sd.ece.iastate.edu/" class="btn btn-secondary" target="_blank">Official Senior Design
-        Website</a>
+    <div class="pb-container">
+      <div class="cta-buttons">
+        <a href="https://gracefinger.github.io/OSCAR_Documentation.github.io/" class="btn btn-primary"
+          target="_blank">OSCAR Documentation</a>
+        <a href="https://sddec26-05.sd.ece.iastate.edu/" class="btn btn-secondary" target="_blank">Official Senior Design
+          Website</a>
+        <a href="https://github.com/gracefinger/OSCAR/blob/main/DISCLAIMER.md" class="btn btn-primary"
+          target="_blank">Disclaimer Statement</a>
+      </div>
     </div>
   </div>
   <div class="pb-container">
-      <div class="config-box">
-        <div class="config-header">About OSCAR</div>
-        <div class="config-content">
-            <p class="paragraph-home">OSCAR is an open-source quadcopter drone project designed for academic research. It
-              provides a highly customizable and modular platform for researchers, students, and hobbyists to develop and
-              learn about various aspects of drone technology; from hardware design, to embedded systems, to software
-              development.</p>
-            <p class="paragraph-home">This is the home page for the OSCAR Ground Station application. Use the
-              navigation bar above to access different sections of the application, configure your settings, and view
-              information.</p>
-          </div>
+    <div class="config-box">
+      <div class="config-header">About OSCAR</div>
+      <div class="config-content">
+        <p class="paragraph-home">OSCAR is an open-source quadcopter drone project designed for academic research. It
+          provides a highly customizable and modular platform for researchers, students, and hobbyists to develop and
+          learn about various aspects of drone technology; from hardware design, to embedded systems, to software
+          development.</p>
+        <p class="paragraph-home">This is the home page for the OSCAR Ground Station application. Use the
+          navigation bar above to access different sections of the application, configure your settings, and view
+          information.</p>
       </div>
     </div>
+  </div>
 
   <div class="pb-container">
 
@@ -58,12 +82,12 @@
       <div class="config-content">
         <div class="status-row">
           <span>Firmware Version:</span>
-          <span class="status-indicator" data-telemetry="firmwareVersion">--</span>
+          <span class="status-indicator" data-setting="FirmwareVersion">--</span>
         </div>
         <br>
         <div class="status-row">
           <span>Software Version:</span>
-          <span class="status-indicator" data-telemetry="softwareVersion">2.0</span>
+          <span class="status-indicator" data-setting="softwareVersion">3.00</span>
         </div>
       </div>
     </div>
@@ -72,13 +96,15 @@
     <div class="config-box">
       <div class="config-header">Personalization</div>
       <div class="config-content">
-        <div class="form-row">
+        <div class="form-row has-limit-hint">
           <label for="pilotName">Pilot Name</label>
-          <input type="text" id="pilotName" data-setting="SetPilotName" placeholder="Enter your name">
+          <input type="text" id="pilotName" data-setting="PilotName" data-group="config" data-cmd="SetPilotName"
+            placeholder="Enter your name" data-max-bytes="16" data-type="string">
         </div>
-        <div class="form-row">
+        <div class="form-row has-limit-hint">
           <label for="droneNickname">Drone Nickname</label>
-          <input type="text" id="droneNickname" data-setting="SetDroneName" placeholder="Enter your drone's nickname">
+          <input type="text" id="pilotName" data-setting="DroneName" data-group="config" data-cmd="SetDroneName"
+            placeholder="Enter your name" data-max-bytes="16" data-type="string">
         </div>
       </div>
     </div>
@@ -92,10 +118,10 @@
         <div class="carousel-inner">
           <!-- Slide 1: Full Team Photo -->
           <div class="carousel-slide active">
-            <img src="../images/teamPhoto.jpg" alt="Full Team" class="carousel-team-image">
+            <img src="../images/newTeamPhoto.jpg" alt="Full Team" class="carousel-team-image">
             <h3>The OSCAR Team</h3>
-            <p>(Left to Right): Matthew Smith, Grace White, Paul Zell, Chloe Atwood, Grace Finger, Jessica Reiff,
-              Collin Van Weelden.</p>
+            <p>(Left to Right): Collin Van Weelden, Grace White, Paul Zell, Chloe Atwood, Matthew Smith, Jessica Reiff,
+              Gracie Finger.</p>
           </div>
 
           <!-- Slide 2: Matthew Smith -->
@@ -127,7 +153,7 @@
           <div class="carousel-slide">
             <img src="../images/chloe.jpg" alt="Chloe Atwood" class="carousel-image">
             <h3>Chloe Atwood</h3>
-            <span class="role">Software and Version Control Lead (SE)</span>
+            <span class="role">Software Integration and Version Control Lead (SE)</span>
             <p>Software Engineering major with interests in software systems, full-stack development, networking and
               systems-level programming.</p>
           </div>
@@ -136,17 +162,17 @@
           <div class="carousel-slide">
             <img src="../images/gracie.jpg" alt="Grace Finger" class="carousel-image">
             <h3>Grace Finger</h3>
-            <span class="role">Software and Embedded Integration Lead (CPR E)</span>
+            <span class="role">Software Frontend and Open Source Lead (CPR E)</span>
             <p>Computer Engineering major with particular interest in autonomous systems and software development from
               Eldora, IA. Can make a mean banana bread. Alternate title of Team Mom.</p>
           </div>
 
           <!-- Slide 7: Jessica Reiff -->
           <div class="carousel-slide">
-            <img src="../images/jessica.jpg" alt="Jessica Reiff" class="carousel-image">
+            <img src="../images/jessica.png" alt="Jessica Reiff" class="carousel-image">
             <h3>Jessica Reiff</h3>
-            <span class="role">Controls Lead (EE)</span>
-            <p>Electrical Engineering major with an emphasis in Embedded Systems from Columbus, Nebraska. Also is the
+            <span class="role">Peripheral Communication Lead (CPR E)</span>
+            <p>Computer Engineering major with an emphasis in Embedded Systems from Columbus, Nebraska. Also is the
               funniest person in the group.</p>
           </div>
 
@@ -157,6 +183,14 @@
             <span class="role">Hardware Lead (EE)</span>
             <p>Electrical engineering major with an emphasis on EM waves and RF design. From Cedar Rapids, Iowa. KiCad
               shortcut expert.</p>
+          </div>
+
+          <!-- Slide 9: Team Mascot -->
+          <div class="carousel-slide">
+            <img src="../images/CrochetOscar.jpg" alt="Team Mascot" class="carousel-image">
+            <h3>OSCAR</h3>
+            <span class="role">A crochet version of our team mascot</span>
+            <p>Crochet Oscar mascot created by team member Jessica</p>
           </div>
         </div>
 
@@ -174,11 +208,13 @@
           <span class="indicator" data-slide="5"></span>
           <span class="indicator" data-slide="6"></span>
           <span class="indicator" data-slide="7"></span>
+          <span class="indicator" data-slide="8"></span>
         </div>
       </div>
     </div>
   </div>
 
+  <script src="../Components/configurationState.js"></script>
   <script src="../Components/home.js"></script>
   <script src="../Components/errorHandler.js"></script>
 

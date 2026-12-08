@@ -6,11 +6,12 @@
 #include <math.h>
 #include "main.h"
 #include "cmsis_os.h"
+#include "logging.h"
 
 extern TIM_HandleTypeDef htim3;
 
 
-// 120 MHz
+// 240 MHz
 #define TIMER_CLOCK												240000000
 
 // The motors all share one timer, timer 3
@@ -25,7 +26,7 @@ extern TIM_HandleTypeDef htim3;
 // Motor 3 (PC8) - TIM3 Channel 3, DMA1 Stream 2
 #define MOTOR_3_TIM_CHANNEL										TIM_CHANNEL_3
 
-// Motor 4 (PB1) - TIM3 Channel 4, DMA1 Stream 3
+// Motor 4 (PC9) - TIM3 Channel 4, DMA1 Stream 3
 #define MOTOR_4_TIM_CHANNEL										TIM_CHANNEL_4
 
 //#define KHZ_TO_HZ(x)											((x) * 1000)
@@ -143,6 +144,13 @@ typedef enum
 	USB_MTR_ENABLED,
 } USB_motor_enabled_e;
 
+// Controller Motor Write Enabled
+typedef enum
+{
+	CNTRLR_MTR_DISABLED,
+	CNTRLR_MTR_ENABLED,
+} controller_motor_enabled_e;
+
 
 /* Functions */
 void dshot_init(dshot_type_e dshot_type);
@@ -172,20 +180,23 @@ void dshot_switch_usb_motor_one(USB_motor_enabled_e enabled);
 void dshot_switch_usb_motor_two(USB_motor_enabled_e enabled);
 void dshot_switch_usb_motor_three(USB_motor_enabled_e enabled);
 void dshot_switch_usb_motor_four(USB_motor_enabled_e enabled);
+void dshot_switch_controller_motors(controller_motor_enabled_e enabled);
 void switch_motor_stop_enabled(motor_stop_enabled_e enabled);
 
+
+bool dshot_get_armed();
 uint32_t dshot_get_type();
 uint32_t dshot_get_max_pid_loop_frequency();
 uint32_t dshot_get_motor_direction();
 uint32_t dshot_get_motor_stop();
+uint32_t dshot_get_telemetry_enabled();
 uint16_t dshot_get_master_throttle_value();
 uint16_t dshot_get_motor_one_throttle_value();
 uint16_t dshot_get_motor_two_throttle_value();
 uint16_t dshot_get_motor_three_throttle_value();
 uint16_t dshot_get_motor_four_throttle_value();
-float dshot_get_idle_percentage();
 uint16_t dshot_get_idle_motor_value();
-bool dshot_get_armed();
+float dshot_get_idle_percentage();
 idle_enabled_e dshot_get_idle_motor_one_enabled();
 idle_enabled_e dshot_get_idle_motor_two_enabled();
 idle_enabled_e dshot_get_idle_motor_three_enabled();
@@ -195,5 +206,6 @@ USB_motor_enabled_e dshot_get_usb_motor_one_enabled();
 USB_motor_enabled_e dshot_get_usb_motor_two_enabled();
 USB_motor_enabled_e dshot_get_usb_motor_three_enabled();
 USB_motor_enabled_e dshot_get_usb_motor_four_enabled();
+controller_motor_enabled_e dshot_get_controller_motors_enabled();
 
 #endif /* DSHOT_H */
