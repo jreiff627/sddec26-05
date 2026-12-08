@@ -7,7 +7,7 @@
 
 
 //variables
-
+extern volatile uint16_t g_batt_cV;
 
 int UART_writeByte(uint8_t reg, uint8_t* value);
 int BLDC_writeByte();

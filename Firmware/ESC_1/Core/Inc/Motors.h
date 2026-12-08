@@ -201,6 +201,9 @@ extern volatile uint32_t g_dbg_isr_load_max;   // highest load seen while in CLO
 #define DUTY_BEMF_K         (DUTY_BEMF_NUM / 14000u)   // fallback when there's no valid voltage reading
 #define DUTY_HEADROOM       250u
 
+#define VBUS_MIN_MV         6000u     // readings below this are treated as invalid
+#define VBUS_MAX_MV         17000u    // 4S full (16.8 V) + ADC margin; also the fallback
+
 //prototypes///////////////
 
 

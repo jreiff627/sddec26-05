@@ -35,6 +35,7 @@
 #include "Motors.h"
 #include "BLDC_Comm.h"
 #include "esc_id.h"
+#include "DShot.h"   /* PATCH: frame-synchronised DShot receiver */
 
 /* USER CODE END Includes */
 
@@ -45,20 +46,17 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define DSHOT_RX_LEN 32 //captures both edges 2 x 16 bits = 32
+/* PATCH: the capture ring now holds two frames (64 edges) and the DShot timing
+ * defines live in DShot.h. The old 32-entry ring was decoded as if entry 0 were
+ * always the first edge of a frame; nothing ever checked or restored that. */
+#define DSHOT_RX_LEN DSHOT_RING_LEN
 
-#define THROTTLE_POS_LEN 11 //bits 0-11 are throttle
-#define TELEMETRY_POS_LEN 11 //bit 12 is TELEMETRY
-#define CRC_START_POS 12 //13th bit is the start of CRC
-#define CRC_POS_LEN 16 //bits 13-16 are the checksum
+_Static_assert(DSHOT_TIMER_HZ == SYSCLK_HZ, "DShot.h timer clock must match SYSCLK_HZ (TIM3 prescaler 0)");
 
-
-#define DSHOT_KBAUD            600UL
-#define DSHOT_BIT_TICKS        (SYSCLK_HZ / (DSHOT_KBAUD * 1000UL))     // 213 @300, 106 @600
-#define DSHOT_THRESHOLD_TICKS  ((DSHOT_BIT_TICKS * 9UL) / 16UL)         // between 0.375 and 0.75 bit
-#define DSHOT_MIN_HIGH_TICKS   (DSHOT_BIT_TICKS / 4UL)
-#define DSHOT_MAX_HIGH_TICKS   ((DSHOT_BIT_TICKS * 7UL) / 8UL)
-
+/* Lap guard for the ring read: 64 edges span two whole frames plus the gap
+ * between them (about 54 us at the very least), so a read that finishes within
+ * 50 us cannot have been lapped by the DMA. */
+#define DSHOT_SERVICE_MAX_TICKS ((DSHOT_TIMER_HZ / 1000000UL) * 50UL)
 
 /* USER CODE END PD */
 
@@ -102,6 +100,16 @@ extern volatile uint8_t g_telem_request;
 volatile uint32_t g_tx_calls = 0, g_tx_ok = 0;
 volatile int      g_tx_last  = -1;
 
+/* PATCH: DShot link health, per ESC. Watch these in the debugger. On a clean
+ * link only g_dshot_good climbs; the others stay near 0. A board whose
+ * g_dshot_bad climbs steadily has a signal-integrity problem (wiring/ground). */
+volatile uint32_t g_dshot_good    = 0u;  // frames accepted
+volatile uint32_t g_dshot_no_sync = 0u;  // no frame boundary in the newest 32 edges
+volatile uint32_t g_dshot_bad     = 0u;  // bit timing or CRC wrong
+volatile uint32_t g_dshot_torn    = 0u;  // DMA overwrote the frame while it was read
+volatile uint32_t g_dshot_last_ms = 0u;  // millis() of the last accepted frame
+volatile uint16_t g_dshot_frame   = 0u;  // last accepted raw frame
+
 
 
 /* USER CODE END PV */
@@ -109,7 +117,6 @@ volatile int      g_tx_last  = -1;
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-static uint16_t DSHOT_CRC_calc(uint16_t value);
 
 
 
@@ -370,7 +377,14 @@ void Main_ESCUpdate(void)
 //	}
 
 	static uint32_t duty_ramp_ms = 0u;
-	const uint16_t thr = g_throttle;        // one snapshot per pass
+	// PATCH: signal-loss failsafe. g_throttle only changes when a valid frame
+	// arrives, so before this a dead or garbled link held the last throttle forever.
+	// Read the frame time BEFORE the clock: the DShot ISR can update it at any
+	// moment, and now_ms (read earlier) could then be older than it.
+	const uint32_t last_frame_ms = g_dshot_last_ms;
+	const uint32_t frame_age_ms  = millis() - last_frame_ms;
+	const uint16_t thr = (frame_age_ms < DSHOT_SIGNAL_TIMEOUT_MS)
+	                   ? g_throttle : 0u;   // one snapshot per pass
 	uint16_t target = Motors_throttle_to_duty(thr);
 
 	if (g_esc_state != e_MotorCLOSEDLOOP)
@@ -391,9 +405,28 @@ void Main_ESCUpdate(void)
 			}
 
 			const uint32_t per = g_period_filt;
+//			if (per >= ZC_MIN_PERIOD_US)
+//			{
+//				const uint32_t d_bemf  = DUTY_BEMF_K / per;
+//				// proportional margin absorbs KV error and load current that grows with speed;
+//				// the fixed headroom is what still limits a punch from low RPM
+//				const uint32_t hi = d_bemf + (d_bemf >> 2) + DUTY_HEADROOM;
+//				const uint32_t lo = (d_bemf > DUTY_HEADROOM) ? (d_bemf - DUTY_HEADROOM) : 0u;
+//				if (target > hi) { target = (uint16_t)hi; }
+//				if (target < lo) { target = (uint16_t)lo; }
+//			}
 			if (per >= ZC_MIN_PERIOD_US)
 			{
-				const uint32_t d_bemf  = DUTY_BEMF_K / per;
+				// BEMF-cancelling duty from the measured bus voltage. An invalid
+				// reading falls back to the highest supported voltage, which
+				// underestimates d_bemf: a bad reading limits speed instead of
+				// letting the lo clamp push the duty up.
+				uint32_t vbus_mV = (uint32_t)g_batt_cV * 10u;
+				if ((vbus_mV < VBUS_MIN_MV) || (vbus_mV > VBUS_MAX_MV))
+				{
+					vbus_mV = VBUS_MAX_MV;
+				}
+				const uint32_t d_bemf  = DUTY_BEMF_NUM / (vbus_mV * per);
 				// proportional margin absorbs KV error and load current that grows with speed;
 				// the fixed headroom is what still limits a punch from low RPM
 				const uint32_t hi = d_bemf + (d_bemf >> 2) + DUTY_HEADROOM;
@@ -401,6 +434,8 @@ void Main_ESCUpdate(void)
 				if (target > hi) { target = (uint16_t)hi; }
 				if (target < lo) { target = (uint16_t)lo; }
 			}
+
+			if (target > MAX_DUTY) { target = (uint16_t)MAX_DUTY; }   // lo must never exceed the ceiling
 
 			uint32_t slew = (per > 0u) ? (DUTY_SLEW_K / per) : 1u;
 			if (slew < 1u)            { slew = 1u; }
@@ -698,106 +733,75 @@ void Main_ESCUpdate(void)
 	}
 }
 
-void Main_ProcessDshotFrame()
+//////////////////////////////////////////////////////////////
+/// Function: Main_ProcessDshotFrame
+///
+/// PATCH: rewritten. Runs from the DMA half- and full-transfer callbacks,
+/// i.e. once per 32 captured edges. Finds the newest complete frame by its
+/// inter-frame gap (DShot.c), so the capture phase does not matter: an ESC
+/// that boots in the middle of a frame, or catches a glitch edge, locks onto
+/// the next frame instead of decoding shifted frames until power-off.
+///
+/// The old version decoded ring[0..31] as one frame. When the capture started
+/// mid-frame (or gained/lost an edge) every frame after that was read rotated
+/// by whole bits, and DShot's CRC passes on rotated frames, so the ESC took a
+/// wrong throttle (316, 633, 1948, ... for 158) with a good CRC.
+///////////////////////////////////////////////////////////////
+void Main_ProcessDshotFrame(void)
 {
-
 	HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0);
 
-	//looping variables
-	int i = 0u;
-	int j = 0u;
+	DMA_Channel_TypeDef *const dma = htim3.hdma[TIM_DMA_ID_CC1]->Instance;
+	uint16_t edges[DSHOT_EDGES];
+	uint32_t oldest_rel;
+	uint16_t frame;
 
-	//variables to hold recieved information
-	uint16_t DecodedDShotBuf[16] = {0u};
-	uint32_t Throttle = 0u;
-	uint8_t Telemetry = 0u;
-	uint16_t RxChecksum = 0u;
+	const uint16_t t0 = (uint16_t)TIM3->CNT;
+	const uint32_t w0 = (DSHOT_RING_LEN - dma->CNDTR) & (DSHOT_RING_LEN - 1u);
 
-	//variables used in calculations on received info
-	uint32_t ValueToCalcCRC = 0u;
-	uint16_t CalculatedChecksum = 0u;
-	float TimeDifference = 0.0f;
+	if (!DShot_FindLatest(DShotRxBuf, w0, edges, &oldest_rel))
+	{
+		g_dshot_no_sync++;
+		return;
+	}
 
-	 if(DSohotFrameReady)
-		  {
+	// The DMA kept capturing while we read. If it reached the oldest slot we
+	// used, part of the copy may come from a newer frame: drop it.
+	const uint32_t w1      = (DSHOT_RING_LEN - dma->CNDTR) & (DSHOT_RING_LEN - 1u);
+	const uint32_t written = (w1 - w0) & (DSHOT_RING_LEN - 1u);
+	const uint16_t elapsed = (uint16_t)((uint16_t)TIM3->CNT - t0);
+	if ((written > oldest_rel) || (elapsed > DSHOT_SERVICE_MAX_TICKS))
+	{
+		g_dshot_torn++;
+		return;
+	}
 
-			  Throttle = 0u;
-			  RxChecksum = 0u;
-			  j = 0;
+	if (!DShot_Decode(edges, &frame))
+	{
+		g_dshot_bad++;
+		return;
+	}
 
-			  //run through the RX buffer from DMA
-			  for(i = 1; i < DSHOT_RX_LEN; i+= 2)
-			  {
-				  //grab the time difference between rising and falling edges
-				  TimeDifference = DShotRxBuf[i] - DShotRxBuf[i-1];
+	const uint16_t throttle = (uint16_t)(frame >> 5);
+	//const uint8_t telemetry = (uint8_t)((frame >> 4) & 1u);
 
-				  //check how long the rising edge was
-				  if(TimeDifference < DSHOT_THRESHOLD_TICKS)
-				  {
-					  //set bit to 0
-					  DecodedDShotBuf[j] = 0u;
-					  j++;
-				  }
-				  else
-				  {
-					  //set bit to 1
-					  DecodedDShotBuf[j] = 1u;
-					  j++;
-				  }
-			  }
+	g_dshot_frame   = frame;
+	g_throttle      = (throttle <= 47u) ? 0u : throttle;   // 1..47 are commands
+	g_dshot_last_ms = g_ms;
+	g_dshot_good++;
 
-			  //iterate through the throttle bits
-			  for(i = 0; i < THROTTLE_POS_LEN ; i++)
-			  {
-				  Throttle = ((Throttle << 1) | DecodedDShotBuf[i]); //converts to decimal
-			  }
-
-			  //get Telemetry bit
-			  Telemetry = DecodedDShotBuf[TELEMETRY_POS_LEN];
-
-			  //iterate through the checksum bits
-			  for(i = CRC_START_POS; i < CRC_POS_LEN ; i++)
-			  {
-				  RxChecksum = ((RxChecksum << 1) | DecodedDShotBuf[i]); //converts to decimal
-			  }
-
-			  //Gather bits 0 - 11 (throttle and telemetry) to use in calculating CRC
-			  ValueToCalcCRC = (Throttle << 1) | Telemetry;
-
-			  //Formula from Beta Flight description of DSHOT
-			  CalculatedChecksum = DSHOT_CRC_calc(ValueToCalcCRC);
-					  //(ValueToCalcCRC ^ (ValueToCalcCRC >> 4) ^ (ValueToCalcCRC >> 8)) & 0x0F;
-
-			  if(CalculatedChecksum != RxChecksum)
-			  {
-				  //bad transmission
-			  }
-			  else
-			  {
-				  if(Throttle <= 47)
-				  {
-					 g_throttle = 0;
-				  }
-				  else
-				  {
-					  g_throttle = Throttle;
-					  //g_test_throttle = Throttle; //setting this throttle does not move the motors!!
-				  }
-//				  if (Telemetry)
-//				  {
-//					  g_telem_request = 1u;
-//				  }
-			  }
-
-		  }
+//	if (telemetry)
+//	{
+//		g_telem_request = 1u;
+//	}
 }
 
 ////////////////////////////////////////
 //
 // weakly defined in stm32g0xx_hal_tim.c
 //
-// callback function to allow beginning
-// of DSHOT processing
+// PATCH: the ring is 64 edges, so the half-transfer and transfer-complete
+// callbacks each mark 32 new edges (about one frame). Both process.
 //
 ////////////////////////////////////////
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
@@ -809,35 +813,13 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 	}
 }
 
-//////////////////////////////////////////////////////////////
-/// Function: DSHOT_CRC_calc
-///
-/// Description: Function to calculate the CRC of the received
-/// DSHOT signal. Comes from DSHOT.c from github
-///
-///
-/// Inputs: value of the DSHOT signal in binary
-///
-///
-/// Outputs: crc value
-///
-///
-///////////////////////////////////////////////////////////////
-uint16_t DSHOT_CRC_calc(uint16_t value)
+void HAL_TIM_IC_CaptureHalfCpltCallback(TIM_HandleTypeDef *htim)
 {
-
-	// compute checksum
-	unsigned csum = value;
-	unsigned csum_data = value;
-
-	for (int i = 0; i < 2; i++)
+	if(htim->Instance == TIM3)
 	{
-		csum_data >>= 4;
-		csum ^=  csum_data; // xor data by nibbles
+		DSohotFrameReady = e_TRUE;
+		Main_ProcessDshotFrame();
 	}
-
-
-	return csum & 0xf;
 }
 
 uint32_t micros(void)
